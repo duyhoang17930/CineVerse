@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-brand: #f58020;
+  --color-brand-dark: #db6410;
+  --color-ink: #18181c;
+  --color-muted: #75757e;
+  --color-line: #e8e8eb;
+  --color-paper: #f7f7f8;
+}
+
+:root {
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #202027;
+  background: #f7f7f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+::selection { background: #f5802033; }
+:focus-visible { outline: 3px solid #f5802070; outline-offset: 3px; }
+
+.container-page { width: min(1240px, calc(100% - 40px)); margin-inline: auto; }
+.container-narrow { width: min(900px, calc(100% - 40px)); margin-inline: auto; }
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.prose-content p { margin: 0 0 1rem; line-height: 1.8; }
+.prose-content h2, .prose-content h3 { margin: 1.6rem 0 .7rem; color: #202027; font-weight: 800; }
+.prose-content ul { padding-left: 1.25rem; list-style: disc; line-height: 1.8; }
+.seat-map { display: grid; grid-template-columns: repeat(16, minmax(25px, 1fr)); gap: 6px; }
+.seat-map-scroll { overflow-x: auto; }
+.seat-map-scroll .seat-map { min-width: 570px; }
+
+@media (max-width: 640px) {
+  .container-page, .container-narrow { width: min(100% - 28px, 1240px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
