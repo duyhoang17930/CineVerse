@@ -66,4 +66,3 @@ export type Person = {
   bio: string
   credits: string[]
 }
-

@@ -28,20 +28,37 @@ def image_path(node):
     decoded = decode_data_url(node.get('src', ''))
     return hashes.get(hashlib.sha256(decoded[1]).hexdigest()) if decoded else None
 
-ALLOWED = {'p', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br', 'blockquote'}
+# Offline content import only. Layout, state, and controls are authored React components.
+# Store semantic editorial blocks, never a DOM tree or copied HTML markup.
 def nodes(node):
     result = []
     for child in node.children:
         if isinstance(child, NavigableString):
-            text = str(child)
-            if text.strip(): result.append(text)
+            text = str(child).strip()
+            if text: result.append({'kind': 'paragraph', 'text': text})
         elif isinstance(child, Tag):
-            if child.name in {'script', 'style', 'iframe', 'input', 'textarea'}: continue
+            if child.name in {'script', 'style', 'iframe', 'input', 'textarea', 'button'}: continue
+            text = child.get_text(' ', strip=True)
             if child.name == 'img':
                 path = image_path(child)
-                if path: result.append({'tag': 'img', 'src': path, 'alt': child.get('alt', '')})
-            elif child.name in ALLOWED:
-                result.append({'tag': child.name, 'children': nodes(child)})
+                if path: result.append({'kind': 'image', 'src': path, 'alt': child.get('alt', '')})
+            elif child.name in ['h1','h2','h3','h4','h5','h6']:
+                result.append({'kind':'heading','level':min(4,max(2,int(child.name[1]))),'text':text})
+            elif child.name == 'table':
+                rows=[]
+                for row in child.find_all('tr'):
+                    cells=[]
+                    for cell in row.find_all(['td','th'],recursive=False):
+                        cells.append({'text':cell.get_text(' ',strip=True),'header':cell.name=='th','colSpan':int(cell.get('colspan',1)),'rowSpan':int(cell.get('rowspan',1))})
+                    if cells: rows.append(cells)
+                result.append({'kind':'table','rows':rows})
+            elif child.name in ['ul','ol']:
+                result.append({'kind':'list','ordered':child.name=='ol','items':[li.get_text(' ',strip=True) for li in child.find_all('li',recursive=False)]})
+            elif child.name in ['p','blockquote']:
+                if text: result.append({'kind':'quote' if child.name=='blockquote' else 'paragraph','text':text})
+                for img in child.find_all('img'):
+                    path=image_path(img)
+                    if path: result.append({'kind':'image','src':path,'alt':img.get('alt','')})
             else:
                 result.extend(nodes(child))
     return result
@@ -53,9 +70,12 @@ for i, path in enumerate(sorted((ROOT / 'requirements/ui_html').glob('*.html')))
     seen = set()
     for img in soup.find_all('img'):
         local = image_path(img)
-        if local and local not in seen:
+        if not local and re.search(r' - \d+$', img.get('alt', '')):
+            local = ''  # Preserve the numbered slot when the capture contains only a placeholder.
+        media_key = (local, img.get('alt', ''))
+        if local is not None and media_key not in seen:
             media.append({'alt': img.get('alt', ''), 'src': local})
-            seen.add(local)
+            seen.add(media_key)
     docs = [nodes(n) for n in soup.select('.content__data__full')]
     cards = []
     for item in soup.select('.post__item'):
