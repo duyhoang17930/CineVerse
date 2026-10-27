@@ -11,6 +11,8 @@ npm run dev
 
 Production build: `npm run build`. Preview: `npm run preview`.
 
+The local dev and preview commands allow request headers up to 64 KiB. This accommodates cookies shared by other applications on localhost. If Vite reports HTTP 431, restart it with `npm run dev` so this setting takes effect. If headers still exceed this limit, clear cookies for the development hostname or open `http://127.0.0.1:5173` with a clean browser profile. This setting does not change production gateway limits.
+
 ## Implementation
 
 - `src/features/`: React pages and interactive feature components.
