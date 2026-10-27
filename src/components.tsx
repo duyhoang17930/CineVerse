@@ -1,6 +1,6 @@
-import { createContext, useContext, type MouseEvent, type ReactNode } from 'react'
+import { createContext, useContext, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import type { Article, Cinema, Movie, Product, Promotion } from './types'
-import { assetFor, routeSlug } from './data'
+import { routeSlug } from './data'
 
 type NavigateFn = (to: string) => void
 export const NavigationContext = createContext<NavigateFn>(() => undefined)
@@ -8,14 +8,14 @@ export const ToastContext = createContext<(message: string) => void>(() => undef
 export const useNavigate = () => useContext(NavigationContext)
 export const useToast = () => useContext(ToastContext)
 
-export function Link({ to, children, className = '', onClick, ...props }: { to: string; children: ReactNode; className?: string; onClick?: () => void; [key: string]: unknown }) {
+export function Link({ to, children, className = '', onClick, ...props }: { to: string; children: ReactNode; className?: string; onClick?: () => void } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'children' | 'className' | 'onClick'>) {
   const navigate = useNavigate()
   return <a href={to} className={className} onClick={(event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.()
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     navigate(to)
-  }} {...props as React.AnchorHTMLAttributes<HTMLAnchorElement>}>{children}</a>
+  }} {...props}>{children}</a>
 }
 
 export type IconName = 'search' | 'ticket' | 'menu' | 'close' | 'chevron' | 'arrow' | 'play' | 'star' | 'calendar' | 'location' | 'clock' | 'user' | 'gift' | 'heart' | 'share' | 'filter' | 'plus' | 'minus' | 'seat' | 'film' | 'phone' | 'check' | 'sparkle' | 'cart' | 'mail' | 'info' | 'refresh' | 'arrow-left' | 'external' | 'camera'
@@ -99,7 +99,8 @@ export function MovieCard({ movie, compact = false }: { movie: Movie; compact?: 
 }
 
 export function ArticleCard({ article, horizontal = false }: { article: Article; horizontal?: boolean }) {
-  return <Link to={(article.category === 'Bình luận phim' ? '/reviews/' : '/blog/') + article.slug} className={'group overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-lg ' + (horizontal ? 'grid grid-cols-[130px_1fr] sm:grid-cols-[190px_1fr]' : 'block')}>
+  const basePath = article.category === 'Bình luận phim' ? '/reviews/' : article.category === 'Phim hay tháng' ? '/movies/monthly/' : '/blog/'
+  return <Link to={basePath + article.slug} className={'group overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-lg ' + (horizontal ? 'grid grid-cols-[130px_1fr] sm:grid-cols-[190px_1fr]' : 'block')}>
     <PosterImage src={article.image} alt={article.title} className={'w-full object-cover ' + (horizontal ? 'h-full min-h-32' : 'aspect-[16/9]')}/>
     <div className="p-4"><div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-brand">{article.category}<span className="size-1 rounded-full bg-[#c7c7cc]"/>{article.date}</div><h3 className="line-clamp-2 text-base font-black leading-6 text-ink group-hover:text-brand">{article.title}</h3><p className="mt-2 line-clamp-2 text-xs leading-5 text-muted">{article.excerpt}</p><div className="mt-3 flex items-center gap-3 text-[10px] font-bold text-muted"><span>{article.views} lượt xem</span><span className="flex items-center gap-1"><Icon name="heart" size={13}/> Thích</span></div></div>
   </Link>

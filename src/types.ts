@@ -42,6 +42,7 @@ export type Article = {
 export type Promotion = {
   slug: string
   title: string
+  category?: string
   image: string
   period: string
   excerpt: string

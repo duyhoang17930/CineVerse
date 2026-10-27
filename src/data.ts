@@ -9,7 +9,7 @@ export function routeSlug(value: string) {
 }
 
 export function assetFor(label: string, fallback = '/assets/reference/fallback-poster.svg') {
-  const key = label.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const key = label.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   if (assets.byAlias[key]?.[0]) return assets.byAlias[key][0]
   const partial = Object.keys(assets.byAlias).filter((alias) => alias.includes(key) || key.includes(alias)).sort((a, b) => Math.abs(a.length - key.length) - Math.abs(b.length - key.length))[0]
   return (partial && assets.byAlias[partial]?.[0]) || fallback
@@ -107,10 +107,10 @@ export const articles: Article[] = [
 ]
 
 export const promotions: Promotion[] = [
-  { slug: 'mua-1-tang-1-bap-nuoc', title: 'Mua 1 Tặng 1 Bắp Nước Tại Galaxy CineO Coop Quang Trung', image: assetFor('mua-1-tang-1-bap-nuoc-tai-galaxy-cineo-coop-quang-trung'), period: 'Ưu đãi tại Galaxy CineO Coop Quang Trung', excerpt: 'Thêm niềm vui cho buổi xem phim với ưu đãi bắp nước tại Galaxy CineO Coop Quang Trung.', conditions: ['Áp dụng tại Galaxy CineO Coop Quang Trung.', 'Vui lòng kiểm tra điều kiện và thời hạn tại quầy trước khi sử dụng.', 'Ưu đãi không quy đổi thành tiền mặt.'] },
-  { slug: 'shopeepay-30k', title: 'Voucher ShopeePay Giảm Đến 30K Dành Tặng Các Stars', image: assetFor('voucher-shopeepay-giam-den-30k'), period: 'Ưu đãi thành viên', excerpt: 'Nhận ưu đãi khi thanh toán vé xem phim bằng ví điện tử ShopeePay.', conditions: ['Áp dụng theo điều kiện chương trình và phương thức thanh toán.', 'Số lượng mã có hạn.', 'Không áp dụng đồng thời với một số ưu đãi khác.'] },
-  { slug: 'bap-ngot-vi-com', title: 'Bắp Ngọt Vị Cốm – Hương Vị Mùa Thu Hà Nội', image: assetFor('bap-ngot-vi-com'), period: 'Ưu đãi mùa thu', excerpt: 'Thưởng thức vị bắp mới trong mùa phim tháng 10.', conditions: ['Sản phẩm áp dụng đến khi hết hàng.', 'Hình ảnh chỉ mang tính minh họa.'] },
-  { slug: 'u22', title: 'Giá Vé U22 Chỉ Từ 45K', image: assetFor('cine-chao-u22'), period: 'Dành cho thành viên từ 22 tuổi trở xuống', excerpt: 'Giá vé ưu đãi và combo U22 tại các cụm rạp áp dụng.', conditions: ['Cần xuất trình giấy tờ tùy thân phù hợp.', 'Giá thay đổi theo rạp và ngày trong tuần.', 'Không áp dụng mua online hoặc một số suất chiếu đặc biệt.'] },
+  { slug: 'mua-1-tang-1-bap-nuoc', title: 'Mua 1 Tặng 1 Bắp Nước Tại Galaxy CineO Coop Quang Trung', category: 'Bắp nước', image: assetFor('mua-1-tang-1-bap-nuoc-tai-galaxy-cineo-coop-quang-trung'), period: 'Ưu đãi tại Galaxy CineO Coop Quang Trung', excerpt: 'Thêm niềm vui cho buổi xem phim với ưu đãi bắp nước tại Galaxy CineO Coop Quang Trung.', conditions: ['Áp dụng tại Galaxy CineO Coop Quang Trung.', 'Vui lòng kiểm tra điều kiện và thời hạn tại quầy trước khi sử dụng.', 'Ưu đãi không quy đổi thành tiền mặt.'] },
+  { slug: 'shopeepay-30k', title: 'Voucher ShopeePay Giảm Đến 30K Dành Tặng Các Stars', category: 'Thành viên', image: assetFor('voucher-shopeepay-giam-den-30k'), period: 'Ưu đãi thành viên', excerpt: 'Nhận ưu đãi khi thanh toán vé xem phim bằng ví điện tử ShopeePay.', conditions: ['Áp dụng theo điều kiện chương trình và phương thức thanh toán.', 'Số lượng mã có hạn.', 'Không áp dụng đồng thời với một số ưu đãi khác.'] },
+  { slug: 'bap-ngot-vi-com', title: 'Bắp Ngọt Vị Cốm – Hương Vị Mùa Thu Hà Nội', category: 'Bắp nước', image: assetFor('bap-ngot-vi-com'), period: 'Ưu đãi mùa thu', excerpt: 'Thưởng thức vị bắp mới trong mùa phim tháng 10.', conditions: ['Sản phẩm áp dụng đến khi hết hàng.', 'Hình ảnh chỉ mang tính minh họa.'] },
+  { slug: 'u22', title: 'Giá Vé U22 Chỉ Từ 45K', category: 'Ưu đãi vé', image: assetFor('cine-chao-u22'), period: 'Dành cho thành viên từ 22 tuổi trở xuống', excerpt: 'Giá vé ưu đãi và combo U22 tại các cụm rạp áp dụng.', conditions: ['Cần xuất trình giấy tờ tùy thân phù hợp.', 'Giá thay đổi theo rạp và ngày trong tuần.', 'Không áp dụng mua online hoặc một số suất chiếu đặc biệt.'] },
 ]
 
 export const products: Product[] = [
@@ -135,11 +135,12 @@ export const people: Person[] = [
 ]
 
 export const faq = [
-  { q: 'Làm sao để sử dụng quà tặng tháng sinh nhật?', a: 'Quà tặng được gửi vào tài khoản thành viên đủ điều kiện trong tháng sinh nhật. Đăng nhập để kiểm tra mục ưu đãi và thời hạn sử dụng.' },
-  { q: 'Tôi có thể đổi hoặc hủy vé đã đặt không?', a: 'Chính sách đổi/hủy tùy theo loại vé và điều kiện đặt vé. Vui lòng kiểm tra thông tin ở bước xác nhận hoặc liên hệ bộ phận hỗ trợ.' },
-  { q: 'Làm sao để tích lũy điểm thành viên?', a: 'Đăng nhập tài khoản thành viên khi mua vé hoặc sản phẩm áp dụng. Điểm hiển thị theo giao dịch đủ điều kiện.' },
-  { q: 'Tôi có thể chọn ghế trước khi thanh toán không?', a: 'Có. Chọn suất chiếu để xem sơ đồ ghế, sau đó hoàn tất thanh toán trong thời gian giữ chỗ hiển thị.' },
-  { q: 'Làm sao liên hệ hỗ trợ?', a: 'Gọi 1900 2224 trong khung giờ hỗ trợ hoặc gửi nội dung qua biểu mẫu Góp Ý.' },
+  { category: 'Ưu đãi', q: 'Làm sao để sử dụng quà tặng tháng sinh nhật?', a: 'Quà tặng được gửi vào tài khoản thành viên đủ điều kiện trong tháng sinh nhật. Đăng nhập để kiểm tra mục ưu đãi và thời hạn sử dụng.' },
+  { category: 'Đặt vé và thanh toán', q: 'Tôi có thể đổi hoặc hủy vé đã đặt không?', a: 'Chính sách đổi/hủy tùy theo loại vé và điều kiện đặt vé. Vui lòng kiểm tra thông tin ở bước xác nhận hoặc liên hệ bộ phận hỗ trợ.' },
+  { category: 'Tài khoản thành viên', q: 'Làm sao để tích lũy điểm thành viên?', a: 'Đăng nhập tài khoản thành viên khi mua vé hoặc sản phẩm áp dụng. Điểm hiển thị theo giao dịch đủ điều kiện.' },
+  { category: 'Đặt vé và thanh toán', q: 'Tôi có thể chọn ghế trước khi thanh toán không?', a: 'Có. Chọn suất chiếu để xem sơ đồ ghế, sau đó hoàn tất thanh toán trong thời gian giữ chỗ hiển thị.' },
+  { category: 'Rạp và suất chiếu', q: 'Làm sao xem lịch chiếu tại một cụm rạp?', a: 'Mở mục Rạp / Giá vé, chọn khu vực và cụm rạp. Tại trang chi tiết rạp, chọn ngày để xem các phim và suất chiếu tham khảo.' },
+  { category: 'Tài khoản thành viên', q: 'Làm sao liên hệ hỗ trợ?', a: 'Gọi 1900 2224 trong khung giờ hỗ trợ hoặc gửi nội dung qua biểu mẫu Góp Ý.' },
 ]
 
 export const locations = ['TP Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'An Giang', 'Bà Rịa - Vũng Tàu', 'Bến Tre', 'Cà Mau', 'Đắk Lắk', 'Hải Phòng', 'Khánh Hòa', 'Nghệ An', 'Tây Ninh', 'Thừa Thiên Huế']
