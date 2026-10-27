@@ -61,3 +61,36 @@ Each supplied HTML has an explicit route. `/reference/<id>` opens its captured U
 | 54 | Đặt vé phim Án Mạng Karaoke (27_10_2026 21：33：19).html | `/booking?step=payment&confirm=1` |
 
 Payment, account, cart, and feedback actions use local preview state. No microservice endpoint or payment confirmation is fabricated.
+
+## React implementation map
+
+| Reference IDs | React feature |
+|---|---|
+| 6 | `features/home-page.tsx`: carousel, dependent quick booking, movie tabs, editorial/promotions |
+| 0, 3, 4, 5, 33, 40 | `features/catalog-pages.tsx`: source catalog rows, search, sorting, pagination |
+| 8, 35, 44, 48, 49 | `features/movie-pages.tsx`: movie shelves/details, still gallery, cast, schedules |
+| 23, 24, 25 | `features/movie-pages.tsx`: cinema schedules, captured price images, descriptions |
+| 9, 27-32 | `features/venue-pages.tsx`: U22, premium directory, technology cards, numbered galleries, hall selector |
+| 14-18 | `features/shop-page.tsx`: all 34 category records, sorting, details, persistent local cart |
+| 11-13, 20, 21, 41 | `features/content-pages.tsx`: membership tabs, FAQ accordion, profiles, filmography |
+| 1, 34, 36-39, 43, 45 | `features/content-pages.tsx`: editorial and policy content with explicit React content components |
+| 19, 22, 26 | `features/promotion-pages.tsx`: services, nine offers, promotion content |
+| 7, 10 | `features/support-pages.tsx`: search empty/results states and feedback form |
+| 42 | `features/careers-page.tsx`: jobs, filters, pagination, application preview |
+| 46, 47, 50-54 | `features/booking/`: selection, seats, concessions, vouchers, methods, confirmation modal |
+| 2 | `features/booking/PaymentPage.tsx`: provider order preview, timeout, cancellation, return |
+
+## Implementation boundaries
+
+- React owns layout, navigation, input state, dialogs, and interaction. The app contains no HTML parser, iframe of a snapshot, raw HTML injection, or dynamic tag renderer.
+- Editorial fixtures are semantic content blocks (paragraph, heading, list, table, image). Product/catalog fixtures are typed records. Original HTML is used only by offline reference tools.
+- Repeated snapshots share React components. Snapshot 37 represents another scroll position of the same legal document; snapshot 54 opens the payment confirmation dialog.
+- Source gallery placeholders remain explicit unavailable-image slots; no missing photo or trailer is fabricated.
+- Account, cart, booking, application, and payment behavior is local UI simulation. Actual inventory, price rules, authentication, submissions, payments, and service integration remain backend work, outside this UI-only task.
+- Layouts are responsive implementations of the references, not certified pixel-identical reproductions.
+
+## Verification
+
+Run `npm run build` then `npm run test:ui`. The suite checks all 55 reference routes at 1440px and 390px, runtime errors, loaded image failures, horizontal overflow, and key booking/cart/gallery/expiry interactions. Representative screenshots are generated locally under ignored `artifacts/ui/`.
+
+Validation result (2026-10-27): production build passed; 59 Playwright tests passed (55 route/responsiveness checks and 4 interaction scenarios). No pixel-diff claim is made.

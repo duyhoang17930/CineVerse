@@ -559,3 +559,18 @@ These are discovery items, not blockers for fixture-backed UI work:
 6. Which payment methods are enabled by market/environment, and how does the UI receive pending/success/cancel/failure status?
 7. Should careers and MoMo remain external destinations or be rendered inside CineVerse routes?
 8. Which analytics, logging, localization, and accessibility conventions already exist in the frontend platform?
+
+
+## Implementation follow-through (2026-10-27)
+
+The additional implementation is organized into committed delivery phases:
+
+1. `8db507d`: inventory and explicit mapping of all 55 snapshots; local fonts/assets, white navigation, account dialogs, and shared presentation components.
+2. `c1a917c`: complete captured content/catalog records, membership/legal/article pages, galleries, movie details, and merchandise cart.
+3. `0993786`: modular booking/payment flow and careers interactions, including persistent draft, countdown, confirmation dialog, and provider-specific return.
+4. `4955bb9` React architecture correction: remove legacy monolithic pages and the generic HTML-tag renderer; use explicit typed editorial components, readable formatted React feature modules, and lazy route loading.
+5. Verification/documentation: production build and Playwright coverage of all 55 reference routes plus interaction scenarios. See `ui_coverage.md` and the root README for scope and reproducible commands.
+
+The user's React-only implementation requirement takes precedence over earlier ideas about reusing saved page markup. No saved HTML is rendered at runtime. Only editorial text and image/product/catalog data are imported offline. Backend microservices are unchanged; the public gateway adapter remains the integration boundary.
+
+Final verification: `npm run build` passed without bundle-size warnings; all 59 Playwright UI tests passed against the production preview.
