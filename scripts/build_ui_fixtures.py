@@ -66,6 +66,13 @@ for i, path in enumerate(sorted((ROOT / 'requirements/ui_html').glob('*.html')))
         title = heading.get_text(' ', strip=True) if heading else img.get('alt', '') if img else ''
         likes = re.search(r'Thích\s*([\d.,]+)', text)
         cards.append({'title': title, 'image': image_path(img) if img else None, 'path': urlsplit(link['href']).path if link else '', 'text': text, 'likes': int(re.sub(r'\D', '', likes.group(1))) if likes else 0})
+    if i in [6,8,35,44]:
+        for item in soup.select('[class*="Card_card__wrapper"]'):
+            heading = item.find('h3')
+            if not heading: continue
+            title = heading.get_text(' ', strip=True)
+            imgs = [img for img in item.find_all('img') if img.get('alt') != 'Logo Buy Ticket']
+            cards.append({'title': title, 'image': image_path(imgs[-1]) if imgs else None, 'path': '/movies/' + slug(title), 'text': item.get_text(' ',strip=True), 'likes':0})
     products = []
     if i in range(14,19):
         for img in soup.find_all('img'):
@@ -82,10 +89,30 @@ for i, path in enumerate(sorted((ROOT / 'requirements/ui_html').glob('*.html')))
     faq = []
     if i == 20:
         for content in soup.select('.accordion__desc'):
-            parent = content.parent
+            parent = content.parent.parent
             question = parent.get_text(' ', strip=True).replace(content.get_text(' ',strip=True), '').strip()
             faq.append({'question': question, 'body': nodes(content)})
-    pages[str(i)] = {'media': media, 'documents': docs, 'cards': cards, 'products': products, 'faq': faq}
+    lines = soup.get_text('\n', strip=True).splitlines()
+    description, benefits, venues = '', [], []
+    if i in range(27,33):
+        if 'Mô tả' in lines:
+            start = lines.index('Mô tả') + 1
+            end = lines.index('Tiện ích', start) if 'Tiện ích' in lines[start:] else lines.index('Đặt vé ngay',start)
+            description = '\n'.join(lines[start:end])
+            if 'Tiện ích' in lines:
+                start = lines.index('Tiện ích') + 1
+                end = lines.index('Đặt vé ngay',start)
+                benefits = lines[start:end]
+        for j,line in enumerate(lines[:-1]):
+            if line.startswith('Galaxy ') and lines[j+1].startswith('Tầng') and not any(v['name']==line for v in venues):
+                venues.append({'name':line, 'address':lines[j+1]})
+    sections = {}
+    if i in [23,24,25,48]:
+        for heading in soup.find_all('h2')[:6]:
+            container = heading.parent
+            if i != 48 or heading.get_text(strip=True) == 'H\u00ecnh trong phim': container = container.parent
+            sections[heading.get_text(' ',strip=True)] = nodes(container)
+    pages[str(i)] = {'media': media, 'documents': docs, 'cards': cards, 'products': products, 'faq': faq, 'description': description, 'benefits': benefits, 'venues': venues, 'sections': sections}
 (ROOT / 'src/data/reference-ui.json').write_text(json.dumps(pages, ensure_ascii=False), encoding='utf-8')
 print('Built presentation fixtures for', len(pages), 'snapshots.')
 

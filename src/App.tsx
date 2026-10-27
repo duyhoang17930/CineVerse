@@ -1,7 +1,15 @@
+import { HomePage } from './features/home-page'
+import { MovieListPage, MovieDetailPage, CinemaDetailPage } from './features/movie-pages'
+import { U22Page } from './features/venue-pages'
+import { ReferenceList } from './features/catalog-pages'
+import { CineTagPage } from './features/shop-page'
+import { SpecialCinemaPage, AmenityDetailPage } from './features/venue-pages'
+import { EditorialListPage, PeopleDirectoryPage } from './features/catalog-pages'
+import { ArticleDetailPage, MembershipPage, PersonDetailPage, StaticPage, SupportPage } from './features/content-pages'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { NavigationContext, ToastContext, Icon, Link } from './components'
 import { SiteLayout } from './SiteLayout'
-import { AmenityDetailPage, ArticleDetailPage, CinemaDetailPage, CinemaDirectoryPage, CineTagPage, EditorialListPage, FeedbackPage, HomePage, MembershipPage, MovieDetailPage, MovieListPage, PeopleDirectoryPage, PersonDetailPage, PromotionDetailPage, PromotionsPage, SearchPage, ServicesPage, SpecialCinemaPage, StaticPage, SupportPage, TicketInfoPage } from './pages'
+import { CinemaDirectoryPage, FeedbackPage, PromotionDetailPage, PromotionsPage, SearchPage, ServicesPage, TicketInfoPage } from './pages'
 import { BookingPage, CareersPage, MomoPage } from './transaction-pages'
 import { resolveRoute } from './routes'
 
@@ -34,14 +42,14 @@ function RouteView({ location }: { location: LocationState }) {
   else if (path === '/movies/now-showing') page = <MovieListPage kind="now"/>
   else if (path === '/movies/coming-soon') page = <MovieListPage kind="coming"/>
   else if (path === '/movies/imax') page = <MovieListPage kind="imax"/>
-  else if (path === '/movies/library') page = <MovieListPage kind="library"/>
+  else if (path === '/movies/library') page = <ReferenceList index={5} title="Th? vi?n phim"/>
   else if (path === '/movies/monthly') page = <EditorialListPage kind="monthly"/>
   else if (path.startsWith('/movies/monthly/')) page = <ArticleDetailPage slug={path.slice('/movies/monthly/'.length)}/>
   else if (path === '/cinemas') page = <CinemaDirectoryPage/>
   else if (path.startsWith('/cinemas/')) page = <CinemaDetailPage slug={path.slice('/cinemas/'.length)}/>
   else if (path === '/special-cinemas') page = <SpecialCinemaPage/>
   else if (path.startsWith('/amenities/')) page = <AmenityDetailPage slug={path.slice('/amenities/'.length)}/>
-  else if (path === '/ticket-prices/u22') page = <TicketInfoPage kind="u22"/>
+  else if (path === '/ticket-prices/u22') page = <U22Page/>
   else if (path === '/ticket-prices/imax') page = <TicketInfoPage kind="imax"/>
   else if (path === '/promotions') page = <PromotionsPage/>
   else if (path.startsWith('/promotions/')) page = <PromotionDetailPage slug={path.slice('/promotions/'.length)}/>

@@ -5,7 +5,7 @@ import { movies } from '../data'
 
 export type DocumentNode = string | { tag: string; src?: string; alt?: string; children?: DocumentNode[] }
 export type ReferenceCard = { title: string; image: string | null; path: string; text: string; likes: number }
-type ReferencePage = { media: { alt: string; src: string }[]; documents: DocumentNode[][]; cards: ReferenceCard[]; products: { slug: string; title: string; image: string | null; price: number }[]; faq: { question: string; body: DocumentNode[] }[] }
+type ReferencePage = { sections: Record<string, DocumentNode[]>; media: { alt: string; src: string }[]; documents: DocumentNode[][]; cards: ReferenceCard[]; products: { slug: string; title: string; image: string | null; price: number }[]; faq: { question: string; body: DocumentNode[] }[]; description: string; benefits: string[]; venues: { name: string; address: string }[] }
 export const reference = (index: number): ReferencePage => (fixtures as unknown as Record<string, ReferencePage>)[String(index)]
 
 export function ReferenceDocument({ nodes }: { nodes: DocumentNode[] }) {
