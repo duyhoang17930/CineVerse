@@ -1,3 +1,4 @@
+import { PromotionsPage, PromotionDetailPage, ServicesPage } from './features/promotion-pages'
 import { HomePage } from './features/home-page'
 import { MovieListPage, MovieDetailPage, CinemaDetailPage } from './features/movie-pages'
 import { U22Page } from './features/venue-pages'
@@ -9,8 +10,10 @@ import { ArticleDetailPage, MembershipPage, PersonDetailPage, StaticPage, Suppor
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { NavigationContext, ToastContext, Icon, Link } from './components'
 import { SiteLayout } from './SiteLayout'
-import { CinemaDirectoryPage, FeedbackPage, PromotionDetailPage, PromotionsPage, SearchPage, ServicesPage, TicketInfoPage } from './pages'
-import { BookingPage, CareersPage, MomoPage } from './transaction-pages'
+import { CinemaDirectoryPage, FeedbackPage, SearchPage, TicketInfoPage } from './pages'
+import { CareersPage } from './features/careers-page'
+import { BookingPage } from './features/booking/BookingPage'
+import { PaymentPage } from './features/booking/PaymentPage'
 import { resolveRoute } from './routes'
 
 type LocationState = { pathname: string; search: string }
@@ -71,8 +74,8 @@ function RouteView({ location }: { location: LocationState }) {
   else if (path === '/legal/terms') page = <StaticPage kind="terms"/>
   else if (path === '/legal/operation') page = <StaticPage kind="operation"/>
   else if (path === '/legal/privacy') page = <StaticPage kind="privacy"/>
-  else if (path === '/booking') page = <BookingPage/>
-  else if (path === '/payment/momo') { page = <MomoPage/>; standalone = true }
+  else if (path === '/booking') page = <BookingPage key={query.get('snapshot') || 'booking'} search={location.search}/>
+  else if (path === '/payment/momo' || path === '/payment/preview') { page = <PaymentPage search={location.search}/>; standalone = true }
   else if (path === '/careers') { page = <CareersPage/>; standalone = true }
   else if (path.startsWith('/movies/')) page = <MovieDetailPage slug={path.slice('/movies/'.length)}/>
 
