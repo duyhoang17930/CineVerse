@@ -1,576 +1,525 @@
-﻿# CineVerse UI Implementation Plan
-
-**Target:** Responsive cinema platform UI in React, TypeScript, and Tailwind CSS  
-**Reference set:** 55 HTML snapshots in requirements/ui_html  
-**Plan scope:** Frontend pages, shared visual system, client-side interactions, mock data, and integration seams for the existing microservices
-
-## 1. Executive summary
-
-Build one React application with feature modules for the user-facing domains represented in the HTML. Reuse layouts and components for repeated page patterns, and represent booking snapshots as states of one flow. Keep the UI independent from internal service topology: a shared HTTP layer and domain adapters should call the platform's existing browser-facing API entry point, such as its gateway or BFF, once that contract is identified.
-
-The workspace currently contains reference requirements but no application source, service implementation, API gateway configuration, or API contracts. Begin with an architecture inventory and a UI scaffold. Until service contracts are available, drive screens through typed fixtures and mock adapters. The user should still be able to navigate and operate the visible UI while data is mocked.
-
-The captured pages imply these main product areas:
-
-1. Cinema discovery: home, movie catalogue, movie detail, cinemas, schedules, and premium experiences.
-2. Editorial and reference content: reviews, blogs, monthly film features, movie database, people directories, and profiles.
-3. Commerce and offers: promotions, U22/IMAX information, booking concessions, and CineTag products.
-4. Booking and payment: location/film/show selection, seats, combos, payment, review, and a MoMo-style handoff.
-5. Company and support: membership guidance, FAQ, feedback, legal pages, company information, and services.
-6. Careers: a separate job portal page with its own navigation and filters.
-
-## 2. Scope and constraints
-
-### Included
-
-- React components and route-level screens for every page family found in the 55 snapshots.
-- Desktop, tablet, and mobile layouts.
-- Shared navigation, page shells, cards, forms, selectors, gallery controls, status indicators, and empty/loading/error states.
-- Frontend state for search, filters, tabs, booking selections, add-on quantities, voucher entry, payment selection, and cart indicators.
-- Typed UI view models, fixture data, mock adapters, and clearly isolated real API adapter seams.
-- Visual reproduction of the saved MoMo and careers screens as separate UI experiences.
-
-### Excluded
-
-- Microservice implementation, data persistence, database changes, API gateway changes, payment processing, and real job application submission.
-- Guessing endpoint URLs, service names, DTOs, authentication requirements, or transaction semantics.
-- Treating a local “success” message as proof that a booking, feedback submission, or payment was persisted.
-
-### Observed repository state
-
-- requirements/ui_html contains 55 HTML files.
-- No frontend source, package manifest, service source, architecture diagram, service catalog, gateway configuration, or API schema is currently visible under the workspace root.
-- Many images are embedded in the HTML as data URLs. The snapshots do not provide a separate image asset folder.
-- The primary cinema pages share a recognizable visual language: Nunito Sans, orange accents, white and neutral surfaces, movie artwork, and repeated site chrome. The careers and MoMo pages have separate presentation.
-- Several duplicate-looking filenames are actually different views or states: membership tabs, five CineTag categories, venue experience pages, and sequential booking captures.
-
-The domain names in this plan describe frontend responsibilities. They are not claims about the deployed microservices' exact names or ownership.
-
-## 3. Microservices-aware frontend architecture
-
-### 3.1 Request path
-
-Preferred UI request path, subject to confirmation against CineVerse architecture documentation:
-
-~~~mermaid
-flowchart LR
-  U[Browser] --> R[React application]
-  R --> D[Feature pages and domain adapters]
-  D --> H[Shared HTTP and session layer]
-  H --> G[Existing public API gateway or BFF]
-  G --> M[Movie and catalogue services]
-  G --> C[Cinema and schedule services]
-  G --> B[Booking services]
-  G --> O[Offer, membership, and commerce services]
-  G --> P[Payment integration]
-  G --> E[Editorial and support services]
-~~~
-
-If CineVerse exposes a different browser-facing API arrangement, follow that established pattern. Keep internal service locations out of page code and environment-specific configuration.
-
-### 3.2 Frontend layering
-
-1. **Routes and layouts** decide which page is displayed and which shared shell it uses.
-2. **Feature pages** compose domain components and select the appropriate presentation state.
-3. **Domain adapters** load data and translate service-facing contracts into UI view models.
-4. **Shared HTTP/session layer** supplies the configured public API base, session credentials according to the platform's auth convention, common headers, cancellation, and error normalization.
-5. **Mock adapters** provide fixture-backed results with the same interface while service contracts are unavailable.
-
-Page components should receive UI-ready models rather than raw service responses. This keeps service schema changes from propagating through card markup and makes mock-to-real switching local to the adapter layer.
-
-### 3.3 UI domain and service integration matrix
-
-| Frontend domain | Page families | UI data/actions | Integration notes to confirm |
-|---|---|---|---|
-| Movies | Home shelves, now showing, coming soon, IMAX, movie library, movie details, search | List/search/filter movies; show details, ratings, age labels, people, posters, trailers, and links to showtimes | Search parameters, list pagination, image fields, rating semantics, movie status and age-rating enums |
-| Cinemas and schedules | Cinema details, city/cinema selectors, schedules, special cinemas, amenities, ticket information | Load branches, addresses, experience labels, schedules, dates, prices, gallery media, and amenity locations | City/branch identifiers, schedule date/timezone conventions, price source, amenity ownership |
-| Booking | Booking steps, seat map, order summary, confirmation | Create/resume draft, load seat state, submit seat choices, review quote, confirm/cancel/expire UI | Session lifecycle, authoritative seat state, price quote, idempotency, hold expiry, retry and resume behavior |
-| Concessions | Booking food/combo step | Load product choices, render quantity controls, update visible order | Which service owns booking combos and whether choices affect booking quote |
-| CineTag commerce | Category pages, product cards, cart indicator | Load category products, change visible quantity/cart state, show product detail entry point | Product catalogue/cart contract and whether this is a separate commerce service |
-| Promotions and membership | Offer list/detail, U22 information, membership tabs, voucher step | Display offer rules, eligibility, dates, member state, and voucher application result | Eligibility source, voucher validation result shape, member Stars and pricing display rules |
-| Identity | Header profile, login/register entry points | Display signed-in/signed-out shell and user-facing prompts | Existing auth flow, cookie/token handling, session expiry and sign-in return URL |
-| Payments | Payment selection and MoMo return/handoff | Show allowed methods, payment instructions, QR state, expiry, and return state | Which public payment flow is used; redirect/return contract; provider owns transaction outcome |
-| Editorial and people | Reviews, blogs, monthly feature, people directory/profile | Render article/profile content, filters, related content and engagement counts | CMS/domain ownership, rich text/image format, moderation state if comments are interactive |
-| Support and feedback | FAQ, feedback, policies, company, Sale & Service | Render content and form feedback states | Whether feedback is submitted via a public service or external portal |
-| Careers | Job filters/listings | Search and filter job cards, display application links | Snapshot points at a separate careers portal; confirm whether it remains external or is reproduced locally |
-
-Before wiring any adapter, inspect the actual service catalog/API contracts and record the confirmed mapping. Where one page combines multiple domains, use a screen-level composition of independent adapters or an existing aggregation endpoint; do not invent a new backend aggregator as part of this UI task.
-
-### 3.4 Service boundaries and browser behavior
-
-- The browser should use only the platform's documented public API path. It should not call private microservice hostnames directly.
-- Do not make a UI feature responsible for a cross-service transaction. Booking orchestration belongs behind the booking-facing contract; the browser presents steps, selections, progress, and returned status.
-- Separate draft UI state from confirmed service state. A highlighted seat is a current selection; a confirmed hold or purchase is whatever the booking/payment contract says it is.
-- A failed home-page promotions request should leave movie content visible. A failed editorial panel should not block the quick booking panel.
-- Normalize technical errors in the shared layer, then show concise feature-level recovery actions: retry, change selection, return to booking, or sign in.
-- Do not expose internal hostnames, stack traces, correlation IDs, or service names in visible UI copy.
-- Keep telemetry, request IDs, and auth mechanisms consistent with existing platform conventions rather than adding a parallel frontend-specific scheme.
-
-### 3.5 Contracts, adapters, and fixtures
-
-- Prefer published API schemas. Use generated request/response types if that is the project convention; otherwise define contract-aligned types in one place.
-- Map external DTOs into frontend view models such as MovieCardViewModel, CinemaViewModel, ShowtimeViewModel, and OfferViewModel.
-- Keep fixture data out of components. Components receive props or feature state and do not import mock JSON directly.
-- Define an adapter interface per feature and provide both a mock implementation and a real implementation behind that interface.
-- Fixtures should cover successful content plus important empty, unavailable, expired, and validation-error states.
-- Mark fixture-derived content clearly in development UI where confusion with real booking/payment state is possible.
-
-## 4. Product route map
-
-Routes below are proposed frontend routes. Existing public URL conventions and incoming links should take precedence once known. Use stable slugs and query parameters for filters, search terms, selected dates, and deep links where appropriate.
-
-| Route | Page responsibility and captured content |
-|---|---|
-| / | Main cinema landing page with hero carousel, quick booking, film shelves, reviews/blog, promotions, and online-booking callout |
-| /search?q=... | Search query, results, and the captured no-results presentation |
-| /movies/now-showing | Current releases, region selector, poster grid, ratings, age labels, buy and trailer actions |
-| /movies/coming-soon | Upcoming releases with the same movie card system and upcoming-state labels |
-| /movies/imax | IMAX movie shelf and format explanation |
-| /movies/library | Broad film catalogue with filters for type/status, genre, country, year, and sort |
-| /movies/:slug | Film facts, synopsis, gallery/trailer, cast and crew, showtimes by cinema, related editorial; include Án Mạng Karaoke and Cua Lại Vợ Bầu |
-| /cinemas | Branch discovery and region/cinema selection |
-| /cinemas/:slug | Branch overview, address, hotline, movie/date schedule, showtimes, price/details tabs; include Nguyễn Du, CineX Thiso Mall Sala, and AEON Mall Thanh Khê |
-| /special-cinemas | Premium cinema directory with technology and experience groupings |
-| /amenities/:slug | Feature and photo gallery, experience tabs, description, benefits, supported branches, and booking action; include Boulevard Lounge, Cine de Play, CineMunch Eatery, Didim Playground, and Parc Mall detail |
-| /ticket-prices/u22 | Region/cinema selection, U22 prices and combos, eligibility, terms, and related movie shelf |
-| /ticket-prices/imax | IMAX explanation and IMAX movie shelf |
-| /promotions | Promotion feed/list |
-| /promotions/:slug | Promotion hero, validity and eligibility copy, terms, related offers |
-| /services | Sale & Service cards for advertising, venue rental, ticket vouchers, and gift vouchers |
-| /reviews | Review listing with classification, status, sort filters, and article cards |
-| /reviews/:slug | Review article, lead image, body, like/share counts, related review/blog cards |
-| /blog | Editorial library list |
-| /blog/:slug | Article detail with related content |
-| /movies/monthly, /movies/monthly/:slug | Monthly film-feature listing and article detail |
-| /people/actors, /people/actors/:slug | Actor directory, popularity/country filters, profile, images, filmography; include Trấn Thành |
-| /people/directors, /people/directors/:slug | Director directory, popularity/country filters, profile, images, filmography; include James Wan |
-| /cinetag/:category | Five category pages: Movie-verse, Fan Wibu, Inner Child, #Yolo, Hè Đa Sắc |
-| /membership/:tab | Membership rules, benefits, and usage guide tabs |
-| /support | FAQ categories and expandable question/answer content |
-| /feedback | Contact/feedback form with validation and submit states |
-| /about | Company description and image/content sections |
-| /legal/terms, /legal/operation, /legal/privacy | Long-form legal documents with section navigation and readable hierarchy |
-| /booking | Booking state machine across location/film/show, seats, food, payment, and review |
-| /payment/momo | Captured MoMo order summary and QR instructions as a payment presentation state |
-| /careers | Job portal layout, location/category filters, keyword search, jobs list and apply entry points |
-
-### 4.1 Main navigation and page links
-
-- Header navigation: Phim, CineTag, Góc điện ảnh, Sự Kiện, Rạp/Giá vé, Rạp Đặc Biệt.
-- Header utilities: search, member/account menu, ticket/booking shortcut, U22/gift/promotional shortcuts where shown in the references.
-- Movie cards link to movie detail or the booking flow. “Mua vé” should carry movie context where the route allows it.
-- Cinema cards link to branch schedules. Showtime actions carry cinema, date, film, and time context into booking.
-- Editorial cards link between listing and article pages, with related-content links retained.
-- Footer links to company, support, policy, editorial, services, and careers pages.
-
-## 5. Detailed page specifications
-
-### 5.1 Home and search
-
-**Home composition, in vertical reading order:**
-
-1. Shared header and hero/banner carousel with previous/next indicators.
-2. Quick-booking widget with the visible sequence: choose film, cinema, date, and showtime.
-3. Now-showing film shelf with status tabs/region control, poster cards, and show-more action.
-4. Editorial modules for movie reviews and blog content.
-5. Promotion banners/cards.
-6. Additional movie or campaign shelves and online-booking callout.
-7. Shared footer.
-
-Build each shelf as a reusable section that can show skeleton, content, empty state, or a small retry affordance independently. Carousel controls need keyboard support and pause/reduced-motion behavior. Search must retain the query and support results and the captured empty result state.
-
-### 5.2 Movie browse and detail
-
-**Browse pages** reuse one listing template. Keep filters visible on desktop and allow a compact filter drawer on mobile. Show active filters as removable chips. Sorting, paging, and region changes should visibly update fixture results before live integration.
-
-Each movie card should have a consistent poster aspect ratio, title, optional rating, age classification, and context-aware actions. Do not make the full card and its buttons produce conflicting nested click behavior.
-
-**Movie detail** should include:
-
-- Poster/backdrop and title/facts block: age rating, duration, release date, rating/vote count, country, genre.
-- Director and cast links to profile pages.
-- Synopsis with a reasonable text expansion control if long.
-- Image gallery and trailer entry point.
-- Cinema/date/showtime group with a booking action.
-- Related films and editorial cards.
-- Loading/unavailable UI for missing film details or no scheduled showtimes.
-
-### 5.3 Cinema and schedule
-
-Cinema overview cards and cinema detail pages share an address/contact presentation. The detail page includes:
-
-- Branch name, address, hotline, and region/cinema selectors.
-- Date strip with selected date and adjacent dates.
-- Film list or film selector.
-- Showtimes grouped by film and/or format.
-- Tabs or sections for schedule, ticket price, and detailed cinema information.
-- Booking action per showtime.
-
-Showtime controls need selected, unavailable, and loading states. A schedule refresh or date change must clear an invalid selected showtime. On mobile, retain horizontal scrolling for dates and showtimes without hiding the active selection.
-
-### 5.4 Special cinemas and amenities
-
-The special cinema directory groups branch cards and experience families. Include the captured labels for IMAX with Laser, Onyx x Dolby Atmos, and the hall/experience offerings (Romántico, Lagom, Aqualis, Laurus, Cine de Kids, Boulevard Lounge, Cine de Play, CineMunch Eatery, Didim Playground).
-
-Amenity detail pages share:
-
-- Category tabs.
-- Large selected gallery image with numbered/thumb navigation.
-- Branch locations and addresses.
-- Description and benefit list.
-- Booking CTA.
-- Gallery state that remains understandable with keyboard and screen-reader use.
-
-The captured Parc Mall detail uses a hall/amenity selector and a larger numbered image gallery; implement it with the same gallery primitive and page-specific data.
-
-### 5.5 Ticket prices and promotions
-
-The U22 page needs region and cinema selectors, pricing/combos presentation, eligibility rules, conditions, and related film cards. Conditions should remain readable and should not be visually lost inside a dense card.
-
-The IMAX page needs the IMAX film shelf plus explanatory content. The promotion list and detail pages need a clear hero image, offer title, short summary, full conditions, and related offers. “Sale & Service” is an information/lead page with service cards.
-
-### 5.6 Editorial, people, and film database
-
-Use a shared editorial card and article template for review, blog, and monthly-feature content. Support long-form images and headings, metadata, share/like display, related content, and a return-to-list link. The references include a review of Án Mạng Karaoke, a Shang Chi article, and a monthly October horror feature.
-
-The film database, actor list, and director list are catalogue patterns with different card content and filters. Actor/director details add biography facts, image sections, and filmography cards. Include cross-links between people and film details.
-
-### 5.7 CineTag shop
-
-Implement category navigation for the five captured categories and a consistent product grid. Product cards contain image, product title, price, detail action, and add-to-cart action. Quantity/cart count updates are client-side presentation state until the commerce/cart contract is confirmed. Provide an accessible cart confirmation (toast or drawer) and avoid implying checkout completion when only a local fixture was updated.
-
-### 5.8 Membership, support, legal, and feedback
-
-Membership uses three content tabs (rules, benefits, guide) and shared account entry points. FAQ should make categories and question/answer expansion clear. Company and legal pages use a narrow reading column, strong heading hierarchy, and working in-page section links for long documents.
-
-Feedback form fields in the snapshot are name, email, and phone plus a message area. Define required/optional fields from the eventual form contract; until then, keep validation minimal and fixture-driven. Show inline errors, submit progress, success, and retryable failure.
-
-### 5.9 Careers portal
-
-The careers snapshot has a distinct navigation system and filters for keyword, location, and job category. Reproduce the visible job-listing experience as a separate layout, with a clear application action. Confirm whether links should stay on an external careers domain or use a local route. Do not imply an application was submitted if the action only opens a link or local confirmation.
-
-### 5.10 MoMo payment presentation
-
-The payment snapshot contains order information, provider, order identifier, shipping fee, description, amount, expiration, QR instructions, help, and return controls. In fixture mode, use clearly synthetic order data and a placeholder QR asset. In integrated mode, display only provider/payment state supplied through the approved payment return flow. Never fabricate a paid state locally.
-
-## 6. Shared components and ownership
-
-| Component | Responsibilities | Likely feature owner |
-|---|---|---|
-| SiteHeader / MobileNav | Primary navigation, search entry, account/ticket shortcuts, responsive menu | App shell |
-| SiteFooter | Company, editorial, help, service, contact, and legal links | App shell |
-| Breadcrumbs / PageHeading | Location in hierarchy, title, optional intro/actions | Shared UI |
-| MovieCard / MovieGrid | Poster, title, status, age/rating, buy/trailer controls | Movies |
-| ArticleCard / ArticleBody | Editorial listing, metadata, related links, long-form blocks | Editorial |
-| PersonCard / FilmographyGrid | Profile navigation and film credits | People |
-| CinemaCard / ScheduleGroup | Branch details and showtime selection | Cinemas |
-| AmenityGallery | Selected image, thumbnail/index controls, responsive layout | Cinemas/experiences |
-| OfferCard / ProductCard | Promotion and merch presentation | Promotions/commerce |
-| FilterBar / FilterDrawer | Searchable filters, active chips, clear-all | Feature-owned data |
-| DateStrip / ShowtimeButton | Date and session selection states | Cinemas/booking |
-| BookingStepper / OrderSummary | Step progression and accumulated order information | Booking |
-| SeatMap / SeatLegend | Accessible seat status and selection | Booking |
-| QuantityControl | Increment/decrement combo/product quantities | Booking/commerce |
-| VoucherEntry / PaymentOption | Promotion code and payment choice presentation | Booking |
-| FormField / FormStatus | Labels, validation, submit/loading/success/error UI | Shared UI |
-| Skeleton / EmptyState / ErrorPanel | Per-section loading and recovery states | Shared UI |
-
-Keep visual primitives in shared UI; keep domain rules and data selection inside features. Shared components should not make service calls.
-
-## 7. Client-side models and interaction state
-
-Use view models designed for presentation rather than copying service DTOs into React components. Exact fields and identifiers must follow the real contracts when discovered.
-
-Illustrative UI model shapes:
-
-~~~ts
-type MovieCardViewModel = {
-  id: string;
-  slug: string;
-  title: string;
-  posterUrl: string;
-  ageRating?: string;
-  score?: number;
-  status: "now-showing" | "coming-soon";
-};
-
-type ShowtimeViewModel = {
-  id: string;
-  cinemaId: string;
-  movieId: string;
-  startsAt: string;
-  format?: string;
-  availability: "available" | "limited" | "unavailable";
-};
-
-type BookingDraft = {
-  cityId?: string;
-  cinemaId?: string;
-  movieId?: string;
-  showtimeId?: string;
-  seatIds: string[];
-  concessionQuantities: Record<string, number>;
-  voucherCode?: string;
-  paymentMethod?: string;
-  currentStep: "selection" | "seats" | "concessions" | "payment" | "review";
-};
-~~~
-
-Use domain-specific state for independent filters and drawers. Keep the booking draft in one booking context/reducer or equivalent state owner, rather than passing a long chain of unrelated props or duplicating totals across steps. Totals shown in fixture mode can be derived from fixture pricing; after integration, use the server's quote as the displayed authoritative total.
-
-Persist only what the project convention allows. A resumable booking may rely on a server session. If UI-only draft persistence is useful for prototypes, clearly separate it from confirmed booking state and clear it on expiry/cancel.
-
-## 8. Booking state machine and UI events
-
-| Step | Entry requirement | Main UI events | Exit/validation |
-|---|---|---|---|
-| Film/cinema/show | None | Choose city, cinema, movie, date, session | Require a complete selection before continuing |
-| Seats | Valid session/showtime | Select/deselect available seats; change showtime if allowed | Require at least one eligible seat; refresh state when session changes |
-| Concessions | Valid seat selection | Add/remove combos and quantities | Optional step; preserve quantities when navigating backward |
-| Payment | Valid booking draft | Enter/apply voucher, choose available payment method, acknowledge terms | Show validation and refreshed quote; keep failure recoverable |
-| Review/confirmation | Valid quote/payment selection | Review order, edit prior step, continue to payment/confirmation | Clearly distinguish pending, confirmed, failed, and expired states |
-| MoMo return | Provider handoff state | Return, retry, or view status | Render only the status returned by the payment contract |
-
-Booking sequence represented in the captures:
-
-1. Initial booking with city selection.
-2. City selected and film list shown.
-3. Film selected with dates and showtimes.
-4. Seat map with alternate showtimes and a large numbered seat grid.
-5. Combo selection with recommendations, descriptions, prices, and quantities.
-6. Voucher and payment-method list.
-7. Expanded booking/payment information and confirmation details.
-8. Separate MoMo-style QR page.
-
-Keep the stepper available throughout the flow. Show current selections in a compact order summary. On mobile, allow the summary to expand from a bottom panel. If the server says the showtime or seats changed, preserve the rest of the draft and explain exactly which selection needs attention.
-
-## 9. API-state and recovery design
-
-Each data-backed region should have explicit UI states:
-
-- **Initial/loading:** skeletons sized like the final content to reduce layout shift.
-- **Loaded:** content with the current filters/selections represented.
-- **Empty:** useful copy and an action to clear filters or return to a broader listing.
-- **Unavailable:** a concise explanation and retry action for that section.
-- **Stale:** show prior content while refreshing where safe; indicate if schedule/seat data is refreshing.
-- **Unauthorized/session expired:** prompt the project's documented sign-in or resume behavior.
-- **Booking expired:** stop further selection and show return/restart actions.
-- **Payment pending/failed/canceled:** distinguish statuses and give the next supported action.
-- **Form validation:** field-level errors with focus moved to the first invalid field where appropriate.
-
-Do not use one full-screen error boundary for independent sections on the home page. Use page-level fallback only when the page cannot render without the missing data.
-
-## 10. Visual system, assets, and responsive rules
-
-### 10.1 Design tokens
-
-- Use Nunito Sans as the primary font for the Galaxy-facing UI, based on the repeated styles in the snapshots.
-- Define brand accent tokens from sampled orange colors in the embedded styles (for example the orange family around #F58020 and #FD841F), then confirm visual matches against the references.
-- Define neutral tokens for page/background surfaces, cards, borders, primary/secondary text, disabled state, and focus rings.
-- Define a consistent content width, card radius, image ratios, section spacing, and elevation. Prefer shared Tailwind utilities/tokens over scattered one-off values.
-- Keep the careers and payment layouts visually isolated if their references use different typography or color systems.
-
-### 10.2 Asset extraction
-
-1. Enumerate all image sources and alt text across the HTML snapshots.
-2. Decode embedded data URLs into local files, retaining original dimensions and format where useful.
-3. Deduplicate identical assets using content hashes.
-4. Name files by content plus stable slug (movie, venue, offer, person, or product), not by opaque source position.
-5. Maintain an asset manifest with local path, original alt text, source snapshot, and intended usage.
-6. Use local assets in the app and provide a neutral fallback for missing or invalid images.
-7. Keep decorative images from being announced; preserve descriptive alt text for posters, people, products, and venue/gallery images.
-
-### 10.3 Responsive behavior
-
-- **Wide desktop:** full navigation, multi-column movie/product grids, editorial sidebars where shown, split details/summary layouts.
-- **Tablet:** compact navigation, fewer grid columns, scrollable category/date strips, collapsed secondary filters.
-- **Mobile:** collapsible navigation, one/two-column cards, full-width controls, stacked detail sections, bottom-expandable booking summary.
-- The seat grid and long cinema schedule must remain navigable on small screens through horizontal scroll with clear row/column context.
-- Do not shrink tap targets to preserve desktop density. Ensure visible selected and disabled states.
-- Long Vietnamese titles, addresses, legal headings, and contributor names must wrap without overlapping controls.
-
-### 10.4 Accessibility and content
-
-- Use semantic landmarks and heading levels; each route should have a single clear page heading.
-- Use buttons for actions and links for navigation. Provide accessible names for icon-only controls.
-- Ensure keyboard operation for menus, tabs, galleries, carousels, accordions, seat selection, and dialogs.
-- Provide visible focus, sufficient text/control contrast, and labels that remain visible when fields are filled.
-- Respect reduced-motion preferences for carousels and transitions.
-- Format local dates and VND consistently. Keep Vietnamese language and diacritics intact throughout route labels, mock content, and form messages.
-
-## 11. Suggested code organization
-
-~~~text
+# CineVerse cinema UI — corrected React implementation plan
+
+Revision: 2026-10-27. This plan supersedes the earlier implementation plan and its completion claims.
+
+## 1. Product and scope
+
+Build a **cinema website**. Its primary journey is discover a movie → choose a cinema and showtime → select seats → choose concessions → choose payment → confirm booking information. `/` must always be the cinema landing page. Movie artwork, schedules, ticket booking, membership, and cinema experiences define the application.
+
+There are **55 saved HTML references**. These include multiple states of booking/membership, duplicate operation-policy content, a separate MoMo provider page, and **one ancillary recruitment-portal capture**. Recruitment is a support/footer destination. It must never determine the homepage, primary navigation, design language, or implementation priority. Account for that single source late in the plan without expanding into a recruitment product.
+
+This revision delivers a fresh audit and plan. Existing route availability does not mean the corrective phases below are complete.
+
+### Implementation rules
+
+1. Use React function components, strict TypeScript, and Tailwind CSS.
+2. Author each layout and reusable component deliberately from the reference. Do not paste whole saved documents into JSX.
+3. **Do not convert HTML into JSON, DOM trees, semantic-block files, generated TSX, or other runtime page descriptions.** This also prohibits offline conversion pipelines; avoiding browser-side parsing alone is insufficient.
+4. Remove the dependency on `reference(index)`, `reference-ui.json`, generated page fixtures, fuzzy asset lookup, and generic document renderers as features are replaced. Renaming these structures does not solve the problem.
+5. No `dangerouslySetInnerHTML`, `DOMParser`, HTML-to-React packages, dynamic tag rendering, raw HTML imports, or iframes of saved pages.
+6. Hand-author small, typed domain fixtures: movies, cinemas, sessions, seat maps, products, concessions, offers. Review their values against the source. These are application records, not serialized page markup.
+7. Write article/legal/membership content in named React content components with normal paragraphs, headings, lists, links, figures, and purpose-built tables. Shared typography is allowed; a generic page/content-tree interpreter is not.
+8. Reuse verified local images/fonts already available. Map explicit semantic asset keys to paths. Do not choose images by fuzzy title matching or positional slices of an image inventory.
+9. Keep this work UI-only. Do not implement or modify backend microservices, production authentication, payments, order processing, or application submission.
+10. Keep the public gateway/BFF as the future integration boundary. The browser must not discover or call internal microservice hosts.
+11. Preserve Vietnamese text/diacritics and UTF-8. Do not invent movie facts, seat-price rules, offer terms, or missing images.
+12. Format every phase with Prettier and commit after every completed phase.
+
+### Reference authority
+
+The supplied Galaxy Cinema pages are the visual authority; CineVerse is the project name. Keep branding behind one component so a name/logo change does not become a redesign. Preserve the source's cinema hierarchy, artwork proportions, color roles, and layout. Replace captured personal identity with anonymous demo details. Captured October 2026 dates and prices are deterministic UI fixtures, not current live commercial claims.
+
+Read-only inspection of the source and screenshots is permitted for analysis. It must not produce application code or runtime data through an HTML conversion process. This planning revision does not run the existing content-generation pipeline.
+
+## 2. Re-audit findings
+
+See [ui_reference_audit.md](ui_reference_audit.md) for every source filename and state.
+
+| Finding                                                              | Required correction                                                                                                                                                          |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Previous tests checked route rendering, not design fidelity          | Separate route, interaction, content, and visual acceptance                                                                                                                  |
+| App still imports generated snapshot records                         | Replace with reviewed domain fixtures and explicitly authored React pages                                                                                                    |
+| Product extraction included cinema logos as products                 | Correct CineTag counts to **11 / 6 / 2 / 1 / 4**, totaling **24**, not 34                                                                                                    |
+| Home is a simplified gallery/card page                               | Restore centered banner with side previews, overlapping quick booking, source movie overlays, regional filter, editorial tabs, offer carousel, app section, and introduction |
+| Active and library movie detail share one simplified layout          | Implement distinct templates: wide trailer hero versus compact archive poster/metadata layout                                                                                |
+| Booking uses a select and large grid                                 | Restore three collapsible panels, city chips, movie carousel, session/date filters, and right-side summary/actions                                                           |
+| Seats/prices are inferred from row letters                           | Use explicit auditorium coordinates, aisles, groups, availability, and quoted ticket types                                                                                   |
+| Six concessions instead of seven; incorrect values                   | Add Ovaltine; correct Combo 3/4 prices and contents                                                                                                                          |
+| Payment provider list differs from source                            | OnePay, ShopeePay, MoMo, Zalopay, HSBC/Payoo in the captured order                                                                                                           |
+| Checkout keeps the main header and generic confirmation card         | Use compact logo/cancel header for concessions/payment and ticket-shaped confirmation dialog                                                                                 |
+| U22 is a generic article                                             | Restore banner, region spotlight/guide, selectors, two-column price/combo graphics, conditions, signup, and movie carousel                                                   |
+| Cinema details use limited imagery/arbitrary schedules               | Each cinema gets its own gallery, film list, dates, price graphic, and description                                                                                           |
+| Generic catalogs lose filters and source density                     | Restore page-family filters and 15 visible rows where captured                                                                                                               |
+| Profile credits and metadata are simplified                          | Preserve roles, missing-information states, and all captured filmography entries                                                                                             |
+| Search uses a replacement query                                      | Source shows zero results for the visible phrase **Án Mạng Karaoke**; reproduce that test state explicitly                                                                   |
+| Career page has an invented navy hero and extra application workflow | Keep only the ancillary captured screen; cinema homepage and booking remain the priority                                                                                     |
+
+### Exact concession fixtures
+
+| Source order | Product           |     VND | Contents                                             |
+| ------------ | ----------------- | ------: | ---------------------------------------------------- |
+| 1            | Combo 1 Big       |  90,000 | One popcorn + one Pepsi; recommended for one ticket  |
+| 2            | Combo 1 Big Extra | 110,000 | One popcorn + one Pepsi + optional snack             |
+| 3            | Combo 2 Big Extra | 129,000 | One large popcorn + two large Pepsi + optional snack |
+| 4            | Combo 2 Big       | 109,000 | One large popcorn + two large Pepsi                  |
+| 5            | Combo 3           | 149,000 | Two popcorn + three Pepsi                            |
+| 6            | Combo 4           | 229,000 | Three popcorn + four Pepsi                           |
+| 7            | Combo 1 Ovaltine  |  95,000 | One sweet popcorn + one 22oz Ovaltine                |
+
+Captured booking checkpoint: **Án Mạng Karaoke**, Galaxy Cinema Coop Đà Nẵng, RAP 7, 22:30 on 27/10/2026, H7, one ticket for **50,000 VND**. Adding one Combo 1 Big gives **140,000 VND**. Every later summary and the MoMo view must agree.
+
+## 3. Routes and component ownership
+
+| Area            | Routes                                                           | Main React components                                         |
+| --------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| Cinema home     | `/`                                                              | HomePage, HeroCarousel, QuickBookingBar, HomeMovieSection     |
+| Movie shelves   | `/movies/now-showing`, `/movies/coming-soon`, `/movies/imax`     | MovieListingPage, MovieTabs, MoviePosterCard                  |
+| Library/details | `/movies/library`, `/movies/:slug`                               | MovieLibraryPage, NowShowingMoviePage, LibraryMoviePage       |
+| Cinemas         | `/cinemas`, `/cinemas/:slug`                                     | CinemaDirectoryPage, CinemaDetailPage, CinemaSchedule         |
+| Booking         | `/booking` plus valid step/context state                         | BookingFlow, BookingProgress, step components, BookingSummary |
+| Payment preview | `/payment/momo`, deliberate alternate-provider preview           | MomoPaymentPage, PaymentReturnState                           |
+| Premium         | `/special-cinemas`, `/amenities/:slug`                           | PremiumCinemaPage, PremiumHallPage, AmenityPage               |
+| U22             | `/ticket-prices/u22`                                             | U22Page, RegionGuide, U22PricePanel                           |
+| Merchandise     | `/cinetag/:category`                                             | CineTagPage, ProductCard, ProductActions                      |
+| Editorial       | `/reviews`, `/blog`, `/movies/monthly`, detail routes            | EditorialListPage, named article components                   |
+| People          | `/people/actors`, `/people/directors`, profile routes            | PeopleDirectoryPage, PersonProfilePage, FilmographyList       |
+| Membership      | `/membership/rules`, `/membership/benefits`, `/membership/guide` | MembershipPage, MemberIntroCard, explicit tab content         |
+| Offers/support  | `/promotions`, detail, `/support`, `/feedback`, `/services`      | Offer pages, FAQ, feedback form, service panels               |
+| Company/legal   | `/about`, `/legal/terms`, `/legal/operation`, `/legal/privacy`   | Dedicated content/page components                             |
+| Search          | `/search?q=...`                                                  | SearchPage, SearchResultList, SearchEmptyState                |
+| Ancillary       | `/careers` from support/footer only                              | Isolated captured-screen component                            |
+
+Preserve explicit aliases for saved URLs, including the Nguyễn Du UUID URL and premium-hall paths. Match exact aliases before generic routes. Unknown slugs must show an intentional unavailable/not-found view, never another movie or cinema. Reference-state IDs belong only in development/test configuration, not component business logic.
+
+### Intended file structure
+
+```text
 src/
-  app/
-    routes/                 route table and route-level error handling
-    layouts/                cinema, booking, payment, careers shells
-    providers/               API/session/booking state providers
-  api/
-    config/                  public API base and environment parsing
-    http/                    shared request and error normalization
-    contracts/               generated or contract-aligned types
-    adapters/                domain interfaces and implementations
-    mocks/                   mock adapter data and behavior
+  app/                   App.tsx, routes.tsx, providers.tsx
+  layouts/               CinemaLayout, BookingLayout, EditorialLayout, ProviderLayout
   components/
-    navigation/
-    cards/
-    forms/
-    feedback/
-    media/
-    booking/
+    ui/                  Button, Field, Select, Dialog, Tabs, Accordion, Toast
+    navigation/          Brand, Header, DesktopNav, MobileNav, Footer, Breadcrumbs
+    cinema/              PosterCard, LandscapeMovieCard, RatingBadge, AgeBadge
+    media/               HeroCarousel, PhotoGallery, TrailerDialog
   features/
     home/
-    search/
     movies/
     cinemas/
     booking/
-    concessions/
-    promotions/
-    membership/
-    editorial/
-    people/
+      components/
+      steps/
+      bookingReducer.ts
+      bookingSelectors.ts
+      bookingStorage.ts
+      bookingTypes.ts
+    payments/
+    experiences/
     cinetag/
+    editorial/articles/  Named hand-authored React article components
+    people/
+    membership/content/  RulesContent, BenefitsContent, GuideContent
     support/
-    company/
-    careers/
-  data/                      typed local fixtures, separated by domain
-  assets/                    extracted reference media and manifest
-  styles/                    Tailwind entry, tokens, exceptional CSS
-~~~
+    legal/content/       PrivacyContent, TermsContent, OperationContent
+    ancillary/
+  domain/                Pure entity/DTO types, no React imports
+  fixtures/              Hand-authored reviewed domain modules
+  services/              ports/, mock/, gateway/
+  assets/catalog.ts      Explicit semantic keys to verified local assets
+  styles/                tokens.css, globals.css
+tests/
+  ui/
+  visual/
+  fixtures/
+```
 
-A feature should own its route page, domain-specific subcomponents, view models, state transitions, and adapter interface. The shared component layer should own reusable appearance and accessibility behavior. Avoid a single oversized page component for each section and avoid one generic component with many unrelated boolean flags.
+Migrate gradually; do not create empty directories or a second full implementation. Move each feature when replacing it. Shared domain types, service ports, and visual primitives should prevent circular imports.
 
-## 12. Delivery phases and concrete outputs
+## 4. Visual system and responsive behavior
 
-### Phase 0 — Architecture and route inventory
+- Match the white cinema header, ticket-shaped orange purchase button, dropdown navigation, CineG shortcut, search, and logged-out/member variants.
+- Blue identifies selected tabs/dates, section rules, and the quick-booking sidebar heading. Orange identifies purchase actions, totals, selected seats, and age badges. Preserve these roles.
+- Use Nunito Sans and measured weights/sizes. Avoid turning all headings into oversized bold text.
+- Desktop content is roughly 1,248–1,280px depending on family. Measure source and app at the same viewport before fixing exact tokens; do not impose a single narrow layout.
+- Editorial layouts are approximately two-thirds content and one-third sidebar; the source sidebar is materially wider than the current 280px.
+- Use separate image slots for 2:3 posters, landscape sidebar movie images, cinema banners, square products, portraits, stills, and pricing graphics.
+- Booking uses pale gray background and distinct white panels. Back/continue/payment actions align under the desktop right summary.
+- Selection/seating retain cinema navigation. Concessions/payment switch to compact logo/cancel header. Keep the five visible progress labels.
+- Premium pages need centered titles, image tabs, broad galleries, and generous spacing. Keep cinema/technology/style/amenity sections distinct.
+- Source carousel clones are not extra entities. Lazy-load placeholders are not artwork. Reuse verified images where available; preserve an explicit unavailable slot where no image exists.
+- At 768px, collapse or reposition sidebars without losing booking controls. At 390px/360px, keep tap targets, labels, totals and consent readable; make only maps/carousels/tables scroll locally.
+- Source captures are desktop references. Mobile adaptations must preserve content and hierarchy; do not claim a mobile screenshot match where no mobile source was supplied.
 
-- Confirm all 55 snapshots are indexed by page family and captured state.
-- Inspect architecture/service docs when available.
-- Record the documented public API entry point, service contract sources, auth/session convention, and any external domains.
-- Produce a confirmed UI-domain-to-contract mapping or record which mappings remain unknown.
-- Preserve mock adapters for unknown contracts.
+## 5. Microservice-safe data/state design
 
-**Output:** route/content inventory and microservice integration checklist.
+Keep one configurable public gateway/BFF HTTP client. Microservice ownership informs feature boundaries; it does not require separate frontend apps or direct internal service URLs.
 
-### Phase 1 — React application foundation
+| Port                | UI responsibility                        | Later server authority                      |
+| ------------------- | ---------------------------------------- | ------------------------------------------- |
+| CatalogPort         | Movie/people displays and filtering      | Published metadata/status                   |
+| CinemaPort          | Cities, cinemas, images, amenities       | Cinema configuration                        |
+| SchedulingPort      | Movie/cinema/date/session choices        | Session, format, auditorium identity        |
+| SeatingPort         | Map, selected IDs, availability display  | Inventory and seat holds                    |
+| BookingPort         | Draft flow, quote display, validation    | Order identity, quote, expiry, eligibility  |
+| ConcessionsPort     | Product rows and quantities              | Available products/prices per venue/session |
+| PromotionPort       | Voucher input, benefits, errors          | Eligibility, stacking, discounts            |
+| IdentityLoyaltyPort | Member/auth UI, tier and Stars           | Authentication and loyalty balance          |
+| PaymentPort         | Method selection, handoff, return states | Transactions, QR payload, payment status    |
+| ContentPort         | Editorial/FAQ/company displays           | Published content/versioning                |
+| MerchandisePort     | CineTag cards and local cart             | Stock, fulfilment, checkout                 |
+| SupportPort         | Form validation/pending/result UI        | Submission delivery                         |
 
-- Establish the React + TypeScript app using repository conventions or an agreed scaffold.
-- Add Tailwind, global font setup, route handling, shared layouts, environment parsing, and a not-found page.
-- Create placeholder routes for every route family so internal navigation can be wired early.
-- Add app-level error handling that reports a safe message and permits navigation back.
+Do not invent endpoint paths. Mock adapters return typed promises with explicit loading/empty/error scenarios. Feature components consume domain view models, not source HTML or snapshot IDs. Keep all backend work outside this plan.
 
-**Output:** running shell with all route placeholders and layout variants.
+Booking reducer context: movie ID, city ID, cinema ID, date, showtime ID, auditorium ID, seat/group IDs, concession quantities, applied vouchers, Stars redemption, payment method, quote, hold expiry, consent. Derive totals from line items. Use versioned validated session storage for local drafts. Invalid storage recovers to a coherent initial state.
 
-### Phase 2 — Design system and reference assets
+Changing city/movie/cinema/date/session invalidates incompatible downstream choices. Back navigation preserves valid choices. URLs cannot skip prerequisites. Expired holds require reselection rather than silently extending old reservations. Use deterministic clocks for visual fixtures and a running clock for interaction checks.
 
-- Extract and deduplicate embedded logos, posters, banners, product images, profile images, and cinema galleries.
-- Create asset manifest and fallback imagery.
-- Implement header, mobile navigation, footer, breadcrumbs, page title, buttons, form controls, tags, card shells, tabs, dialogs, toasts, and skeletons.
-- Define Tailwind tokens and responsive grid primitives.
+## 6. Phased delivery
 
-**Output:** shared visual primitives and local asset library.
+Each phase ends with a build, relevant interaction/content/visual checks, Prettier validation, a checklist update, and a separate commit. These are internal quality gates, not repeated permission requests. A large phase may include additional focused commits but still needs an explicit completion checkpoint.
 
-### Phase 3 — Discovery and content pages
+### P0 — Correct scope and freeze the audit
 
-- Implement home and search.
-- Build movie listing templates and movie detail.
-- Build film database, actors/directors listing and profile templates.
-- Build reviews/blog/monthly listing and detail templates.
-- Populate UI from fixtures shaped as view models.
+**Status:** completed for this planning revision. **References:** all 55.
 
-**Output:** clickable browsing experience from home through movie/editorial/person details.
+- Classify every filename and actual page/state, including all six `No title` references.
+- Distinguish repeated states from unique templates; record duplicate operation policy and the separate provider/recruitment sources.
+- Record correct counts, prices, provider names, selected states, missing assets, and current implementation gaps.
+- Make cinema homepage and booking the first delivery milestones.
 
-### Phase 4 — Cinema discovery and offers
+**Deliverables:** this plan, `ui_reference_audit.md`, `ui_phase_checklist.md`. **Gate:** 55 IDs mapped exactly once; no source omitted; corrective phases remain unchecked.
 
-- Implement cinema directory/details and showtime schedule.
-- Implement special cinema and amenity pages/galleries.
-- Implement ticket price information, offers, offer detail, and Sale & Service.
-- Connect movie/cinema/showtime selections to booking entry points.
+**Commit:** `docs(ui): re-audit cinema references and define corrective React phases`.
 
-**Output:** full cinema discovery and promotion navigation.
+### P1 — Authored React architecture and fixtures
 
-### Phase 5 — Booking and payment presentation
+**Dependency:** P0. **Size:** medium.
 
-- Implement booking context/state machine and the five-step shell.
-- Implement city/movie/cinema/date/session selection, seat map, combo selection, voucher and payment choice, review, and MoMo presentation.
-- Implement all captured selected/unselected/loading/expired/empty states with fixtures.
-- Keep price/availability marked as fixture data until confirmed service integration.
+1. Inventory reusable code. Retain suitable focus-managed Dialog, fonts, basic routing, verified images, and the local Vite header fix; reuse does not imply visual approval.
+2. Define pure domain types and explicit asset keys. Separate poster/landscape/hero artwork fields.
+3. Hand-author reviewed home/booking/domain fixtures. Do not regenerate them from HTML.
+4. Establish layouts and route ownership, with a test asserting `/` is the cinema home.
+5. Retire the content-generation workflow. Remove generated-data imports feature by feature as replacements land; do not build new components around `reference(index)`.
+6. Move reference-state mapping into test/development helpers independent of production entities.
+7. Add a non-mutating `format:check` command; ignore source HTML and downloaded assets in formatting.
 
-**Output:** end-to-end simulated booking UI with clear mock-state boundaries.
+**Files:** `app/*`, `domain/*`, `fixtures/*`, `assets/catalog.ts`, `services/ports/*`, formatter config.
 
-### Phase 6 — Commerce, membership, support, and careers
+**Gate:** builds cleanly, cinema home remains accessible, fixtures contain entities rather than layout trees, no new parsing/generation pipeline.
 
-- Implement five CineTag categories and local cart indicator/drawer.
-- Add membership tabs, FAQ, feedback, company/legal pages, and careers page.
-- Connect navigation and related-content links across all page families.
+**Commit:** `refactor(ui): establish authored cinema feature architecture`.
 
-**Output:** complete page-family coverage.
+### P2 — Cinema shell, layouts, and shared controls
 
-### Phase 7 — Contract integration and visual refinement
+**Dependency:** P1. **Size:** medium. **References:** all cinema pages, particularly 6/11/46/52.
 
-- Replace mock adapters with documented gateway-facing adapters incrementally by domain.
-- Confirm pending/error/empty/auth/session-expiry semantics with actual contracts.
-- Review each reference page at desktop, tablet, and mobile dimensions.
-- Review keyboard behavior, focus visibility, image alternatives, Vietnamese text wrapping, and cross-route navigation.
-- Keep each independent screen section resilient to partial service failures.
+1. Implement `CinemaHeader`, desktop/mobile menus, member menu, `CinemaFooter`, and `Brand` from measured proportions.
+2. Restore ticket-button shape, menu spacing, CineG shortcut, search, avatar/Stars, register/login affordances.
+3. Make dropdown navigation keyboard-usable; retain only minimal supporting auth states where dialog interiors are not captured.
+4. Add compact `BookingHeader` and route/stage-based shell selection.
+5. Implement `EditorialLayout` and a complete sidebar quick-booking panel: movie, cinema, date, progression. Use landscape movie cards below it.
+6. Build section heading, breadcrumb, underline tabs, date tabs, age/rating badges, form field, stepper, accordion, dialog, empty/error controls.
+7. Match footer groups, contact/social area, separators, and links. Recruitment stays within support/footer navigation.
 
-**Output:** UI integrated to the established public service contracts and visually reconciled with the snapshots.
+**Gate:** shell comparisons at 1440/1280px; functional at 768/390/360px; no menu overflow; proper dialog Escape/focus restoration; correct header variant.
 
-## 13. Completion checklist
+**Commit:** `feat(ui): rebuild cinema navigation layouts and shared controls`.
 
-### Page coverage
+### P3 — Cinema homepage and movie shelves
 
-- Every family in the route map has a rendered page.
-- Repeated snapshots are represented by shared templates and explicit state/data differences.
-- The seven booking captures and separate MoMo capture are represented as linked states.
+**Dependency:** P2. **Size:** large. **References:** 6, 8, 35, 44.
 
-### Microservices integration
+**Components:** HomePage, HeroCarousel, QuickBookingBar, MovieTabs, RegionPicker, MoviePosterCard, EditorialHighlights, PromotionCarousel, AppDownloadSection.
 
-- Domain adapters use documented public contracts only.
-- Internal service URLs and backend DTO assumptions are absent from page components.
-- Mock and real adapters share interfaces.
-- Booking, seat availability, quote, and payment confirmation are displayed as authoritative only when returned by the documented backend flow.
-- Partial domain failure leaves unrelated content usable.
+1. Rebuild centered wide carousel with neighboring slides, arrows, and dots. Freeze initial slide for visual review; use correct banner artwork.
+2. Overlap the four-stage quick booking bar at the banner bottom. Disable dependent controls and reset downstream selections on change.
+3. Restore now/soon/IMAX tabs and nationwide/location selection.
+4. Render eight home movies in source order with score ribbons, age badges, titles, and purchase/trailer hover/focus overlays.
+5. Rebuild asymmetric editorial section: review/blog tabs, one featured item, three smaller rows, social/view metadata, and more link.
+6. Restore promotion carousel, app/online-booking section, and lower cinema introduction.
+7. Full shelves contain 16 now-showing, 28 coming-soon, five IMAX records. Missing artwork retains card dimensions and an intentional placeholder.
+8. Restore lower listing-page informational sections, particularly IMAX explanation/pricing link. Rendering only posters is incomplete.
 
-### UI behavior
+**Gate:** cinema identity immediately apparent; no jobs on home; source counts and overlays checked; quick booking passes correct context; above/below-fold composition reviewed.
 
-- Navigation, tabs, filters, search, forms, gallery controls, cart controls, showtimes, seats, combo quantities, vouchers, and payment choices all produce visible UI state changes.
-- Each data region has loading, empty, and recoverable error states.
-- Booking displays selection, expiry, changed availability, pending payment, cancel, and return states.
+**Commit:** `feat(ui): implement cinema home and complete movie shelves`.
 
-### Presentation
+### P4 — Distinct active and archive movie details
 
-- Main cinema pages share a consistent header/footer and visual token system.
-- MoMo and careers layouts retain their distinct visual structure.
-- Layouts work at desktop, tablet, and mobile sizes.
-- Vietnamese copy and VND formatting remain readable.
-- Keyboard access, focus, labels, and image alternatives are present.
+**Dependency:** P3. **Size:** large. **References:** 48, 49.
 
-## 14. Architecture decisions to confirm before live integration
+1. `NowShowingMoviePage`: full-width dark trailer hero, centered landscape artwork/play control, overlapping portrait poster, title/age, runtime/date, rating/votes, producer, genres, director and cast chips.
+2. Match Án Mạng Karaoke metadata and all eight cast names. Remove fabricated genres/facts.
+3. Synopsis and schedule: six dates, region/cinema filters, cinema-specific format/time groups. Account for every captured cinema row, not a handful of identical generic sessions.
+4. `LibraryMoviePage`: compact poster/play overlay, breadcrumb, view/rating details, producer/cast/genre/country/director, synopsis, four stills, cast rows, trivia, review/more, related articles, cinema sidebar.
+5. Cua Lại Vợ Bầu: 102 minutes, 12/02/2021, NT Studio, Nhất Trung. Do not invent an active booking schedule for this archive record.
+6. Implement trailer dialog with real supplied media or a designed unavailable state. No fake trailer or toast pretending to play one.
+7. Use explicit entity relations; unknown detail routes must not display karaoke data by default.
 
-These are discovery items, not blockers for fixture-backed UI work:
+**Gate:** visually distinct detail templates, exact source facts and relationships, readable still/cast layouts, selected showtime correctly enters booking.
 
-1. Which browser-facing API entry point should the SPA use: gateway, BFF, or another documented edge?
-2. Which published contracts or generated client types are authoritative?
-3. Which domain owns cinema schedules, ticket prices, booking combos, offers, member Stars, and CineTag cart state?
-4. How does identity/session state reach browser requests, and what is the expected sign-in return flow?
-5. What are booking-session creation, seat-hold, quote, expiry, retry, and cancel semantics?
-6. Which payment methods are enabled by market/environment, and how does the UI receive pending/success/cancel/failure status?
-7. Should careers and MoMo remain external destinations or be rendered inside CineVerse routes?
-8. Which analytics, logging, localization, and accessibility conventions already exist in the frontend platform?
+**Commit:** `feat(ui): rebuild movie detail and archive layouts`.
 
+### P5 — Booking selection states
 
-## Implementation follow-through (2026-10-27)
+**Dependency:** P2–P4. **Size:** large. **References:** 46, 47, 50.
 
-The additional implementation is organized into committed delivery phases:
+**Components:** BookingFlow, BookingProgress, LocationPanel, MovieSelectionCarousel, ShowtimePanel, BookingSummary, BookingActions.
 
-1. `8db507d`: inventory and explicit mapping of all 55 snapshots; local fonts/assets, white navigation, account dialogs, and shared presentation components.
-2. `c1a917c`: complete captured content/catalog records, membership/legal/article pages, galleries, movie details, and merchandise cart.
-3. `0993786`: modular booking/payment flow and careers interactions, including persistent draft, countdown, confirmation dialog, and provider-specific return.
-4. `4955bb9` React architecture correction: remove legacy monolithic pages and the generic HTML-tag renderer; use explicit typed editorial components, readable formatted React feature modules, and lazy route loading.
-5. Verification/documentation: production build and Playwright coverage of all 55 reference routes plus interaction scenarios. See `ui_coverage.md` and the root README for scope and reproducible commands.
+1. Restore all five progress labels with blue active underline and disabled future states.
+2. Three expandable panels on the left; orange-top summary and actions on the right.
+3. Empty state: location panel expanded with all 13 location chips; movie/session collapsed; placeholder poster; zero total; disabled Continue.
+4. Đà Nẵng state: selected location heading collapsed, movie carousel expanded. Do not turn carousel clones into duplicate movies.
+5. Session state: selected location/movie headings collapsed; session panel expanded with dates and cinema filter.
+6. Match two cinemas and times: AEON Thanh Khê 22:15; Coop Đà Nẵng 22:00, 22:30, 23:00, 23:30. Selected checkpoint is 22:30/RAP 7.
+7. Place desktop back/continue under the summary; define a compact mobile summary/action layout.
+8. Implement reducer validation, refresh/back, prerequisite guards, and entry from home/movie/cinema pages.
 
-The user's React-only implementation requirement takes precedence over earlier ideas about reusing saved page markup. No saved HTML is rendered at runtime. Only editorial text and image/product/catalog data are imported offline. Backend microservices are unchanged; the public gateway adapter remains the integration boundary.
+**Gate:** all three source states reproducible independently; no stale storage contamination; changing location clears incompatible cinema/session context; summary matches choices.
 
-Final verification: `npm run build` passed without bundle-size warnings; all 59 Playwright UI tests passed against the production preview.
+**Commit:** `feat(ui): reproduce cinema booking selection states`.
+
+### P6 — Accurate auditorium and seat-hold UI
+
+**Dependency:** P5. **Size:** large. **Reference:** 51.
+
+1. Hand-author reviewed `AuditoriumLayout`: row/column coordinates, aisles, seat IDs, groups, types, sold states, and screen position. A rectangular row-length loop is insufficient.
+2. Match rows K–A, reverse numbering, aisle gaps, left/right labels, and bottom screen marker.
+3. Implement single/VIP/couple/triple visual representations. Legend entries alone do not implement groups. If a type is absent from the captured auditorium, document that; do not arbitrarily assign it to a row.
+4. Make actual groups atomic; enforce the eight-seat limit by occupied places. Sold seats cannot be selected.
+5. Match gray sold, orange selected, available outlines, and distinct legend geometry/colors.
+6. Change-showtime controls use source late-evening options; session change invalidates seats and related quote/hold state.
+7. Bind price/type to the session's quote fixture, not a row-letter heuristic. Captured H7 is one 50,000 VND ticket.
+8. Hold timer persists/reconciles through refresh; expiration requires reselection. Add keyboard/assistive-technology seat status and local mobile map scrolling.
+
+**Gate:** seating geometry and selected/sold state match reference; correct H7 total; groups/seat limit work; no silent renewal on expiry.
+
+**Commit:** `feat(ui): implement accurate auditorium seating and hold states`.
+
+### P7 — Concessions and checkout layout
+
+**Dependency:** P6. **Size:** medium. **Reference:** 52.
+
+1. Switch to compact logo/cancel header while keeping progress labels and footer.
+2. Render seven concession cards with the exact order, prices, and contents in Section 2.
+3. Match image area, title/body/price typography, rounded cards, and right minus/count/plus control.
+4. First card has recommendation/one-ticket badges and highlighted border.
+5. Quantities update quote lines. Support the source's later `iCombo 1 Big STD` order label without confusing the product identity.
+6. Place hold countdown above right summary; retain age/format/cinema/session/seat details.
+7. Handle zero, decrement-to-zero, skip, back navigation, and expiry without defaulting food into ordinary bookings.
+
+**Gate:** all seven products; correct Combo 3/4/Ovaltine; H7 + Combo 1 Big = 140,000; no unrelated customer form displaces the design.
+
+**Commit:** `feat(ui): match concession cards quantities and order totals`.
+
+### P8 — Payment, ticket confirmation, and MoMo
+
+**Dependency:** P7. **Size:** large. **References:** 53, 54, 2.
+
+**Components:** PaymentStep, VoucherEntry, MemberPromotions, StarsRedemption, PaymentMethodList, BookingConfirmationTicket, MomoPaymentPage.
+
+1. Restore two left panels: promotions/Stars and providers; keep countdown, summary and payment action on the right.
+2. Voucher input/Apply, multiple-voucher note, expandable personal offers, zero-Stars state; explicit demo valid/invalid/remove responses without pretending to establish production discount rules.
+3. Exact five providers in order with local logos and captured promo text. MoMo selected in the reference. Do not replace OnePay with VNPAY or omit ShopeePay/Payoo.
+4. Preserve transaction-policy copy and links. Do not insert an unreferenced profile form above it.
+5. Ticket-shaped confirmation: external close control, film/format/age, cinema/date/time, auditorium/ticket/seat/concession, blue total strip, perforation/cutouts, acknowledgement/consent, policy links, orange action.
+6. Reference fixture reproduces the captured checked state; ordinary-flow tests cover unchecked/checked. The modal is not a success page.
+7. MoMo view: provider masthead, pale decorative background, narrow order/expiry column, large magenta QR/instructions panel, return/help links, provider footer.
+8. Use a synthetic non-production QR placeholder/demo order identity. Never reuse a captured payment token, personal identity, or transaction payload.
+9. Preserve selected provider across handoff/return. Implement pending/cancelled/expired/error UI. A button click must not fabricate a completed charge.
+10. Keep film/seat/food/amount identical across stages, refresh, and back navigation.
+
+**Gate:** provider labels/order checked; 140,000 checkpoint; correct checkout shell and ticket anatomy; focus/consent behavior; faithful MoMo composition; valid expiry recovery.
+
+**Commit:** `feat(ui): reproduce checkout confirmation and MoMo payment UI`.
+
+### P9 — Cinema galleries, schedules, and price sections
+
+**Dependency:** P3–P5. **Size:** large. **References:** 23, 24, 25.
+
+1. Broad carousel with neighboring slides and dots above cinema title/address/hotline and paired region/cinema selectors.
+2. Bind each cinema's actual gallery. Sala's source photo URLs use generic filenames; matching only strings containing `sala` loses its gallery.
+3. Restore six-day date strip and venue-specific movies: Nguyễn Du four, Sala five, Thanh Khê four.
+4. Keep date/cinema filtering, movie score/age/poster information, and showtime destinations coherent.
+5. Put price graphic and full information in the source sequence below schedules; do not force them into a generic editorial sidebar.
+6. Preserve legibility of the actual price image and optional zoom; no invented universal price table.
+7. Provide the cinema-directory navigation needed to reach these pages; unsupplied details remain intentionally unavailable.
+
+**Gate:** each venue has correct imagery, address, films, pricing and description; unknown slug never falls back to another cinema; booking links preserve venue/date.
+
+**Commit:** `feat(ui): rebuild cinema galleries schedules and price sections`.
+
+### P10 — Premium experiences and U22
+
+**Dependency:** P2, P9. **Size:** large. **References:** 27–32, 9.
+
+**Premium**
+
+1. Seven-venue carousel; separate technology (Onyx x Dolby Atmos, IMAX with Laser), style (Romántico, Lagom, Aqualis, Laurus, Cine de Kids), and amenity groups.
+2. Parc Mall: three image tabs, 15-position wide gallery, description/address, booking CTA. Use tabs, not a generic select replacing the image choices.
+3. Amenity template: four image tabs, wide gallery, participating venues, description, three paired benefit title/body items, CTA. Do not split titles and descriptions into unrelated cards.
+4. Gallery positions: Boulevard 12, Cine de Play 15, Cinemunch 8, Didim 7. Preserve missing positions explicitly; do not renumber after deduplication.
+5. Correct participation: Boulevard two venues, Cine de Play six, Cinemunch six, Didim two, with source names/addresses.
+
+**U22**
+
+1. Large shaped CineG banner; guided region spotlight overlay with help/dismiss behavior.
+2. Paired city/cinema selectors in highlighted rounded bar, dependent values, source initial selection.
+3. Side-by-side price and U22-combo graphics, conditions, signup CTA, current-movie carousel, lower introduction.
+4. Preserve the source restriction against online U22 ticket purchase; do not create an unsupported U22 checkout path.
+
+**Gate:** all seven references retain their distinct hierarchy; correct gallery positions/benefit pairs/participation; U22 is not a generic article page.
+
+**Commit:** `feat(ui): implement premium cinema and U22 experiences`.
+
+### P11 — Correct CineTag merchandise categories
+
+**Dependency:** P1, P2. **Size:** medium. **References:** 14–18.
+
+1. Breadcrumb/title, blue-underlined category tabs, four-column desktop grid, square imagery, compact titles, orange prices, paired Buy now/Add to cart controls.
+2. Hand-author exactly 24 visible product records: 11 Movie-verse, six Fan Wibu, two Inner Child, one #Yolo, four Hè Đa Sắc.
+3. Remove header/footer/logo products; every record has a genuine source card, explicit image, unique stable ID and reviewed price.
+4. Restore details hover/focus affordance; preserve names and variant descriptions.
+5. Provide minimal functional details/cart states supporting visible controls. Do not expand into a marketplace/shipping flow without designs.
+6. Local cart supports add/remove/quantity/persistence behind its own state module. Merchandise and ticket concessions remain separate domains.
+7. Do not add optional sorting/filter controls that displace the supplied reference layout.
+
+**Gate:** exact counts/prices; no logo purchasable; both actions intentional; no undefined cart records; mobile products remain readable.
+
+**Commit:** `feat(ui): rebuild CineTag with verified merchandise records`.
+
+### P12 — Library, editorial, and people
+
+**Dependency:** P2, P4. **Size:** large. **References:** 0, 3, 4, 5, 21, 33, 34, 38, 40, 41, 45.
+
+1. Separate filter models: movie library genre/country/year/status/sort; people country/sort; reviews category/status/sort. Do not replace every family with search/A–Z.
+2. Match captured 15-entry lists: thumbnail, title, Like control, **view-count** badge, excerpt, spacing, cinema sidebar. Distinguish views from likes; source counters must not be mislabeled as hearts.
+3. Preserve pagination and mobile filter disclosure. Other fixture pages must not masquerade as captured source entries.
+4. Hand-author named React article bodies for karaoke review, Shang Chi, October feature, preserving emphasis, links, figures/captions, subheadings and related-item order.
+5. Restore breadcrumb, Like/share/view row and sidebar; handle clipboard errors intentionally.
+6. Person header includes portrait, intro, birth date, height, nationality, gallery, filmography roles, biography and social/view controls.
+7. Trấn Thành: 16 filmography items with roles; captured gallery/biography updating states. James Wan: facts, gallery, five film credits, supplied biography.
+8. Credits use image/title/role rows, not a generic poster grid implying every credit is currently bookable.
+9. Preserve lower introductory sections and explicit relationships. Unsupplied article/movie detail must not fabricate prose or route to unrelated content.
+
+**Gate:** source filters and 15-row density; hand-authored article components; correct profile facts/credits/roles; distinct archive/current-film destinations.
+
+**Commit:** `feat(ui): rebuild cinema editorial library and people pages`.
+
+### P13 — Membership, offers, support, legal, search
+
+**Dependency:** P2, P12. **Size:** large. **References:** 1, 7, 10–13, 19, 20, 22, 26, 36, 37, 39, 43.
+
+**Membership**
+
+- Match left mascot/signup card, three benefits, login/register, hotline/email/FAQ; right notification/policy tabs and three content pills.
+- Write `RulesContent`, `BenefitsContent`, `GuideContent` directly in React. Preserve tier/points infographics, table-like graphics, app/QR instructions, and paragraph/list layout.
+- Tab routing/active state and meaningful notification empty state; no generated semantic-block renderer.
+
+**Offers/services**
+
+- Nine offers in source order with sidebar. Detail 26 includes actual buy-one-get-one copy, graphic, conditions and related offers.
+- Services covers advertising, room rental, Ticket Voucher, Gift Voucher, and group tickets with source images/copy and deliberate support actions.
+
+**Support**
+
+- Feedback: support tabs, contact details, name/email/phone/message, validation, pending/demo-result UI, correct sidebar proportions. Do not insert an unreferenced topic field as a layout substitute.
+- FAQ: ten questions, complete readable expanded answers, active support tab, sidebar, keyboard-accessible accordion.
+
+**Legal/company/search**
+
+- Named privacy/terms/operation/about content components with source headings, paragraphs, breadcrumb, social/view row and sidebar.
+- 36/37 share one operation-policy implementation; check multiple scroll positions if needed.
+- Reproduce reference 7's zero results for **Án Mạng Karaoke** through a controlled search scenario. Ordinary catalog search may return matching movies in another scenario; do not substitute a nonsense query to force empty results.
+- Preserve supplied policy copy as reference content, not a claim of current legal approval for CineVerse.
+
+**Gate:** all source sections accounted for; tabs/accordion/forms work locally; no external submissions; no generated document tree; exact search query/count state.
+
+**Commit:** `feat(ui): complete cinema membership support offers and policy pages`.
+
+### P14 — Isolate ancillary recruitment coverage
+
+**Dependency:** cinema phases P3–P13. **Size:** small. **Reference:** 42 only.
+
+The folder genuinely contains this separate portal capture. Account for it without making it the product. Keep its route isolated and linked only from relevant support/footer destinations.
+
+- If retaining a local representation for source coverage, reproduce only the captured masthead, cinema-interior banner, search/location/industry bar, six featured vacancies, and pagination.
+- Preserve source green search action and banner-led composition; the existing invented navy hero is not source-accurate.
+- Remove added CV-upload/application workflow from corrective scope because its design was not supplied. Captured apply links remain deliberate ancillary destinations; no external submission.
+- Test that `/` still renders cinema home and that this route cannot alter cinema navigation or booking state.
+
+**Gate:** one secondary screen accounted for; zero recruitment content in cinema homepage or main purchase journey.
+
+**Commit:** `fix(ui): isolate ancillary recruitment from cinema UX`.
+
+### P15 — Fidelity, accessibility, formatting, and final evidence
+
+**Dependency:** all required phases. **Size:** large.
+
+1. Reconcile all 55 audit rows with components, screenshots, interactions, content assertions and remaining deviations. An `h1`/HTTP 200 is not visual acceptance.
+2. Compare source and app at 1440/1280px, including top/middle/bottom, tabs, overlays and expanded panels. Freeze clocks/carousels and mask only genuine variable/private fields.
+3. Inspect hero geometry, widths/column ratios, section order, typography, card dimensions, colors, spacing, button placement, image crop and modal anatomy. Do not blindly regenerate baselines to hide differences.
+4. Review 768/390/360px adaptations, local scrolling, text readability, totals, consent, and touch targets.
+5. Check keyboard navigation/focus, dialog Escape/restoration, radio/checkbox labels, seat availability semantics, disabled actions and errors.
+6. Test complete cinema journeys from home, movie and cinema entry points; refresh/back; session reset; sold/grouped/maximum seats; concessions; voucher/Stars states; consent; provider return; expiry; cancellation.
+7. Assert exact source values/counts: 24 products, seven concessions, five source providers, 16/28/5 movie shelves, 15 list rows, profile credits, gallery positions, H7/140,000 checkpoint.
+8. Test loading/empty/error/missing media without unrelated entity fallbacks or stale choices.
+9. Verify no saved HTML requests, no generated snapshot imports, no parser/generic DOM renderer, no captured personal information or payment tokens in runtime code.
+10. Remove obsolete helpers/pages/generated fixtures and content-extraction scripts once imports migrate. Keep history in git rather than two active implementations.
+11. Run Prettier check, TypeScript/build, meaningful targeted tests, browser suite and visual review. Update README, route map, adapter/mock boundaries and missing-source limitations.
+12. Commit final evidence and ensure the working tree is clean. State what remains mocked and every unresolved reference deviation precisely.
+
+**Gate:** every required source row has evidence; cinema journey works; no unrecorded major visual mismatch; formatting/build/tests pass; backend unchanged.
+
+**Commit:** `test(ui): validate cinema fidelity and complete phase evidence`.
+
+## 7. Dependencies and milestones
+
+```mermaid
+flowchart TD
+  P0[0 Audit and plan] --> P1[1 React architecture]
+  P1 --> P2[2 Cinema shell]
+  P2 --> P3[3 Cinema home and shelves]
+  P3 --> P4[4 Movie details]
+  P4 --> P5[5 Booking selection]
+  P5 --> P6[6 Seat map]
+  P6 --> P7[7 Concessions]
+  P7 --> P8[8 Payment and MoMo]
+  P5 --> P9[9 Cinema pages]
+  P9 --> P10[10 Premium and U22]
+  P2 --> P11[11 CineTag]
+  P4 --> P12[12 Editorial and people]
+  P12 --> P13[13 Membership and support]
+  P8 --> P14[14 Ancillary coverage]
+  P10 --> P14
+  P11 --> P14
+  P13 --> P14
+  P14 --> P15[15 Final visual and functional QA]
+```
+
+- **Milestone A:** cinema home, shelves, active/archive movie detail.
+- **Milestone B:** full cinema booking, confirmation and provider preview.
+- **Milestone C:** venues, experiences, merchandise, editorial, membership/support.
+- **Milestone D:** ancillary source accounted for and every reference visually/functionally verified.
+
+This dependency graph is an implementation order, not authorization for extra agents, deployment, publication, or backend changes.
+
+## 8. Formatting and code-review rules
+
+- Keep Prettier settings: no semicolons, single quotes, print width 100, trailing commas.
+- Add `format:check` and run it at every phase gate. Ignore original HTML, downloaded assets, build output and generated review screenshots.
+- Formatting does not replace decomposition. Extract cohesive sections and repeated components; no compressed one-line page JSX.
+- Keep fixtures, domain types, state/reducers, adapters and components separate. Domain modules must not import React UI to obtain data.
+- Prefer names such as `ConcessionCard`, `ShowtimeButton`, `CinemaHero`, `MemberBenefitsTable`. Avoid snapshot-index driven page rendering.
+- No side effects inside state-updater callbacks. Keep persistence/event handling in deliberate effects/actions.
+- Use stable IDs, explicit unavailable states, exhaustive booking transitions and typed entity relationships. Avoid broad casts over generated documents.
+- Make date/currency helpers deterministic; quote values and availability belong to adapters for future integration.
+- Review links versus buttons, image alternatives, focus, error associations, and action disabled states.
+- Inspect staged diffs; commit only the intended phase scope.
+
+## 9. Completion record
+
+Track execution in [ui_phase_checklist.md](ui_phase_checklist.md). At this revision, P0 audit/planning is complete; P1–P15 corrective implementation is **not yet accepted**. Earlier 59-test passes remain historical functional evidence, not approval of this corrected design.
+
+For each phase record: source IDs, components, visual comparisons, executed tests/results, missing-source limitations, and commit hash. Final reporting must distinguish real UI behavior, local simulations, backend integration work, and remaining fidelity gaps.

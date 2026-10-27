@@ -1,4 +1,6 @@
-# UI snapshot coverage
+# Historical UI snapshot coverage
+
+> Superseded by [the corrected cinema plan](ui_implementation_plan.md) and [55-file audit](ui_reference_audit.md). The tables below describe the earlier implementation, not accepted visual fidelity. Generated semantic fixtures are being retired under the new plan; earlier product counts and coverage claims are not authoritative. Correct CineTag count: 24 purchase cards, not 34. No corrective implementation phase is marked complete by this historical record.
 
 Each supplied HTML has an explicit route. `/reference/<id>` opens its captured UI state with local fixtures. Original paths are accepted as aliases.
 
