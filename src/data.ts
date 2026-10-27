@@ -1,8 +1,7 @@
-import manifest from './data/asset-manifest.json'
+import manifest from './data/asset-index.json'
 import type { Article, Cinema, Movie, Person, Product, Promotion } from './types'
 
-type AssetManifest = { byAlias: Record<string, string[]> }
-const assets = manifest as AssetManifest
+const assets = { byAlias: manifest as Record<string, string[]> }
 
 export function routeSlug(value: string) {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')

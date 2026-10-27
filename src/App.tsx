@@ -3,10 +3,11 @@ import { NavigationContext, ToastContext, Icon, Link } from './components'
 import { SiteLayout } from './SiteLayout'
 import { AmenityDetailPage, ArticleDetailPage, CinemaDetailPage, CinemaDirectoryPage, CineTagPage, EditorialListPage, FeedbackPage, HomePage, MembershipPage, MovieDetailPage, MovieListPage, PeopleDirectoryPage, PersonDetailPage, PromotionDetailPage, PromotionsPage, SearchPage, ServicesPage, SpecialCinemaPage, StaticPage, SupportPage, TicketInfoPage } from './pages'
 import { BookingPage, CareersPage, MomoPage } from './transaction-pages'
+import { resolveRoute } from './routes'
 
 type LocationState = { pathname: string; search: string }
 
-function readLocation(): LocationState { return { pathname: window.location.pathname.replace(/\/$/, '') || '/', search: window.location.search } }
+function readLocation(): LocationState { return resolveRoute(window.location.pathname, window.location.search) }
 
 function NotFoundPage() {
   return <div className="container-page grid min-h-[60vh] place-items-center py-16 text-center"><div><span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#fff0e3] text-brand"><Icon name="film" size={28}/></span><div className="mt-5 text-xs font-black uppercase tracking-[.2em] text-brand">404 · Chưa tìm thấy trang</div><h1 className="mt-2 text-3xl font-black">Trang này đang lạc trong rạp</h1><p className="mt-3 text-sm text-muted">Đường dẫn không tồn tại hoặc đã được thay đổi.</p><Link to="/" className="mt-6 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-xs font-black text-white">VỀ TRANG CHỦ</Link></div></div>
