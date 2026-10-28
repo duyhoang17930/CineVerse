@@ -294,3 +294,24 @@ img {
   object-fit: cover;
   border-radius: 18px;
 }
+.authored-prose {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #4a4a4a;
+}
+.authored-prose > * {
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+.authored-prose h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.authored-prose a {
+  color: #034ea2;
+}
+.authored-prose img {
+  display: block;
+  max-width: 100%;
+  margin: auto;
+}

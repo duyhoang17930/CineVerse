@@ -28,8 +28,8 @@ const CinemaDetailPage = lazy(() =>
 const U22Page = lazy(() =>
   import('./features/venue-pages').then((module) => ({ default: module.U22Page })),
 )
-const ReferenceList = lazy(() =>
-  import('./features/catalog-pages').then((module) => ({ default: module.ReferenceList })),
+const LibraryPage = lazy(() =>
+  import('./features/catalog-pages').then((module) => ({ default: module.LibraryPage })),
 )
 const CineTagPage = lazy(() =>
   import('./features/shop-page').then((module) => ({ default: module.CineTagPage })),
@@ -147,7 +147,7 @@ function RouteView({ location }: { location: LocationState }) {
   else if (path === '/movies/now-showing') page = <MovieListPage kind="now" />
   else if (path === '/movies/coming-soon') page = <MovieListPage kind="coming" />
   else if (path === '/movies/imax') page = <MovieListPage kind="imax" />
-  else if (path === '/movies/library') page = <ReferenceList index={5} title="Thư viện phim" />
+  else if (path === '/movies/library') page = <LibraryPage />
   else if (path === '/movies/monthly') page = <EditorialListPage kind="monthly" />
   else if (path.startsWith('/movies/monthly/'))
     page = <ArticleDetailPage slug={path.slice('/movies/monthly/'.length)} />

@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P11 are complete; P12-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P12 are complete; P13-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -18,7 +18,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P9    | Cinema galleries, schedules, and price sections         | Complete                 | See P9 evidence                        |
 | P10   | Premium experiences and U22                             | Complete                 | See P10 evidence                        |
 | P11   | Correct CineTag merchandise categories                  | Complete                 | See P11 evidence                        |
-| P12   | Library, editorial, and people                          | Pending                 | Not yet recorded                        |
+| P12   | Library, editorial, and people                          | Complete                 | See P12 evidence                        |
 | P13   | Membership, offers, support, legal, search              | Pending                 | Not yet recorded                        |
 | P14   | Isolate ancillary recruitment coverage                  | Pending                 | Not yet recorded                        |
 | P15   | Fidelity, accessibility, formatting, and final evidence | Pending                 | Not yet recorded                        |
@@ -37,7 +37,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P9: Cinema galleries, schedules, and price sections; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P10: Premium experiences and U22; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P11: Correct CineTag merchandise categories; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P12: Library, editorial, and people; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P12: Library, editorial, and people; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P13: Membership, offers, support, legal, search; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P14: Isolate ancillary recruitment coverage; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P15: Fidelity, accessibility, formatting, and final evidence; complete its tasks and acceptance gate in the main plan before committing.
@@ -160,3 +160,9 @@ Commit: `feat(ui): implement premium cinema and U22 experiences`.
 References 14-18: 24 hand-reviewed merchandise records, genuine local images, exact source prices and 11/6/2/1/4 category counts. Removed phantom logo products and unreferenced sorting. Four-column square-image grid, category underline, breadcrumb, details hover/focus, Buy now and Add controls. Separate validated cart module persists quantities and discards unknown/corrupt stored records. Seven targeted tests pass including prices, counts, buy preview, cart refresh/remove and mobile overflow. Build and formatting pass; screenshots artifacts/ui/p11. Ordering remains explicitly local with no shipping/payment integration.
 
 Commit: `feat(ui): rebuild CineTag with verified merchandise records`.
+
+## P12 evidence
+
+References 0/3/4/5/21/33/34/38/40/41/45: six authored 15-row directories with separate filter models and view badges; named React article bodies with 3/3/5 figures, emphasis, links and ordered related cards; 16/5 film credits with source roles and profile facts, James gallery/biography and Tran Thanh updating states. Lower introductions restored separately per directory family. Unknown details/pages explicitly unavailable; filters only use supplied metadata. Eleven targeted tests pass across initial run and rerun of two transient browser-loading failures. Build/Prettier pass; artifacts/ui/p12 screenshots; library full-page layout reviewed. Quy Tu credit image is explicitly unavailable rather than using a mismatched legacy asset. Further keyboard/mobile and visual review in P15.
+
+Commit: `feat(ui): rebuild cinema editorial library and people pages`.

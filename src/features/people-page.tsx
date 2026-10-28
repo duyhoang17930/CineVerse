@@ -1,0 +1,106 @@
+﻿import { Link } from '../components'
+import { EditorialLayout } from '../components/EditorialLayout'
+import { Gallery } from '../components/Gallery'
+import { SocialActions } from './catalog-pages'
+import { directorEntries } from '../fixtures/library'
+import { jamesWanCredits, jamesWanPhotos, tranThanhCredits } from '../fixtures/people'
+import { JamesWanBiography } from './articles/JamesWanBiography'
+export function PersonDetailPage({ slug }: { slug: string }) {
+  const james = slug === 'james-wan'
+  if (!james && slug !== 'tran-thanh')
+    return (
+      <EditorialLayout>
+        <h1 className="section-title">Hồ sơ đang cập nhật</h1>
+        <p className="my-6">Chưa có nội dung chi tiết cho nhân vật này.</p>
+        <Link to="/people/actors">Danh sách diễn viên</Link>
+      </EditorialLayout>
+    )
+  const title = james ? 'James Wan' : 'Trấn Thành'
+  const films = james ? jamesWanCredits : tranThanhCredits
+  return (
+    <EditorialLayout>
+      <nav className="mb-8 text-sm text-muted">
+        <Link to="/">Trang chủ</Link> /{' '}
+        <Link to={james ? '/people/directors' : '/people/actors'}>
+          {james ? 'Đạo diễn' : 'Diễn viên'}
+        </Link>{' '}
+        / {title}
+      </nav>
+      <section className="grid gap-5 sm:grid-cols-[200px_1fr]">
+        <img
+          src={
+            '/assets/reference/' + (james ? 'james-wan-9e6f890e.webp' : 'tran-thanh-3cf35ead.webp')
+          }
+          alt={title}
+          className="w-[200px] rounded"
+        />
+        <div>
+          <h1 className="text-2xl font-semibold">{title}</h1>
+          <SocialActions views={james ? 69005 : 18355} share />
+          <p className="my-4 text-sm leading-6">
+            {james
+              ? directorEntries[0].excerpt
+              : 'Trấn Thành tên khai sinh Huỳnh Trấn Thành (sinh ngày 5 tháng 2 năm 1987) là một diễn viên hài, người dẫn chương trình, diễn viên lồng tiếng và diễn viên điện ảnh người Việt Nam.'}
+          </p>
+          <dl className="space-y-3 text-sm">
+            <div>
+              Ngày sinh: <span className="ml-3">{james ? '27/02/1977' : '05/02/1987'}</span>
+            </div>
+            <div>
+              Chiều cao: <span className="ml-3">{james ? '168 cm' : 'Đang cập nhật'}</span>
+            </div>
+            <div>
+              Quốc tịch: <span className="ml-3">{james ? 'Malaysia' : 'Việt Nam'}</span>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section className="mt-10">
+        <h2 className="section-title mb-6">Hình ảnh</h2>
+        {james ? (
+          <Gallery
+            title="Hình ảnh James Wan"
+            images={jamesWanPhotos.map((image, i) => ({
+              src: '/assets/reference/' + image,
+              alt: 'James Wan ' + (i + 1),
+            }))}
+          />
+        ) : (
+          <p className="text-sm text-muted">Đang cập nhật</p>
+        )}
+      </section>
+      <section className="mt-10">
+        <h2 className="section-title mb-6">Phim đã tham gia</h2>
+        <div className="space-y-5">
+          {films.map((f) => (
+            <article data-testid="film-credit" key={f.slug} className="flex gap-5">
+              <Link to={'/movies/' + f.slug} className="w-40 shrink-0">
+                {f.image ? (
+                  <img
+                    src={'/assets/reference/' + f.image}
+                    alt={f.title}
+                    className="aspect-[3/2] w-full rounded object-cover"
+                  />
+                ) : (
+                  <div className="grid aspect-[3/2] place-items-center bg-gray-100 text-xs">
+                    Ảnh đang cập nhật
+                  </div>
+                )}
+              </Link>
+              <div>
+                <Link to={'/movies/' + f.slug} className="font-semibold">
+                  {f.title}
+                </Link>
+                <p className="mt-3 text-sm text-muted">{f.role}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="mt-10">
+        <h2 className="section-title mb-6">Tiểu sử</h2>
+        {james ? <JamesWanBiography /> : <p className="text-sm text-muted">Đang cập nhật</p>}
+      </section>
+    </EditorialLayout>
+  )
+}
