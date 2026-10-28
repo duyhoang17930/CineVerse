@@ -1,6 +1,6 @@
 # CineVerse admin console implementation plan
 
-Revision: 2026-10-28. This plan builds on the completed public UI and the source implementation in [backend_implementation_plan.md](backend_implementation_plan.md). Progress is tracked in [admin_console_phase_checklist.md](admin_console_phase_checklist.md).
+Revision: 2026-10-28. This plan builds on the completed public UI and the source implementation in [backend_implementation_plan.md](backend_implementation_plan.md). Progress is tracked in [admin_console_phase_checklist.md](admin_console_phase_checklist.md). The page-by-page write workflows are detailed in [admin_console_full_crud_plan.md](admin_console_full_crud_plan.md).
 
 ## 1. Product and scope
 
