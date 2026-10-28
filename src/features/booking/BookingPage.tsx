@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, Link, useNavigate } from '../../components'
-import { Dialog } from '../reference'
+import { Dialog } from '../../components/Dialog'
 import { Concessions } from './Concessions'
 import { OrderSummary } from './OrderSummary'
 import { PaymentOptions } from './PaymentOptions'

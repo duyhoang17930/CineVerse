@@ -1,13 +1,13 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1 is complete; P2-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
 | Phase | Scope                                                   | Status                  | Evidence / commit                       |
 | ----- | ------------------------------------------------------- | ----------------------- | --------------------------------------- |
 | P0    | Correct scope and freeze the audit                      | Audit and plan complete | This planning revision; see git history |
-| P1    | Authored React architecture and fixtures                | Pending                 | Not yet recorded                        |
+| P1    | Authored React architecture and fixtures                | Complete                | See P1 evidence below and phase commit  |
 | P2    | Cinema shell, layouts, and shared controls              | Pending                 | Not yet recorded                        |
 | P3    | Cinema homepage and movie shelves                       | Pending                 | Not yet recorded                        |
 | P4    | Distinct active and archive movie details               | Pending                 | Not yet recorded                        |
@@ -26,7 +26,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 ## Delivery checklist
 
 - [x] P0: Re-read all 55 references, distinguish cinema from ancillary recruitment, audit incorrect data/layouts, document architecture and phases.
-- [ ] P1: Authored React architecture and fixtures; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P1: Authored React architecture and fixtures; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P2: Cinema shell, layouts, and shared controls; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P3: Cinema homepage and movie shelves; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P4: Distinct active and archive movie details; complete its tasks and acceptance gate in the main plan before committing.
@@ -69,6 +69,18 @@ Missing source assets or limitations:
 Unresolved discrepancies:
 Commit:
 ```
+
+## P1 evidence — 2026-10-28
+
+- Source IDs / states: 6 and 44 (home/shelf order and artwork); 50–54 (booking context, seven concessions, 140,000 VND checkpoint). All 55 mappings retained in test tooling.
+- Reuse inventory: retained focus-managed Dialog, local Nunito Sans, Vite's 64 KiB header setting, existing feature pages and the public gateway client. Reuse is not visual acceptance.
+- Architecture: pure catalog/booking record types, explicit artwork catalog, hand-authored fixtures, asynchronous service ports/mocks, and public route/layout ownership. No HTML conversion was used to create these records.
+- Behavior: `/` now opens cinema home rather than recruitment. Home now-showing and booking movie/concession data use reviewed fixtures. Booking venues are restricted to the two verified Da Nang venues; wider regional/session coverage remains P5/P9 work. Source IDs and captured draft seeding live in `tests/fixtures`, not production routing. HTML-to-fixture and route generation scripts removed.
+- Visual review: inspected full-page source/home desktop screenshots at 1440px and home at 390px, saved locally under `artifacts/ui/p1/`. Poster order and aspect ratios checked. Existing hero composition, header/footer, badges, editorial layout, promotion proportions, app section and introduction still differ; P2/P3 remain pending. Source lazy-loaded blank images are not evidence of missing application assets.
+- Responsive/accessibility: home overflow checks at 1440/768/390/360; all 55 routes checked at desktop/mobile; existing gallery Escape behavior and booking controls exercised. Complete keyboard/focus and visual shell acceptance remains P2.
+- Validation: production TypeScript/Vite build; non-mutating Prettier check; 62 Playwright tests passed, including route ownership, fixture relationships, adapter empty/error/delay states, all 55 references, booking totals/refresh/provider return, cart and hold expiry.
+- Limitations: legacy generated content remains only for unmigrated features, including other home tabs/editorial/promotions. Legacy scheduling, seat pricing, storage validation and payment methods still require their scheduled corrective phases. No current commercial claims, real payments or backend changes.
+- Commit: `refactor(ui): establish authored cinema feature architecture` (this phase commit; see git history).
 
 ## Milestones
 

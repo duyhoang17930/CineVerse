@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNo
 import { NavigationContext, ToastContext, Icon, Link } from './components'
 import { SiteLayout } from './SiteLayout'
 
-import { resolveRoute } from './routes'
+import { resolveRoute, layoutFor, routes } from './app/routes'
 
 const PromotionsPage = lazy(() =>
   import('./features/promotion-pages').then((module) => ({ default: module.PromotionsPage })),
@@ -140,9 +140,9 @@ function RouteView({ location }: { location: LocationState }) {
   const path = location.pathname
   const query = new URLSearchParams(location.search)
   let page: ReactNode = <NotFoundPage />
-  let standalone = false
+  const standalone = layoutFor(path) !== 'cinema'
 
-  if (path === '/') page = <HomePage />
+  if (path === routes.home) page = <HomePage />
   else if (path === '/search') page = <SearchPage initialQuery={query.get('q') || ''} />
   else if (path === '/movies/now-showing') page = <MovieListPage kind="now" />
   else if (path === '/movies/coming-soon') page = <MovieListPage kind="coming" />
@@ -186,14 +186,11 @@ function RouteView({ location }: { location: LocationState }) {
   else if (path === '/legal/terms') page = <StaticPage kind="terms" />
   else if (path === '/legal/operation') page = <StaticPage kind="operation" />
   else if (path === '/legal/privacy') page = <StaticPage kind="privacy" />
-  else if (path === '/booking')
-    page = <BookingPage key={query.get('snapshot') || 'booking'} search={location.search} />
+  else if (path === '/booking') page = <BookingPage search={location.search} />
   else if (path === '/payment/momo' || path === '/payment/preview') {
     page = <PaymentPage search={location.search} />
-    standalone = true
   } else if (path === '/careers') {
     page = <CareersPage />
-    standalone = true
   } else if (path.startsWith('/movies/'))
     page = <MovieDetailPage slug={path.slice('/movies/'.length)} />
 

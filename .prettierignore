@@ -1,0 +1,10 @@
+requirements/
+public/
+artifacts/
+dist/
+node_modules/
+test-results/
+playwright-report/
+src/data/*.json
+tests/fixtures/*.json
+plans/reference_inventory.json

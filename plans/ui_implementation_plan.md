@@ -194,6 +194,8 @@ Each phase ends with a build, relevant interaction/content/visual checks, Pretti
 
 ### P1 — Authored React architecture and fixtures
 
+**Status:** completed 2026-10-28; see P1 evidence in `ui_phase_checklist.md`. Visual feature reconstruction remains P2 onward.
+
 **Dependency:** P0. **Size:** medium.
 
 1. Inventory reusable code. Retain suitable focus-managed Dialog, fonts, basic routing, verified images, and the local Vite header fix; reuse does not imply visual approval.

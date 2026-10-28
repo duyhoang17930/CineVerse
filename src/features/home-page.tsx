@@ -1,6 +1,7 @@
+import { nowShowing, homeBanners } from '../fixtures/movies'
 import { useState } from 'react'
 import { Button, Link, useNavigate } from '../components'
-import { cinemas } from '../data'
+import { bookingVenues as cinemas } from '../fixtures/booking'
 import { Gallery, reference } from './reference'
 export function HomePage() {
   const [tab, setTab] = useState(44)
@@ -9,9 +10,14 @@ export function HomePage() {
   const [day, setDay] = useState('')
   const [time, setTime] = useState('')
   const navigate = useNavigate()
-  const cards = reference(tab).cards
+  const authoredCards = nowShowing.map((movie) => ({
+    path: '/movies/' + movie.slug,
+    title: movie.title,
+    image: movie.artwork.poster,
+  }))
+  const cards = tab === 44 ? authoredCards : reference(tab).cards
   const venue = cinemas.find((c) => c.slug === cinema)
-  const banners = reference(6).media.filter((m) => ['CineG', 'Hybe Cheering Party'].includes(m.alt))
+  const banners = homeBanners
   return (
     <>
       <div className="mx-auto max-w-[1440px]">
@@ -48,7 +54,7 @@ export function HomePage() {
             }}
           >
             <option value="">1. Chọn phim</option>
-            {reference(44).cards.map((c) => (
+            {authoredCards.map((c) => (
               <option key={c.path} value={c.path.split('/').pop()}>
                 {c.title}
               </option>

@@ -1,15 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-const snapshots = JSON.parse(readFileSync('src/data/snapshot-routes.json', 'utf8')) as {
-  id: number
-  title: string
-}[]
+import { references as snapshots, openReference } from '../fixtures/reference-state'
 
 for (const snapshot of snapshots) {
   test(`snapshot ${snapshot.id}: ${snapshot.title}`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
-    await page.goto('/reference/' + snapshot.id)
+    await openReference(page, snapshot.id)
     await expect(page.locator('main')).toBeVisible()
     await expect(page.locator('main h1').first()).toBeVisible()
     await expect(page.locator('main')).not.toContainText('Trang này đang lạc trong rạp')
@@ -77,7 +73,7 @@ test('cart persists quantities and can remove products', async ({ page }) => {
 })
 
 test('gallery advances, zoom dialog closes with Escape', async ({ page }) => {
-  await page.goto('/reference/28')
+  await openReference(page, 28)
   const gallery = page.getByRole('region', { name: 'Galaxy Parc Mall', exact: true })
   await expect(gallery.getByRole('button', { name: /^Ảnh \d+$/ })).toHaveCount(15)
   await gallery.getByRole('button', { name: 'Ảnh tiếp theo' }).click()
@@ -92,7 +88,7 @@ test('gallery advances, zoom dialog closes with Escape', async ({ page }) => {
 })
 
 test('expired hold requires selecting the session again', async ({ page }) => {
-  await page.goto('/reference/53')
+  await openReference(page, 53)
   await expect(page.getByTestId('order-total')).toHaveText('140.000 ₫')
   await page.evaluate(() => {
     const draft = JSON.parse(sessionStorage.getItem('cine-booking')!)

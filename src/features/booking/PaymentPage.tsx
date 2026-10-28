@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Button, Link, useNavigate } from '../../components'
-import { Dialog } from '../reference'
+import { Dialog } from '../../components/Dialog'
 import { OrderSummary } from './OrderSummary'
 import { initialDraft, readDraft, saveDraft, money, totals } from './model'
 export function PaymentPage({ search }: { search: string }) {
-  const [draft, setDraft] = useState(() => readDraft() || initialDraft('?snapshot=54'))
+  const [draft, setDraft] = useState(() => readDraft() || initialDraft(search))
   const [cancel, setCancel] = useState(false)
   const [now, setNow] = useState(Date.now())
   const navigate = useNavigate()
-  useEffect(() => {
-    if (new URLSearchParams(search).has('snapshot')) {
-      const demo = { ...initialDraft('?snapshot=54'), status: 'pending' as const }
-      setDraft(demo)
-      saveDraft(demo)
-    }
-  }, [search])
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)

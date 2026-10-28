@@ -1,0 +1,77 @@
+export const routes = {
+  home: '/',
+  booking: '/booking',
+  careers: '/careers',
+} as const
+
+export type LayoutOwner = 'cinema' | 'payment' | 'careers'
+
+export function layoutFor(path: string): LayoutOwner {
+  if (path === '/payment/momo' || path === '/payment/preview') return 'payment'
+  if (path === routes.careers) return 'careers'
+  return 'cinema'
+}
+
+// Public URL aliases are authored independently of capture IDs and filenames.
+const aliases: Record<string, string> = {
+  '/binh-luan-phim': '/reviews',
+  '/chinh-sach-bao-mat': '/legal/privacy',
+  '/v2/gateway/pay': '/payment/momo',
+  '/dien-vien': '/people/actors',
+  '/dao-dien': '/people/directors',
+  '/dien-anh': '/movies/library',
+  '/tim-kiem': '/search',
+  '/phim-imax': '/movies/imax',
+  '/u22': '/ticket-prices/u22',
+  '/gop-y': '/feedback',
+  '/tai-khoan': '/membership/rules',
+  '/sale-and-service': '/services',
+  '/hoi-dap': '/support',
+  '/khuyen-mai': '/promotions',
+  '/rap-gia-ve/fb233b0f-edb4-4eb1-ade8-7f8b83ab2457': '/cinemas/nguyen-du',
+  '/rap-gia-ve/galaxy-sala': '/cinemas/cinex-thiso-mall-sala',
+  '/rap-gia-ve/galaxy-cinex-aeon-mall-thanh-khe': '/cinemas/aeon-mall-thanh-khe',
+  '/khuyen-mai/mua-1-tang-1-bap-nuoc-tai-galaxy-cineo-coop-quang-trung':
+    '/promotions/mua-1-tang-1-bap-nuoc',
+  '/rap-gia-ve/premium-hall': '/special-cinemas',
+  '/rap-gia-ve/premium-hall/galaxy-parc-mall': '/amenities/parc-mall',
+  '/phim-hay': '/movies/monthly',
+  '/phim-hay/phim-hay-thang-102026-mua-chet-choc': '/movies/monthly/phim-hay-thang-10',
+  '/phim-sap-chieu': '/movies/coming-soon',
+  '/quy-che-hoat-dong': '/legal/operation',
+  '/movie-blog/shang-chi-and-the-ten-rings-sieu-anh-hung-chau-a-can-duoc-biet-den-nhieu-hon':
+    '/blog/shang-chi-chau-a',
+  '/thoa-thuan-su-dung': '/legal/terms',
+  '/movie-blog': '/blog',
+  '/ve-chung-toi': '/about',
+  '/phim-dang-chieu': '/movies/now-showing',
+  '/binh-luan-phim/review-an-mang-karaoke-thanh-cong-bat-ngo-voi-hai-den':
+    '/reviews/an-mang-karaoke-review',
+  '/booking/an-mang-karaoke': '/booking?movie=an-mang-karaoke',
+}
+
+export function resolveRoute(path: string, search = ''): { pathname: string; search: string } {
+  const clean = path.replace(/\/$/, '') || routes.home
+  let target = aliases[clean] || clean
+  if (!aliases[clean]) {
+    const prefixes = [
+      ['/product-category/', '/cinetag/'],
+      ['/binh-luan-phim/', '/reviews/'],
+      ['/movie-blog/', '/blog/'],
+      ['/dien-vien/', '/people/actors/'],
+      ['/dao-dien/', '/people/directors/'],
+      ['/phim/', '/movies/'],
+      ['/dat-ve/', '/movies/'],
+      ['/rap-gia-ve/premium-hall/', '/amenities/'],
+    ]
+    for (const [from, to] of prefixes) {
+      if (clean.startsWith(from)) {
+        target = to + clean.slice(from.length)
+        break
+      }
+    }
+  }
+  const url = new URL(target, 'https://cineverse.invalid')
+  new URLSearchParams(search).forEach((value, key) => url.searchParams.set(key, value))
+  return { pathname: url.pathname, search: url.search }
+}
