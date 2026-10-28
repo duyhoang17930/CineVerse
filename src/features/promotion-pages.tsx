@@ -1,91 +1,142 @@
-import { useState } from 'react'
-import { Button, Link } from '../components'
-import { routeSlug } from '../data'
-import { ContentLayout, reference, EditorialContent } from './reference'
-const offers = reference(22).media.slice(6, 15)
+﻿import { Link } from '../components'
+import { EditorialLayout } from '../components/EditorialLayout'
+const offers = [
+  [
+    'mua-1-tang-1-bap-nuoc',
+    'Mua 1 Tặng 1 Bắp Nước Tại Galaxy CineO Coop Quang Trung',
+    'mua-1-tang-1-bap-nuoc-tai-galaxy-cineo-coop-quang-trung-a75d844b.webp',
+  ],
+  [
+    'bap-ngot-vi-com',
+    'Bắp Ngọt Vị Cốm – Hương Vị Mùa Thu Hà Nội Giữa Lòng Rạp Chiếu',
+    'bap-ngot-vi-com-huong-vi-mua-thu-ha-noi-giua-long-rap-chieu-c182500a.jpg',
+  ],
+  [
+    'voucher-shopeepay',
+    'Voucher ShopeePay Giảm Đến 30K Dành Tặng Các Stars!',
+    'voucher-shopeepay-giam-en-30k-danh-tang-cac-stars-21f12224.webp',
+  ],
+  ['happy-day', 'Happy Day - Vé Chỉ Từ 45K', 'happy-day-ve-chi-tu-45k-f2d48351.webp'],
+  [
+    'uu-dai-thanh-vien',
+    'Ưu Đãi Thành Viên Galaxy Cinema 2026',
+    'uu-ai-thanh-vien-galaxy-cinema-2026-563e4bfd.webp',
+  ],
+  [
+    'ngay-tri-an',
+    'Ngày Tri Ân Của Galaxy Cinema - Ngày Thứ Hai ĐẦU TIÊN Mỗi Tháng',
+    'ngay-tri-an-cua-galaxy-cinema-ngay-thu-hai-au-tien-moi-thang-f5902fb0.webp',
+  ],
+  [
+    'galaxy-cinex',
+    'Galaxy CineX - Hanoi Centre: Mãn Nhãn Với Không Gian, "Mãn Vị" Với Menu Tiệc Khai Trương Đẳng Cấp!',
+    'galaxy-cinex-hanoi-centre-man-nhan-voi-khong-gian-man-vi-voi-d12af1cf.webp',
+  ],
+  [
+    'phan-loai-phim',
+    'Tiêu Chí Phân Loại Phim Theo Lứa Tuổi',
+    'tieu-chi-phan-loai-phim-theo-lua-tuoi-0c9065c6.webp',
+  ],
+  [
+    'ovaltine',
+    'Tín Đồ Sô-cô-la: "Bắt Sóng" Vị Ngọt Ovaltine, Nâng Tầm Trải Nghiệm Xem Phim Tại Galaxy',
+    'tin-o-so-co-la-bat-song-vi-ngot-ovaltine-nang-tam-trai-nghie-48d88879.jpg',
+  ],
+]
 export function PromotionsPage() {
-  const [query, setQuery] = useState('')
   return (
-    <ContentLayout>
-      <h1 className="section-title">Tin khuyến mãi</h1>
-      <input
-        className="ui-input my-6"
-        aria-label="Tìm ưu đãi"
-        placeholder="Tìm ưu đãi…"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+    <EditorialLayout>
+      <h1 className="section-title mb-8">Tin khuyến mãi</h1>
       <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
-        {offers
-          .filter((o) => o.alt.toLowerCase().includes(query.toLowerCase()))
-          .map((o, i) => (
-            <Link
-              key={o.src}
-              to={'/promotions/' + (i === 0 ? 'mua-1-tang-1-bap-nuoc' : routeSlug(o.alt))}
-            >
-              <img src={o.src} alt={o.alt} className="aspect-[3/4] w-full rounded object-cover" />
-              <h2 className="mt-3 text-sm font-bold">{o.alt}</h2>
-            </Link>
-          ))}
+        {offers.map(([slug, title, image]) => (
+          <Link key={slug} to={'/promotions/' + slug}>
+            <img
+              src={'/assets/reference/' + image}
+              alt={title}
+              className="aspect-[3/4] w-full rounded object-cover"
+            />
+            <h2 className="mt-3 text-sm font-bold">{title}</h2>
+          </Link>
+        ))}
       </div>
-    </ContentLayout>
+    </EditorialLayout>
   )
 }
 export function PromotionDetailPage({ slug }: { slug: string }) {
-  const first = slug.startsWith('mua-1-tang-1')
-  const offer = first ? offers[0] : offers.find((o) => routeSlug(o.alt) === slug)
+  const offer = offers.find((o) => o[0] === slug)
   return (
-    <ContentLayout>
-      <h1 className="section-title mb-6">{offer?.alt || 'Ưu đãi tại rạp'}</h1>
-      {first ? (
-        <EditorialContent blocks={reference(26).documents[0] || []} />
-      ) : (
-        <>
-          {offer && (
-            <img src={offer.src} alt={offer.alt} className="mx-auto max-h-[700px] max-w-full" />
-          )}
-          <p className="my-6 text-sm">
-            Vui lòng liên hệ rạp để biết điều kiện áp dụng của chương trình.
+    <EditorialLayout>
+      <h1 className="section-title mb-6">{offer?.[1] || 'Ưu đãi tại rạp'}</h1>
+      {slug.startsWith('mua-1-tang-1') ? (
+        <div className="authored-prose">
+          <p>Chỉ có tại Galaxy CineO Coop Quang Trung, Mua 1 Tặng 1 Combo Bắp Nước!</p>
+          <p>
+            Từ 02.10 – 31.10.2026, khi mua vé online suất chiếu sau 21h00 và combo 1 Big tại Galaxy
+            CineO Coop Quang Trung, Stars sẽ nhận ngay 01 Combo Big.
           </p>
-        </>
+          <img src="/assets/reference/image-5785b001.jpg" alt="Mua 1 tặng 1 combo bắp nước" />
+          <h2>Điều kiện chương trình</h2>
+          <ul>
+            <li>
+              Điều kiện: Khi mua Combo 1 Big/ Combo 1 Extra / Combo 1 Extra Premium đều được tặng 01
+              Combo 1 Big, không bao gồm Snack Extra / Extra Premium.
+            </li>
+            <li>Khách mua vé + combo online và nhận ưu đãi tại Galaxy CineO Coop Quang Trung.</li>
+            <li>Thời gian áp dụng: 21h00 – 23h59 cùng ngày suất chiếu.</li>
+            <li>Chương trình có thể kết thúc sớm mà không cần thông báo trước.</li>
+            <li>Trong mọi trường hợp, quyết định của Galaxy Cinema là quyết định cuối cùng.</li>
+          </ul>
+          <p>
+            Tháng 10 với đủ bom tấn phim mới từ hành động đến kinh dị như Trại Buôn Người, Án Mạng
+            Xém Hoàn Hảo, Quỷ Ăn Tạng 4, Verity, Digger, Street Fighter, Chị Chị Em Em 3, Clayface,
+            Án Mạng Karaoke, Huyết Thống…, hẹn Stars tại rạp chiếu phim Galaxy CineO Coop Quang
+            Trung - Tầng 3, TTTM Co.opmart Quang Trung - 304A Quang Trung, Phường Thông Tây Hội,
+            TP.HCM.
+          </p>
+        </div>
+      ) : (
+        <p className="my-8">
+          Chi tiết chương trình đang cập nhật. Vui lòng liên hệ rạp để biết điều kiện áp dụng.
+        </p>
       )}
-      <Link to="/promotions" className="mt-6 inline-block text-brand">
-        ← Tất cả khuyến mãi
-      </Link>
-    </ContentLayout>
+      <h2 className="section-title my-8">Tin khuyến mãi khác</h2>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {offers.slice(0, 4).map(([s, t, i]) => (
+          <Link key={s} to={'/promotions/' + s}>
+            <img src={'/assets/reference/' + i} alt={t} />
+            <p className="mt-2 text-sm">{t}</p>
+          </Link>
+        ))}
+      </div>
+    </EditorialLayout>
   )
 }
+const services = [
+  ['DỊCH VỤ QUẢNG CÁO', 'dich-vu-quang-cao-cca49371.webp', 'Dịch vụ quảng cáo tại Galaxy Cinema'],
+  ['CHO THUÊ PHÒNG HỘI NGHỊ', 'cho-thue-phong-hoi-nghi-da1ae0e1.webp', 'Cho thuê phòng hội nghị'],
+  [
+    'TICKET VOUCHER',
+    'ticket-voucher-faa15308.jpg',
+    'Ticket Voucher còn có những mức ưu đãi cực kỳ hấp dẫn - đặc biệt là khi bạn mua với số lượng nhiều.',
+  ],
+  ['GIFT VOUCHER', 'gift-voucher-0a66f2be.webp', 'Gift Voucher'],
+  ['VÉ NHÓM', 've-nhom-c3e5fb9c.jpg', 'Mua càng nhiều - Tiết kiệm càng lớn'],
+]
 export function ServicesPage() {
-  const [selected, setSelected] = useState('')
   return (
-    <ContentLayout>
-      <h1 className="section-title">Sale & Service</h1>
-      <div className="my-8 grid gap-6 sm:grid-cols-2">
-        {reference(19)
-          .media.slice(6, 11)
-          .map((m) => (
-            <article key={m.src} className="border border-line">
-              <img src={m.src} alt={m.alt} className="aspect-video w-full object-cover" />
-              <div className="p-5">
-                <h2 className="font-bold">{m.alt}</h2>
-                <Button className="mt-4" variant="outline" onClick={() => setSelected(m.alt)}>
-                  Liên hệ tư vấn
-                </Button>
-              </div>
-            </article>
-          ))}
+    <EditorialLayout>
+      <h1 className="section-title mb-8">Sale &amp; Service</h1>
+      <div className="space-y-8">
+        {services.map(([title, image, caption]) => (
+          <section key={title}>
+            <h2 className="mb-4 font-semibold">{title}</h2>
+            <Link to="/feedback">
+              <img src={'/assets/reference/' + image} alt={title} className="w-full" />
+            </Link>
+            <p className="mt-3 text-center text-sm italic">{caption}</p>
+          </section>
+        ))}
       </div>
-      {selected && (
-        <section role="status" className="rounded bg-blue-50 p-6">
-          <h2 className="font-bold">{selected}</h2>
-          <p className="my-3 text-sm">
-            Gửi nhu cầu của bạn qua biểu mẫu góp ý để chuẩn bị yêu cầu tư vấn.
-          </p>
-          <Link to="/feedback" className="text-brand">
-            Mở biểu mẫu liên hệ →
-          </Link>
-        </section>
-      )}
-    </ContentLayout>
+    </EditorialLayout>
   )
 }

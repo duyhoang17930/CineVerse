@@ -166,3 +166,9 @@ Commit: `feat(ui): rebuild CineTag with verified merchandise records`.
 References 0/3/4/5/21/33/34/38/40/41/45: six authored 15-row directories with separate filter models and view badges; named React article bodies with 3/3/5 figures, emphasis, links and ordered related cards; 16/5 film credits with source roles and profile facts, James gallery/biography and Tran Thanh updating states. Lower introductions restored separately per directory family. Unknown details/pages explicitly unavailable; filters only use supplied metadata. Eleven targeted tests pass across initial run and rerun of two transient browser-loading failures. Build/Prettier pass; artifacts/ui/p12 screenshots; library full-page layout reviewed. Quy Tu credit image is explicitly unavailable rather than using a mismatched legacy asset. Further keyboard/mobile and visual review in P15.
 
 Commit: `feat(ui): rebuild cinema editorial library and people pages`.
+
+## P13 evidence
+
+References 1/7/10-13/19/20/22/26/36/37/39/43 use authored membership, policies, FAQs, services and promotion content. Nine promotion cards, five service sections, ten complete FAQ answers; captured search uses an explicit empty scenario while normal catalog search works. Feedback validates locally and explicitly reports that nothing was sent. Sixteen targeted browser checks pass including mobile overflow; screenshots artifacts/ui/p13. Membership comparison corrected sidebar width, source benefit icons and 600px infographic sizing. Build and formatting checked. External account/payment submission remains outside this UI phase.
+
+Commit: `feat(ui): complete cinema membership support offers and policy pages`.
