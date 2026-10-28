@@ -4,24 +4,24 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). P0-P15 
 
 ## Phase gates
 
-| Phase | Scope                                          | Status  | Evidence / commit |
-| ----- | ---------------------------------------------- | ------- | ----------------- |
-| P0    | Decisions, data authority and inventory        | Planned | Pending           |
-| P1    | Express workspace and service foundation       | Planned | Pending           |
-| P2    | Supabase topology, migrations and access       | Planned | Pending           |
-| P3    | Identity, sessions and membership              | Planned | Pending           |
-| P4    | Catalog, editorial and media APIs              | Planned | Pending           |
-| P5    | Cinema, schedules, auditorium and pricing      | Planned | Pending           |
-| P6    | Atomic seat inventory and holds                | Planned | Pending           |
-| P7    | Booking orders, concessions and quotes         | Planned | Pending           |
-| P8    | Promotion claims and Stars accounting          | Planned | Pending           |
-| P9    | Payment attempts, callbacks and reconciliation | Planned | Pending           |
-| P10   | CineTag commerce                               | Planned | Pending           |
-| P11   | Support submissions                            | Planned | Pending           |
-| P12   | Public gateway and frontend cutover            | Planned | Pending           |
-| P13   | Outbox, broker and saga                        | Planned | Pending           |
-| P14   | Security, operations and deployment readiness  | Planned | Pending           |
-| P15   | End-to-end acceptance and launch readiness     | Planned | Pending           |
+| Phase | Scope                                          | Status                                                             | Evidence / commit                            |
+| ----- | ---------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------- |
+| P0    | Decisions, data authority and inventory        | Complete: technical defaults recorded; owner approvals remain open | [backend_decisions.md](backend_decisions.md) |
+| P1    | Express workspace and service foundation       | Planned                                                            | Pending                                      |
+| P2    | Supabase topology, migrations and access       | Planned                                                            | Pending                                      |
+| P3    | Identity, sessions and membership              | Planned                                                            | Pending                                      |
+| P4    | Catalog, editorial and media APIs              | Planned                                                            | Pending                                      |
+| P5    | Cinema, schedules, auditorium and pricing      | Planned                                                            | Pending                                      |
+| P6    | Atomic seat inventory and holds                | Planned                                                            | Pending                                      |
+| P7    | Booking orders, concessions and quotes         | Planned                                                            | Pending                                      |
+| P8    | Promotion claims and Stars accounting          | Planned                                                            | Pending                                      |
+| P9    | Payment attempts, callbacks and reconciliation | Planned                                                            | Pending                                      |
+| P10   | CineTag commerce                               | Planned                                                            | Pending                                      |
+| P11   | Support submissions                            | Planned                                                            | Pending                                      |
+| P12   | Public gateway and frontend cutover            | Planned                                                            | Pending                                      |
+| P13   | Outbox, broker and saga                        | Planned                                                            | Pending                                      |
+| P14   | Security, operations and deployment readiness  | Planned                                                            | Pending                                      |
+| P15   | End-to-end acceptance and launch readiness     | Planned                                                            | Pending                                      |
 
 ## Delivery checklist
 

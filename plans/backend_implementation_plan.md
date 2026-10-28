@@ -196,7 +196,7 @@ Every phase ends with its gate, reviewed migrations/contracts, relevant checks, 
 7. Set booking concurrency, latency/availability and recovery goals; name support owner.
 8. Record data classification and content/image rights. Captures remain test-only without approval.
 
-**Deliverables:** decision record, owner matrix, threat/privacy model, source inventory and initial OpenAPI journey contract. **Gate:** topology, session strategy, payment failures and production data owners are explicit.
+**Deliverables:** decision record, owner matrix, threat/privacy model, source inventory and initial OpenAPI journey contract. Record assumptions and open owner decisions in [backend_decisions.md](backend_decisions.md). **Gate:** framework work may begin from documented defaults; production data, identity policy, payment and hosting remain gated until owners approve them.
 
 **Commit:** docs(backend): define service ownership and delivery decisions.
 
