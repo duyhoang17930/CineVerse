@@ -20,7 +20,12 @@
     "build:backend": "npm run build --workspace=@cineverse/http && npm run build --workspaces --if-present",
     "typecheck:backend": "npm run build --workspace=@cineverse/http && npm run typecheck --workspaces --if-present",
     "dev:gateway": "npm run dev --workspace=@cineverse/gateway",
-    "start:gateway": "npm run start --workspace=@cineverse/gateway"
+    "start:gateway": "npm run start --workspace=@cineverse/gateway",
+    "supabase:link:dev": "node scripts/supabase-dev.mjs link",
+    "supabase:db:dry-run": "node scripts/supabase-dev.mjs dry-run",
+    "supabase:db:push:dev": "node scripts/supabase-dev.mjs push",
+    "supabase:migrations:status": "node scripts/supabase-dev.mjs status",
+    "supabase:db:types": "node scripts/supabase-dev.mjs types"
   },
   "dependencies": {
     "react": "latest",
@@ -33,6 +38,7 @@
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "latest",
     "prettier": "^3.9.10",
+    "supabase": "2.122.0",
     "tailwindcss": "latest",
     "typescript": "latest",
     "vite": "latest"

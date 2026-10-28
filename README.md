@@ -19,6 +19,8 @@ Express workspaces are under services/; shared HTTP bootstrap code is in package
 
 npm run build:backend compiles the shared package and service workspaces. The initial service apps expose health/readiness only; business APIs are added in their planned phases. Supabase project credentials are not present yet. See [backend decisions](plans/backend_decisions.md), [implementation plan](plans/backend_implementation_plan.md), and [phase checklist](plans/backend_phase_checklist.md).
 
+The pinned Supabase CLI and initial hosted development migration are under `supabase/`. See [hosted Supabase setup](supabase/README.md). Hosted migrations do not require local Docker. The dev migration scripts verify the linked project name and reference before applying changes.
+
 ## Implementation and evidence
 
 See the [UI implementation plan](plans/ui_implementation_plan.md), [UI phase checklist](plans/ui_phase_checklist.md), and [55-row UI evidence](plans/ui_final_evidence.md). The planned Express/Supabase backend is documented in the [backend implementation plan](plans/backend_implementation_plan.md) and [backend phase checklist](plans/backend_phase_checklist.md). Saved HTML files remain references under requirements/ui_html and are never served by the application.

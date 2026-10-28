@@ -1,6 +1,6 @@
 # CineVerse backend implementation phase checklist
 
-Tracks [backend_implementation_plan.md](backend_implementation_plan.md). P0-P15 are planned; no backend implementation phase is accepted here. The UI remains on fixtures until adapter cutover. Production payment and launch require separate operational go/no-go.
+Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI remains on fixtures until adapter cutover. Production payment and launch require separate operational go/no-go.
 
 ## Phase gates
 
@@ -8,7 +8,7 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). P0-P15 
 | ----- | ---------------------------------------------- | ------------------------------------------------------------------ | ------------------------------ |
 | P0    | Decisions, data authority and inventory        | Complete: technical defaults recorded; owner approvals remain open | 589b5bd / backend_decisions.md |
 | P1    | Express workspace and service foundation       | Complete; Docker daemon unavailable for image build                | See P1 evidence / phase commit |
-| P2    | Supabase topology, migrations and access       | Planned                                                            | Pending                        |
+| P2    | Supabase topology, migrations and access       | Source implementation complete; hosted project validation pending | P2 source implementation commit |
 | P3    | Identity, sessions and membership              | Planned                                                            | Pending                        |
 | P4    | Catalog, editorial and media APIs              | Planned                                                            | Pending                        |
 | P5    | Cinema, schedules, auditorium and pricing      | Planned                                                            | Pending                        |
@@ -29,7 +29,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). P0-P15 
 - [ ] P0: Resolve guest flow, session/CSRF, topology, broker, deployment, payment/refund, privacy and SLO.
 - [x] P1: Add Express workspaces while preserving frontend commands.
 - [x] P1: Standardize config, errors, logging, health, containers and contracts.
-- [ ] P2: Create service-owned Supabase projects/schemas, migrations and least-privilege roles.
+- [x] P2: Add hosted-dev config, owner/runtime roles, isolated service schemas, scoped Storage buckets, and guarded migration/type commands.
+- [ ] P2: Create and link the hosted `cineverse-dev` project; apply migrations; verify service schema isolation and grants.
 - [ ] P2: Verify RLS/grants, Storage and non-production restore.
 - [ ] P3: Complete Supabase Auth, BFF session, profile and member ledger.
 - [ ] P4: Publish reviewed catalog/content APIs, rights and pagination.
@@ -87,3 +88,11 @@ Local Compose publishes only gateway port 3001 and keeps domain service ports un
 Validation: npm install completed with zero reported dependency vulnerabilities; npm run format completed; npm run build:backend and npm run typecheck:backend passed for the shared package and all eight workspaces; npm run build passed for the existing UI; docker compose -f compose.backend.yml config parsed successfully. A Docker image build was attempted, but Docker Desktop's daemon pipe is unavailable and this account cannot open/start com.docker.service. The Dockerfile is committed but image build/startup remains unverified until the daemon is available. No automated tests were added or run.
 
 Commit: this P1 phase commit.
+
+## P2 preparation evidence — 2026-10-28
+
+Pinned Supabase CLI 2.122.0 as a root development dependency and initialized `supabase/config.toml`. Added an idempotent migration for service-owned schemas, `NOLOGIN` owner/runtime roles, least-privilege schema/table/sequence grants, and public read-only artwork buckets with MIME and size limits. Added hosted-project setup steps and a dry-run npm script. Production still targets isolated projects by data owner.
+
+Added guarded link, migration dry-run/apply, status and per-service type generation commands. The scripts require `SUPABASE_DEV_PROJECT_REF` to match a Supabase project named `cineverse-dev`, preventing accidental use of another linked project.
+
+The migration has not been applied or executed against PostgreSQL. P2 source implementation is committed; hosted verification remains pending until the user creates and links the CineVerse development project. Migration replay, role denial, Storage behavior and restore remain cloud checks. Local Supabase checks remain unavailable while Docker is unavailable.

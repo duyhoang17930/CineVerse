@@ -1,6 +1,6 @@
 # CineVerse microservice backend implementation plan
 
-Revision: 2026-10-28. This plan follows the completed cinema UI phases. It defines backend delivery; no backend code is implemented here. The frontend remains on local fixtures until its adapter cutover phase.
+Revision: 2026-10-28. This plan follows the completed cinema UI phases. Backend progress and phase evidence are tracked in [backend_phase_checklist.md](backend_phase_checklist.md). The frontend remains on local fixtures until its adapter cutover phase.
 
 ## 1. Product and scope
 
@@ -94,7 +94,7 @@ Offer editorial copy lives in Catalog/Content. Voucher eligibility/caps are enfo
 
 Production target: separate Supabase project/database per data-owning service, with one central Supabase Auth issuer. Each service owns credentials and migrations. Cross-project references are UUIDs and API/events, never foreign keys.
 
-Local development may use isolated schemas to reduce setup cost if roles cannot write another owner's schema and integration checks cover production boundaries. One project with schemas is a cost-saving transition, not independent database isolation. Record it in P0; prohibit cross-schema joins/shared write roles. Scope Storage buckets/policies by owner. Realtime may refresh seat views but never proves a seat available or held.
+Development integration uses one hosted `cineverse-dev` project with isolated schemas because the local Docker daemon is unavailable. This is not independent database isolation and does not change the production target. Each service receives a non-login runtime role restricted to its own schema; provision distinct login credentials before service connections are enabled. Do not expose service schemas through the Data API or add cross-schema joins. Scope Storage buckets by owner. Realtime may refresh seat views but never proves a seat available or held.
 
 ### Public contract outline
 
@@ -219,7 +219,7 @@ Every phase ends with its gate, reviewed migrations/contracts, relevant checks, 
 
 **Dependency:** P1. **Size:** large.
 
-1. Provision development/test projects and Auth. Separate DB, storage and credentials by owner.
+1. Provision the hosted development integration project and Auth. Keep production DBs, storage and credentials isolated by owner.
 2. Define SQL migrations, forward-fix policy, service roles, grants, RLS and timestamp/UUID rules.
 3. Add per-owner metadata and outbox/inbox/idempotency tables as needed.
 4. Add synthetic reset/seed commands and protection against destructive production migrations.
