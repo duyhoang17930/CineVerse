@@ -117,7 +117,9 @@ create table cinema.auditorium_layouts (
   id uuid not null unique default gen_random_uuid(),
   auditorium_id uuid not null references cinema.auditoriums (id) on delete restrict,
   version integer not null check (version > 0),
-  layout jsonb not null check (jsonb_typeof(layout) = 'object'),
+  layout jsonb not null check (
+    jsonb_typeof(layout) = 'object' and jsonb_typeof(layout -> 'groups') = 'array'
+  ),
   seat_count integer not null check (seat_count between 1 and 5000),
   source_owner text,
   source_reference text,

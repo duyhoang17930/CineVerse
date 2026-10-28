@@ -137,3 +137,117 @@ export const cinemaQuoteRequestSchema = z
       })
     }
   })
+
+export const seatGroupSchema = z
+  .object({
+    id: z
+      .string()
+      .trim()
+      .min(1)
+      .max(32)
+      .regex(/^[A-Za-z0-9_-]+$/),
+    row: z
+      .string()
+      .trim()
+      .min(1)
+      .max(8)
+      .regex(/^[A-Za-z0-9_-]+$/),
+    column: z.number().int().min(1).max(500),
+    places: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(32)
+          .regex(/^[A-Za-z0-9_-]+$/),
+      )
+      .min(1)
+      .max(3),
+    type: z.enum(['single', 'vip', 'couple', 'triple']),
+    status: z.enum(['active', 'blocked']).default('active'),
+  })
+  .strict()
+  .superRefine((group, context) => {
+    const expectedPlaces = group.type === 'couple' ? 2 : group.type === 'triple' ? 3 : 1
+    if (group.places.length !== expectedPlaces) {
+      context.addIssue({
+        code: 'custom',
+        path: ['places'],
+        message: 'Seat place count must match its group type.',
+      })
+    }
+    if (new Set(group.places).size !== group.places.length) {
+      context.addIssue({
+        code: 'custom',
+        path: ['places'],
+        message: 'Seat place IDs must be unique.',
+      })
+    }
+  })
+
+export const seatLayoutSchema = z
+  .object({ groups: z.array(seatGroupSchema).min(1).max(5000) })
+  .strict()
+  .superRefine((layout, context) => {
+    const groupIds = new Set<string>()
+    const placeIds = new Set<string>()
+    for (const [index, group] of layout.groups.entries()) {
+      if (groupIds.has(group.id)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['groups', index, 'id'],
+          message: 'Seat group IDs must be unique.',
+        })
+      }
+      groupIds.add(group.id)
+      for (const placeId of group.places) {
+        if (placeIds.has(placeId)) {
+          context.addIssue({
+            code: 'custom',
+            path: ['groups', index, 'places'],
+            message: 'Seat place IDs must be unique across the layout.',
+          })
+        }
+        placeIds.add(placeId)
+      }
+    }
+    if (placeIds.size > 5000) {
+      context.addIssue({
+        code: 'custom',
+        path: ['groups'],
+        message: 'A published seat layout cannot contain more than 5000 physical places.',
+      })
+    }
+  })
+
+export const cinemaSessionLayoutSchema = z
+  .object({
+    sessionId: z.string().uuid(),
+    sessionVersion: z.number().int().positive(),
+    layoutVersion: z.number().int().positive(),
+    layout: seatLayoutSchema,
+  })
+  .strict()
+
+export const seatHoldRequestSchema = z
+  .object({
+    sessionId: z.string().uuid(),
+    seatIds: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(32)
+          .regex(/^[A-Za-z0-9_-]+$/),
+      )
+      .min(1)
+      .max(8),
+  })
+  .strict()
+  .superRefine((request, context) => {
+    if (new Set(request.seatIds).size !== request.seatIds.length) {
+      context.addIssue({ code: 'custom', path: ['seatIds'], message: 'Seat IDs must be unique.' })
+    }
+  })

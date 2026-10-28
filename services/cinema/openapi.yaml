@@ -80,6 +80,19 @@ paths:
         '401': { $ref: '#/components/responses/ServiceAuthRequired' }
         '404': { description: Session does not exist or is not published. }
         '409': { description: Session is closed or has started. }
+  /internal/v1/cinema/sessions/{id}/layout:
+    get:
+      operationId: getSessionSeatLayout
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+      responses:
+        '200':
+          {
+            description: Validated immutable seat groups for the session's published layout version.,
+          }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '404': { description: Session is unavailable or has no published layout. }
+        '409': { description: The layout does not satisfy the seat group contract. }
   /internal/v1/cinema/quotes:
     post:
       operationId: createTicketQuote

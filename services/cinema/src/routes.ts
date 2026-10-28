@@ -5,6 +5,7 @@ import {
   cinemaScheduleQuerySchema,
   cinemaVenueListQuerySchema,
   catalogSlugParamsSchema,
+  seatLayoutSchema,
 } from '@cineverse/contracts'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { HttpError, writeLog } from '@cineverse/http'
@@ -15,6 +16,7 @@ import {
   createTicketQuote,
   getQuoteById,
   getSessionById,
+  getSessionLayout,
   getVenueBySlug,
   listCities,
   listSchedules,
@@ -128,6 +130,36 @@ export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaCon
       throw new HttpError(409, 'SESSION_UNAVAILABLE', 'This session is not available for booking.')
     }
     sendCached(request, response, revision, { data: toSchedule(session) })
+  })
+
+  app.get('/internal/v1/cinema/sessions/:id/layout', async (request, response) => {
+    const id = parseUuid(request.params.id)
+    const layout = await getSessionLayout(pool, id)
+    if (!layout)
+      throw new HttpError(404, 'SESSION_NOT_FOUND', 'The requested session layout was not found.')
+    const parsedLayout = seatLayoutSchema.safeParse(layout.layout)
+    const physicalPlaceCount = parsedLayout.success
+      ? parsedLayout.data.groups.reduce((total, group) => total + group.places.length, 0)
+      : -1
+    if (!parsedLayout.success || physicalPlaceCount !== layout.seat_count) {
+      writeLog({
+        level: 'error',
+        event: 'cinema.session_layout_invalid',
+        sessionId: layout.session_id,
+        layoutVersion: layout.layout_version,
+      })
+      throw new HttpError(409, 'LAYOUT_INVALID', 'The session seat layout is unavailable.')
+    }
+    response.setHeader('Cache-Control', 'no-store')
+    response.setHeader('X-Cinema-Revision', String(await readCinemaRevision(pool)))
+    response.json({
+      data: {
+        sessionId: layout.session_id,
+        sessionVersion: layout.session_version,
+        layoutVersion: layout.layout_version,
+        layout: parsedLayout.data,
+      },
+    })
   })
 
   app.post('/internal/v1/cinema/quotes', async (request, response) => {

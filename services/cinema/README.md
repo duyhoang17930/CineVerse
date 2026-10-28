@@ -18,6 +18,7 @@ OpenAPI contract: [openapi.yaml](openapi.yaml).
 - `GET /internal/v1/cinema/schedules`: sessions for a local `YYYY-MM-DD`, optionally filtered by city and movie slug.
   Only future, published, open sessions are listed.
 - `GET /internal/v1/cinema/sessions/{id}`: one open future session.
+- `GET /internal/v1/cinema/sessions/{id}/layout`: validated seat groups for the session's published layout version; Booking uses this contract to synchronize inventory.
 - `POST /internal/v1/cinema/quotes`: server-calculated ticket price quote. The client submits a session, ticket class
   and quantity; it cannot submit amount, fee or currency. The route requires an `Idempotency-Key` header and stores
   the selected session/rule versions and line totals. A quote expires after two minutes.

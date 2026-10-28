@@ -76,7 +76,13 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/booking'
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      BOOKING_DATABASE_URL: ${BOOKING_DATABASE_URL:-}
+      BOOKING_SERVICE_TOKEN: ${BOOKING_SERVICE_TOKEN:-}
+      CINEMA_SERVICE_URL: http://cinema:3000
+      CINEMA_SERVICE_TOKEN: ${CINEMA_SERVICE_TOKEN:-}
+      HOLD_TTL_SECONDS: ${HOLD_TTL_SECONDS:-300}
     networks: [backend]
     restart: unless-stopped
 

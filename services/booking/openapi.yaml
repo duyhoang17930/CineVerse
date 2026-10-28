@@ -1,0 +1,108 @@
+openapi: 3.1.0
+info:
+  title: CineVerse Booking Service
+  version: 1.0.0
+  description: Private seat availability and temporary hold API.
+servers:
+  - url: http://booking:3000
+    description: Private development network; not a browser endpoint
+security:
+  - serviceToken: []
+paths:
+  /internal/v1/booking/sessions/{id}/seats:
+    get:
+      operationId: getSessionSeats
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+      responses:
+        '200':
+          description: Current seat state merged with the published Cinema layout; responses are never cached.
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '404': { description: Session or published seat layout does not exist. }
+        '409': { description: Session is closed or the layout version changed inconsistently. }
+        '503': { description: Cinema layout service is unavailable. }
+  /internal/v1/booking/holds:
+    post:
+      operationId: createSeatHold
+      description: >
+        Requires a verified actor ID inserted by the trusted gateway. Select every physical place in a
+        couple/triple group. A successful response reserves all selected places atomically.
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sessionId, seatIds]
+              properties:
+                sessionId: { type: string, format: uuid }
+                seatIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 8
+                  uniqueItems: true
+                  items: { type: string, minLength: 1, maxLength: 32, pattern: '^[A-Za-z0-9_-]+$' }
+      responses:
+        '201': { description: New hold persisted with a database-calculated expiry. }
+        '200': { description: Idempotent retry returned the original hold. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: Session or layout does not exist. }
+        '409':
+          {
+            description: Seat unavailable,
+            group incomplete or idempotency key reused with different data.,
+          }
+        '503': { description: Cinema layout service is unavailable. }
+  /internal/v1/booking/holds/{id}:
+    get:
+      operationId: getSeatHold
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+        - $ref: '#/components/parameters/ActorId'
+      responses:
+        '200': { description: Hold owned by the verified actor. }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: Hold does not exist or belongs to another actor. }
+    delete:
+      operationId: releaseSeatHold
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+        - $ref: '#/components/parameters/ActorId'
+      responses:
+        '200': { description: Hold released, expired or already released. }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: Hold does not exist or belongs to another actor. }
+        '409': { description: A confirmed hold cannot be released. }
+components:
+  securitySchemes:
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Service-Token
+  parameters:
+    UuidPath:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ActorId:
+      name: X-CineVerse-Actor-Id
+      in: header
+      required: true
+      description: Must be overwritten by the trusted gateway after Identity validation.
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 16, maxLength: 128, pattern: '^[-A-Za-z0-9_.:]+$' }
+  responses:
+    InvalidRequest:
+      description: The request body, actor ID or idempotency key is invalid.
+    ServiceAuthRequired:
+      description: The caller did not provide the Booking service token.

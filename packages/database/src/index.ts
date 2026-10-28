@@ -1,5 +1,6 @@
 import { Pool } from 'pg'
 export type { Pool } from 'pg'
+export type { PoolClient } from 'pg'
 
 const databaseSchema = {
   identity: 'identity',

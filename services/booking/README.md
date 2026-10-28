@@ -1,0 +1,25 @@
+# Booking and seat holds
+
+Booking owns physical seat availability, temporary holds and their outbox events. Cinema owns the published
+layout. Booking reads the current session layout through Cinema's private API and stores the versioned physical
+seat IDs it reserved. A new layout version does not erase older holds or sold seats; physical seat IDs remain
+unique across versions.
+
+All routes are private and documented in [openapi.yaml](openapi.yaml). Create, read and release calls require the
+Booking service token. Mutations and owner-scoped reads also require the X-CineVerse-Actor-Id header, which must be
+supplied by the trusted gateway after Identity verifies the account. Booking does not accept an owner ID in JSON.
+The public gateway does not yet set this header; public routing and browser cutover are P12.
+
+HOLD_TTL_SECONDS defaults to 300 seconds in development and must be explicitly set in production. It is limited to
+30–900 seconds. The worker expires holds in bounded batches; expiration, owned seat release and the outbox event
+commit together. Creation retries use the same owner-scoped Idempotency-Key; a different payload with the same
+key returns a conflict. Couple and triple seat groups must be selected in full.
+
+The outbox is durable, but delivery is not configured until P13. Realtime or cached seat maps never authorize a
+hold; every write checks the current Cinema layout and locks inventory in Postgres. Cinema may close a session
+after the layout read and before Booking commits. A cross-service reservation protocol is not available yet, so
+that race remains an acceptance item before public cutover.
+
+Set BOOKING_DATABASE_URL, BOOKING_SERVICE_TOKEN, CINEMA_SERVICE_URL, and CINEMA_SERVICE_TOKEN in the
+backend environment. The Booking database login must use the cineverse_booking_runtime role and must not use the
+Supabase service-role key.

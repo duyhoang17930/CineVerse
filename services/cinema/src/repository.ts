@@ -258,6 +258,31 @@ export async function getSessionById(pool: Pool, sessionId: string) {
   return result.rows[0] ?? null
 }
 
+export async function getSessionLayout(pool: Pool, sessionId: string) {
+  const result = await pool.query<{
+    session_id: string
+    session_version: number
+    layout_version: number
+    seat_count: number
+    layout: unknown
+  }>(
+    `select session.id as session_id, session.version as session_version,
+       layout.version as layout_version, layout.seat_count, layout.layout
+     from cinema.sessions session
+     join cinema.venues venue on venue.id = session.venue_id and venue.status = 'published'
+     join cinema.cities city on city.id = venue.city_id and city.status = 'published'
+     join cinema.auditoriums auditorium on auditorium.id = session.auditorium_id
+       and auditorium.status = 'published'
+     join cinema.auditorium_layouts layout on layout.auditorium_id = auditorium.id
+       and layout.version = session.layout_version and layout.status = 'published'
+     where session.id = $1 and session.status = 'published'
+       and session.sales_state = 'open' and session.starts_at > now()
+     limit 1`,
+    [sessionId],
+  )
+  return result.rows[0] ?? null
+}
+
 export async function createTicketQuote(pool: Pool, input: QuoteInput, idempotencyKey: string) {
   const normalizedTickets = [...input.tickets].sort((a, b) =>
     a.ticketClass.localeCompare(b.ticketClass),
