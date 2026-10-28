@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P8 are complete; P9-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P9 are complete; P10-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -15,7 +15,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P6    | Accurate auditorium and seat-hold UI                    | Complete                 | See P6 evidence                        |
 | P7    | Concessions and checkout layout                         | Complete                 | See P7 evidence                        |
 | P8    | Payment, ticket confirmation, and MoMo                  | Complete                 | See P8 evidence                        |
-| P9    | Cinema galleries, schedules, and price sections         | Pending                 | Not yet recorded                        |
+| P9    | Cinema galleries, schedules, and price sections         | Complete                 | See P9 evidence                        |
 | P10   | Premium experiences and U22                             | Pending                 | Not yet recorded                        |
 | P11   | Correct CineTag merchandise categories                  | Pending                 | Not yet recorded                        |
 | P12   | Library, editorial, and people                          | Pending                 | Not yet recorded                        |
@@ -34,7 +34,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P6: Accurate auditorium and seat-hold UI; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P7: Concessions and checkout layout; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P8: Payment, ticket confirmation, and MoMo; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P9: Cinema galleries, schedules, and price sections; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P9: Cinema galleries, schedules, and price sections; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P10: Premium experiences and U22; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P11: Correct CineTag merchandise categories; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P12: Library, editorial, and people; complete its tasks and acceptance gate in the main plan before committing.
@@ -142,3 +142,9 @@ Commit: `feat(ui): match concession cards quantities and order totals`.
 References 53, 54, 2: authored provider fixtures, promotion and Stars panels, ticket-shaped consent dialog, and standalone MoMo order/expiry composition. Five provider logos/order and 140,000 total verified. Payment is a local preview; QR is deliberately non-payable, no captured transaction data or fabricated success. Six targeted browser checks passed (coverage plus payment), including return, refresh, consent, cancellation, expired hold and mobile overflow. Build and formatting pass. Screenshots: artifacts/ui/p8. Final P15 review will refine decorative background and compare full-page spacing.
 
 Commit: `feat(ui): reproduce checkout confirmation and MoMo payment UI`.
+
+## P9 evidence
+
+References 23-25: cinema-specific 4/5/4 movie records, full authored information components, price graphics below schedules, broad gallery with neighboring slides, city/cinema selectors and six dates. Recovered embedded CSS image assets including all five Sala images. Unknown cinemas show unavailable. Four browser tests pass for counts, date empty states, selection navigation, booking context, mobile overflow. Full-page screenshots in artifacts/ui/p9 reviewed; adjusted gallery ratio to 1040/440. Build and Prettier pass. Source captures omit film times; selecting Karaoke exposes separately verified movie-schedule times, other unavailable schedules are explicit.
+
+Commit: `feat(ui): rebuild cinema galleries schedules and price sections`.

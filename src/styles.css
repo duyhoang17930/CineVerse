@@ -285,3 +285,7 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+.cinema-hero .hero-track img {
+  aspect-ratio: 1040 / 440;
+}
