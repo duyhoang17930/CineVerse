@@ -281,11 +281,11 @@ Each phase ends with reviewed contracts/migrations, phase evidence, checklist up
 
 **Dependency:** A1, A5. **Size:** large.
 
-1. Add Booking staff APIs for versioned concession prices and promotion campaigns with business-rule validation.
+1. Add Booking staff APIs for versioned concession prices and promotion campaigns with business-rule validation. The first implementation slice exposes bounded reads for currently published prices and active campaigns only; draft editing and publication remain owner-gated.
 2. Keep voucher hashes, claims, Stars reservations, seat state, and order line snapshots private and immutable.
-3. Add permissioned order lookup composed from Booking and Payments owner APIs; show state timeline, references, amounts/currency, and safe event summaries.
+3. Add permissioned order lookup composed from Booking and Payments owner APIs only after owners approve which teams may view member orders; show state timeline, references, amounts/currency, and safe event summaries.
 4. Implement only owner-approved cancellation/recovery commands. Require explicit confirmation, reason, idempotency key, state precondition, and resulting audit event.
-5. Build concession/promotions forms, preview, version history, order search/detail, and read-only default controls.
+5. Build concession/promotions forms, preview, version history, order search/detail, and read-only default controls. Until the A0 owner policy is recorded, expose only active published offer inspection and do not surface member order details.
 
 **Gate:** staff cannot change a total, mark payment success, mutate a hold directly, or exceed promotion caps; retries are idempotent and audited.
 

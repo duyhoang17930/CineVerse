@@ -1,12 +1,13 @@
 import type { Pool } from '@cineverse/database'
 import {
+  adminBookingOfferQuerySchema,
   checkoutQuoteRequestSchema,
   createOrderRequestSchema,
   seatHoldRequestSchema,
 } from '@cineverse/contracts'
 import { HttpError } from '@cineverse/http'
 import type { Express, Request } from 'express'
-import { requireBookingServiceToken } from './auth.js'
+import { requireBookingServiceToken, requireBookingStaff } from './auth.js'
 import {
   createCinemaPriceQuote,
   getCinemaPriceQuote,
@@ -39,9 +40,36 @@ import {
   readSessionSeats,
   releaseOwnedHold,
 } from './repository.js'
+import { listStaffConcessions, listStaffPromotions } from './staff-repository.js'
 
 export function registerBookingRoutes(app: Express, pool: Pool, config: BookingConfig): void {
   app.use('/internal/v1/booking', requireBookingServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/booking/staff/concessions', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = parseStaffOfferQuery(request)
+    await requireBookingStaff(request, response, config, 'booking.offers.read')
+    const rows = await listStaffConcessions(pool, query)
+    const hasMore = rows.length > query.limit
+    const data = rows.slice(0, query.limit)
+    response.json({
+      data,
+      page: { limit: query.limit, nextCursor: hasMore ? (data.at(-1)?.id ?? null) : null },
+    })
+  })
+
+  app.get('/internal/v1/booking/staff/promotions', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = parseStaffOfferQuery(request)
+    await requireBookingStaff(request, response, config, 'booking.offers.read')
+    const rows = await listStaffPromotions(pool, query)
+    const hasMore = rows.length > query.limit
+    const data = rows.slice(0, query.limit)
+    response.json({
+      data,
+      page: { limit: query.limit, nextCursor: hasMore ? (data.at(-1)?.id ?? null) : null },
+    })
+  })
 
   app.get('/internal/v1/booking/sessions/:id/seats', async (request, response) => {
     const sessionId = parseUuid(request.params.id, 'session')
@@ -304,6 +332,16 @@ export function registerBookingRoutes(app: Express, pool: Pool, config: BookingC
     response.setHeader('Cache-Control', 'no-store')
     response.json({ data: hold })
   })
+}
+
+function parseStaffOfferQuery(request: Request) {
+  const url = new URL(request.originalUrl, 'http://booking.local')
+  const query = Object.fromEntries(url.searchParams.entries())
+  const parsed = adminBookingOfferQuerySchema.safeParse(query)
+  if (!parsed.success) {
+    throw new HttpError(400, 'QUERY_INVALID', 'Check the query parameters and try again.')
+  }
+  return parsed.data
 }
 
 function actorId(request: Request): string {

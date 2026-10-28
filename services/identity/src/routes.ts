@@ -43,6 +43,7 @@ const staffPermissionRoles = {
   'cinema.pricing.read': ['finance_operator'],
   'cinema.pricing.manage': ['finance_operator'],
   'booking.inventory.manage': ['venue_operator'],
+  'booking.offers.read': ['finance_operator'],
   'booking.offers.manage': ['finance_operator'],
 } as const
 type StaffPermission = keyof typeof staffPermissionRoles

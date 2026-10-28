@@ -53,6 +53,7 @@ export const adminPermissionSchema = z.enum([
   'cinema.pricing.read',
   'cinema.pricing.manage',
   'booking.inventory.manage',
+  'booking.offers.read',
   'booking.offers.manage',
 ])
 export type AdminPermission = z.infer<typeof adminPermissionSchema>
@@ -266,6 +267,55 @@ export const adminCinemaPricingSummarySchema = z
   })
   .strict()
 export type AdminCinemaPricingSummary = z.infer<typeof adminCinemaPricingSummarySchema>
+export const adminBookingOfferQuerySchema = z
+  .object({
+    locale: catalogLocaleSchema,
+    cursor: z.string().uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
+export type AdminBookingOfferQuery = z.infer<typeof adminBookingOfferQuerySchema>
+export const adminBookingConcessionSchema = z
+  .object({
+    id: z.string().uuid(),
+    code: catalogSlugSchema,
+    locale: catalogLocaleSchema,
+    version: z.number().int().positive(),
+    label: z.string().min(1).max(160),
+    amount: z.string().max(20),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    validFrom: z.string(),
+    validUntil: z.string().nullable(),
+    sourceOwner: z.string().max(160).nullable(),
+    sourceReference: z.string().max(1_000).nullable(),
+    publishedAt: z.string(),
+  })
+  .strict()
+export type AdminBookingConcession = z.infer<typeof adminBookingConcessionSchema>
+export const adminBookingPromotionSchema = z
+  .object({
+    id: z.string().uuid(),
+    version: z.number().int().positive(),
+    label: z.string().min(1).max(120),
+    locale: catalogLocaleSchema,
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    discountType: z.enum(['fixed', 'basis_points']),
+    discountValue: z.string().max(20),
+    maximumDiscount: z.string().max(20),
+    minimumTicketSubtotal: z.string().max(20),
+    maximumRedemptions: z.number().int().positive(),
+    maximumPerMember: z.number().int().positive(),
+    reservationCount: z.number().int().nonnegative(),
+    redemptionCount: z.number().int().nonnegative(),
+    validFrom: z.string(),
+    validUntil: z.string().nullable(),
+    fundingOwner: z.string().max(160).nullable(),
+    sourceOwner: z.string().max(160).nullable(),
+    sourceReference: z.string().max(1_000).nullable(),
+    publishedAt: z.string(),
+  })
+  .strict()
+export type AdminBookingPromotion = z.infer<typeof adminBookingPromotionSchema>
 export const adminCatalogMoviesQuerySchema = z
   .object({
     locale: catalogLocaleSchema,

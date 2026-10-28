@@ -13,6 +13,7 @@ export const adminPermissions = [
   'cinema.pricing.read',
   'cinema.pricing.manage',
   'booking.inventory.manage',
+  'booking.offers.read',
   'booking.offers.manage',
 ] as const
 
@@ -172,6 +173,43 @@ export interface AdminCinemaPricingSummary {
   sourceReference: string | null
   publishedAt: string | null
   createdAt: string
+}
+
+export interface AdminBookingConcession {
+  id: string
+  code: string
+  locale: string
+  version: number
+  label: string
+  amount: string
+  currency: string
+  validFrom: string
+  validUntil: string | null
+  sourceOwner: string | null
+  sourceReference: string | null
+  publishedAt: string
+}
+
+export interface AdminBookingPromotion {
+  id: string
+  version: number
+  label: string
+  locale: string
+  currency: string
+  discountType: 'fixed' | 'basis_points'
+  discountValue: string
+  maximumDiscount: string
+  minimumTicketSubtotal: string
+  maximumRedemptions: number
+  maximumPerMember: number
+  reservationCount: number
+  redemptionCount: number
+  validFrom: string
+  validUntil: string | null
+  fundingOwner: string | null
+  sourceOwner: string | null
+  sourceReference: string | null
+  publishedAt: string
 }
 
 export interface SupportCaseSummary {
@@ -414,6 +452,32 @@ export async function listAdminCinemaPricingRules(input: {
   if (input.q) query.set('q', input.q)
   if (input.cursor) query.set('cursor', input.cursor)
   return adminApiRequest(`/api/v1/admin/cinema/pricing-rules?${query.toString()}`)
+}
+
+export async function listAdminBookingConcessions(input: {
+  locale: string
+  limit: number
+  cursor?: string
+}): Promise<{
+  data: AdminBookingConcession[]
+  page: { limit: number; nextCursor: string | null }
+}> {
+  const query = new URLSearchParams({ locale: input.locale, limit: String(input.limit) })
+  if (input.cursor) query.set('cursor', input.cursor)
+  return adminApiRequest(`/api/v1/admin/booking/concessions?${query.toString()}`)
+}
+
+export async function listAdminBookingPromotions(input: {
+  locale: string
+  limit: number
+  cursor?: string
+}): Promise<{
+  data: AdminBookingPromotion[]
+  page: { limit: number; nextCursor: string | null }
+}> {
+  const query = new URLSearchParams({ locale: input.locale, limit: String(input.limit) })
+  if (input.cursor) query.set('cursor', input.cursor)
+  return adminApiRequest(`/api/v1/admin/booking/promotions?${query.toString()}`)
 }
 
 function isAdminPermission(value: unknown): value is AdminPermission {

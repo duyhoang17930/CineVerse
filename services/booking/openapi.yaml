@@ -9,6 +9,36 @@ servers:
 security:
   - serviceToken: []
 paths:
+  /internal/v1/booking/staff/concessions:
+    get:
+      operationId: listStaffConcessions
+      description: Lists currently valid published concession prices for an authorized staff member. Draft and expired rows are omitted.
+      parameters:
+        - $ref: '#/components/parameters/StaffId'
+        - $ref: '#/components/parameters/StaffSession'
+        - $ref: '#/components/parameters/OfferLocale'
+        - $ref: '#/components/parameters/OfferCursor'
+        - $ref: '#/components/parameters/OfferLimit'
+      responses:
+        '200': { description: Bounded, no-store page of published concession prices. }
+        '401': { description: Missing or invalid staff session or service authentication. }
+        '403': { description: Staff member lacks booking.offers.read. }
+        '503': { description: Identity authorization is unavailable. }
+  /internal/v1/booking/staff/promotions:
+    get:
+      operationId: listStaffPromotions
+      description: Lists active published promotion terms for an authorized staff member; voucher hashes and claims are never returned.
+      parameters:
+        - $ref: '#/components/parameters/StaffId'
+        - $ref: '#/components/parameters/StaffSession'
+        - $ref: '#/components/parameters/OfferLocale'
+        - $ref: '#/components/parameters/OfferCursor'
+        - $ref: '#/components/parameters/OfferLimit'
+      responses:
+        '200': { description: Bounded, no-store page of active published promotion terms. }
+        '401': { description: Missing or invalid staff session or service authentication. }
+        '403': { description: Staff member lacks booking.offers.read. }
+        '503': { description: Identity authorization is unavailable. }
   /internal/v1/booking/sessions/{id}/seats:
     get:
       operationId: getSessionSeats
@@ -216,6 +246,33 @@ components:
       in: header
       required: true
       schema: { type: string, minLength: 16, maxLength: 128, pattern: '^[-A-Za-z0-9_.:]+$' }
+    StaffId:
+      name: X-CineVerse-Staff-Id
+      in: header
+      required: true
+      description: Identity-verified staff user ID inserted by the trusted gateway.
+      schema: { type: string, format: uuid }
+    StaffSession:
+      name: Cookie
+      in: header
+      required: true
+      description: Sealed session cookie forwarded by the trusted gateway for Identity authorization.
+      schema: { type: string }
+    OfferLocale:
+      name: locale
+      in: query
+      required: true
+      schema: { type: string, pattern: '^[a-z]{2}(-[A-Z]{2})?$' }
+    OfferCursor:
+      name: cursor
+      in: query
+      required: false
+      schema: { type: string, format: uuid }
+    OfferLimit:
+      name: limit
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
   responses:
     InvalidRequest:
       description: The request body, actor ID or idempotency key is invalid.

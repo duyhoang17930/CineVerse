@@ -7,6 +7,7 @@ export interface BookingConfig {
   cinemaServiceUrl: string
   cinemaServiceToken: string
   identityServiceUrl: string
+  identityStaffServiceToken: string
   identityStarsServiceToken: string
   starsMinorPerPoint?: number
   starsCurrency?: string
@@ -20,6 +21,7 @@ export function readBookingConfig(): BookingConfig {
   const cinemaServiceUrl = required('CINEMA_SERVICE_URL')
   const cinemaServiceToken = required('CINEMA_SERVICE_TOKEN')
   const identityServiceUrl = required('IDENTITY_SERVICE_URL')
+  const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
   const identityStarsServiceToken = required('IDENTITY_STARS_SERVICE_TOKEN')
   const configuredStarsRate = process.env.BOOKING_STARS_MINOR_PER_POINT?.trim()
   const configuredStarsCurrency = process.env.BOOKING_STARS_CURRENCY?.trim() || undefined
@@ -45,6 +47,7 @@ export function readBookingConfig(): BookingConfig {
   for (const [name, value] of [
     ['BOOKING_SERVICE_TOKEN', serviceToken],
     ['CINEMA_SERVICE_TOKEN', cinemaServiceToken],
+    ['IDENTITY_STAFF_SERVICE_TOKEN', identityStaffServiceToken],
     ['IDENTITY_STARS_SERVICE_TOKEN', identityStarsServiceToken],
   ]) {
     if (value.length < 32) throw new Error(name + ' must be at least 32 characters')
@@ -81,6 +84,7 @@ export function readBookingConfig(): BookingConfig {
     cinemaServiceUrl: cinemaServiceUrl.replace(/\/+$/, ''),
     cinemaServiceToken,
     identityServiceUrl: identityServiceUrl.replace(/\/+$/, ''),
+    identityStaffServiceToken,
     identityStarsServiceToken,
     ...(starsMinorPerPoint === undefined ? {} : { starsMinorPerPoint }),
     ...(configuredStarsCurrency === undefined ? {} : { starsCurrency: configuredStarsCurrency }),

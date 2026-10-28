@@ -12,6 +12,9 @@ import {
   adminCinemaScheduleSummarySchema,
   adminCinemaPricingQuerySchema,
   adminCinemaPricingSummarySchema,
+  adminBookingOfferQuerySchema,
+  adminBookingConcessionSchema,
+  adminBookingPromotionSchema,
   adminCatalogMovieDetailSchema,
   adminCatalogMovieSummarySchema,
   adminCatalogMoviesQuerySchema,
@@ -107,6 +110,22 @@ const adminCinemaScheduleListResponseSchema = z
 const adminCinemaPricingListResponseSchema = z
   .object({
     data: z.array(adminCinemaPricingSummarySchema),
+    page: z
+      .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
+      .strict(),
+  })
+  .strict()
+const adminBookingConcessionListResponseSchema = z
+  .object({
+    data: z.array(adminBookingConcessionSchema),
+    page: z
+      .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
+      .strict(),
+  })
+  .strict()
+const adminBookingPromotionListResponseSchema = z
+  .object({
+    data: z.array(adminBookingPromotionSchema),
     page: z
       .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
       .strict(),
@@ -278,6 +297,22 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     await proxyCinemaStaffRequest(request, response, config, {
       path: '/internal/v1/cinema/staff/pricing-rules' + encodeQuery(query),
       responseKind: 'pricing',
+    })
+  })
+
+  app.get('/api/v1/admin/booking/concessions', async (request, response) => {
+    const query = parseQuery(adminBookingOfferQuerySchema, request)
+    await proxyBookingOfferRequest(request, response, config, {
+      path: '/internal/v1/booking/staff/concessions' + encodeQuery(query),
+      responseKind: 'concessions',
+    })
+  })
+
+  app.get('/api/v1/admin/booking/promotions', async (request, response) => {
+    const query = parseQuery(adminBookingOfferQuerySchema, request)
+    await proxyBookingOfferRequest(request, response, config, {
+      path: '/internal/v1/booking/staff/promotions' + encodeQuery(query),
+      responseKind: 'promotions',
     })
   })
 
@@ -1083,6 +1118,109 @@ async function proxyCinemaStaffRequest(
       error: {
         code: 'CINEMA_UNAVAILABLE',
         message: 'Cinema is temporarily unavailable.',
+        requestId: response.locals.requestId,
+      },
+    })
+  }
+}
+
+async function proxyBookingOfferRequest(
+  request: Request,
+  response: Response,
+  config: GatewayConfig,
+  options: { path: string; responseKind: 'concessions' | 'promotions' },
+): Promise<void> {
+  try {
+    const actorId = await resolveActor(request, response, config)
+    const target = config.services.booking
+    let upstream: globalThis.Response
+    try {
+      upstream = await fetch(target.url + options.path, {
+        headers: {
+          Accept: 'application/json',
+          'X-CineVerse-Service-Token': target.token,
+          'X-CineVerse-Staff-Id': actorId,
+          'X-Request-Id': String(response.locals.requestId ?? ''),
+          Cookie: request.headers.cookie ?? '',
+        },
+        cache: 'no-store',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(5_000),
+      })
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === 'TimeoutError'
+      throw new HttpError(
+        timedOut ? 504 : 503,
+        timedOut ? 'BOOKING_TIMEOUT' : 'BOOKING_UNAVAILABLE',
+        timedOut ? 'The booking request timed out.' : 'Booking is temporarily unavailable.',
+      )
+    }
+
+    response.setHeader('Cache-Control', 'no-store')
+    for (const cookie of upstream.headers.getSetCookie()) response.append('Set-Cookie', cookie)
+    let payload: unknown
+    try {
+      const text = await upstream.text()
+      payload = text ? JSON.parse(text) : {}
+    } catch {
+      throw new HttpError(502, 'BOOKING_RESPONSE_INVALID', 'Booking returned an invalid response.')
+    }
+    if (!upstream.ok) {
+      const error = z
+        .object({
+          error: z
+            .object({
+              code: z.string().max(80),
+              message: z.string().max(300),
+              requestId: z.string().max(100).optional(),
+            })
+            .passthrough(),
+        })
+        .passthrough()
+        .safeParse(payload)
+      if (!error.success) {
+        throw new HttpError(
+          502,
+          'BOOKING_RESPONSE_INVALID',
+          'Booking returned an invalid response.',
+        )
+      }
+      response.status(upstream.status).json({
+        error: {
+          code: error.data.error.code,
+          message: error.data.error.message,
+          requestId: error.data.error.requestId ?? response.locals.requestId,
+        },
+      })
+      return
+    }
+
+    const schema =
+      options.responseKind === 'concessions'
+        ? adminBookingConcessionListResponseSchema
+        : adminBookingPromotionListResponseSchema
+    const result = schema.safeParse(payload)
+    if (!result.success) {
+      throw new HttpError(502, 'BOOKING_RESPONSE_INVALID', 'Booking returned an invalid response.')
+    }
+    response.status(upstream.status).json(result.data)
+  } catch (error) {
+    response.setHeader('Cache-Control', 'no-store')
+    if (error instanceof HttpError) {
+      response.status(error.status).json({
+        error: { code: error.code, message: error.message, requestId: response.locals.requestId },
+      })
+      return
+    }
+    writeLog({
+      level: 'error',
+      event: 'gateway.booking_admin_proxy_failed',
+      errorType: error instanceof Error ? error.name : 'UnknownError',
+    })
+    response.status(503).json({
+      error: {
+        code: 'BOOKING_UNAVAILABLE',
+        message: 'Booking is temporarily unavailable.',
         requestId: response.locals.requestId,
       },
     })

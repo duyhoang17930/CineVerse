@@ -29,6 +29,13 @@ transaction; the expiry worker marks both expired together. Provider confirmatio
 The concession price table starts empty. No captured prices or seven-item menu have been imported. A concession
 selection fails closed until its owner provides a published, source-attributed, currently valid price.
 
+The Booking staff offer routes expose only currently valid, published concession prices and active published
+promotion terms. They require the Booking service token plus a staff ID and sealed session forwarded by the
+trusted gateway; Booking asks Identity to verify `booking.offers.read` for that same session. Responses are
+bounded, locale-filtered, and `no-store`. The routes omit promotion code hashes and do not expose orders, member
+details, claims, or draft offers. Offer editing and publication remain unavailable until the owner workflow is
+approved.
+
 P8 supports exclusive voucher or Stars benefits. Campaign codes are stored as hashes; published campaigns require
 an approved funding owner and source, and no campaign is seeded. A claim reserves caps atomically with the order,
 then releases on cancel/expiry or captures on payment confirmation. Stars balances are read and reserved by
@@ -38,6 +45,7 @@ default. Payment must wait for `benefitsStatus: reserved`; P9 owns payment confi
 capture hook.
 
 Set BOOKING_DATABASE_URL, BOOKING_SERVICE_TOKEN, CINEMA_SERVICE_URL, CINEMA_SERVICE_TOKEN,
-IDENTITY_SERVICE_URL, and IDENTITY_STARS_SERVICE_TOKEN in the backend environment. Only set
+IDENTITY_SERVICE_URL, IDENTITY_STAFF_SERVICE_TOKEN, and IDENTITY_STARS_SERVICE_TOKEN in the backend environment.
+Only set
 BOOKING_STARS_MINOR_PER_POINT and BOOKING_STARS_CURRENCY together after the exchange terms are approved. The
 Booking database login must use the cineverse_booking_runtime role and must not use the Supabase service-role key.
