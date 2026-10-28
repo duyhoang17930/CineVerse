@@ -26,10 +26,27 @@ export function CineTagPage({ category }: { category: string }) {
       <nav aria-label="Fil d’Ariane" className="mb-10 text-sm text-muted">
         <Link to="/">Trang chủ</Link> / CineTag# / {current?.label || 'Danh mục không có sẵn'}
       </nav>
-      <div className="flex items-center justify-between">
-        <h1 className="section-title">CineTag#</h1>
+      <div className="mb-8 flex flex-wrap items-center gap-8">
+        <h1 className="section-title">CineTag#</h1>{' '}
+        <nav aria-label="Danh mục CineTag" className="flex flex-wrap items-center gap-6 text-sm">
+          {merchandiseCategories.map((c) => (
+            <Link
+              key={c.id}
+              to={'/cinetag/' + c.id}
+              aria-current={category === c.id ? 'page' : undefined}
+              className={
+                'border-b-2 py-2 ' +
+                (category === c.id
+                  ? 'border-blue-700 font-bold text-blue-700'
+                  : 'border-transparent text-gray-500')
+              }
+            >
+              {c.label}
+            </Link>
+          ))}
+        </nav>
         <button
-          className="text-sm text-blue-700"
+          className="ml-auto text-sm text-blue-700"
           onClick={() => {
             setBuy(false)
             setOpen(true)
@@ -38,27 +55,14 @@ export function CineTagPage({ category }: { category: string }) {
           Giỏ hàng ({items.reduce((n, p) => n + cart[p.id], 0)})
         </button>
       </div>
-      <nav aria-label="Danh mục CineTag" className="my-8 flex flex-wrap gap-8">
-        {merchandiseCategories.map((c) => (
-          <Link
-            key={c.id}
-            to={'/cinetag/' + c.id}
-            aria-current={category === c.id ? 'page' : undefined}
-            className={
-              'border-b-2 pb-3 ' +
-              (category === c.id
-                ? 'border-blue-700 font-bold text-blue-700'
-                : 'border-transparent text-gray-500')
-            }
-          >
-            {c.label}
-          </Link>
-        ))}
-      </nav>
       {!current && <p>Danh mục này chưa có sản phẩm.</p>}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
         {products.map((p) => (
-          <article key={p.id} data-testid="merchandise">
+          <article
+            key={p.id}
+            data-testid="merchandise"
+            className="rounded border border-gray-100 p-1 shadow-sm"
+          >
             <button
               onClick={() => setDetail(p)}
               className="group relative block w-full"
@@ -73,8 +77,8 @@ export function CineTagPage({ category }: { category: string }) {
                 Xem chi tiết
               </span>
             </button>
-            <h2 className="mt-4 min-h-12 text-sm font-semibold leading-6">{p.title}</h2>
-            <p className="my-3 font-semibold text-brand">{money(p.price)}</p>
+            <h2 className="mt-2 min-h-10 text-xs leading-5">{p.title}</h2>
+            <p className="my-1 font-semibold text-brand">{money(p.price)}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => add(p, true)}

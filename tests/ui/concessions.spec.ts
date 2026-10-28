@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/browser'
 import { openReference } from '../fixtures/reference-state'
 test('seven source concessions, correct quantities, zero and back persistence', async ({
   page,

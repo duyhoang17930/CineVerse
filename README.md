@@ -1,6 +1,6 @@
 # CineVerse UI
 
-React, TypeScript, and Tailwind frontend for the 55 supplied cinema UI snapshots.
+React, TypeScript and Tailwind frontend implementing the 55 supplied cinema UI references. The cinema homepage is `/`; recruitment is an isolated ancillary route.
 
 ## Run
 
@@ -9,40 +9,40 @@ npm ci
 npm run dev
 ```
 
-Production build: `npm run build`. Preview: `npm run preview`.
+Build: `npm run build`. Preview: `npm run preview`.
 
-The local dev and preview commands allow request headers up to 64 KiB. This accommodates cookies shared by other applications on localhost. If Vite reports HTTP 431, restart it with `npm run dev` so this setting takes effect. If headers still exceed this limit, clear cookies for the development hostname or open `http://127.0.0.1:5173` with a clean browser profile. This setting does not change production gateway limits.
+Dev/preview accept request headers up to 64 KiB for localhost cookies. If HTTP 431 occurs, restart with `npm run dev` or clear cookies for the development hostname. This does not change production gateway limits.
 
-## Corrective implementation plan
+## Implementation and evidence
 
-The current UI has known content and layout mismatches. The [detailed cinema-first plan](plans/ui_implementation_plan.md), [55-file reference audit](plans/ui_reference_audit.md), and [phase checklist](plans/ui_phase_checklist.md) define the corrective work. The plan requires hand-authored React, TypeScript and Tailwind components and fixtures, and removes the existing offline HTML conversion pipeline. Phase P1 establishes the authored domain/fixture architecture; P2-P15 remain pending. Recruitment is one ancillary reference, not the main product.
+See the [implementation plan](plans/ui_implementation_plan.md), [phase commits/checklist](plans/ui_phase_checklist.md), and [55-row final evidence](plans/ui_final_evidence.md). Each implementation phase has a separate commit. Original HTML files remain reference material under `requirements/ui_html` and are never served by the application.
 
-## Current implementation
+- `src/app/routes.ts`: public URL aliases and cinema/payment/recruitment layout ownership.
+- `src/domain/`, `src/fixtures/`, `src/assets/catalog.ts`: explicit movie, schedule, seat, concession, provider, merchandise, editorial and venue records.
+- `src/features/`, `src/components/`, `src/SiteLayout.tsx`: authored React pages, named article/policy bodies, shared cinema controls and focus-managed dialogs.
+- `src/services/ports/`, `src/services/mock/`: catalog/scheduling service boundaries with ready, empty, error and delayed scenarios. `src/api/client.ts` is the future public gateway boundary.
+- `scripts/`: read-only inventory and image extraction/review tooling. The image manifest is tooling metadata. No HTML-to-React/document conversion, fuzzy runtime asset lookup or generic snapshot renderer remains.
 
-- `src/app/routes.ts`: public URL aliases and cinema/payment/recruitment layout ownership. `/` always opens the cinema home.
-- `src/domain/`, `src/fixtures/`, `src/assets/catalog.ts`: manually reviewed movie summaries, distinct artwork slots, captured sessions, ticket quote and seven concessions. The home now-showing shelf and booking catalog/concessions consume these records.
-- `src/services/ports/`, `src/services/mock/`: typed asynchronous ports with ready, empty, failure and delayed scenarios. `src/api/client.ts` remains the single public gateway/BFF boundary.
-- `src/features/`, `src/components/`, `src/SiteLayout.tsx`: existing React layouts, focus-managed Dialog and local fonts retained for phased replacement.
+`tests/fixtures/reference-routes.json` maps the 55 captures to public routes. `openReference` seeds captured booking states only inside tests; capture IDs are not application routes or domain identifiers. The special empty-search scenario preserves the captured Karaoke query while normal search returns catalog matches.
 
-The HTML-to-fixture and snapshot-route generators have been removed. Existing `src/data/reference-ui.json`, fuzzy lookup and generic editorial rendering remain legacy dependencies of unmigrated features, including other home sections. Do not extend them. Replace each feature with authored React in its scheduled phase. Phase P1 does **not** certify visual fidelity; shell, home and booking layout reconstruction follows in P2-P8.
+## Local UI behavior and limits
 
-## Review the reference states
+Booking inventory, holds, prices, vouchers, loyalty, accounts and provider handoff are local demonstrations. Booking uses session storage; merchandise uses a separate validated local-storage cart. Feedback is validated but never sent. Payment cannot charge money and uses a clearly non-payable demo panel instead of captured live QR/payment identifiers. Recruitment collects no CV or application data.
 
-`tests/fixtures/reference-routes.json` maps all 55 captures to public routes. `openReference` in `tests/fixtures/reference-state.ts` seeds captured booking state in Playwright; capture IDs and `/reference/:id` are no longer production routes. Ordinary booking preserves the local draft during navigation and refresh. The mapping is analysis/test tooling, not application data.
+Missing sessions, prices, detail pages, pagination data, trailers and one unverified profile credit image have explicit unavailable states. Cinema map images are static source previews linked to Maps. Source offer dates and policy text are preserved as reference content. Desktop structure and assets follow the HTML; mobile/tablet are authored responsive adaptations because matching mobile captures were not supplied. Captured private account names are replaced with logged-out or anonymous local state. See the final evidence document for these deliberate differences.
 
-## UI-only behavior
-
-Booking inventory, prices, countdowns, vouchers, account state, and payment handoff are local demonstrations. The cart uses local storage; booking uses session storage. Forms do not submit to external services, and payment previews never charge money. Video files and real payment QR payloads were not supplied. A gallery image absent from the saved capture displays an explicit placeholder.
-
-Service integration must use published gateway contracts through adapters. Configure `VITE_PUBLIC_API_BASE_URL` when those contracts are available; setting it alone does not replace the mock data. No backend services were changed.
+No backend services were changed. Future integration must use published gateway contracts through adapters. Setting `VITE_PUBLIC_API_BASE_URL` alone does not activate backend integration.
 
 ## Validation
 
 ```sh
+npm run format:check
 npm run build
 npm run test:ui
 ```
 
-Playwright tests the production preview. By default it uses local Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`; set `CHROME_PATH` to another installed Chromium executable when needed. Tests cover all 55 routes at desktop and mobile widths, booking totals/persistence/confirmation/provider return, hold expiry, cart persistence, and gallery controls. These are functional checks, not pixel-diff certification.
+Playwright uses local Chrome (`C:/Program Files/Google/Chrome/Application/chrome.exe`); set `CHROME_PATH` for another installed Chromium. The preview origin is `http://[::1]:4173`. To avoid this Windows host's exhausted ephemeral TCP range, `tests/fixtures/browser.ts` serves the real production-build bytes through Playwright's local request transport. Browser contexts, storage and navigation remain isolated per test; no page markup is mocked.
 
-`npm run format` formats the React, TypeScript, and CSS source. `npm run format:check` checks without writing. Source HTML, downloaded assets and historical generated JSON are excluded.
+The suite covers all 55 routes and substantive content/interaction checks: exact catalog counts, H7/140,000 VND booking, dependent resets, refresh/back, expiry, sold/grouped/max seats, concessions, provider consent/return/cancellation, filters, gallery, account dialogs, keyboard focus and cart persistence. `tests/ui/fidelity.spec.ts` records source/app top/middle/bottom at 1440/1280 and checks 768/390/360 adaptations. Review artifacts are ignored under `artifacts/ui/p15/`; they are not automatically approved pixel-diff baselines.
+
+Use `npm run format` to format source and tests. Saved HTML, image assets and screenshot artifacts are excluded.

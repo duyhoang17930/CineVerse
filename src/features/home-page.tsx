@@ -1,3 +1,4 @@
+import { blogEntries } from '../fixtures/editorial'
 import { useRef, useState } from 'react'
 import { Link } from '../components'
 import { HeroCarousel } from '../components/HeroCarousel'
@@ -16,7 +17,9 @@ export function HomePage() {
   const movies = tab === 'now-showing' ? nowShowing : tab === 'coming-soon' ? upcoming : imaxMovies
   return (
     <>
-      <HeroCarousel images={heroBanners} />
+      <div className="pt-7">
+        <HeroCarousel images={heroBanners} />
+      </div>
       <QuickBooking />
       <section className="container-page py-14">
         <nav className="mb-10 flex flex-wrap items-center gap-7" aria-label="Danh mục phim">
@@ -84,12 +87,17 @@ export function HomePage() {
               Blog điện ảnh
             </button>
           </div>
-          {editorial === 'reviews' ? (
+          {
             <div className="grid gap-7 md:grid-cols-2">
-              {reviewHighlights.map((item, i) => (
+              {(editorial === 'reviews'
+                ? reviewHighlights
+                : blogEntries
+                    .slice(0, 4)
+                    .map((e) => ({ ...e, image: '/assets/reference/' + e.image }))
+              ).map((item, i) => (
                 <article key={item.slug} className={i === 0 ? 'md:row-span-3' : 'flex gap-5'}>
                   <Link
-                    to={'/reviews/' + item.slug}
+                    to={'/' + editorial + '/' + item.slug}
                     className={i === 0 ? 'block' : 'w-2/5 shrink-0'}
                   >
                     <img
@@ -100,7 +108,7 @@ export function HomePage() {
                   </Link>
                   <div>
                     <Link
-                      to={'/reviews/' + item.slug}
+                      to={'/' + editorial + '/' + item.slug}
                       className="mt-3 block font-semibold leading-6"
                     >
                       {item.title}
@@ -121,31 +129,7 @@ export function HomePage() {
                 </article>
               ))}
             </div>
-          ) : (
-            <div className="grid gap-6 md:grid-cols-2">
-              <Link to="/blog/shang-chi-chau-a">
-                <img
-                  className="aspect-[3/2] w-full rounded object-cover"
-                  src="/assets/reference/shang-chi-and-the-ten-rings-sieu-anh-hung-chau-a-can-uoc-bie-e65bad70.webp"
-                  alt="Shang Chi"
-                />
-                <h3 className="mt-3 font-semibold">
-                  Shang Chi And The Ten Rings: Siêu Anh Hùng Châu Á Cần Được Biết Đến Nhiều Hơn
-                </h3>
-              </Link>
-              <div className="space-y-6">
-                <Link className="block" to="/blog/sneakshow-la-gi">
-                  Những Điều Cần Biết Về Sneakshow
-                </Link>
-                <Link className="block" to="/blog/tony-stark">
-                  Tony Stark: Biểu Tượng Bất Diệt Của MCU
-                </Link>
-                <Link className="block" to="/blog/hanh-trinh-cua-hulk">
-                  Hành Trình Của Hulk Trong Vũ Trụ Điện Ảnh Marvel
-                </Link>
-              </div>
-            </div>
-          )}
+          }
           <Link to={'/' + editorial} className="more-link">
             Xem thêm ›
           </Link>

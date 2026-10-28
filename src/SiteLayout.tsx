@@ -55,15 +55,29 @@ export function CinemaFooter({ flush = false }: { flush?: boolean }) {
             </section>
           ))}
           <div className="space-y-6">
-            <div className="flex gap-4 pt-14 text-2xl" aria-label="Mạng xã hội">
+            <Brand inverse />
+            <div className="flex gap-4 text-2xl" aria-label="Mạng xã hội">
               <a href="https://www.facebook.com/galaxycine" aria-label="Facebook">
-                ▣
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-current">
+                  <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H8v-3h2.4V9.6c0-2.4 1.4-3.7 3.6-3.7 1 0 2.1.2 2.1.2v2.4h-1.2c-1.2 0-1.5.7-1.5 1.5v1.9H16l-.4 3h-2.2v7A10 10 0 0 0 22 12Z" />
+                </svg>
               </a>
               <a href="https://www.youtube.com/@GalaxyCinema" aria-label="YouTube">
-                ▶
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-current">
+                  <path d="M21.6 6.2C21.3 5 20.4 4.2 19.2 4 17 3.7 7 3.7 4.8 4 3.6 4.2 2.7 5 2.4 6.2c-.5 2.5-.5 9.1 0 11.6.3 1.2 1.2 2 2.4 2.2 2.2.3 12.2.3 14.4 0 1.2-.2 2.1-1 2.4-2.2.5-2.5.5-9.1 0-11.6ZM10 16V8l6 4Z" />
+                </svg>
               </a>
               <a href="https://www.instagram.com/galaxycinema" aria-label="Instagram">
-                ◎
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-6 fill-none stroke-current"
+                  strokeWidth="2"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r=".5" />
+                </svg>
               </a>
             </div>
             <img
@@ -132,7 +146,10 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
         Chuyển đến nội dung
       </a>
       {compact ? <BookingHeader /> : <Header path={path} />}
-      <main id="main-content" className="min-h-[65vh]">
+      <main
+        id="main-content"
+        className={path === '/search' || path === '/booking' ? 'min-h-0' : 'min-h-[65vh]'}
+      >
         {children}
       </main>
       <CinemaFooter flush={path === '/booking'} />

@@ -100,7 +100,7 @@ export function Selection({
         disabled={!draft.city}
         onToggle={() => setPanel(panel === 'movies' ? '' : 'movies')}
       >
-        <div className="flex snap-x gap-4 overflow-x-auto pb-4">
+        <div className="booking-movies">
           {bookingMovies.map((m) => (
             <button
               key={m.slug}
@@ -111,14 +111,14 @@ export function Selection({
                 setPanel('sessions')
               }}
               className={
-                'w-[150px] shrink-0 snap-start rounded border-2 text-left ' +
+                'min-w-0 rounded border-2 text-left ' +
                 (draft.movie === m.slug ? 'border-brand' : 'border-transparent')
               }
             >
               {m.poster && (
                 <img src={m.poster} alt="" className="aspect-[2/3] w-full rounded object-cover" />
               )}
-              <span className="mt-3 block text-sm font-semibold">{m.title}</span>
+              <span className="mt-2 block line-clamp-2 text-sm font-semibold">{m.title}</span>
             </button>
           ))}
         </div>

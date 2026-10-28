@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/browser'
 import { openReference } from '../fixtures/reference-state'
 
 test('cinema shell adapts, menus work with keyboard, dialog restores focus', async ({ page }) => {

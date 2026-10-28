@@ -15,17 +15,22 @@ export function StaticPage({ kind }: { kind: 'about' | 'terms' | 'operation' | '
   return (
     <EditorialLayout>
       <Breadcrumbs items={[title]} />
-      <h1 className="section-title mb-5">{title}</h1>
-      <SocialActions views={0} share />
-      {kind === 'about' ? (
-        <AboutContent />
-      ) : kind === 'terms' ? (
-        <TermsContent />
-      ) : kind === 'operation' ? (
-        <OperationContent />
-      ) : (
-        <PrivacyContent />
-      )}
+      <h1 className="mb-3 text-xl font-semibold">{title}</h1>
+      <SocialActions
+        views={{ privacy: 39949, operation: 53453, terms: 43574, about: 88878 }[kind]}
+        share
+      />
+      <div className="policy-copy">
+        {kind === 'about' ? (
+          <AboutContent />
+        ) : kind === 'terms' ? (
+          <TermsContent />
+        ) : kind === 'operation' ? (
+          <OperationContent />
+        ) : (
+          <PrivacyContent />
+        )}
+      </div>
     </EditorialLayout>
   )
 }

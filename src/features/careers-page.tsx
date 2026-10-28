@@ -92,7 +92,9 @@ export function CareersPage() {
       <main>
         <div className="relative">
           <img
-            src={'/assets/reference/' + ['careers-cinema-interior.png', 'test-3-8f664018.png'][slide]}
+            src={
+              '/assets/reference/' + ['careers-cinema-interior.png', 'test-3-8f664018.png'][slide]
+            }
             alt="Không gian Galaxy CineX"
             className="aspect-[1440/630] w-full object-cover"
           />

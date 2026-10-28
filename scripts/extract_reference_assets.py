@@ -18,7 +18,7 @@ from urllib.parse import unquote_to_bytes
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "requirements" / "ui_html"
 OUTPUT = ROOT / "public" / "assets" / "reference"
-MANIFEST = ROOT / "src" / "data" / "asset-manifest.json"
+MANIFEST = ROOT / "scripts" / "asset-manifest.json"
 
 
 class ImageParser(HTMLParser):

@@ -265,13 +265,28 @@ function LibraryMoviePage() {
             <img src={reviewHighlights[0].image} alt="" className="w-36 rounded" />
             {reviewHighlights[0].title}
           </Link>
-          <Link className="block" to="/blog/shang-chi-chau-a">
+          <Link className="flex items-start gap-5" to="/blog/shang-chi-chau-a">
+            <img
+              className="w-36 rounded"
+              alt=""
+              src="/assets/reference/shang-chi-and-the-ten-rings-sieu-anh-hung-chau-a-can-uoc-bie-e65bad70.webp"
+            />
             Shang Chi And The Ten Rings: Siêu Anh Hùng Châu Á Cần Được Biết Đến Nhiều Hơn
           </Link>
-          <Link className="block" to="/blog/sneakshow-la-gi">
+          <Link className="flex items-start gap-5" to="/blog/sneakshow-la-gi">
+            <img
+              className="w-36 rounded"
+              alt=""
+              src="/assets/reference/nhung-ieu-can-biet-ve-sneakshow-3142011c.webp"
+            />
             Những Điều Cần Biết Về Sneakshow
           </Link>
-          <Link className="block" to="/blog/hanh-trinh-cua-hulk">
+          <Link className="flex items-start gap-5" to="/blog/hanh-trinh-cua-hulk">
+            <img
+              className="w-36 rounded"
+              alt=""
+              src="/assets/reference/hanh-trinh-cua-hulk-trong-vu-tru-ien-anh-marvel-d9c88e3e.webp"
+            />
             Hành Trình Của Hulk Trong Vũ Trụ Điện Ảnh Marvel
           </Link>
         </div>

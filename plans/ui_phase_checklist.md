@@ -1,27 +1,27 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P12 are complete; P13-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P15 are complete, with a separate commit for each implementation phase. The final source comparison, test results and deliberate demo differences are recorded in [ui_final_evidence.md](ui_final_evidence.md).
 
 ## Phase gates
 
-| Phase | Scope                                                   | Status                  | Evidence / commit                       |
-| ----- | ------------------------------------------------------- | ----------------------- | --------------------------------------- |
-| P0    | Correct scope and freeze the audit                      | Audit and plan complete | This planning revision; see git history |
-| P1    | Authored React architecture and fixtures                | Complete                | See P1 evidence below and phase commit  |
-| P2    | Cinema shell, layouts, and shared controls              | Complete                 | See P2 evidence                        |
-| P3    | Cinema homepage and movie shelves                       | Complete                 | See P3 evidence                        |
-| P4    | Distinct active and archive movie details               | Complete                 | See P4 evidence                        |
-| P5    | Booking selection states                                | Complete                 | See P5 evidence                        |
-| P6    | Accurate auditorium and seat-hold UI                    | Complete                 | See P6 evidence                        |
-| P7    | Concessions and checkout layout                         | Complete                 | See P7 evidence                        |
-| P8    | Payment, ticket confirmation, and MoMo                  | Complete                 | See P8 evidence                        |
-| P9    | Cinema galleries, schedules, and price sections         | Complete                 | See P9 evidence                        |
-| P10   | Premium experiences and U22                             | Complete                 | See P10 evidence                        |
-| P11   | Correct CineTag merchandise categories                  | Complete                 | See P11 evidence                        |
-| P12   | Library, editorial, and people                          | Complete                 | See P12 evidence                        |
-| P13   | Membership, offers, support, legal, search              | Pending                 | Not yet recorded                        |
-| P14   | Isolate ancillary recruitment coverage                  | Pending                 | Not yet recorded                        |
-| P15   | Fidelity, accessibility, formatting, and final evidence | Pending                 | Not yet recorded                        |
+| Phase | Scope                                                   | Status                  | Evidence / commit                         |
+| ----- | ------------------------------------------------------- | ----------------------- | ----------------------------------------- |
+| P0    | Correct scope and freeze the audit                      | Audit and plan complete | This planning revision; see git history   |
+| P1    | Authored React architecture and fixtures                | Complete                | `020c53c`                                 |
+| P2    | Cinema shell, layouts, and shared controls              | Complete                | `b5abf12`                                 |
+| P3    | Cinema homepage and movie shelves                       | Complete                | `b668a1f`                                 |
+| P4    | Distinct active and archive movie details               | Complete                | `040a43e`                                 |
+| P5    | Booking selection states                                | Complete                | `0762ecb`                                 |
+| P6    | Accurate auditorium and seat-hold UI                    | Complete                | `2495d6d`                                 |
+| P7    | Concessions and checkout layout                         | Complete                | `413f825`                                 |
+| P8    | Payment, ticket confirmation, and MoMo                  | Complete                | `0d32d2d`                                 |
+| P9    | Cinema galleries, schedules, and price sections         | Complete                | `5b1f195`                                 |
+| P10   | Premium experiences and U22                             | Complete                | `f22eb56`                                 |
+| P11   | Correct CineTag merchandise categories                  | Complete                | `f77147d`                                 |
+| P12   | Library, editorial, and people                          | Complete                | `72f3ff8`                                 |
+| P13   | Membership, offers, support, legal, search              | Complete                | `ef12f1a`                                 |
+| P14   | Isolate ancillary recruitment coverage                  | Complete                | `5e8d8bd`                                 |
+| P15   | Fidelity, accessibility, formatting, and final evidence | Complete                | This final phase commit; see P15 evidence |
 
 ## Delivery checklist
 
@@ -38,11 +38,11 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P10: Premium experiences and U22; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P11: Correct CineTag merchandise categories; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P12: Library, editorial, and people; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P13: Membership, offers, support, legal, search; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P14: Isolate ancillary recruitment coverage; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P15: Fidelity, accessibility, formatting, and final evidence; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P13: Membership, offers, support, legal, search; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P14: Isolate ancillary recruitment coverage; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P15: Fidelity, accessibility, formatting, and final evidence; complete its tasks and acceptance gate in the main plan before committing.
 
-## Required evidence for each implementation phase
+## Required evidence template for each implementation phase
 
 - [ ] Confirm source IDs and captured states covered by the phase.
 - [ ] Implement authored React components and manually verified typed fixtures; no HTML conversion or reference-index rendering.
@@ -84,20 +84,20 @@ Commit:
 
 ## Milestones
 
-- [ ] A: P1-P4 establish the cinema architecture, shell, homepage and movie details.
-- [ ] B: P5-P8 complete the captured cinema booking and payment UI journey.
-- [ ] C: P9-P13 complete cinemas, premium experiences, CineTag, editorial and support.
-- [ ] D: P14-P15 cover the ancillary source and accept all 55 reference states.
+- [x] A: P1-P4 establish the cinema architecture, shell, homepage and movie details.
+- [x] B: P5-P8 complete the captured cinema booking and payment UI journey.
+- [x] C: P9-P13 complete cinemas, premium experiences, CineTag, editorial and support.
+- [x] D: P14-P15 cover the ancillary source and accept all 55 reference states.
 
 ## Final acceptance
 
-- [ ] All 55 audit rows have visual and behavioral evidence; shared pages retain distinct captured states.
-- [ ] No runtime or build-time HTML-to-app conversion pipeline remains; no generated semantic-document rendering replacement.
-- [ ] 24 CineTag products, 7 concessions and 5 captured payment providers are correctly represented.
-- [ ] H7 plus Combo 1 Big totals 140,000 VND and survives allowed navigation/refresh.
-- [ ] Cinema primary navigation stays cinema-focused; recruitment is isolated.
-- [ ] All planned relevant checks pass, code is Prettier formatted, and phase commits exist.
-- [ ] Documentation accurately distinguishes local UI simulation from future microservice integration.
+- [x] All 55 audit rows have visual and behavioral evidence; shared pages retain distinct captured states.
+- [x] No runtime or build-time HTML-to-app conversion pipeline remains; no generated semantic-document rendering replacement.
+- [x] 24 CineTag products, 7 concessions and 5 captured payment providers are correctly represented.
+- [x] H7 plus Combo 1 Big totals 140,000 VND and survives allowed navigation/refresh.
+- [x] Cinema primary navigation stays cinema-focused; recruitment is isolated.
+- [x] All planned relevant checks pass, code is Prettier formatted, and phase commits exist.
+- [x] Documentation accurately distinguishes local UI simulation from future microservice integration.
 
 [Main plan](ui_implementation_plan.md) | [All reference files](ui_reference_audit.md)
 
@@ -178,3 +178,13 @@ Commit: `feat(ui): complete cinema membership support offers and policy pages`.
 Reference 42: isolated Galaxy Studio masthead, recovered source canvas cinema-interior banner, horizontal gray search bar with green action, six featured jobs and pagination. Removed invented navy hero and CV collection. Filtering, unavailable page/detail, keyboard-dismissed application notice, mobile width and return to cinema home pass the targeted browser test. Build passes; screenshot artifacts/ui/p14/careers.png. Banner mismatch found during visual inspection and corrected before commit. No recruitment state enters booking.
 
 Commit: `fix(ui): isolate ancillary recruitment from cinema UX`.
+
+## P15 evidence — 2026-10-28
+
+All 55 references have independent app/source desktop top, middle and bottom captures at 1440/1280, plus app 768/390/360 captures and overflow assertions (825 matrix images). Reviewed every reference family, including lower sections; corrected source artwork, spacing, service/promotions grids, profile credits, gallery state, cinema information columns, booking rows, footer and provider panel. Full details and intentional source/demo differences are in [ui_final_evidence.md](ui_final_evidence.md). Earlier phase notes describe intermediate findings; this final record supersedes their resolved visual issues.
+
+Removed the generated document renderer, fuzzy asset lookup, duplicate adapter/types and unused generic cards. Asset tooling metadata lives outside runtime. Added checkout edge cases; fixed dialog Tab wrapping and validated stored provider IDs. The complete production-build browser suite passed **178/178 tests in 8.3 minutes**. TypeScript/Vite build and Prettier pass. The final shell/screenshot rerun passed **58/58 tests in 5.1 minutes** after recovering the G-Star artwork. The last Sala map asset correction was rebuilt and its desktop/mobile matrix check passed **1/1**. Final cinema card typography and the capture-specific Sala rating were rebuilt and verified with **7/7** focused cinema behavior/matrix checks (48.9s); formatting passes. The Windows socket workaround serves real build files via the test transport only; see final evidence.
+
+Known limits: this is the planned local UI implementation, with anonymous/demo account and non-payable provider states, static linked map previews, explicitly unavailable unsupplied inventory/media, and no backend integration. Desktop source composition is reproduced with documented differences; no claim of exact pixel equality or unsupplied mobile fidelity. No backend files changed.
+
+Commit: `test(ui): validate cinema fidelity and complete phase evidence` (this commit; resolve its hash from git history).

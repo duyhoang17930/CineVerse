@@ -63,6 +63,7 @@ function SupportTabs({ active }: { active: string }) {
 }
 export function SupportPage() {
   const [open, setOpen] = useState('')
+  const [more, setMore] = useState(false)
   return (
     <EditorialLayout>
       <nav className="mb-7 text-sm text-muted">
@@ -89,6 +90,19 @@ export function SupportPage() {
             )}
           </section>
         ))}
+      </div>
+      <div className="mt-6 text-center">
+        <button
+          onClick={() => setMore(true)}
+          className="rounded border border-brand px-8 py-2 text-sm text-brand"
+        >
+          Xem thêm
+        </button>
+        {more && (
+          <p role="status" className="mt-4 text-sm text-muted">
+            Các câu hỏi khác đang cập nhật.
+          </p>
+        )}
       </div>
     </EditorialLayout>
   )
@@ -195,8 +209,36 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
         (m) => submitted && m.title.toLocaleLowerCase().includes(submitted.toLocaleLowerCase()),
       )
   return (
-    <div className="container-page min-h-[380px] py-14">
-      <h1 className="text-xl">
+    <div className="mx-auto min-h-[230px] w-[min(900px,calc(100%-40px))] py-7">
+      {captured && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            setCaptured(false)
+            setSubmitted(query)
+          }}
+          className="flex border-b border-gray-200"
+        >
+          <input
+            aria-label="Từ khóa tìm kiếm"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="min-w-0 flex-1 py-3 text-sm outline-none"
+          />
+          <button
+            type="button"
+            aria-label="Xóa từ khóa"
+            onClick={() => {
+              setQuery('')
+              setSubmitted('')
+            }}
+            className="px-4 text-xl text-gray-400"
+          >
+            ×
+          </button>
+        </form>
+      )}
+      <h1 className="mt-4 text-sm">
         {movies.length} Kết quả tìm kiếm cho từ khoá : {submitted}
       </h1>
       {!captured && (

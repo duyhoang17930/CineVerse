@@ -130,7 +130,7 @@ export function DirectoryPage({ kind }: { kind: DirectoryKind }) {
                 <select
                   key={key}
                   aria-label={label}
-                  className="ui-input min-w-0 flex-1 !py-2 text-sm"
+                  className="ui-input min-w-0 !w-40 !py-2 text-sm"
                   value={filters[key] || ''}
                   onChange={(e) => {
                     setFilters({ ...filters, [key]: e.target.value })
@@ -146,7 +146,9 @@ export function DirectoryPage({ kind }: { kind: DirectoryKind }) {
             </div>
           </>
         )}
-        <div className="mt-8 space-y-2">
+        <div
+          className={'mt-6 space-y-2 ' + (!specs.length ? 'border-t-2 border-blue-700 pt-6' : '')}
+        >
           {page === 1 ? (
             sorted.map((e) => (
               <article data-testid="editorial-row" key={e.slug} className="flex gap-4">

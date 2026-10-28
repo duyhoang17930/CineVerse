@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test'
+﻿import { expect, test } from '../fixtures/browser'
 import { openReference } from '../fixtures/reference-state'
 for (const [id, count] of [
   [23, 4],

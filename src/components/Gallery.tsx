@@ -6,12 +6,14 @@ export function Gallery({
   images,
   title,
   numbered = false,
+  initialIndex = 0,
 }: {
   images: { src: string; alt: string }[]
   title: string
   numbered?: boolean
+  initialIndex?: number
 }) {
-  const [active, setActive] = useState(0)
+  const [active, setActive] = useState(initialIndex)
   const [expanded, setExpanded] = useState(false)
   const index = Math.min(active, Math.max(0, images.length - 1))
   const move = (delta: number) => setActive((index + delta + images.length) % images.length)
@@ -30,7 +32,7 @@ export function Gallery({
     </div>
   )
   return (
-    <section aria-label={title} className="my-6">
+    <section aria-label={title} className="relative my-6">
       <div className="relative overflow-hidden rounded-lg bg-gray-50">
         <button
           className="block w-full"
@@ -58,7 +60,13 @@ export function Gallery({
           </>
         )}
       </div>
-      <div className="mt-3 flex justify-center gap-2 overflow-x-auto py-2">
+      <div
+        className={
+          numbered
+            ? 'absolute bottom-3 left-0 right-0 flex justify-center gap-0.5'
+            : 'mt-3 flex justify-center gap-2 overflow-x-auto py-2'
+        }
+      >
         {images.map((img, i) => (
           <button
             key={img.src + i}
@@ -66,19 +74,19 @@ export function Gallery({
             aria-label={'Ảnh ' + (i + 1)}
             aria-pressed={i === index}
             className={
-              'shrink-0 overflow-hidden rounded border-2 ' +
-              (i === index ? 'border-brand' : 'border-transparent')
+              (numbered
+                ? 'grid size-5 shrink-0 place-items-center rounded-full '
+                : 'shrink-0 overflow-hidden rounded border-2 ') +
+              (numbered ? '' : i === index ? 'border-brand' : 'border-transparent')
             }
           >
             {numbered ? (
               <span
                 className={
-                  'grid size-8 place-items-center text-xs ' +
-                  (i === index ? 'bg-brand text-white' : 'bg-gray-100')
+                  'block size-2 rounded-full border border-white ' +
+                  (i === index ? 'bg-white' : 'bg-transparent')
                 }
-              >
-                {i + 1}
-              </span>
+              />
             ) : (
               <img src={img.src} alt="" className="h-14 w-20 object-cover" />
             )}

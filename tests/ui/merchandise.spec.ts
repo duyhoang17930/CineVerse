@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test'
+﻿import { expect, test } from '../fixtures/browser'
 import { merchandise } from '../../src/fixtures/merchandise'
 import { openReference } from '../fixtures/reference-state'
 test('reviewed merchandise has unique records and exact prices', () => {

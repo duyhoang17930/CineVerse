@@ -166,18 +166,30 @@ export function AmenityDetailPage({ slug }: { slug: string }) {
       ) : (
         <AmenityTabs active={slug} />
       )}
+      {parc && hall !== 'CINEMUNCH EATERY' && (
+        <div className="mx-auto my-6 max-w-xl">
+          <img
+            src={asset(hall === 'CINE DE PLAY' ? amenities[1].image : premiumStyles[4].image)}
+            alt={hall}
+            className="w-full rounded-xl"
+          />
+        </div>
+      )}
       <div className="mx-auto max-w-[1140px]">
         <Gallery
-          key={slug + (parc ? hall : '')}
+          key={slug}
           title={name}
           numbered
-          images={(parc && hall !== 'CINEMUNCH EATERY'
-            ? [
-                hall === 'CINE DE PLAY' ? amenities[1].image : premiumStyles[4].image,
-                ...images.slice(1),
-              ]
-            : images
-          ).map((src, i) => ({ src: asset(src), alt: name + ' - ' + (i + 1) }))}
+          initialIndex={
+            slug === 'cine-de-play'
+              ? 1
+              : slug === 'cinemunch-eatery'
+                ? 2
+                : slug === 'didim-playground'
+                  ? 3
+                  : 0
+          }
+          images={images.map((src, i) => ({ src: asset(src), alt: name + ' - ' + (i + 1) }))}
         />
       </div>
       {!parc && (

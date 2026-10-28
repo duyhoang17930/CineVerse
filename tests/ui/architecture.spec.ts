@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/browser'
 import { existsSync } from 'node:fs'
 import { resolveRoute, layoutFor } from '../../src/app/routes'
 import { artwork } from '../../src/assets/catalog'

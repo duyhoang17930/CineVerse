@@ -1,4 +1,5 @@
-﻿import { Link } from '../components'
+import { SocialActions } from './catalog-pages'
+import { Link } from '../components'
 import { EditorialLayout } from '../components/EditorialLayout'
 const offers = [
   [
@@ -46,16 +47,16 @@ const offers = [
 export function PromotionsPage() {
   return (
     <EditorialLayout>
-      <h1 className="section-title mb-8">Tin khuyến mãi</h1>
+      <h1 className="section-title mb-6">Ưu đãi</h1>
       <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
         {offers.map(([slug, title, image]) => (
           <Link key={slug} to={'/promotions/' + slug}>
             <img
               src={'/assets/reference/' + image}
               alt={title}
-              className="aspect-[3/4] w-full rounded object-cover"
+              className="aspect-[2/3] w-full rounded object-cover"
             />
-            <h2 className="mt-3 text-sm font-bold">{title}</h2>
+            <h2 className="sr-only">{title}</h2>
           </Link>
         ))}
       </div>
@@ -66,7 +67,11 @@ export function PromotionDetailPage({ slug }: { slug: string }) {
   const offer = offers.find((o) => o[0] === slug)
   return (
     <EditorialLayout>
-      <h1 className="section-title mb-6">{offer?.[1] || 'Ưu đãi tại rạp'}</h1>
+      <nav className="mb-4 text-sm text-muted">
+        <Link to="/">Trang chủ</Link> / <Link to="/promotions">Ưu đãi</Link> / {offer?.[1]}
+      </nav>
+      <h1 className="mb-3 text-xl font-semibold">{offer?.[1] || 'Ưu đãi tại rạp'}</h1>
+      <SocialActions views={24403} share />
       {slug.startsWith('mua-1-tang-1') ? (
         <div className="authored-prose">
           <p>Chỉ có tại Galaxy CineO Coop Quang Trung, Mua 1 Tặng 1 Combo Bắp Nước!</p>
@@ -125,16 +130,23 @@ const services = [
 export function ServicesPage() {
   return (
     <EditorialLayout>
-      <h1 className="section-title mb-8">Sale &amp; Service</h1>
-      <div className="space-y-8">
+      <nav className="mb-6 text-sm text-muted">
+        <Link to="/">Trang chủ</Link> / Sale &amp; Service
+      </nav>
+      <h1 className="section-title mb-6">Sale &amp; Service</h1>
+      <div className="grid max-w-[730px] grid-cols-2 gap-5 sm:grid-cols-3">
         {services.map(([title, image, caption]) => (
-          <section key={title}>
-            <h2 className="mb-4 font-semibold">{title}</h2>
-            <Link to="/feedback">
-              <img src={'/assets/reference/' + image} alt={title} className="w-full" />
-            </Link>
-            <p className="mt-3 text-center text-sm italic">{caption}</p>
-          </section>
+          <Link key={title} to="/feedback" className="group relative block overflow-hidden rounded">
+            <img
+              src={'/assets/reference/' + image}
+              alt={title}
+              className="aspect-[2/3] w-full object-cover"
+            />
+            <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/75 p-4 text-center text-sm text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+              <strong>{title}</strong>
+              <span className="mt-4">{caption}</span>
+            </span>
+          </Link>
         ))}
       </div>
     </EditorialLayout>

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from '../components'
 import { HeroCarousel } from '../components/HeroCarousel'
 import { Dialog } from '../components/Dialog'
@@ -112,7 +112,7 @@ export function CinemaDetailPage({ slug }: { slug: string }) {
                   key={id}
                   onClick={() => setSelected(id)}
                   aria-pressed={selected === id}
-                  className="w-44 shrink-0 text-left"
+                  className="w-[163px] shrink-0 text-center"
                   aria-label={m.title}
                   data-testid="cinema-movie"
                 >
@@ -125,9 +125,12 @@ export function CinemaDetailPage({ slug }: { slug: string }) {
                     <span className="absolute right-2 bottom-2 rounded bg-brand px-2 py-1 text-white">
                       {m.age}
                     </span>
-                    <span className="absolute right-2 bottom-12 text-white">★ {m.score}</span>
+                    <span className="absolute right-2 bottom-12 text-xl font-semibold text-white">
+                      <span className="text-yellow-300">★</span>{' '}
+                      {cinema.scoreOverrides?.[id] ?? m.score}
+                    </span>
                   </div>
-                  <h3 className="mt-3 font-bold">{m.title}</h3>
+                  <h3 className="mt-3 text-sm font-normal text-[#34445d]">{m.title}</h3>
                 </button>
               )
             })}
@@ -162,38 +165,67 @@ export function CinemaDetailPage({ slug }: { slug: string }) {
           )}
         </section>
       </div>
-      <section className="container-page py-12">
-        <h2 className="section-title">Giá vé</h2>
-        {cinema.prices.map((src) => (
-          <button
-            key={src}
-            onClick={() => setZoom(src)}
-            aria-label="Phóng to bảng giá"
-            className="my-6 block"
-          >
-            <img
-              src={'/assets/reference/' + src}
-              alt={'Bảng giá ' + cinema.name}
-              className="max-h-[1000px] w-full object-contain"
-            />
-          </button>
-        ))}
-        <h2 className="section-title mt-12">Thông tin chi tiết</h2>
-        <div className="mt-7 space-y-5 text-sm leading-7">
-          <p>
-            Địa chỉ: {cinema.address}
-            <br />
-            Số điện thoại: 1900 2224
-          </p>
-          {slug === 'nguyen-du' ? (
-            <NguyenDuInformation />
-          ) : slug === 'cinex-thiso-mall-sala' ? (
-            <SalaInformation />
-          ) : (
-            <ThanhKheInformation />
-          )}
-        </div>
-      </section>
+      <div className="bg-[#f7f7f7] pb-8">
+        <section className="container-page grid gap-8 bg-white p-4 md:grid-cols-2">
+          <div>
+            <h2 className="section-title">Giá vé</h2>
+            {cinema.prices.map((src) => (
+              <button
+                key={src}
+                onClick={() => setZoom(src)}
+                aria-label="Phóng to bảng giá"
+                className="my-6 block"
+              >
+                <img
+                  src={'/assets/reference/' + src}
+                  alt={'Bảng giá ' + cinema.name}
+                  className="max-h-[1000px] w-full object-contain"
+                />
+              </button>
+            ))}
+          </div>
+          <div>
+            <h2 className="section-title">Thông tin chi tiết</h2>
+            <div className="mt-4 space-y-4 text-sm leading-6">
+              <p>
+                Địa chỉ: {cinema.address}
+                <br />
+                Số điện thoại: 1900 2224
+              </p>
+              <a
+                href={
+                  'https://www.google.com/maps/search/?api=1&query=' +
+                  encodeURIComponent(cinema.name + ' ' + cinema.address)
+                }
+                target="_blank"
+                rel="noreferrer"
+                aria-label={'Mở bản đồ ' + cinema.name}
+              >
+                <img
+                  src={
+                    '/assets/reference/' +
+                    (slug === 'nguyen-du'
+                      ? 'nguyen-du'
+                      : slug === 'cinex-thiso-mall-sala'
+                        ? 'sala'
+                        : 'thanh-khe') +
+                    '-map-preview.png'
+                  }
+                  alt={'Bản đồ vị trí ' + cinema.name}
+                  className="my-4 w-full"
+                />
+              </a>
+              {slug === 'nguyen-du' ? (
+                <NguyenDuInformation />
+              ) : slug === 'cinex-thiso-mall-sala' ? (
+                <SalaInformation />
+              ) : (
+                <ThanhKheInformation />
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
       {zoom && (
         <Dialog title={'Giá vé ' + cinema.name} onClose={() => setZoom('')} wide>
           <img src={'/assets/reference/' + zoom} alt="Bảng giá vé" className="w-full" />

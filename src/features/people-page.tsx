@@ -1,11 +1,13 @@
 ﻿import { Link } from '../components'
 import { EditorialLayout } from '../components/EditorialLayout'
-import { Gallery } from '../components/Gallery'
+import { useState } from 'react'
+import { Dialog } from '../components/Dialog'
 import { SocialActions } from './catalog-pages'
 import { directorEntries } from '../fixtures/library'
 import { jamesWanCredits, jamesWanPhotos, tranThanhCredits } from '../fixtures/people'
 import { JamesWanBiography } from './articles/JamesWanBiography'
 export function PersonDetailPage({ slug }: { slug: string }) {
+  const [picture, setPicture] = useState<string | null>(null)
   const james = slug === 'james-wan'
   if (!james && slug !== 'tran-thanh')
     return (
@@ -19,22 +21,22 @@ export function PersonDetailPage({ slug }: { slug: string }) {
   const films = james ? jamesWanCredits : tranThanhCredits
   return (
     <EditorialLayout>
-      <nav className="mb-8 text-sm text-muted">
-        <Link to="/">Trang chủ</Link> /{' '}
-        <Link to={james ? '/people/directors' : '/people/actors'}>
-          {james ? 'Đạo diễn' : 'Diễn viên'}
-        </Link>{' '}
-        / {title}
-      </nav>
-      <section className="grid gap-5 sm:grid-cols-[200px_1fr]">
+      <section className="grid gap-5 sm:grid-cols-[256px_1fr]">
         <img
           src={
             '/assets/reference/' + (james ? 'james-wan-9e6f890e.webp' : 'tran-thanh-3cf35ead.webp')
           }
           alt={title}
-          className="w-[200px] rounded"
+          className="w-[256px] rounded"
         />
         <div>
+          <nav className="mb-3 text-sm text-muted">
+            <Link to="/">Trang chủ</Link> /{' '}
+            <Link to={james ? '/people/directors' : '/people/actors'}>
+              {james ? 'Đạo diễn' : 'Diễn viên'}
+            </Link>{' '}
+            / {title}
+          </nav>
           <h1 className="text-2xl font-semibold">{title}</h1>
           <SocialActions views={james ? 69005 : 18355} share />
           <p className="my-4 text-sm leading-6">
@@ -58,23 +60,31 @@ export function PersonDetailPage({ slug }: { slug: string }) {
       <section className="mt-10">
         <h2 className="section-title mb-6">Hình ảnh</h2>
         {james ? (
-          <Gallery
-            title="Hình ảnh James Wan"
-            images={jamesWanPhotos.map((image, i) => ({
-              src: '/assets/reference/' + image,
-              alt: 'James Wan ' + (i + 1),
-            }))}
-          />
+          <div className="grid grid-cols-4 gap-5">
+            {jamesWanPhotos.map((image, i) => (
+              <button
+                key={image}
+                onClick={() => setPicture(image)}
+                aria-label={'Phóng to hình James Wan ' + (i + 1)}
+              >
+                <img
+                  src={'/assets/reference/' + image}
+                  alt={'James Wan ' + (i + 1)}
+                  className="aspect-[3/2] w-full rounded object-cover"
+                />
+              </button>
+            ))}
+          </div>
         ) : (
           <p className="text-sm text-muted">Đang cập nhật</p>
         )}
       </section>
       <section className="mt-10">
         <h2 className="section-title mb-6">Phim đã tham gia</h2>
-        <div className="space-y-5">
+        <div className="grid gap-5 sm:grid-cols-2">
           {films.map((f) => (
-            <article data-testid="film-credit" key={f.slug} className="flex gap-5">
-              <Link to={'/movies/' + f.slug} className="w-40 shrink-0">
+            <article data-testid="film-credit" key={f.slug} className="flex gap-3">
+              <Link to={'/movies/' + f.slug} className="w-32 shrink-0">
                 {f.image ? (
                   <img
                     src={'/assets/reference/' + f.image}
@@ -88,10 +98,10 @@ export function PersonDetailPage({ slug }: { slug: string }) {
                 )}
               </Link>
               <div>
-                <Link to={'/movies/' + f.slug} className="font-semibold">
+                <Link to={'/movies/' + f.slug} className="text-sm font-semibold">
                   {f.title}
                 </Link>
-                <p className="mt-3 text-sm text-muted">{f.role}</p>
+                <p className="mt-1 text-xs text-muted">{f.role}</p>
               </div>
             </article>
           ))}
@@ -101,6 +111,11 @@ export function PersonDetailPage({ slug }: { slug: string }) {
         <h2 className="section-title mb-6">Tiểu sử</h2>
         {james ? <JamesWanBiography /> : <p className="text-sm text-muted">Đang cập nhật</p>}
       </section>
+      {picture && (
+        <Dialog title="Hình ảnh James Wan" onClose={() => setPicture(null)} wide>
+          <img src={'/assets/reference/' + picture} alt="James Wan" className="w-full" />
+        </Dialog>
+      )}
     </EditorialLayout>
   )
 }

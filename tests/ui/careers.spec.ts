@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test'
+﻿import { expect, test } from '../fixtures/browser'
 test('recruitment is isolated and matches the captured job list', async ({ page }) => {
   await page.goto('/careers')
   await expect(page.getByTestId('career-job')).toHaveCount(6)

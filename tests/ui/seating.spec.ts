@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/browser'
 import { auditoriumSeats } from '../../src/fixtures/auditorium'
 import { toggleSeatGroup } from '../../src/domain/seating'
 import { openReference } from '../fixtures/reference-state'

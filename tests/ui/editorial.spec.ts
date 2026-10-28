@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test'
+﻿import { expect, test } from '../fixtures/browser'
 import { openReference } from '../fixtures/reference-state'
 for (const id of [0, 3, 4, 5, 33, 40])
   test('editorial directory ' + id, async ({ page }) => {

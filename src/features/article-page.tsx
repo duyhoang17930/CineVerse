@@ -27,10 +27,10 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
     .slice(0, 4)
   return (
     <EditorialLayout>
-      <nav className="mb-8 text-sm text-muted">
+      <nav className="mb-4 text-sm text-muted">
         <Link to="/">Trang chủ</Link> / Góc điện ảnh / {article?.title || 'Bài viết'}
       </nav>
-      <h1 className="text-2xl font-semibold leading-snug">
+      <h1 className="text-[28px] font-semibold leading-snug">
         {article?.title || 'Bài viết đang cập nhật'}
       </h1>
       <SocialActions views={article?.views || 0} share />

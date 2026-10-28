@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/browser'
 
 test('home carousel, poster overlays, editorial tabs and quick booking', async ({ page }) => {
   await page.goto('/')

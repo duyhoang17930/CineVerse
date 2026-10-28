@@ -296,12 +296,12 @@ img {
 }
 .authored-prose {
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.5;
   color: #4a4a4a;
 }
 .authored-prose > * {
-  margin-top: 20px;
-  margin-bottom: 20px;
+  margin-top: 12px;
+  margin-bottom: 12px;
 }
 .authored-prose h2 {
   font-size: 18px;
@@ -325,4 +325,29 @@ img {
 .member-policy .authored-prose img {
   width: auto;
   max-width: min(100%, 600px);
+}
+
+.authored-prose img {
+  max-width: min(100%, 600px);
+}
+.policy-copy .authored-prose h2 {
+  font-size: 14px;
+}
+.policy-copy .authored-prose p {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+.booking-movies {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: calc((100% - 48px) / 4);
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+}
+@media (max-width: 640px) {
+  .booking-movies {
+    grid-auto-columns: calc((100% - 16px) / 2);
+  }
 }

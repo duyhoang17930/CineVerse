@@ -247,11 +247,11 @@ export function Header({ path }: { path: string }) {
   }
   return (
     <header className="site-header relative z-40 border-b border-gray-100 bg-white text-[#34445d]">
-      <div className="container-page flex min-h-20 items-center gap-4 py-4 lg:min-h-[108px]">
+      <div className="container-page flex min-h-20 items-center gap-4 py-4 lg:min-h-[114px]">
         <Brand />
         <Link
           to="/booking"
-          className="ticket-button hidden shrink-0 bg-brand px-5 py-2.5 text-sm font-bold text-white sm:flex"
+          className="ticket-button hidden shrink-0 xl:ml-12 bg-brand px-5 py-2.5 text-sm font-bold text-white sm:flex"
         >
           ★ Mua vé
         </Link>
@@ -332,10 +332,11 @@ export function Header({ path }: { path: string }) {
             Đăng nhập
           </button>
         )}
-        <Link to="/membership/rules" className="hidden text-center text-xs text-[#034ea2] xl:block">
-          THAM GIA
-          <br />
-          <strong>G STAR</strong>
+        <Link
+          to="/membership/rules"
+          className="hidden items-center gap-2 text-center text-xs text-[#034ea2] xl:flex"
+        >
+          <img src="/assets/reference/gstar-join.svg" alt="Tham gia G Star" className="w-28" />
         </Link>
         <button
           aria-label={mobile ? 'Đóng menu' : 'Mở menu'}

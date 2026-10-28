@@ -3,7 +3,33 @@ export const heroBanners = [
   { src: '/assets/reference/enhypen-hero.jpg', alt: "ENHYPEN World Tour 'Blood Saga'" },
   { src: '/assets/reference/txt-hero.jpg', alt: "TXT World Tour 'Act : Tomorrow'" },
   { src: '/assets/reference/hybe-cheering-party-a3d6dc4a.png', alt: 'Hybe Cheering Party' },
+  { src: '/assets/reference/sunworld-hero.jpg', alt: 'Sunworld' },
+  { src: '/assets/reference/momo-rewards-hero.webp', alt: 'MoMo Hoàn 2% Mỗi Thứ 3-4-5' },
+  { src: '/assets/reference/joydrops-hero.jpg', alt: 'Galaxy x Joydrops' },
+  {
+    src: '/assets/reference/shopeepay-hero.webp',
+    alt: 'Voucher ShopeePay Giảm 50K Dành Tặng Các Stars!',
+  },
+  {
+    src: '/assets/reference/combo-gift-hero.jpg',
+    alt: 'Mua 1 Tặng 1 Bắp Nước Tại Galaxy CineO Coop Quang Trung',
+  },
+  {
+    src: '/assets/reference/an-lac-hero.webp',
+    alt: 'Ưu Đãi Độc Quyền Chỉ Có Tại Galaxy CineO GO! An Lạc',
+  },
   { src: '/assets/reference/cineg-927129b2.jpg', alt: 'CineG' },
+  { src: '/assets/reference/premium-cinema-hero.jpg', alt: 'Rạp Đặc Biệt' },
+  { src: '/assets/reference/karaoke-hero.jpg', alt: 'Án Mạng Karaoke' },
+  { src: '/assets/reference/sisters-hero.webp', alt: 'Chị Chị Em Em 3' },
+  {
+    src: '/assets/reference/bts-buenos-aires-hero.webp',
+    alt: "BTS World Tour 'Arirang' In Buenos Aires: Live Viewing",
+  },
+  {
+    src: '/assets/reference/bts-sao-paulo-hero.webp',
+    alt: "BTS World Tour 'Arirang' In São Paulo: Live Viewing",
+  },
 ]
 export const reviewHighlights = [
   {

@@ -5,6 +5,7 @@
   address: string
   gallery: string[]
   movies: string[]
+  scoreOverrides?: Record<string, number>
   prices: string[]
 }
 export const cinemaDetails: CinemaDetail[] = [
@@ -41,6 +42,7 @@ export const cinemaDetails: CinemaDetail[] = [
       'an-mang-karaoke',
       'coi-nguyen',
     ],
+    scoreOverrides: { 'coi-nguyen': 7.1 },
     prices: ['image-8e3aca45.webp', 'image-8112ced4.webp'],
   },
   {

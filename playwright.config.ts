@@ -5,7 +5,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 1,
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: 'http://[::1]:4173',
     viewport: { width: 1440, height: 1000 },
     launchOptions: {
       executablePath:
@@ -14,8 +14,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'npm run preview -- --host 127.0.0.1',
-    url: 'http://127.0.0.1:4173',
+    command: 'npm run preview -- --host ::1',
+    url: 'http://[::1]:4173',
     reuseExistingServer: true,
   },
 })

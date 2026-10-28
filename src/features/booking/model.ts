@@ -1,3 +1,4 @@
+import { paymentMethods } from '../../fixtures/payment'
 import { auditoriumSeats, lateSingleQuote } from '../../fixtures/auditorium'
 import { bookingCatalog } from '../../fixtures/movies'
 import { concessions } from '../../fixtures/booking'
@@ -59,6 +60,7 @@ export function readDraft(): BookingDraft | null {
     const d = v as BookingDraft
     if (
       d.version !== 1 ||
+      !paymentMethods.some((p) => p.id === d.payment) ||
       !['city', 'movie', 'cinema', 'day', 'time', 'voucher', 'payment', 'status'].every(
         (k) => typeof (v as Record<string, unknown>)[k] === 'string',
       )

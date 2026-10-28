@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/browser'
 
 test('active detail has source metadata and venue-specific sessions', async ({ page }) => {
   await page.goto('/movies/an-mang-karaoke')

@@ -27,50 +27,67 @@ export function PaymentPage({ search }: { search: string }) {
   const movie = bookingMovies.find((m) => m.slug === draft.movie)
   const returnToOrder = () => navigate('/booking?step=payment')
   return (
-    <main className="min-h-screen bg-[#fff8fc] text-[#333]">
-      <header className="border-b border-pink-100 bg-white px-5 py-5">
+    <main className="flex min-h-screen flex-col bg-gradient-to-b from-[#fff8fc] to-white text-[#333]">
+      <header className="border-b border-pink-100 bg-white px-5 py-3">
         <div className="mx-auto flex max-w-[1110px] items-center gap-5">
           <span className="grid size-12 place-items-center rounded-lg bg-[#a50064] font-bold text-white">
-            {momo ? 'MoMo' : 'PAY'}
+            {momo ? (
+              <span className="text-center text-2xl font-black leading-[18px]">
+                mo
+                <br />
+                mo
+              </span>
+            ) : (
+              'PAY'
+            )}
           </span>
-          <h1 className="text-lg font-semibold">Cổng thanh toán {draft.payment}</h1>
+          <h1 className="text-lg">Cổng thanh toán {draft.payment}</h1>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[950px] gap-7 px-5 py-12 md:grid-cols-[283px_1fr]">
+      <div className="mx-auto grid max-w-[950px] w-full items-start gap-7 px-5 py-7 md:grid-cols-[283px_1fr]">
         <aside>
           <section className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-            <h2 className="border-b p-5 text-lg font-semibold">Thông tin đơn hàng</h2>
-            <dl className="space-y-5 p-5 text-sm">
+            <h2 className="px-7 pt-4 text-xl font-semibold">Thông tin đơn hàng</h2>
+            <dl className="px-7 text-base [&>div]:border-b [&>div]:border-gray-200 [&>div]:py-4 [&>div:last-child]:border-0">
               <div>
                 <dt className="mb-2 text-gray-500">Nhà cung cấp</dt>
-                <dd>
+                <dd className="flex items-center gap-3 font-semibold">
                   <img
-                    src="/assets/reference/galaxy-cinema-dc3db847.png"
+                    src="/assets/reference/image-2f071afa.jpg"
                     alt="Galaxy Cinema"
-                    className="mb-2 w-24"
+                    className="size-10 border border-gray-200"
                   />
                   Galaxy Cinema
                 </dd>
               </div>
               <div>
                 <dt className="text-gray-500">Mã đơn hàng mẫu</dt>
-                <dd className="mt-1">CV-DEMO-1027</dd>
+                <dd className="mt-2 font-semibold">CV-DEMO-1027</dd>
+              </div>
+              <div>
+                <dt className="text-gray-500">Phí vận chuyển</dt>
+                <dd className="mt-2 font-semibold">0đ</dd>
               </div>
               <div>
                 <dt className="text-gray-500">Mô tả</dt>
-                <dd className="mt-1">
-                  {movie?.title} · {draft.day} · {draft.time}
-                  <br />
-                  Ghế {draft.seats.join(', ')}
+                <dd
+                  className="mt-2 truncate font-semibold"
+                  title={
+                    movie?.title +
+                    ' · ' +
+                    draft.day +
+                    ' · ' +
+                    draft.time +
+                    ' · ' +
+                    draft.seats.join(', ')
+                  }
+                >
+                  {movie?.title} · {draft.time} · Ghế {draft.seats.join(', ')}
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Phí giao dịch</dt>
-                <dd className="mt-1">0 ₫</dd>
-              </div>
-              <div className="border-t pt-4">
                 <dt className="text-gray-500">Số tiền</dt>
-                <dd className="mt-1 text-2xl font-bold" data-testid="order-total">
+                <dd className="mt-2 text-[28px]" data-testid="order-total">
                   {money(totals(draft).total)}
                 </dd>
               </div>
@@ -93,16 +110,16 @@ export function PaymentPage({ search }: { search: string }) {
             ← Quay lại đơn hàng
           </button>
         </aside>
-        <section className="overflow-hidden rounded-lg bg-gradient-to-b from-[#c60078] to-[#910052] text-center text-white">
+        <section className="overflow-hidden rounded-lg bg-gradient-to-b from-[#e31491] to-[#bf0e7b] text-center text-white shadow-md">
           {momo && (
             <img
               src="/assets/reference/top-banner-qr-889b1574.png"
               alt="Thanh toán với MoMo"
-              className="w-full"
+              className="mx-auto mt-7 w-[320px] max-w-[80%]"
             />
           )}
-          <div className="px-6 py-8">
-            <h2 className="text-xl font-bold">
+          <div className="px-6 pb-8 pt-3">
+            <h2 className={active && momo ? 'sr-only' : 'text-xl font-bold'}>
               {expired
                 ? 'Giao dịch hết hạn'
                 : failed
@@ -115,7 +132,7 @@ export function PaymentPage({ search }: { search: string }) {
             </h2>
             {active && (
               <>
-                <div className="mx-auto my-6 grid aspect-square w-full max-w-[280px] place-items-center rounded-xl bg-white p-6 text-[#a50064]">
+                <div className="mx-auto mb-6 mt-2 grid aspect-square w-full max-w-[280px] place-items-center rounded-xl bg-white p-6 text-[#a50064]">
                   <div className="flex h-full w-full flex-col items-center justify-center border-8 border-double border-pink-200">
                     <strong className="text-4xl">{momo ? 'MoMo' : draft.payment}</strong>
                     <span className="mt-5 text-sm font-bold">QR DEMO</span>
@@ -138,7 +155,7 @@ export function PaymentPage({ search }: { search: string }) {
               </p>
             )}
             {active ? (
-              <button className="mt-8 underline" onClick={() => setCancel(true)}>
+              <button className="mt-5 text-sm underline" onClick={() => setCancel(true)}>
                 Hủy thanh toán
               </button>
             ) : (
@@ -162,7 +179,7 @@ export function PaymentPage({ search }: { search: string }) {
           </div>
         </section>
       </div>
-      <footer className="border-t bg-white px-5 py-6 text-center text-sm text-gray-500">
+      <footer className="mt-auto border-t bg-[#f8f8f8] px-5 py-6 text-center text-sm text-gray-500">
         Bạn cần hỗ trợ? <a href="tel:1900545441">1900 5454 41</a> ·{' '}
         <a href="mailto:hotro@momo.vn">hotro@momo.vn</a>
       </footer>

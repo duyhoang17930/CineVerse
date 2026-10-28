@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/browser'
 import { references as snapshots, openReference } from '../fixtures/reference-state'
 
 for (const snapshot of snapshots) {

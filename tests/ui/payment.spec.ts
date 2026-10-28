@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/browser'
 import { openReference } from '../fixtures/reference-state'
 test('payment providers, consent ticket, MoMo cancellation and expiry', async ({ page }) => {
   await openReference(page, 53)

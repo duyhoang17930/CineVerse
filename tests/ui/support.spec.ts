@@ -1,9 +1,11 @@
-﻿import { expect, test } from '@playwright/test'
+﻿import { expect, test } from '../fixtures/browser'
 import { openReference } from '../fixtures/reference-state'
 for (const id of [1, 7, 10, 11, 12, 13, 19, 20, 22, 26, 36, 37, 39, 43])
   test('support reference ' + id, async ({ page }) => {
     await openReference(page, id)
     await expect(page.locator('main h1').first()).toBeVisible()
+    if ([1, 36, 37, 39].includes(id))
+      await expect(page.locator('.policy-copy h2')).toHaveCount(id === 1 ? 10 : 9)
     if (id === 20) {
       await expect(page.getByTestId('faq')).toHaveCount(10)
       for (const faq of await page.getByTestId('faq').all()) {

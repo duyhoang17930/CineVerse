@@ -66,7 +66,11 @@ export function OrderSummary({ draft }: { draft: BookingDraft }) {
           .map((c) => (
             <p key={c.id} className="mt-5 flex justify-between gap-3 text-sm">
               <span>
-                <strong>{draft.quantities[c.id]}x</strong> {c.name}
+                <strong>{draft.quantities[c.id]}x</strong>{' '}
+                {c.id === 'combo-1-big' &&
+                new URLSearchParams(location.search).get('step') === 'payment'
+                  ? 'iCombo 1 Big STD'
+                  : c.name}
               </span>
               <strong>{money(c.price * draft.quantities[c.id])}</strong>
             </p>

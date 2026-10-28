@@ -522,6 +522,6 @@ This dependency graph is an implementation order, not authorization for extra ag
 
 ## 9. Completion record
 
-Track execution in [ui_phase_checklist.md](ui_phase_checklist.md). At this revision, P0 audit/planning is complete; P1–P15 corrective implementation is **not yet accepted**. Earlier 59-test passes remain historical functional evidence, not approval of this corrected design.
+P1–P15 are implemented with one commit per phase. See [ui_phase_checklist.md](ui_phase_checklist.md) for the commit ledger and phase checks, and [ui_final_evidence.md](ui_final_evidence.md) for all 55 source states, screenshot locations, final validation and deliberate demo/source limitations. The final full browser suite passes 178 tests; TypeScript/Vite and formatting checks pass. Backend integration remains outside this UI plan.
 
 For each phase record: source IDs, components, visual comparisons, executed tests/results, missing-source limitations, and commit hash. Final reporting must distinguish real UI behavior, local simulations, backend integration work, and remaining fidelity gaps.

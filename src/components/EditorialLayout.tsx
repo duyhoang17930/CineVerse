@@ -45,7 +45,7 @@ export function MovieSidebar({ booking = true }: { booking?: boolean }) {
 }
 export function EditorialLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="container-page grid gap-10 py-10 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+    <div className="container-page grid gap-8 py-8 lg:grid-cols-[minmax(0,2.1fr)_minmax(300px,1fr)]">
       <div className="min-w-0">{children}</div>
       <MovieSidebar />
     </div>
