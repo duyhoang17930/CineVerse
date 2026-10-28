@@ -130,18 +130,27 @@ export async function submitSupportCase(
 export async function listSupportCases(
   pool: Pool,
   options: { status?: SupportCase['status']; cursor?: string; limit: number },
+  staffId: string,
 ): Promise<SupportCase[]> {
-  const result = await pool.query<CaseRow>(
-    'select id, submitter_name, submitter_email, submitter_phone, message, status, consent_version, ' +
-      'consented_at, created_at, updated_at from support.cases ' +
-      'where ($1::text is null or status = $1) and ($2::uuid is null or id < $2) ' +
-      'order by id desc limit $3',
-    [options.status ?? null, options.cursor ?? null, options.limit],
-  )
-  return result.rows.map(toSupportCase)
+  return inTransaction(pool, async (client) => {
+    const result = await client.query<CaseRow>(
+      'select id, submitter_name, submitter_email, submitter_phone, message, status, consent_version, ' +
+        'consented_at, created_at, updated_at from support.cases ' +
+        'where ($1::text is null or status = $1) and ($2::uuid is null or id < $2) ' +
+        'order by id desc limit $3',
+      [options.status ?? null, options.cursor ?? null, options.limit],
+    )
+    for (const row of result.rows) {
+      await client.query(
+        "insert into support.case_audit (case_id, actor_type, actor_id, action) values ($1, 'staff', $2, 'staff_viewed')",
+        [row.id, staffId],
+      )
+    }
+    return result.rows.map(toSupportCase)
+  })
 }
 
-export async function readSupportCase(pool: Pool, caseId: string) {
+export async function readSupportCase(pool: Pool, caseId: string, staffId: string) {
   return inTransaction(pool, async (client) => {
     const selected = await client.query<CaseRow>(
       'select id, submitter_name, submitter_email, submitter_phone, message, status, consent_version, ' +
@@ -150,6 +159,10 @@ export async function readSupportCase(pool: Pool, caseId: string) {
     )
     const row = selected.rows[0]
     if (!row) return null
+    await client.query(
+      "insert into support.case_audit (case_id, actor_type, actor_id, action) values ($1, 'staff', $2, 'staff_viewed')",
+      [caseId, staffId],
+    )
     const [notes, audit] = await Promise.all([
       client.query<{ staff_id: string; note: string; created_at: Date }>(
         'select staff_id, note, created_at from support.staff_notes where case_id = $1 order by created_at',

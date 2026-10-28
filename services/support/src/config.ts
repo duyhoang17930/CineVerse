@@ -5,6 +5,8 @@ export interface SupportConfig {
   databaseUrl: string
   serviceToken: string
   staffServiceToken: string
+  identityServiceUrl: string
+  identityStaffServiceToken: string
   dataHashSecret: string
   consentVersion?: string
   retentionDays: number
@@ -15,6 +17,8 @@ export function readSupportConfig(): SupportConfig {
   const databaseUrl = required('SUPPORT_DATABASE_URL')
   const serviceToken = required('SUPPORT_SERVICE_TOKEN')
   const staffServiceToken = required('SUPPORT_STAFF_SERVICE_TOKEN')
+  const identityServiceUrl = required('IDENTITY_SERVICE_URL')
+  const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
   const dataHashSecret = required('SUPPORT_DATA_HASH_SECRET')
   const consentVersion = process.env.SUPPORT_CONSENT_VERSION?.trim() || undefined
   const configuredRetention = process.env.SUPPORT_RETENTION_DAYS?.trim()
@@ -24,13 +28,15 @@ export function readSupportConfig(): SupportConfig {
   for (const [name, value] of [
     ['SUPPORT_SERVICE_TOKEN', serviceToken],
     ['SUPPORT_STAFF_SERVICE_TOKEN', staffServiceToken],
+    ['IDENTITY_STAFF_SERVICE_TOKEN', identityStaffServiceToken],
     ['SUPPORT_DATA_HASH_SECRET', dataHashSecret],
   ]) {
     if (value.length < 32) throw new Error(name + ' must be at least 32 characters')
   }
-  if (serviceToken === staffServiceToken) {
-    throw new Error('SUPPORT_STAFF_SERVICE_TOKEN must be different from SUPPORT_SERVICE_TOKEN')
+  if (new Set([serviceToken, staffServiceToken, identityStaffServiceToken]).size !== 3) {
+    throw new Error('Support and Identity service tokens must be distinct')
   }
+  validateIdentityServiceUrl(identityServiceUrl, runtime.environment === 'production')
   if (consentVersion && !/^[A-Za-z0-9._:-]{1,80}$/.test(consentVersion)) {
     throw new Error('SUPPORT_CONSENT_VERSION uses unsupported characters')
   }
@@ -45,9 +51,31 @@ export function readSupportConfig(): SupportConfig {
     databaseUrl,
     serviceToken,
     staffServiceToken,
+    identityServiceUrl: new URL(identityServiceUrl).origin,
+    identityStaffServiceToken,
     dataHashSecret,
     ...(consentVersion ? { consentVersion } : {}),
     retentionDays,
+  }
+}
+
+function validateIdentityServiceUrl(value: string, requireHttps: boolean): void {
+  let parsed: URL
+  try {
+    parsed = new URL(value)
+  } catch {
+    throw new Error('IDENTITY_SERVICE_URL must be an absolute URL')
+  }
+  if (
+    !['http:', 'https:'].includes(parsed.protocol) ||
+    parsed.pathname !== '/' ||
+    parsed.username ||
+    parsed.password ||
+    parsed.search ||
+    parsed.hash ||
+    (requireHttps && parsed.protocol !== 'https:')
+  ) {
+    throw new Error('IDENTITY_SERVICE_URL must be a private HTTP(S) origin')
   }
 }
 

@@ -1,0 +1,56 @@
+name: Backend quality and image build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cineverse-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm exec prettier -- --check README.md SECURITY.md "plans/backend*.md" "ops/**/*.md" packages/events/README.md "services/*/openapi.yaml" compose.backend.yml .github/workflows/*.yml .github/dependabot.yml
+      - run: npm run build:backend
+      - run: npm run typecheck:backend
+      - run: npm run build
+      - run: npm audit --omit=dev
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+
+  image-build:
+    needs: quality
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [gateway, identity, catalog, cinema, booking, payments, retail, support]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: services/Dockerfile
+          push: false
+          tags: cineverse/${{ matrix.service }}:${{ github.sha }}
+          build-args: |
+            SERVICE_WORKSPACE=@cineverse/${{ matrix.service }}

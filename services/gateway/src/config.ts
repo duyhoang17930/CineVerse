@@ -77,6 +77,7 @@ function serviceTarget(urlName: string, tokenName: string, runtime: RuntimeConfi
   }
   if (
     !['http:', 'https:'].includes(parsed.protocol) ||
+    parsed.pathname !== '/' ||
     parsed.username ||
     parsed.password ||
     parsed.search ||
@@ -86,7 +87,7 @@ function serviceTarget(urlName: string, tokenName: string, runtime: RuntimeConfi
     throw new Error(urlName + ' must use a private HTTP(S) origin')
   }
   if (token.length < 32) throw new Error(tokenName + ' must be at least 32 characters')
-  return { url: url.replace(/\/+$/, ''), token }
+  return { url: parsed.origin, token }
 }
 
 function required(name: string): string {

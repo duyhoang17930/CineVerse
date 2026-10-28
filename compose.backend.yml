@@ -1,6 +1,18 @@
 x-backend-environment: &backend-environment
   NODE_ENV: development
   PORT: 3000
+  TRUST_PROXY_HOPS: 0
+
+x-backend-healthcheck: &backend-healthcheck
+  test:
+    - CMD
+    - node
+    - -e
+    - fetch('http://127.0.0.1:3000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+  interval: 15s
+  timeout: 3s
+  retries: 3
+  start_period: 10s
 
 services:
   gateway:
@@ -12,6 +24,7 @@ services:
     environment:
       <<: *backend-environment
       CORS_ORIGINS: http://localhost:5173
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
       IDENTITY_SERVICE_URL: http://identity:3000
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       CATALOG_SERVICE_URL: http://catalog:3000
@@ -29,6 +42,7 @@ services:
     ports:
       - '3001:3000'
     networks: [backend]
+    healthcheck: *backend-healthcheck
     restart: unless-stopped
 
   identity:
@@ -47,10 +61,12 @@ services:
       SESSION_COOKIE_SECRET: ${SESSION_COOKIE_SECRET:-}
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       IDENTITY_STARS_SERVICE_TOKEN: ${IDENTITY_STARS_SERVICE_TOKEN:-}
+      IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
       CONSENT_TERMS_VERSION: ${CONSENT_TERMS_VERSION:-}
       CONSENT_PRIVACY_VERSION: ${CONSENT_PRIVACY_VERSION:-}
       CONSENT_MARKETING_VERSION: ${CONSENT_MARKETING_VERSION:-}
     networks: [backend]
+    healthcheck: *backend-healthcheck
     restart: unless-stopped
 
   catalog:
@@ -66,6 +82,7 @@ services:
       CATALOG_DATABASE_URL: ${CATALOG_DATABASE_URL:-}
       CATALOG_SERVICE_TOKEN: ${CATALOG_SERVICE_TOKEN:-}
     networks: [backend]
+    healthcheck: *backend-healthcheck
     restart: unless-stopped
 
   cinema:
@@ -81,6 +98,7 @@ services:
       CINEMA_DATABASE_URL: ${CINEMA_DATABASE_URL:-}
       CINEMA_SERVICE_TOKEN: ${CINEMA_SERVICE_TOKEN:-}
     networks: [backend]
+    healthcheck: *backend-healthcheck
     restart: unless-stopped
 
   booking:
@@ -101,6 +119,7 @@ services:
       BOOKING_STARS_MINOR_PER_POINT: ${BOOKING_STARS_MINOR_PER_POINT:-}
       BOOKING_STARS_CURRENCY: ${BOOKING_STARS_CURRENCY:-}
     networks: [backend]
+    healthcheck: *backend-healthcheck
     restart: unless-stopped
 
   payments:
@@ -116,6 +135,7 @@ services:
       BOOKING_SERVICE_URL: http://booking:3000
       BOOKING_SERVICE_TOKEN: ${BOOKING_SERVICE_TOKEN:-}
     networks: [backend]
+    healthcheck: *backend-healthcheck
     restart: unless-stopped
 
   retail:
@@ -132,6 +152,7 @@ services:
       RETAIL_SERVICE_TOKEN: ${RETAIL_SERVICE_TOKEN:-}
       RETAIL_ORDER_TTL_SECONDS: ${RETAIL_ORDER_TTL_SECONDS:-900}
     networks: [backend]
+    healthcheck: *backend-healthcheck
     restart: unless-stopped
 
   support:
@@ -148,7 +169,10 @@ services:
       SUPPORT_DATA_HASH_SECRET: ${SUPPORT_DATA_HASH_SECRET:-}
       SUPPORT_CONSENT_VERSION: ${SUPPORT_CONSENT_VERSION:-}
       SUPPORT_RETENTION_DAYS: ${SUPPORT_RETENTION_DAYS:-180}
+      IDENTITY_SERVICE_URL: http://identity:3000
+      IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
     networks: [backend]
+    healthcheck: *backend-healthcheck
     restart: unless-stopped
 
 networks:

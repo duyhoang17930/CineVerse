@@ -11,10 +11,15 @@ import {
   readSupportCase,
   submitSupportCase,
 } from './repository.js'
+import { requireSupportStaff } from './staff-auth.js'
 
 export function registerSupportRoutes(app: Express, pool: Pool, config: SupportConfig): void {
   app.use('/internal/v1/support', requireToken(config.serviceToken))
-  app.use('/internal/v1/support/staff', requireToken(config.staffServiceToken))
+  app.use('/internal/v1/support/staff', requireStaffToken(config.staffServiceToken))
+  app.use('/internal/v1/support/staff', (_request, response, next) => {
+    response.setHeader('Cache-Control', 'no-store')
+    next()
+  })
 
   app.post('/internal/v1/support/cases', async (request, response) => {
     const parsed = z
@@ -69,12 +74,17 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
       .strict()
       .safeParse(request.query)
     if (!query.success) throw new HttpError(400, 'QUERY_INVALID', 'Check the case filters.')
+    const staffId = await requireSupportStaff(request, response, config, 'support.cases.read')
     response.setHeader('Cache-Control', 'no-store')
-    const rows = await listSupportCases(pool, {
-      status: query.data.status,
-      cursor: query.data.cursor,
-      limit: query.data.limit + 1,
-    })
+    const rows = await listSupportCases(
+      pool,
+      {
+        status: query.data.status,
+        cursor: query.data.cursor,
+        limit: query.data.limit + 1,
+      },
+      staffId,
+    )
     const cases = rows.slice(0, query.data.limit)
     response.json({
       data: cases,
@@ -86,9 +96,10 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
   })
 
   app.get('/internal/v1/support/staff/cases/:id', async (request, response) => {
-    const supportCase = await readSupportCase(pool, parseUuid(request.params.id))
-    if (!supportCase) throw new HttpError(404, 'CASE_NOT_FOUND', 'The support case was not found.')
+    const staffId = await requireSupportStaff(request, response, config, 'support.cases.read')
     response.setHeader('Cache-Control', 'no-store')
+    const supportCase = await readSupportCase(pool, parseUuid(request.params.id), staffId)
+    if (!supportCase) throw new HttpError(404, 'CASE_NOT_FOUND', 'The support case was not found.')
     response.json({ data: supportCase })
   })
 
@@ -99,10 +110,11 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
       .safeParse(request.body)
     if (!parsed.success)
       throw new HttpError(400, 'CASE_STATUS_INVALID', 'Choose a valid case status.')
+    const actorId = await requireSupportStaff(request, response, config, 'support.cases.manage')
     const supportCase = await changeSupportCaseStatus(
       pool,
       parseUuid(request.params.id),
-      staffId(request),
+      actorId,
       parsed.data.status,
     )
     if (!supportCase) throw new HttpError(404, 'CASE_NOT_FOUND', 'The support case was not found.')
@@ -118,7 +130,7 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
     if (!parsed.success)
       throw new HttpError(400, 'CASE_NOTE_INVALID', 'Enter a note up to 2000 characters.')
     const caseId = parseUuid(request.params.id)
-    const staff = staffId(request)
+    const staff = await requireSupportStaff(request, response, config, 'support.cases.notes')
     if (!(await addSupportCaseNote(pool, caseId, staff, parsed.data.note))) {
       throw new HttpError(404, 'CASE_NOT_FOUND', 'The support case was not found.')
     }
@@ -140,11 +152,17 @@ function requireToken(expectedToken: string) {
   }
 }
 
-function staffId(request: Request): string {
-  const parsed = z.string().uuid().safeParse(request.header('x-cineverse-staff-id'))
-  if (!parsed.success)
-    throw new HttpError(401, 'STAFF_REQUIRED', 'An authenticated staff member is required.')
-  return parsed.data
+function requireStaffToken(expectedToken: string) {
+  const expected = Buffer.from(expectedToken)
+  return (request: Request, _response: Response, next: NextFunction) => {
+    const supplied = request.header('x-cineverse-staff-token')
+    const actual = supplied ? Buffer.from(supplied) : Buffer.alloc(0)
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+      next(new HttpError(401, 'STAFF_AUTH_REQUIRED', 'Staff authentication is required.'))
+      return
+    }
+    next()
+  }
 }
 
 function idempotencyKey(request: Request): string {

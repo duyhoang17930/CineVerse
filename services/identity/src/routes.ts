@@ -30,6 +30,17 @@ interface CurrentUser {
   displayName: string | null
 }
 
+const staffPermissionRoles = {
+  'support.cases.read': ['support_agent'],
+  'support.cases.manage': ['support_agent'],
+  'support.cases.notes': ['support_agent'],
+  'catalog.content.edit': ['content_editor'],
+  'cinema.venues.manage': ['venue_operator'],
+  'cinema.pricing.manage': ['finance_operator'],
+  'booking.inventory.manage': ['venue_operator'],
+  'booking.offers.manage': ['finance_operator'],
+} as const
+
 export function registerIdentityRoutes(router: Router, config: IdentityConfig, pool: Pool): void {
   const claimsVerifier = createAuthClient(config)
   router.use('/internal/identity', (request, response, next) => {
@@ -62,6 +73,51 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
       return
     }
     next()
+  })
+
+  router.use('/internal/v1/identity/staff', (request, response, next) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const supplied = request.header('x-cineverse-service-token')
+    if (!supplied || !constantTimeEqual(supplied, config.staffServiceToken)) {
+      next(new HttpError(401, 'SERVICE_AUTH_REQUIRED', 'The request could not be authenticated.'))
+      return
+    }
+    next()
+  })
+
+  router.post('/internal/v1/identity/staff/authorize', async (request, response) => {
+    const input = parseBody(
+      z
+        .object({
+          userId: z.string().uuid(),
+          permission: z.enum([
+            'support.cases.read',
+            'support.cases.manage',
+            'support.cases.notes',
+            'catalog.content.edit',
+            'cinema.venues.manage',
+            'cinema.pricing.manage',
+            'booking.inventory.manage',
+            'booking.offers.manage',
+          ]),
+        })
+        .strict(),
+      request.body,
+    )
+    const actor = await requireCurrentUser(request, response, config, pool, claimsVerifier)
+    if (actor.id !== input.userId) {
+      throw new HttpError(403, 'STAFF_FORBIDDEN', 'This staff account cannot perform this action.')
+    }
+    const roles = staffPermissionRoles[input.permission]
+    const result = await pool.query<{ authorized: boolean }>(
+      'select exists (select 1 from identity.user_roles ' +
+        'where user_id = $1 and role_name = any($2::text[])) as authorized',
+      [input.userId, [...roles, 'platform_admin']],
+    )
+    if (!result.rows[0]?.authorized) {
+      throw new HttpError(403, 'STAFF_FORBIDDEN', 'This staff account cannot perform this action.')
+    }
+    response.json({ authorized: true })
   })
 
   router.get('/internal/v1/identity/stars/:userId', async (request, response) => {
@@ -515,12 +571,6 @@ async function ensureUserRecords(
       `insert into identity.membership_accounts (user_id)
        values ($1)
        on conflict (user_id) do nothing`,
-      [userId],
-    )
-    await client.query(
-      `insert into identity.user_roles (user_id, role_name)
-       values ($1, 'customer')
-       on conflict (user_id, role_name) do nothing`,
       [userId],
     )
     await client.query('commit')

@@ -4,6 +4,7 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).optional(),
   CORS_ORIGINS: z.string().optional(),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
 })
 
 export interface RuntimeConfig {
@@ -11,6 +12,7 @@ export interface RuntimeConfig {
   environment: 'development' | 'test' | 'production'
   port: number
   corsOrigins: string[]
+  trustProxyHops: number
 }
 
 export function readRuntimeConfig(
@@ -51,5 +53,6 @@ export function readRuntimeConfig(
     environment,
     port: result.data.PORT ?? defaultPort,
     corsOrigins,
+    trustProxyHops: result.data.TRUST_PROXY_HOPS,
   }
 }

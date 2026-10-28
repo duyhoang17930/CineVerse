@@ -45,6 +45,7 @@ paths:
       security:
         - serviceToken: []
           staffToken: []
+          staffSession: []
       parameters:
         - { $ref: '#/components/parameters/StaffId' }
         - {
@@ -59,14 +60,18 @@ paths:
             schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
           }
       responses:
-        '200': { description: Staff-only case page; responses are never cached. }
-        '401': { description: Missing service/staff token or actor ID. }
+        '200':
+          { description: Staff-only case page; each returned case is access-audited; never cached. }
+        '401': { description: Missing service/staff token, active staff session or actor ID. }
+        '403': { description: Staff user lacks support.cases.read. }
+        '503': { description: Identity staff authorization unavailable. }
   /internal/v1/support/staff/cases/{id}:
     get:
       operationId: getSupportCase
       security:
         - serviceToken: []
           staffToken: []
+          staffSession: []
       parameters:
         - { $ref: '#/components/parameters/StaffId' }
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -75,15 +80,18 @@ paths:
           {
             description: Case content,
             consent version,
-            staff notes and access audit for staff only.,
+            staff notes and append-only access audit for staff only.,
           }
         '404': { description: Case not found. }
+        '403': { description: Staff user lacks support.cases.read. }
+        '503': { description: Identity staff authorization unavailable. }
   /internal/v1/support/staff/cases/{id}/status:
     patch:
       operationId: updateSupportCaseStatus
       security:
         - serviceToken: []
           staffToken: []
+          staffSession: []
       parameters:
         - { $ref: '#/components/parameters/StaffId' }
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -100,12 +108,15 @@ paths:
       responses:
         '200': { description: Updated case and appended status audit event. }
         '409': { description: Invalid status transition. }
+        '403': { description: Staff user lacks support.cases.manage. }
+        '503': { description: Identity staff authorization unavailable. }
   /internal/v1/support/staff/cases/{id}/notes:
     post:
       operationId: addSupportCaseNote
       security:
         - serviceToken: []
           staffToken: []
+          staffSession: []
       parameters:
         - { $ref: '#/components/parameters/StaffId' }
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -122,6 +133,8 @@ paths:
       responses:
         '201': { description: Private staff note recorded with an audit event. }
         '404': { description: Case not found. }
+        '403': { description: Staff user lacks support.cases.notes. }
+        '503': { description: Identity staff authorization unavailable. }
 components:
   securitySchemes:
     serviceToken:
@@ -132,6 +145,11 @@ components:
       type: apiKey
       in: header
       name: X-CineVerse-Staff-Token
+    staffSession:
+      type: apiKey
+      in: cookie
+      name: cv-session
+      description: The cookie is named __Host-cv-session in production.
   parameters:
     IdempotencyKey:
       {

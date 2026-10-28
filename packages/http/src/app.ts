@@ -19,6 +19,7 @@ export function createServiceApp({
 }: ServiceOptions): Express {
   const app = express()
   app.disable('x-powered-by')
+  app.set('trust proxy', config.trustProxyHops)
   app.use(helmet())
   app.use((request, response, next) => {
     const requestId = randomUUID()

@@ -14,11 +14,19 @@ try {
     config: config.runtime,
     publicGateway: true,
     readinessCheck: async () => {
-      const response = await fetch(`${config.identityServiceUrl}/health/ready`, {
-        signal: AbortSignal.timeout(2_000),
-        cache: 'no-store',
-      })
-      if (!response.ok) throw new Error('Identity service is not ready')
+      const dependencies = [
+        config.identityServiceUrl,
+        ...Object.values(config.services).map((service) => service.url),
+      ]
+      await Promise.all(
+        dependencies.map(async (url) => {
+          const response = await fetch(`${url}/health/ready`, {
+            signal: AbortSignal.timeout(2_000),
+            cache: 'no-store',
+          })
+          if (!response.ok) throw new Error('A gateway dependency is not ready')
+        }),
+      )
     },
     registerRoutes: (serviceApp) => {
       registerAuthRoutes(serviceApp, config)

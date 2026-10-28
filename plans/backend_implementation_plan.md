@@ -441,17 +441,19 @@ The versioned envelope, broker-neutral relay, transactional inbox helper and out
 
 **Dependency:** P1-P13. **Size:** large.
 
-1. Finish threat/dependency review, secret rotation, grants/RLS, webhook and abuse review.
-2. Provide least-privilege staff workflows for content, venues, pricing, inventory, offers and support, with audit/preview.
-3. Add dashboards/alerts for API, holds, queues, payments and reconciliation; redact logs.
-4. Rehearse restore, key rotation, outage response and migration forward-fix.
-5. CI runs type/static/unit/integration/contract/security/migration checks and builds immutable images.
-6. Configure private network, gateway ingress, TLS, secrets, pool limits, health gates and graceful shutdown.
-7. Document owners, disable switches, incident response, rollback and provider runbooks.
+Source work delivered in this phase:
 
-**Gate:** security review, restore/migration rehearsal, alerts/runbooks accepted; no secret in source/image/log; isolation verified.
+1. Set an explicit trusted proxy hop count (default zero) and reject service URL paths, credentials, query strings and fragments.
+2. Make Gateway readiness depend on Identity and all six domain services; add Compose process liveness checks.
+3. Require a separate staff tool credential, a live Identity session tied to the named actor, and an Identity-owned permission check for Support case access.
+4. Make Identity runtime staff roles read-only and require audited owner SQL for role assignment/revocation.
+5. Add CI format/build/typecheck, dependency audit, secret scanning and non-publishing image builds, plus security and recovery runbooks.
 
-**Commit:** ops(backend): prepare isolated services for production.
+The hosted security grant review, role provisioning drill, restore/key rotation exercise, alert routing, private ingress, image publishing and staff workflows beyond Support remain deployment gates. The in-memory rate limiter must use a shared store before Gateway horizontal scaling. The user will create the Supabase development project later.
+
+**Gate:** hosted grants/RLS, staff-role audit, restore and migration rehearsal, alerts/runbooks accepted, and deployment network/secret controls verified. Source readiness does not satisfy these hosted checks.
+
+**Commit:** `ops(backend): harden staff authorization and deployment readiness`.
 
 ### P15 — End-to-end acceptance and controlled launch readiness
 

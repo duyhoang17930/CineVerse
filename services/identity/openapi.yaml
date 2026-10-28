@@ -7,6 +7,41 @@ servers:
   - url: http://identity:3000
     description: Private development network; not a browser endpoint
 paths:
+  /internal/v1/identity/staff/authorize:
+    post:
+      operationId: authorizeStaffPermission
+      description: >-
+        Private-only permission check. The staff service token authenticates the caller;
+        the active Identity session cookie must belong to the supplied userId. Roles are
+        provisioned separately by an audited owner database operation.
+      security:
+        - identityStaffToken: []
+          identitySession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId, permission]
+              properties:
+                userId: { type: string, format: uuid }
+                permission:
+                  type: string
+                  enum:
+                    - support.cases.read
+                    - support.cases.manage
+                    - support.cases.notes
+                    - catalog.content.edit
+                    - cinema.venues.manage
+                    - cinema.pricing.manage
+                    - booking.inventory.manage
+                    - booking.offers.manage
+      responses:
+        '200': { description: Permission allowed; response includes authorized true only. }
+        '401': { description: Missing or invalid service token or user session. }
+        '403': { description: Session identity mismatch or permission denied. }
   /internal/v1/identity/stars/{userId}:
     get:
       operationId: getAvailableStars
@@ -100,6 +135,15 @@ components:
       type: apiKey
       in: header
       name: X-CineVerse-Service-Token
+    identityStaffToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Service-Token
+    identitySession:
+      type: apiKey
+      in: cookie
+      name: cv-session
+      description: The cookie is named __Host-cv-session in production.
   parameters:
     OrderId:
       name: orderId

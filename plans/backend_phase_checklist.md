@@ -20,7 +20,7 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 | P11   | Support submissions                            | Source implementation complete; consent and staff-role gates pending    | [P11 evidence](backend_p11_evidence.md) |
 | P12   | Public gateway and frontend cutover            | Gateway/adapters complete; screen cutover held behind production gate   | [P12 evidence](backend_p12_evidence.md) |
 | P13   | Outbox, broker and saga                        | Relay/inbox foundation complete; broker and saga wiring gated           | [P13 evidence](backend_p13_evidence.md) |
-| P14   | Security, operations and deployment readiness  | Planned                                                                 | Pending                                 |
+| P14   | Security, operations and deployment readiness  | Source implemented; hosted and owner gates pending                      | [P14 evidence](backend_p14_evidence.md) |
 | P15   | End-to-end acceptance and launch readiness     | Planned                                                                 | Pending                                 |
 
 ## Delivery checklist
@@ -56,7 +56,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [ ] P12: Connect every data-backed screen through API adapters and verify empty/loading/error/stale-quote states before enabling production UI.
 - [x] P13: Add versioned event envelopes, leased outbox relay, bounded retry/dead-letter and transactional inbox dedup foundation.
 - [ ] P13: Select and wire the durable broker, then prove delivery, replay, restart-safe saga and operational alerts.
-- [ ] P14: Complete security review, restore, alerts, runbooks, migrations and release automation.
+- [x] P14: Add trust-proxy controls, Identity-backed Support staff roles/audit, CI scans/builds and deployment/recovery runbooks.
+- [ ] P14: Verify hosted grants/RLS and role audit; run restore/key rotation drills; configure ingress, shared rate limits, alerts and on-call.
 - [ ] P15: Complete synthetic end-to-end, concurrency, failure and UI acceptance.
 - [ ] Every phase: record evidence, review diff, run that phase's checks and commit separately.
 - [ ] Before production: approve data/rights, privacy, pricing, provider terms, operations and go/no-go.
