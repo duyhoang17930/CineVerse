@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import type { MovieSummary } from '../domain/catalog'
+import { Link } from '../components'
+import { Dialog } from './Dialog'
+import { AgeBadge, RatingBadge } from './CinemaControls'
+
+export function MoviePoster({ movie }: { movie: MovieSummary }) {
+  const [trailer, setTrailer] = useState(false)
+  return (
+    <article className="movie-poster">
+      <div className="group relative aspect-[2/3] overflow-hidden rounded bg-gray-100">
+        {movie.artwork.poster ? (
+          <img
+            src={movie.artwork.poster}
+            alt={movie.title}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="grid h-full place-items-center text-muted">Ảnh đang cập nhật</div>
+        )}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/60 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+          <Link
+            to={'/booking?movie=' + movie.slug}
+            className="w-32 rounded bg-brand px-5 py-3 text-center text-sm text-white"
+          >
+            ♧ Mua vé
+          </Link>
+          <button
+            onClick={() => setTrailer(true)}
+            className="w-32 rounded border border-white px-5 py-3 text-sm text-white"
+          >
+            ▷ Trailer
+          </button>
+        </div>
+        <div className="pointer-events-none absolute bottom-4 right-0 flex flex-col items-end gap-2">
+          <RatingBadge score={movie.score} />
+          <div className="pr-2">
+            <AgeBadge age={movie.age} />
+          </div>
+        </div>
+      </div>
+      <Link to={'/movies/' + movie.slug} className="mt-3 block font-semibold leading-6">
+        {movie.title}
+      </Link>
+      {trailer && (
+        <Dialog title={'Trailer · ' + movie.title} onClose={() => setTrailer(false)}>
+          <p>Trailer chưa có trong dữ liệu được cung cấp.</p>
+        </Dialog>
+      )}
+    </article>
+  )
+}

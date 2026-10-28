@@ -1,6 +1,56 @@
 @import 'tailwindcss';
 @import './fonts.css';
 
+.hero-carousel {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 20px;
+}
+.hero-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+}
+.hero-track img {
+  flex-shrink: 0;
+  width: min(1040px, 76vw);
+  aspect-ratio: 2048 / 682;
+  object-fit: cover;
+}
+.hero-current {
+  border-radius: 3px;
+}
+.hero-neighbour {
+  opacity: 0.9;
+}
+.more-link {
+  display: block;
+  width: fit-content;
+  margin: 48px auto 0;
+  border: 1px solid #f58020;
+  border-radius: 4px;
+  padding: 10px 40px;
+  color: #f58020;
+  font-size: 14px;
+}
+.app-download {
+  color: white;
+  background-color: #142976;
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+@media (max-width: 767px) {
+  .hero-track {
+    gap: 12px;
+  }
+  .hero-track img {
+    width: 92vw;
+  }
+}
+
 .ticket-button {
   clip-path: polygon(
     0 0,

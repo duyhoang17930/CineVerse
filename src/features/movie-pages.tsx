@@ -3,69 +3,7 @@ import { Button, Link } from '../components'
 import { movies, cinemas, routeSlug } from '../data'
 import { ContentLayout, Dialog, Gallery, reference, EditorialContent } from './reference'
 
-export function MovieListPage({ kind }: { kind: 'now' | 'coming' | 'imax' }) {
-  const [query, setQuery] = useState('')
-  const cards = reference(kind === 'now' ? 44 : kind === 'coming' ? 35 : 8).cards
-  return (
-    <div className="container-page py-10">
-      <nav className="mb-8 flex flex-wrap items-center gap-6">
-        <h1 className="section-title">Phim</h1>
-        {[
-          ['now', 'Đang chiếu', 'now-showing'],
-          ['coming', 'Sắp chiếu', 'coming-soon'],
-          ['imax', 'Phim IMAX', 'imax'],
-        ].map(([id, label, path]) => (
-          <Link
-            key={id}
-            to={'/movies/' + path}
-            className={
-              'border-b-2 py-3 ' +
-              (id === kind
-                ? 'border-[#034ea2] font-bold text-[#034ea2]'
-                : 'border-transparent text-muted')
-            }
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <input
-        aria-label="Tìm phim"
-        placeholder="Tìm phim…"
-        className="ui-input mb-6 max-w-sm"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-4">
-        {cards
-          .filter((c) => c.title.toLowerCase().includes(query.toLowerCase()))
-          .map((c) => (
-            <article key={c.path}>
-              <Link to={c.path}>
-                {c.image && (
-                  <img
-                    src={c.image}
-                    alt={c.title}
-                    className="aspect-[2/3] w-full rounded object-cover"
-                  />
-                )}
-                <h2 className="mt-3 font-bold">{c.title}</h2>
-              </Link>
-              <Link
-                to={kind === 'now' ? '/booking?movie=' + c.path.split('/').pop() : c.path}
-                className="mt-2 inline-block text-sm text-brand"
-              >
-                {kind === 'now' ? 'Mua vé' : 'Xem chi tiết'} →
-              </Link>
-            </article>
-          ))}
-      </div>
-      {!cards.some((c) => c.title.toLowerCase().includes(query.toLowerCase())) && (
-        <p>Không tìm thấy phim.</p>
-      )}
-    </div>
-  )
-}
+export { MovieListPage } from './movie-listing'
 
 export function Showtimes({ movie, cinemaOnly }: { movie: string; cinemaOnly?: string }) {
   const [city, setCity] = useState('Tất cả')

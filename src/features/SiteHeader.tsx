@@ -297,7 +297,7 @@ export function Header({ path }: { path: string }) {
           to="/ticket-prices/u22"
           className="hidden text-sm font-black italic text-[#034ea2] xl:block"
         >
-          ▰ CINEG
+          <img src="/assets/reference/u22-5a1b5dd1.webp" alt="CineG" className="w-[62px]" />
         </Link>
         <button aria-label="Tìm kiếm" onClick={() => navigate('/search')} className="ml-auto p-2">
           <Icon name="search" />

@@ -238,9 +238,9 @@ export function App() {
       <ToastContext.Provider value={showToast}>
         <Suspense
           fallback={
-            <main className="container-page py-20" role="status">
-              Loading?
-            </main>
+            <div className="container-page py-20" role="status">
+              Đang tải…
+            </div>
           }
         >
           <RouteView location={locationValue} />

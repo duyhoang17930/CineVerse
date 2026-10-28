@@ -1,185 +1,195 @@
-import { nowShowing, homeBanners } from '../fixtures/movies'
-import { useState } from 'react'
-import { Button, Link, useNavigate } from '../components'
-import { bookingVenues as cinemas } from '../fixtures/booking'
-import { Gallery, reference } from './reference'
+import { useRef, useState } from 'react'
+import { Link } from '../components'
+import { HeroCarousel } from '../components/HeroCarousel'
+import { QuickBooking } from '../components/QuickBooking'
+import { MoviePoster } from '../components/MoviePoster'
+import { nowShowing, bookingCatalog } from '../fixtures/movies'
+import { upcoming, imaxMovies } from '../fixtures/upcoming'
+import { heroBanners, reviewHighlights, offers } from '../fixtures/home'
+import { AppDownloadSection, CinemaIntroduction } from './home-content'
+
 export function HomePage() {
-  const [tab, setTab] = useState(44)
-  const [movie, setMovie] = useState('')
-  const [cinema, setCinema] = useState('')
-  const [day, setDay] = useState('')
-  const [time, setTime] = useState('')
-  const navigate = useNavigate()
-  const authoredCards = nowShowing.map((movie) => ({
-    path: '/movies/' + movie.slug,
-    title: movie.title,
-    image: movie.artwork.poster,
-  }))
-  const cards = tab === 44 ? authoredCards : reference(tab).cards
-  const venue = cinemas.find((c) => c.slug === cinema)
-  const banners = homeBanners
+  const [tab, setTab] = useState('now-showing')
+  const [region, setRegion] = useState('Toàn quốc')
+  const [editorial, setEditorial] = useState('reviews')
+  const carousel = useRef<HTMLDivElement>(null)
+  const movies = tab === 'now-showing' ? nowShowing : tab === 'coming-soon' ? upcoming : imaxMovies
   return (
     <>
-      <div className="mx-auto max-w-[1440px]">
-        {' '}
-        <Gallery images={banners} title="Phim và sự kiện nổi bật" numbered />
-      </div>
-      <div className="container-page">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            navigate(
-              '/booking?' +
-                new URLSearchParams({
-                  movie,
-                  cinema,
-                  day,
-                  time,
-                  city: venue?.city || '',
-                }).toString(),
+      <HeroCarousel images={heroBanners} />
+      <QuickBooking />
+      <section className="container-page py-14">
+        <nav className="mb-10 flex flex-wrap items-center gap-7" aria-label="Danh mục phim">
+          <h1 className="section-title">Phim</h1>
+          {[
+            ['now-showing', 'Đang chiếu'],
+            ['coming-soon', 'Sắp chiếu'],
+            ['imax', 'Phim IMAX'],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              aria-pressed={tab === id}
+              className={
+                'border-b-2 py-3 text-sm ' +
+                (tab === id
+                  ? 'border-[#034ea2] font-bold text-[#034ea2]'
+                  : 'border-transparent text-muted')
+              }
+            >
+              {label}
+            </button>
+          ))}
+          <select
+            className="text-sm text-[#034ea2]"
+            aria-label="Khu vực phim"
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
+          >
+            <option value="Toàn quốc">◇ Toàn quốc</option>
+            <option>Đà Nẵng</option>
+          </select>
+        </nav>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
+          {movies
+            .filter(
+              (movie) =>
+                region === 'Toàn quốc' || bookingCatalog.some((item) => item.slug === movie.slug),
             )
-          }}
-          className="my-6 grid gap-3 rounded border border-line bg-white p-5 shadow-lg sm:grid-cols-2 lg:grid-cols-5"
-        >
-          <select
-            required
-            aria-label="Phim mua nhanh"
-            className="ui-input"
-            value={movie}
-            onChange={(e) => {
-              setMovie(e.target.value)
-              setCinema('')
-              setDay('')
-              setTime('')
-            }}
-          >
-            <option value="">1. Chọn phim</option>
-            {authoredCards.map((c) => (
-              <option key={c.path} value={c.path.split('/').pop()}>
-                {c.title}
-              </option>
+            .slice(0, 8)
+            .map((m) => (
+              <MoviePoster key={m.slug} movie={m} />
             ))}
-          </select>
-          <select
-            required
-            disabled={!movie}
-            aria-label="Rạp mua nhanh"
-            className="ui-input"
-            value={cinema}
-            onChange={(e) => {
-              setCinema(e.target.value)
-              setDay('')
-              setTime('')
-            }}
-          >
-            <option value="">2. Chọn rạp</option>
-            {cinemas.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <select
-            required
-            disabled={!cinema}
-            aria-label="Ngày mua nhanh"
-            className="ui-input"
-            value={day}
-            onChange={(e) => {
-              setDay(e.target.value)
-              setTime('')
-            }}
-          >
-            <option value="">3. Chọn ngày</option>
-            {['27/10/2026', '28/10/2026', '29/10/2026'].map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-          <select
-            required
-            disabled={!day}
-            aria-label="Suất mua nhanh"
-            className="ui-input"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-          >
-            <option value="">4. Chọn suất</option>
-            {['13:15', '18:20', '20:45', '22:30'].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-          <Button type="submit">Mua vé nhanh</Button>
-        </form>
-        <section className="py-10">
-          <nav className="mb-8 flex flex-wrap items-center gap-6">
-            <h1 className="section-title">Phim</h1>
-            {[
-              [44, 'Đang chiếu'],
-              [35, 'Sắp chiếu'],
-              [8, 'Phim IMAX'],
-            ].map(([i, label]) => (
-              <button
-                key={i}
-                onClick={() => setTab(Number(i))}
-                className={
-                  'border-b-2 pb-3 ' +
-                  (tab === i ? 'border-[#034ea2] text-[#034ea2]' : 'border-transparent text-muted')
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-            {cards.slice(0, 8).map((c) => (
-              <Link key={c.path} to={c.path}>
-                {c.image && (
-                  <img
-                    src={c.image}
-                    alt={c.title}
-                    className="aspect-[2/3] w-full rounded object-cover"
-                  />
-                )}
-                <h2 className="mt-3 font-bold">{c.title}</h2>
+        </div>
+        <Link to={'/movies/' + tab} className="more-link">
+          Xem thêm ›
+        </Link>
+      </section>
+      <section className="border-y-4 border-gray-100 py-12">
+        <div className="container-page">
+          <div className="mb-8 flex flex-wrap items-center gap-7">
+            <h2 className="section-title">Góc điện ảnh</h2>
+            <button
+              onClick={() => setEditorial('reviews')}
+              aria-pressed={editorial === 'reviews'}
+              className={editorial === 'reviews' ? 'text-[#034ea2]' : 'text-muted'}
+            >
+              Bình luận phim
+            </button>
+            <button
+              onClick={() => setEditorial('blog')}
+              aria-pressed={editorial === 'blog'}
+              className={editorial === 'blog' ? 'text-[#034ea2]' : 'text-muted'}
+            >
+              Blog điện ảnh
+            </button>
+          </div>
+          {editorial === 'reviews' ? (
+            <div className="grid gap-7 md:grid-cols-2">
+              {reviewHighlights.map((item, i) => (
+                <article key={item.slug} className={i === 0 ? 'md:row-span-3' : 'flex gap-5'}>
+                  <Link
+                    to={'/reviews/' + item.slug}
+                    className={i === 0 ? 'block' : 'w-2/5 shrink-0'}
+                  >
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="aspect-[3/2] w-full rounded object-cover"
+                    />
+                  </Link>
+                  <div>
+                    <Link
+                      to={'/reviews/' + item.slug}
+                      className="mt-3 block font-semibold leading-6"
+                    >
+                      {item.title}
+                    </Link>
+                    <div className="mt-3 flex gap-3 text-xs">
+                      <button
+                        className="rounded bg-blue-600 px-2 py-1 text-white"
+                        onClick={(e) => {
+                          e.currentTarget.textContent = 'Đã thích'
+                          e.currentTarget.disabled = true
+                        }}
+                      >
+                        Thích
+                      </button>
+                      <span className="rounded bg-gray-100 px-2 py-1">◉ {item.views}</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2">
+              <Link to="/blog/shang-chi-chau-a">
+                <img
+                  className="aspect-[3/2] w-full rounded object-cover"
+                  src="/assets/reference/shang-chi-and-the-ten-rings-sieu-anh-hung-chau-a-can-uoc-bie-e65bad70.webp"
+                  alt="Shang Chi"
+                />
+                <h3 className="mt-3 font-semibold">
+                  Shang Chi And The Ten Rings: Siêu Anh Hùng Châu Á Cần Được Biết Đến Nhiều Hơn
+                </h3>
               </Link>
-            ))}
-          </div>
-          <Link
-            className="mx-auto mt-8 block w-fit rounded border border-brand px-8 py-3 text-brand"
-            to={'/movies/' + (tab === 44 ? 'now-showing' : tab === 35 ? 'coming-soon' : 'imax')}
-          >
-            Xem thêm →
+              <div className="space-y-6">
+                <Link className="block" to="/blog/sneakshow-la-gi">
+                  Những Điều Cần Biết Về Sneakshow
+                </Link>
+                <Link className="block" to="/blog/tony-stark">
+                  Tony Stark: Biểu Tượng Bất Diệt Của MCU
+                </Link>
+                <Link className="block" to="/blog/hanh-trinh-cua-hulk">
+                  Hành Trình Của Hulk Trong Vũ Trụ Điện Ảnh Marvel
+                </Link>
+              </div>
+            </div>
+          )}
+          <Link to={'/' + editorial} className="more-link">
+            Xem thêm ›
           </Link>
-        </section>
-        <section className="py-10">
-          <h2 className="section-title mb-6">Góc điện ảnh</h2>
-          <div className="grid gap-6 md:grid-cols-2">
-            {reference(0)
-              .cards.slice(0, 4)
-              .map((c) => (
-                <Link key={c.path} to={c.path} className="flex gap-4">
-                  {c.image && <img src={c.image} alt="" className="w-1/3 rounded object-cover" />}
-                  <h3 className="font-bold">{c.title}</h3>
-                </Link>
-              ))}
+        </div>
+      </section>
+      <section className="container-page py-12">
+        <div className="mb-8 flex items-center justify-between">
+          <h2 className="section-title">Tin khuyến mãi</h2>
+          <div>
+            <button
+              aria-label="Ưu đãi trước"
+              className="size-10"
+              onClick={() => carousel.current?.scrollBy({ left: -600, behavior: 'smooth' })}
+            >
+              ‹
+            </button>
+            <button
+              aria-label="Ưu đãi tiếp theo"
+              className="size-10"
+              onClick={() => carousel.current?.scrollBy({ left: 600, behavior: 'smooth' })}
+            >
+              ›
+            </button>
           </div>
-        </section>
-        <section className="py-10">
-          <h2 className="section-title mb-6">Tin khuyến mãi</h2>
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-            {reference(22)
-              .media.filter(
-                (m) => !['Logo', 'Logo Buy Ticket'].includes(m.alt) && m.alt.length > 20,
-              )
-              .slice(0, 4)
-              .map((m) => (
-                <Link key={m.src} to="/promotions">
-                  <img src={m.src} alt={m.alt} className="aspect-[3/4] w-full object-cover" />
-                </Link>
-              ))}
-          </div>
-        </section>
-      </div>
+        </div>
+        <div ref={carousel} className="flex snap-x gap-6 overflow-x-auto scrollbar-none">
+          {offers.map((offer) => (
+            <Link
+              key={offer.slug}
+              to={'/promotions/' + offer.slug}
+              className="w-[75%] shrink-0 snap-start md:w-[calc((100%-72px)/4)]"
+            >
+              <img
+                src={offer.image}
+                alt=""
+                className="aspect-[255/148] w-full rounded object-cover"
+              />
+              <h3 className="mt-3 text-center text-sm font-semibold">{offer.title}</h3>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <AppDownloadSection />
+      <CinemaIntroduction />
     </>
   )
 }

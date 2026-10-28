@@ -7,7 +7,7 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
         src={
           inverse
             ? '/assets/reference/galaxy-cinema-d6507e38.svg'
-            : '/assets/reference/galaxy-cinema-f93c3744.svg'
+            : '/assets/reference/galaxy-cinema-dc3db847.png'
         }
         alt="Galaxy Cinema"
         className="h-auto w-24 lg:w-32"

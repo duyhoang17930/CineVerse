@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P2 are complete; P3-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P3 are complete; P4-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -9,7 +9,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P0    | Correct scope and freeze the audit                      | Audit and plan complete | This planning revision; see git history |
 | P1    | Authored React architecture and fixtures                | Complete                | See P1 evidence below and phase commit  |
 | P2    | Cinema shell, layouts, and shared controls              | Complete                 | See P2 evidence                        |
-| P3    | Cinema homepage and movie shelves                       | Pending                 | Not yet recorded                        |
+| P3    | Cinema homepage and movie shelves                       | Complete                 | See P3 evidence                        |
 | P4    | Distinct active and archive movie details               | Pending                 | Not yet recorded                        |
 | P5    | Booking selection states                                | Pending                 | Not yet recorded                        |
 | P6    | Accurate auditorium and seat-hold UI                    | Pending                 | Not yet recorded                        |
@@ -28,7 +28,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P0: Re-read all 55 references, distinguish cinema from ancillary recruitment, audit incorrect data/layouts, document architecture and phases.
 - [x] P1: Authored React architecture and fixtures; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P2: Cinema shell, layouts, and shared controls; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P3: Cinema homepage and movie shelves; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P3: Cinema homepage and movie shelves; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P4: Distinct active and archive movie details; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P5: Booking selection states; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P6: Accurate auditorium and seat-hold UI; complete its tasks and acceptance gate in the main plan before committing.
@@ -106,3 +106,9 @@ Commit:
 Shared Brand, cinema footer, keyboard-operated navigation, compact checkout header, editorial two-to-one layout, verified quick-booking selectors, badges, breadcrumb, accordion and quantity controls implemented. Retained the native focus-managed Dialog. Recruitment remains a footer destination. Source 6 full-page comparison and 52 checkout review; screenshots in `artifacts/ui/p2/`. Checked 1440/1280/768/390/360 widths, keyboard menu Enter/Escape, login Escape/focus restoration, compact-header cancellation and preserved total. Two shell tests and production build pass; Prettier check passes. Header logo uses the supplied colour asset and footer uses its inverse. Exact social icon glyphs remain a final fidelity refinement; feature interiors continue in subsequent phases.
 
 Commit: `feat(ui): rebuild cinema navigation layouts and shared controls`.
+
+## P3 evidence — 2026-10-28
+
+Authored homepage and shelves replace all generated-reference imports for these pages. Home includes recovered SEVENTEEN banner with neighbouring previews, quick booking, eight source-order posters with badges and keyboard overlays, editorial tabs, nine-offer carousel, app download and full introduction. Shelves contain 16/28/5 movies and named React informational sections. Recovered CSS-embedded image bytes only; no page conversion or generated runtime metadata. Source 6/8/35/44 reviewed, screenshots `artifacts/ui/p3/`. Two discovery tests pass: carousel, trailer unavailable dialog, editorial switching, valid home booking context, shelf counts, loaded images and 390px overflow. Production build/format pass. Existing saved references hide some lazy-loaded artwork; supplied valid images are displayed. Blog tab data receives full editorial verification in P12; other regions have only captured availability.
+
+Commit: `feat(ui): implement cinema home and complete movie shelves`.
