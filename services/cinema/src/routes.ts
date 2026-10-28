@@ -104,6 +104,7 @@ export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaCon
       date: query.date,
       citySlug: query.citySlug,
       movieSlug: query.movieSlug,
+      venueSlug: query.venueSlug,
       afterStart: afterPosition?.startsAt,
       afterId: afterPosition?.id,
       limit: query.limit + 1,

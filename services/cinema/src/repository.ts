@@ -12,6 +12,7 @@ export interface ScheduleFilters {
   date: string
   citySlug?: string
   movieSlug?: string
+  venueSlug?: string
   afterStart?: string
   afterId?: string
   limit: number
@@ -213,6 +214,7 @@ export async function listSchedules(pool: Pool, filters: ScheduleFilters): Promi
           and (session.starts_at at time zone city.timezone)::date = $1::date
           and ($2::text is null or city.slug = $2)
           and ($3::text is null or session.movie_slug = $3)
+          and ($4::text is null or venue.slug = $4)
         order by session.venue_id, session.auditorium_id, session.starts_at,
           session.version desc, session.published_at desc
       )
@@ -223,14 +225,15 @@ export async function listSchedules(pool: Pool, filters: ScheduleFilters): Promi
         to_char(published.starts_at at time zone published.timezone, 'HH24:MI') as local_time,
         published.starts_at, published.ends_at, published.layout_version
       from published
-      where ($4::timestamptz is null or (published.starts_at, published.id) > ($4::timestamptz, $5::uuid))
+      where ($5::timestamptz is null or (published.starts_at, published.id) > ($5::timestamptz, $6::uuid))
       order by published.starts_at, published.id
-      limit $6
+      limit $7
     `,
     [
       filters.date,
       filters.citySlug ?? null,
       filters.movieSlug ?? null,
+      filters.venueSlug ?? null,
       filters.afterStart ?? null,
       filters.afterId ?? null,
       filters.limit,

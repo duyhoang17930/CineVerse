@@ -4,6 +4,7 @@ import { config as loadDotEnv } from 'dotenv'
 import { createServiceApp, listen, writeLog } from '@cineverse/http'
 import { readGatewayConfig } from './config.js'
 import { registerAuthRoutes } from './auth-routes.js'
+import { registerBffRoutes } from './bff-routes.js'
 
 loadDotEnv({ path: resolve(fileURLToPath(new URL('../../../.env', import.meta.url))) })
 
@@ -19,7 +20,10 @@ try {
       })
       if (!response.ok) throw new Error('Identity service is not ready')
     },
-    registerRoutes: (serviceApp) => registerAuthRoutes(serviceApp, config),
+    registerRoutes: (serviceApp) => {
+      registerAuthRoutes(serviceApp, config)
+      registerBffRoutes(serviceApp, config)
+    },
   })
 
   listen(app, config.runtime)

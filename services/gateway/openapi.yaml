@@ -1,0 +1,747 @@
+openapi: 3.1.0
+info:
+  title: CineVerse Public Gateway API
+  version: 1.0.0
+  description: >-
+    Browser-facing allow-list. The gateway never accepts a service URL or forwards an
+    arbitrary path. Authenticated operations verify the Identity session and derive
+    the actor ID on the server. Mutations require the CSRF token and approved Origin.
+servers:
+  - url: http://localhost:3001
+    description: Local development gateway
+tags:
+  - name: Auth
+  - name: Catalog
+  - name: Cinema
+  - name: Booking
+  - name: Payments
+  - name: Retail
+  - name: Support
+paths:
+  /api/auth/csrf:
+    get:
+      tags: [Auth]
+      summary: Initialize the double-submit CSRF cookie
+      responses:
+        '204':
+          description: Token returned in X-CSRF-Token; cookie is set or preserved.
+          headers:
+            X-CSRF-Token:
+              schema: { type: string }
+            Set-Cookie:
+              schema: { type: string }
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      security: [{ csrf: [] }]
+      parameters:
+        [{ $ref: '#/components/parameters/Origin' }, { $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 12, maxLength: 128 }
+                displayName: { type: string, maxLength: 80 }
+      responses:
+        '201': { description: Account created and session established }
+        '202': { description: Email confirmation required }
+        '400': { $ref: '#/components/responses/ApiError' }
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      security: [{ csrf: [] }]
+      parameters:
+        [{ $ref: '#/components/parameters/Origin' }, { $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, maxLength: 128 }
+      responses:
+        '200': { description: Session established; sealed cookie returned }
+        '401': { $ref: '#/components/responses/ApiError' }
+  /api/auth/recovery:
+    post:
+      tags: [Auth]
+      security: [{ csrf: [] }]
+      parameters:
+        [{ $ref: '#/components/parameters/Origin' }, { $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties: { email: { type: string, format: email } }
+      responses:
+        '202': { description: Recovery response does not reveal whether an account exists }
+  /api/auth/verify:
+    post:
+      tags: [Auth]
+      security: [{ csrf: [] }]
+      parameters:
+        [{ $ref: '#/components/parameters/Origin' }, { $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tokenHash, type]
+              properties:
+                tokenHash: { type: string, minLength: 16, maxLength: 2048 }
+                type: { type: string, enum: [signup, email, recovery] }
+      responses:
+        '200': { description: Verified account and session cookie returned }
+        '400': { $ref: '#/components/responses/ApiError' }
+  /api/auth/password:
+    post:
+      tags: [Auth]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [{ $ref: '#/components/parameters/Origin' }, { $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties: { password: { type: string, minLength: 12, maxLength: 128 } }
+      responses:
+        '204': { description: Password updated }
+        '401': { $ref: '#/components/responses/ApiError' }
+  /api/auth/session:
+    get:
+      tags: [Auth]
+      responses:
+        '200': { description: Current account, or user null for a guest }
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      security: [{ csrf: [] }]
+      parameters:
+        [{ $ref: '#/components/parameters/Origin' }, { $ref: '#/components/parameters/CsrfToken' }]
+      responses:
+        '204': { description: Session cleared }
+  /api/account/profile:
+    get:
+      tags: [Auth]
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Current account profile }
+    patch:
+      tags: [Auth]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [{ $ref: '#/components/parameters/Origin' }, { $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName]
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200': { description: Profile updated }
+  /api/account/membership:
+    get:
+      tags: [Auth]
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Current membership state and Stars balance }
+  /api/account/consents:
+    get:
+      tags: [Auth]
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Consent decision history }
+    post:
+      tags: [Auth]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/UuidIdempotencyKey' },
+        ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, policyVersion, accepted]
+              properties:
+                purpose: { type: string, enum: [terms, privacy, marketing] }
+                policyVersion: { type: string, minLength: 1, maxLength: 80 }
+                accepted: { type: boolean }
+      responses:
+        '201': { description: Consent decision recorded with policy version }
+        '409': { $ref: '#/components/responses/ApiError' }
+  /api/v1/catalog/movies:
+    get:
+      tags: [Catalog]
+      parameters:
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+        - { name: genre, in: query, schema: { type: string } }
+        - { name: ageRating, in: query, schema: { type: string, enum: [P, K, T13, T16, T18] } }
+        - {
+            name: releaseStatus,
+            in: query,
+            schema: { type: string, enum: [now_showing, coming_soon, ended] },
+          }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        '200': { $ref: '#/components/responses/ListResponse' }
+        '400': { $ref: '#/components/responses/ApiError' }
+  /api/v1/catalog/search:
+    get:
+      tags: [Catalog]
+      parameters:
+        - {
+            name: q,
+            in: query,
+            required: true,
+            schema: { type: string, minLength: 2, maxLength: 100 },
+          }
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        '200': { $ref: '#/components/responses/ListResponse' }
+  /api/v1/catalog/movies/{slug}:
+    get:
+      tags: [Catalog]
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+      responses:
+        '200': { description: Movie detail }
+        '404': { $ref: '#/components/responses/ApiError' }
+  /api/v1/catalog/shelves/{slug}:
+    get:
+      tags: [Catalog]
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        '200': { $ref: '#/components/responses/ShelfResponse' }
+  /api/v1/catalog/content:
+    get:
+      tags: [Catalog]
+      parameters:
+        - {
+            name: kind,
+            in: query,
+            required: true,
+            schema: { type: string, enum: [article, policy, faq, service] },
+          }
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        '200': { $ref: '#/components/responses/ListResponse' }
+  /api/v1/catalog/content/{kind}/{slug}:
+    get:
+      tags: [Catalog]
+      parameters:
+        - {
+            name: kind,
+            in: path,
+            required: true,
+            schema: { type: string, enum: [article, policy, faq, service] },
+          }
+        - { $ref: '#/components/parameters/Slug' }
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+      responses:
+        '200': { description: Published content detail }
+        '404': { $ref: '#/components/responses/ApiError' }
+  /api/v1/cinema/cities:
+    get:
+      tags: [Cinema]
+      responses:
+        '200': { $ref: '#/components/responses/ListResponse' }
+  /api/v1/cinema/venues:
+    get:
+      tags: [Cinema]
+      parameters:
+        - { name: citySlug, in: query, schema: { type: string } }
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        '200': { $ref: '#/components/responses/ListResponse' }
+  /api/v1/cinema/venues/{slug}:
+    get:
+      tags: [Cinema]
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+      responses:
+        '200': { description: Venue detail with currently approved media }
+  /api/v1/cinema/schedules:
+    get:
+      tags: [Cinema]
+      parameters:
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+        - { name: citySlug, in: query, schema: { type: string } }
+        - { name: venueSlug, in: query, schema: { type: string } }
+        - { name: movieSlug, in: query, schema: { type: string } }
+        - { name: locale, in: query, schema: { type: string, default: vi } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        '200': { $ref: '#/components/responses/ListResponse' }
+  /api/v1/cinema/sessions/{id}:
+    get:
+      tags: [Cinema]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Published future session }
+        '409': { $ref: '#/components/responses/ApiError' }
+  /api/v1/cinema/sessions/{id}/layout:
+    get:
+      tags: [Cinema]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Private seat layout for a published session }
+  /api/v1/cinema/quotes:
+    post:
+      tags: [Cinema]
+      security: [{ csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sessionId, tickets]
+              properties:
+                sessionId: { type: string, format: uuid }
+                locale: { type: string, default: vi }
+                tickets:
+                  {
+                    type: array,
+                    minItems: 1,
+                    maxItems: 8,
+                    items:
+                      {
+                        type: object,
+                        required: [ticketClass, quantity],
+                        properties:
+                          {
+                            ticketClass: { type: string },
+                            quantity: { type: integer, minimum: 1, maximum: 8 },
+                          },
+                      },
+                  }
+      responses:
+        '201': { description: Server-priced quote }
+        '409': { $ref: '#/components/responses/ApiError' }
+  /api/v1/cinema/quotes/{id}:
+    get:
+      tags: [Cinema]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Current unexpired quote }
+        '410': { $ref: '#/components/responses/ApiError' }
+  /api/v1/booking/sessions/{id}/seats:
+    get:
+      tags: [Booking]
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Current seat availability; never publicly cached }
+        '401': { $ref: '#/components/responses/ApiError' }
+  /api/v1/booking/holds:
+    post:
+      tags: [Booking]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sessionId, seatIds]
+              properties:
+                sessionId: { type: string, format: uuid }
+                seatIds: { type: array, minItems: 1, maxItems: 8, items: { type: string } }
+      responses:
+        '201': { description: Seat hold created }
+        '409': { $ref: '#/components/responses/ApiError' }
+  /api/v1/booking/holds/{id}:
+    get:
+      tags: [Booking]
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Owner-scoped hold }
+    delete:
+      tags: [Booking]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/Uuid' },
+        ]
+      responses:
+        '200': { description: Hold released idempotently }
+  /api/v1/booking/checkout/quotes:
+    post:
+      tags: [Booking]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [holdId, tickets]
+              properties:
+                holdId: { type: string, format: uuid }
+                locale: { type: string, default: vi }
+                tickets: { type: array, items: { type: object } }
+                concessions: { type: array, items: { type: object } }
+                promotionCode: { type: string }
+                starsToRedeem: { type: integer }
+      responses:
+        '201': { description: Owner-scoped quote reconstructed from server-owned prices }
+        '409': { $ref: '#/components/responses/ApiError' }
+  /api/v1/booking/checkout/quotes/{id}:
+    get:
+      tags: [Booking]
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Owner-scoped checkout quote }
+  /api/v1/booking/orders:
+    post:
+      tags: [Booking]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quoteId]
+              properties: { quoteId: { type: string, format: uuid } }
+      responses:
+        '201': { description: Order created from an active server quote }
+  /api/v1/booking/orders/{id}:
+    get:
+      tags: [Booking]
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Owner-scoped order }
+  /api/v1/booking/orders/{id}/cancel:
+    post:
+      tags: [Booking]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/Uuid' },
+        ]
+      responses:
+        '200': { description: Owner-scoped cancellation }
+  /api/v1/payments/attempts:
+    post:
+      tags: [Payments]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId]
+              properties: { orderId: { type: string, format: uuid } }
+      responses:
+        '202': { description: Provider unavailable; attempt persists as provider_unconfigured }
+        '409': { $ref: '#/components/responses/ApiError' }
+  /api/v1/payments/attempts/{id}:
+    get:
+      tags: [Payments]
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Owner-scoped payment attempt }
+  /api/v1/retail/products:
+    get:
+      tags: [Retail]
+      parameters:
+        - { name: search, in: query, schema: { type: string, minLength: 1, maxLength: 120 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/ListResponse' }
+  /api/v1/retail/products/{slug}:
+    get:
+      tags: [Retail]
+      parameters: [{ $ref: '#/components/parameters/Slug' }]
+      responses:
+        '200': { description: Published CineTag product and current variants }
+  /api/v1/retail/cart:
+    get:
+      tags: [Retail]
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Owner-scoped cart; no shared caching }
+  /api/v1/retail/cart/items/{variantId}:
+    put:
+      tags: [Retail]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/VariantUuid' },
+        ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                type: object,
+                required: [quantity],
+                properties: { quantity: { type: integer, minimum: 1, maximum: 8 } },
+              }
+      responses:
+        '200': { description: Updated owner-scoped cart }
+    delete:
+      tags: [Retail]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/VariantUuid' },
+        ]
+      responses:
+        '200': { description: Updated owner-scoped cart }
+  /api/v1/retail/orders:
+    post:
+      tags: [Retail]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      responses:
+        '201': { description: Separate CineTag order; no address or payment is collected }
+        '409': { $ref: '#/components/responses/ApiError' }
+  /api/v1/retail/orders/{id}:
+    get:
+      tags: [Retail]
+      security: [{ session: [] }]
+      parameters: [{ $ref: '#/components/parameters/Uuid' }]
+      responses:
+        '200': { description: Owner-scoped retail order }
+  /api/v1/retail/orders/{id}/cancel:
+    post:
+      tags: [Retail]
+      security: [{ session: [], csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/Uuid' },
+        ]
+      responses:
+        '200': { description: Retail order cancelled and stock released }
+  /api/v1/support/cases:
+    post:
+      tags: [Support]
+      security: [{ csrf: [] }]
+      parameters:
+        [
+          { $ref: '#/components/parameters/Origin' },
+          { $ref: '#/components/parameters/CsrfToken' },
+          { $ref: '#/components/parameters/IdempotencyKey' },
+        ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, message, consentAccepted]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 254 }
+                phone: { type: string, maxLength: 19 }
+                message: { type: string, minLength: 10, maxLength: 3000 }
+                consentAccepted: { type: boolean, const: true }
+                website:
+                  {
+                    type: string,
+                    maxLength: 200,
+                    description: Honeypot; non-empty submissions are silently accepted,
+                  }
+      responses:
+        '202': { description: Consented feedback accepted or safely throttled }
+        '400': { $ref: '#/components/responses/ApiError' }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: cv-session
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      schema: { type: string, format: uri }
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema: { type: string, minLength: 43, maxLength: 43 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 16, maxLength: 128, pattern: '^[-A-Za-z0-9_.:]+$' }
+    UuidIdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 120 }
+    Uuid:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    VariantUuid:
+      name: variantId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    ApiError:
+      description: Safe gateway or domain error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message, requestId]
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+                  requestId: { type: string }
+    ListResponse:
+      description: Bounded page; continuation is opaque and revision-bound
+      headers:
+        ETag: { schema: { type: string } }
+        X-Catalog-Revision: { schema: { type: string } }
+        X-Cinema-Revision: { schema: { type: string } }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data, page]
+            properties:
+              data: { type: array, items: { type: object } }
+              page:
+                type: object
+                required: [limit, nextCursor]
+                properties:
+                  limit: { type: integer }
+                  nextCursor: { type: [string, 'null'] }
+    ShelfResponse:
+      description: Published shelf with bounded movie page
+      headers:
+        ETag: { schema: { type: string } }
+        X-Catalog-Revision: { schema: { type: string } }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data, page]
+            properties:
+              data:
+                type: object
+                required: [slug, title, movies]
+                properties:
+                  slug: { type: string }
+                  title: { type: string }
+                  movies: { type: array, items: { type: object } }
+              page:
+                type: object
+                required: [limit, nextCursor]
+                properties:
+                  limit: { type: integer }
+                  nextCursor: { type: [string, 'null'] }

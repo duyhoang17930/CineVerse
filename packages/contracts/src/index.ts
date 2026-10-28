@@ -98,6 +98,7 @@ export const cinemaScheduleQuerySchema = z
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     citySlug: catalogSlugSchema.optional(),
     movieSlug: catalogSlugSchema.optional(),
+    venueSlug: catalogSlugSchema.optional(),
     locale: catalogLocaleSchema,
     limit: z.coerce.number().int().min(1).max(50).default(50),
     cursor: catalogCursorSchema,

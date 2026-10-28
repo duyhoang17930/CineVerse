@@ -76,10 +76,18 @@ function applyCors(request: Request, response: Response, allowedOrigins: string[
     response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
     response.setHeader(
       'Access-Control-Allow-Headers',
-      'Accept, Content-Type, Authorization, Idempotency-Key, X-CSRF-Token',
+      'Accept, Content-Type, Authorization, Idempotency-Key, If-None-Match, X-CSRF-Token',
+    )
+    response.setHeader(
+      'Access-Control-Expose-Headers',
+      'ETag, X-Catalog-Revision, X-Cinema-Revision, X-CSRF-Token, Idempotent-Replay, X-Request-Id',
     )
     response.status(204).end()
     return true
   }
+  response.setHeader(
+    'Access-Control-Expose-Headers',
+    'ETag, X-Catalog-Revision, X-Cinema-Revision, X-CSRF-Token, Idempotent-Replay, X-Request-Id',
+  )
   return false
 }

@@ -406,14 +406,16 @@ the exact text; public UI integration must wait for that approval and its explic
 
 **Dependency:** relevant P3-P11 services. **Size:** large.
 
-1. Finalize BFF contract for account, catalog, venue/session, seat/hold, quote/order, payment, retail and support.
-2. Verify identity on private calls; map internal URLs/errors behind BFF.
-3. Define read cache; never publicly cache user, hold, order, member or payment data.
-4. Apply route allow-list, rate/body limits, CORS, CSRF and bounded pagination. No generic proxy.
-5. Replace mocks one capability at a time through typed adapters; UI continues to consume its ports.
-6. Fixture mode is explicit development only. Production reports BFF outage and cannot fake checkout success.
-7. Map timeout/loading/empty/error and stale quote/hold states.
+1. Finalize the BFF contract for account, catalog, venue/session, seat/hold, quote/order, payment, retail and support.
+2. Verify identity on private calls; derive actor IDs from the Identity session; map internal URLs/errors behind the BFF.
+3. Define read caching; never publicly cache user, hold, order, member or payment data.
+4. Apply an explicit route allow-list, rate/body limits, CORS, CSRF and bounded pagination. No generic proxy.
+5. Provide typed browser clients and adapters for current data ports. Connect screens in small increments without changing the captured UI.
+6. Fixture mode is honored only in development. Production reports service unavailability and cannot fake checkout success.
+7. Map timeout/loading/empty/error and stale quote/hold states for each connected screen.
 8. Cut over reads first, then account/checkout behind flags with rollback.
+
+The gateway contract and typed adapters are implemented in P12. The existing page components still read fixture modules directly and the API adapters are not yet selected by those pages. Production therefore renders an unavailable state until the visual screen cutover and real-data empty/error states are complete. No fixture-driven checkout or successful payment is exposed in a production build.
 
 **Gate:** browser calls only BFF; OpenAPI matches; no internal host/secret in build; errors differ from empty results.
 

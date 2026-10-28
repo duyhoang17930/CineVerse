@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import type { Express, NextFunction, Request, Response } from 'express'
-import { serialize } from 'cookie'
+import { parse as parseCookie, serialize } from 'cookie'
 import { rateLimit } from 'express-rate-limit'
 import { HttpError } from '@cineverse/http'
 import {
@@ -39,17 +39,25 @@ export function registerAuthRoutes(app: Express, config: GatewayConfig): void {
       return
     }
 
-    response.append(
-      'Set-Cookie',
-      serialize(config.csrfCookieName, randomBytes(32).toString('base64url'), {
-        path: '/',
-        httpOnly: false,
-        secure: config.runtime.environment === 'production',
-        sameSite: 'lax',
-        maxAge: 12 * 60 * 60,
-      }),
-    )
+    const existing = parseCookie(request.headers.cookie ?? '')[config.csrfCookieName]
+    const csrfToken =
+      existing && /^[A-Za-z0-9_-]{43}$/.test(existing)
+        ? existing
+        : randomBytes(32).toString('base64url')
+    if (csrfToken !== existing) {
+      response.append(
+        'Set-Cookie',
+        serialize(config.csrfCookieName, csrfToken, {
+          path: '/',
+          httpOnly: false,
+          secure: config.runtime.environment === 'production',
+          sameSite: 'lax',
+          maxAge: 12 * 60 * 60,
+        }),
+      )
+    }
     response.setHeader('Cache-Control', 'no-store')
+    response.setHeader('X-CSRF-Token', csrfToken)
     response.status(204).end()
   })
 
