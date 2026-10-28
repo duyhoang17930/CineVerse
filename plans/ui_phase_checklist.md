@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P9 are complete; P10-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P10 are complete; P11-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -16,7 +16,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P7    | Concessions and checkout layout                         | Complete                 | See P7 evidence                        |
 | P8    | Payment, ticket confirmation, and MoMo                  | Complete                 | See P8 evidence                        |
 | P9    | Cinema galleries, schedules, and price sections         | Complete                 | See P9 evidence                        |
-| P10   | Premium experiences and U22                             | Pending                 | Not yet recorded                        |
+| P10   | Premium experiences and U22                             | Complete                 | See P10 evidence                        |
 | P11   | Correct CineTag merchandise categories                  | Pending                 | Not yet recorded                        |
 | P12   | Library, editorial, and people                          | Pending                 | Not yet recorded                        |
 | P13   | Membership, offers, support, legal, search              | Pending                 | Not yet recorded                        |
@@ -35,7 +35,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P7: Concessions and checkout layout; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P8: Payment, ticket confirmation, and MoMo; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P9: Cinema galleries, schedules, and price sections; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P10: Premium experiences and U22; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P10: Premium experiences and U22; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P11: Correct CineTag merchandise categories; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P12: Library, editorial, and people; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P13: Membership, offers, support, legal, search; complete its tasks and acceptance gate in the main plan before committing.
@@ -148,3 +148,9 @@ Commit: `feat(ui): reproduce checkout confirmation and MoMo payment UI`.
 References 23-25: cinema-specific 4/5/4 movie records, full authored information components, price graphics below schedules, broad gallery with neighboring slides, city/cinema selectors and six dates. Recovered embedded CSS image assets including all five Sala images. Unknown cinemas show unavailable. Four browser tests pass for counts, date empty states, selection navigation, booking context, mobile overflow. Full-page screenshots in artifacts/ui/p9 reviewed; adjusted gallery ratio to 1040/440. Build and Prettier pass. Source captures omit film times; selecting Karaoke exposes separately verified movie-schedule times, other unavailable schedules are explicit.
 
 Commit: `feat(ui): rebuild cinema galleries schedules and price sections`.
+
+## P10 evidence
+
+References 27-32 and 9: authored experience/participation fixtures, separate technology/style/amenity groups, seven-venue carousel, image tabs and wide galleries, paired benefit title/body records. Gallery counts 15/12/15/8/7 and participation 2/6/6/2 verified. Recovered Parc position 9 and Cinemunch positions 1/3 from CSS image data. U22 has shaped source banner, dismissible region guide, dependent selectors, price/combo graphics, all nine conditions, signup and movie carousel. Only captured Nguyen Du U22 prices supplied; other venue prices explicitly unavailable. Seven targeted browser tests pass; build/format pass; screenshots artifacts/ui/p10. Full-page Boulevard reviewed.
+
+Commit: `feat(ui): implement premium cinema and U22 experiences`.

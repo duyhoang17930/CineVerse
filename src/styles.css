@@ -289,3 +289,8 @@ img {
 .cinema-hero .hero-track img {
   aspect-ratio: 1040 / 440;
 }
+.experience-page [aria-label] > .relative > button > img {
+  aspect-ratio: 1140 / 406;
+  object-fit: cover;
+  border-radius: 18px;
+}
