@@ -1,4 +1,6 @@
-﻿import { useEffect, useReducer, useState } from 'react'
+import { auditoriumSeats } from '../../fixtures/auditorium'
+import { toggleSeatGroup } from '../../domain/seating'
+import { useEffect, useReducer, useState } from 'react'
 import { Button, Link, useNavigate } from '../../components'
 import { Dialog } from '../../components/Dialog'
 import { Concessions } from './Concessions'
@@ -81,12 +83,15 @@ export function BookingPage({ search }: { search: string }) {
   }
   const toggle = (seat: string) => {
     if (expired) return
-    if (draft.seats.includes(seat)) patch({ seats: draft.seats.filter((s) => s !== seat) })
-    else if (draft.seats.length >= 8) setError('Bạn có thể chọn tối đa 8 ghế.')
-    else {
-      patch({ seats: [...draft.seats, seat] })
-      setError('')
+    const group = auditoriumSeats.find((s) => s.id === seat)
+    if (!group) return
+    const seats = toggleSeatGroup(draft.seats, group)
+    if (!seats) {
+      setError('Bạn có thể chọn tối đa 8 ghế.')
+      return
     }
+    patch({ seats })
+    setError('')
   }
   const pay = () => {
     if (!terms || expired) return
@@ -124,11 +129,21 @@ export function BookingPage({ search }: { search: string }) {
           )}
         </div>
       </nav>
-      <div className="container-page grid max-w-[1248px] items-start gap-4 py-8 pb-20 lg:grid-cols-[minmax(0,2.1fr)_minmax(340px,1fr)]">
+      <div
+        style={{
+          width: step === 1 ? 'min(1390px, calc(100% - 40px))' : 'min(1248px, calc(100% - 40px))',
+        }}
+        className="mx-auto grid items-start gap-4 py-8 pb-20 lg:grid-cols-[minmax(0,2.1fr)_minmax(340px,1fr)]"
+      >
         <div className="min-w-0">
           {step === 0 && <Selection draft={draft} onChange={select} />}
-          {step === 1 && (
-            <div className="bg-white p-5 shadow-sm">
+          {step === 1 && draft.cinema !== 'coop-da-nang' && (
+            <p role="status" className="bg-white p-8">
+              Sơ đồ phòng chiếu này chưa được cung cấp. Vui lòng chọn rạp khác.
+            </p>
+          )}
+          {step === 1 && draft.cinema === 'coop-da-nang' && (
+            <div>
               <SeatPicker
                 seats={draft.seats}
                 time={draft.time}
@@ -158,7 +173,7 @@ export function BookingPage({ search }: { search: string }) {
           )}
         </div>
         <aside className="lg:pt-4">
-          {draft.expires > 0 && (
+          {step >= 2 && draft.expires > 0 && (
             <p role="timer" className="mb-4 text-center text-sm">
               Thời gian giữ ghế:{' '}
               <strong className="text-xl text-brand">

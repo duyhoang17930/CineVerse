@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P5 are complete; P6-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P6 are complete; P7-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -12,7 +12,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P3    | Cinema homepage and movie shelves                       | Complete                 | See P3 evidence                        |
 | P4    | Distinct active and archive movie details               | Complete                 | See P4 evidence                        |
 | P5    | Booking selection states                                | Complete                 | See P5 evidence                        |
-| P6    | Accurate auditorium and seat-hold UI                    | Pending                 | Not yet recorded                        |
+| P6    | Accurate auditorium and seat-hold UI                    | Complete                 | See P6 evidence                        |
 | P7    | Concessions and checkout layout                         | Pending                 | Not yet recorded                        |
 | P8    | Payment, ticket confirmation, and MoMo                  | Pending                 | Not yet recorded                        |
 | P9    | Cinema galleries, schedules, and price sections         | Pending                 | Not yet recorded                        |
@@ -31,7 +31,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P3: Cinema homepage and movie shelves; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P4: Distinct active and archive movie details; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P5: Booking selection states; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P6: Accurate auditorium and seat-hold UI; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P6: Accurate auditorium and seat-hold UI; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P7: Concessions and checkout layout; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P8: Payment, ticket confirmation, and MoMo; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P9: Cinema galleries, schedules, and price sections; complete its tasks and acceptance gate in the main plan before committing.
@@ -124,3 +124,9 @@ Commit: `feat(ui): rebuild movie detail and archive layouts`.
 Rebuilt selection as three collapsible panels, 13 city chips, movie carousel, three-day strip and cinema/session filter; added five-label progress, orange-top summary and right-column actions. Versioned and validated stored drafts, reducer-based dependent resets, URL prerequisites, context entry and expiry recovery. Source 46/47/50 inspected and captured independently at `artifacts/ui/p5/`; desktop and 360px overflow checked. Six targeted tests pass, including all selection states, malformed storage, dependent reset, complete booking/refresh/provider return and expired hold. Build/format pass. Corrected global CSS rules that overrode Tailwind font/colour utilities. Unknown schedules are explicit empty states; only captured dates/times can be selected.
 
 Commit: `feat(ui): reproduce cinema booking selection states`.
+
+## P6 evidence — 2026-10-28
+
+RAP 7 now has explicit coordinates for 141 single seats in K–A order, reverse numbering, two-column aisle gap and 26 captured sold seats. H7 uses the captured late single-ticket quote (50,000 VND); removed row-letter surcharges and fabricated VIP/couple rows. Geometry, screen line, both row labels and multi-width legend reviewed against source 51. Group-selection utility handles atomic double/triple groups and eight occupied places; no such groups occur in this capture. Two seating tests pass (coordinates, sold seats, atomic groups, capacity, H7, refresh, session reset, mobile local scrolling). Build/format pass; screenshot in `artifacts/ui/p6/`. Wider seat-layout container matches this source family. Unprovided auditorium maps at other cinemas display unavailable instead of borrowing RAP 7. Hold expiry continues to require reselection.
+
+Commit: `feat(ui): implement accurate auditorium seating and hold states`.

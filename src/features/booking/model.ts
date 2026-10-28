@@ -1,4 +1,5 @@
-﻿import { bookingCatalog } from '../../fixtures/movies'
+import { auditoriumSeats, lateSingleQuote } from '../../fixtures/auditorium'
+import { bookingCatalog } from '../../fixtures/movies'
 import { concessions } from '../../fixtures/booking'
 import { karaokeSessions, scheduleCinemas } from '../../fixtures/schedules'
 
@@ -66,7 +67,9 @@ export function readDraft(): BookingDraft | null {
     if (
       !Array.isArray(d.seats) ||
       d.seats.length > 8 ||
-      !d.seats.every((s) => typeof s === 'string' && /^[A-K]\d{1,2}$/.test(s)) ||
+      !d.seats.every(
+        (s) => typeof s === 'string' && auditoriumSeats.some((seat) => seat.id === s && !seat.sold),
+      ) ||
       new Set(d.seats).size !== d.seats.length
     )
       return null
@@ -167,10 +170,11 @@ export function initialDraft(search: string): BookingDraft {
     ? { ...draft, seats: [], quantities: {}, voucher: '', expires: 0, status: 'draft' }
     : draft
 }
-// Replaced by the explicit auditorium quote in P6.
 export function seatPrice(seat: string, time: string) {
-  const base = time >= '22:00' ? 50000 : 90000
-  return base + (/^[EFG]/.test(seat) ? 10000 : seat.startsWith('A') ? 20000 : 0)
+  return auditoriumSeats.some((s) => s.id === seat && !s.sold) &&
+    ['22:00', '22:30', '23:00', '23:30'].includes(time)
+    ? lateSingleQuote.price
+    : 0
 }
 export function totals(draft: BookingDraft) {
   const tickets = draft.seats.reduce((n, s) => n + seatPrice(s, draft.time), 0)
