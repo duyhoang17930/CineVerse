@@ -21,6 +21,114 @@ paths:
         '404': { description: Session or published seat layout does not exist. }
         '409': { description: Session is closed or the layout version changed inconsistently. }
         '503': { description: Cinema layout service is unavailable. }
+  /internal/v1/booking/checkout/quotes:
+    post:
+      operationId: createCheckoutQuote
+      description: >
+        Creates a short-lived, owner-scoped ticket and concession quote from an active seat hold.
+        Ticket totals come from Cinema. Concessions require a current published source price.
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [holdId, tickets]
+              properties:
+                holdId: { type: string, format: uuid }
+                locale: { type: string, default: vi }
+                tickets:
+                  type: array
+                  minItems: 1
+                  maxItems: 8
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [ticketClass, quantity]
+                    properties:
+                      ticketClass: { $ref: '#/components/schemas/Slug' }
+                      quantity: { type: integer, minimum: 1, maximum: 8 }
+                concessions:
+                  type: array
+                  maxItems: 7
+                  default: []
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [code, quantity]
+                    properties:
+                      code: { $ref: '#/components/schemas/Slug' }
+                      quantity: { type: integer, minimum: 1, maximum: 8 }
+      responses:
+        '201':
+          { description: Persisted price and line snapshot expiring with the hold or Cinema quote. }
+        '200': { description: Idempotent retry returned the original checkout quote. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: The seat hold does not exist or belongs to another actor. }
+        '409': { description: Hold, ticket, price, concession, currency or idempotency conflict. }
+        '503': { description: Cinema price service is unavailable. }
+  /internal/v1/booking/checkout/quotes/{id}:
+    get:
+      operationId: getCheckoutQuote
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+        - $ref: '#/components/parameters/ActorId'
+      responses:
+        '200': { description: The current actor's persisted checkout quote and immutable lines. }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: The quote does not exist or belongs to another actor. }
+        '410': { description: The quote expired. }
+  /internal/v1/booking/orders:
+    post:
+      operationId: createOrder
+      description: Creates one immutable order from an unused, unexpired checkout quote and its still-active hold.
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [quoteId]
+              properties:
+                quoteId: { type: string, format: uuid }
+      responses:
+        '201': { description: Persisted awaiting-payment order and immutable line snapshots. }
+        '200': { description: Idempotent retry returned the original order. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: Quote does not exist or belongs to another actor. }
+        '409': { description: Hold expired, quote stale or already used, or idempotency conflict. }
+        '503': { description: Cinema price service is unavailable. }
+  /internal/v1/booking/orders/{id}:
+    get:
+      operationId: getOrder
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+        - $ref: '#/components/parameters/ActorId'
+      responses:
+        '200': { description: Owner-scoped order and immutable line snapshots. }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: The order does not exist or belongs to another actor. }
+  /internal/v1/booking/orders/{id}/cancel:
+    post:
+      operationId: cancelOrder
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+        - $ref: '#/components/parameters/ActorId'
+      responses:
+        '200': { description: Order cancelled or current terminal state returned. }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: The order does not exist or belongs to another actor. }
+        '409': { description: The order can no longer be cancelled. }
   /internal/v1/booking/holds:
     post:
       operationId: createSeatHold

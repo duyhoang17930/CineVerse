@@ -138,6 +138,59 @@ export const cinemaQuoteRequestSchema = z
     }
   })
 
+export const cinemaQuoteResponseSchema = z
+  .object({
+    id: z.string().uuid(),
+    sessionId: z.string().uuid(),
+    sessionVersion: z.number().int().positive(),
+    priceVersions: z.array(
+      z.object({ ruleId: z.string().uuid(), version: z.number().int().positive() }).strict(),
+    ),
+    lines: z
+      .array(
+        z
+          .object({
+            ticketClass: catalogSlugSchema,
+            label: z.string().min(1).max(160),
+            quantity: z.number().int().min(1).max(8),
+            unitAmount: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+            unitFee: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+            totalAmount: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+            currency: z.string().regex(/^[A-Z]{3}$/),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(8),
+    totalAmount: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    expiresAt: z.string().datetime(),
+  })
+  .strict()
+  .superRefine((quote, context) => {
+    const total = quote.lines.reduce((sum, line) => sum + line.totalAmount, 0)
+    if (!Number.isSafeInteger(total) || total !== quote.totalAmount) {
+      context.addIssue({
+        code: 'custom',
+        path: ['totalAmount'],
+        message: 'Quote total does not match its lines.',
+      })
+    }
+    if (
+      quote.lines.some(
+        (line) =>
+          line.currency !== quote.currency ||
+          line.totalAmount !== (line.unitAmount + line.unitFee) * line.quantity,
+      )
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['lines'],
+        message: 'Quote lines have inconsistent amounts or currencies.',
+      })
+    }
+  })
+
 export const seatGroupSchema = z
   .object({
     id: z
@@ -251,3 +304,54 @@ export const seatHoldRequestSchema = z
       context.addIssue({ code: 'custom', path: ['seatIds'], message: 'Seat IDs must be unique.' })
     }
   })
+
+const checkoutTicketSelectionSchema = z
+  .object({
+    ticketClass: catalogSlugSchema,
+    quantity: z.number().int().min(1).max(8),
+  })
+  .strict()
+
+const checkoutConcessionSelectionSchema = z
+  .object({
+    code: catalogSlugSchema,
+    quantity: z.number().int().min(1).max(8),
+  })
+  .strict()
+
+export const checkoutQuoteRequestSchema = z
+  .object({
+    holdId: z.string().uuid(),
+    locale: catalogLocaleSchema,
+    tickets: z.array(checkoutTicketSelectionSchema).min(1).max(8),
+    concessions: z.array(checkoutConcessionSelectionSchema).max(7).default([]),
+  })
+  .strict()
+  .superRefine((request, context) => {
+    const ticketQuantity = request.tickets.reduce((total, ticket) => total + ticket.quantity, 0)
+    if (ticketQuantity > 8) {
+      context.addIssue({
+        code: 'custom',
+        path: ['tickets'],
+        message: 'At most eight tickets may be quoted.',
+      })
+    }
+    if (
+      new Set(request.tickets.map((ticket) => ticket.ticketClass)).size !== request.tickets.length
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['tickets'],
+        message: 'Ticket classes must be unique.',
+      })
+    }
+    if (new Set(request.concessions.map((item) => item.code)).size !== request.concessions.length) {
+      context.addIssue({
+        code: 'custom',
+        path: ['concessions'],
+        message: 'Concession codes must be unique.',
+      })
+    }
+  })
+
+export const createOrderRequestSchema = z.object({ quoteId: z.string().uuid() }).strict()

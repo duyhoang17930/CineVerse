@@ -20,6 +20,15 @@ hold; every write checks the current Cinema layout and locks inventory in Postgr
 after the layout read and before Booking commits. A cross-service reservation protocol is not available yet, so
 that race remains an acceptance item before public cutover.
 
+Checkout quotes request an authoritative ticket price from Cinema, bind it to the actor's active hold, and persist
+ticket, fee, concession and total lines. Orders copy those immutable lines, recheck the Cinema quote and hold
+expiry, and enter awaiting-payment state. Cancelling an awaiting-payment order releases its hold in the same
+transaction; the expiry worker marks both expired together. Provider confirmation remains in P9.
+
+The concession price table starts empty. No captured prices or seven-item menu have been imported. A concession
+selection fails closed until its owner provides a published, source-attributed, currently valid price. Discounts
+and Stars are handled in P8. Order lines include a discount type for that later phase, but P7 applies no discount.
+
 Set BOOKING_DATABASE_URL, BOOKING_SERVICE_TOKEN, CINEMA_SERVICE_URL, and CINEMA_SERVICE_TOKEN in the
 backend environment. The Booking database login must use the cineverse_booking_runtime role and must not use the
 Supabase service-role key.

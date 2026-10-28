@@ -1,10 +1,34 @@
 import type { Pool } from '@cineverse/database'
-import { seatHoldRequestSchema } from '@cineverse/contracts'
+import {
+  checkoutQuoteRequestSchema,
+  createOrderRequestSchema,
+  seatHoldRequestSchema,
+} from '@cineverse/contracts'
 import { HttpError } from '@cineverse/http'
 import type { Express, Request } from 'express'
 import { requireBookingServiceToken } from './auth.js'
-import { getCinemaSessionLayout } from './cinema-client.js'
+import {
+  createCinemaPriceQuote,
+  getCinemaPriceQuote,
+  getCinemaSessionLayout,
+} from './cinema-client.js'
 import type { BookingConfig } from './config.js'
+import {
+  buildCheckoutLines,
+  cancelOwnedOrder,
+  checkoutQuoteExpired,
+  checkoutQuoteFingerprint,
+  createBookingOrder,
+  createCheckoutQuote,
+  existingCheckoutQuote,
+  existingOrder,
+  orderRequestFingerprint,
+  publishedConcessionPrices,
+  readCheckoutQuoteForOrder,
+  readHoldForCheckout,
+  readOwnedCheckoutQuote,
+  readOwnedOrder,
+} from './checkout-repository.js'
 import {
   createSeatHold,
   existingHoldFingerprint,
@@ -23,6 +47,162 @@ export function registerBookingRoutes(app: Express, pool: Pool, config: BookingC
     const seats = await readSessionSeats(pool, session)
     response.setHeader('Cache-Control', 'no-store')
     response.json({ data: seats })
+  })
+
+  app.post('/internal/v1/booking/checkout/quotes', async (request, response) => {
+    const parsed = checkoutQuoteRequestSchema.safeParse(request.body)
+    if (!parsed.success) {
+      throw new HttpError(
+        400,
+        'CHECKOUT_QUOTE_INVALID',
+        'Check the active hold, ticket selection and concessions.',
+      )
+    }
+    const ownerId = actorId(request)
+    const key = idempotencyKey(request.header('idempotency-key'))
+    const input = parsed.data
+    const fingerprint = checkoutQuoteFingerprint(input)
+    const existing = await existingCheckoutQuote(pool, ownerId, key)
+    if (existing) {
+      if (existing.fingerprint !== fingerprint) {
+        throw new HttpError(
+          409,
+          'IDEMPOTENCY_CONFLICT',
+          'This idempotency key was used for a different checkout quote.',
+        )
+      }
+      const quote = await readOwnedCheckoutQuote(pool, existing.id, ownerId)
+      if (!quote) throw new HttpError(404, 'QUOTE_NOT_FOUND', 'The checkout quote was not found.')
+      if (existing.isExpired) {
+        throw new HttpError(409, 'QUOTE_EXPIRED', 'Request a new checkout quote.')
+      }
+      response.setHeader('Cache-Control', 'no-store')
+      response.setHeader('Idempotent-Replay', 'true')
+      response.json({ data: quote })
+      return
+    }
+
+    const hold = await readHoldForCheckout(pool, input.holdId, ownerId)
+    if (!hold) throw new HttpError(404, 'HOLD_NOT_FOUND', 'The requested seat hold was not found.')
+    if (hold.status !== 'active' || hold.is_expired) {
+      throw new HttpError(409, 'HOLD_UNAVAILABLE', 'The seat hold is no longer available.')
+    }
+    if (input.tickets.reduce((sum, item) => sum + item.quantity, 0) !== hold.seat_ids.length) {
+      throw new HttpError(
+        409,
+        'TICKET_COUNT_MISMATCH',
+        'Ticket quantities must match the seats in the active hold.',
+      )
+    }
+
+    const cinemaQuote = await createCinemaPriceQuote(config, ownerId, key, {
+      sessionId: hold.session_id,
+      locale: input.locale,
+      tickets: input.tickets,
+    })
+    const prices = await publishedConcessionPrices(
+      pool,
+      input.concessions.map((item) => item.code),
+      input.locale,
+    )
+    const lines = buildCheckoutLines(input, cinemaQuote, prices)
+    const result = await createCheckoutQuote(
+      pool,
+      ownerId,
+      key,
+      fingerprint,
+      input,
+      cinemaQuote,
+      lines,
+    )
+    response.setHeader('Cache-Control', 'no-store')
+    if (result.replay) {
+      response.setHeader('Idempotent-Replay', 'true')
+      response.json({ data: result.quote })
+      return
+    }
+    response.status(201).json({ data: result.quote })
+  })
+
+  app.get('/internal/v1/booking/checkout/quotes/:id', async (request, response) => {
+    const quoteId = parseUuid(request.params.id, 'quote')
+    const quote = await readOwnedCheckoutQuote(pool, quoteId, actorId(request))
+    if (!quote) throw new HttpError(404, 'QUOTE_NOT_FOUND', 'The checkout quote was not found.')
+    if (await checkoutQuoteExpired(pool, quoteId, actorId(request))) {
+      throw new HttpError(410, 'QUOTE_EXPIRED', 'This checkout quote has expired.')
+    }
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: quote })
+  })
+
+  app.post('/internal/v1/booking/orders', async (request, response) => {
+    const parsed = createOrderRequestSchema.safeParse(request.body)
+    if (!parsed.success) {
+      throw new HttpError(400, 'ORDER_REQUEST_INVALID', 'A valid checkout quote ID is required.')
+    }
+    const ownerId = actorId(request)
+    const key = idempotencyKey(request.header('idempotency-key'))
+    const fingerprint = orderRequestFingerprint(parsed.data.quoteId)
+    const existing = await existingOrder(pool, ownerId, key)
+    if (existing) {
+      if (existing.fingerprint !== fingerprint) {
+        throw new HttpError(
+          409,
+          'IDEMPOTENCY_CONFLICT',
+          'This idempotency key was used for a different order.',
+        )
+      }
+      const order = await readOwnedOrder(pool, existing.id, ownerId)
+      if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The requested order was not found.')
+      response.setHeader('Cache-Control', 'no-store')
+      response.setHeader('Idempotent-Replay', 'true')
+      response.json({ data: order })
+      return
+    }
+
+    const quote = await readCheckoutQuoteForOrder(pool, parsed.data.quoteId, ownerId)
+    if (!quote) throw new HttpError(404, 'QUOTE_NOT_FOUND', 'The checkout quote was not found.')
+    if (quote.status !== 'active') {
+      throw new HttpError(409, 'QUOTE_ALREADY_USED', 'This checkout quote has already been used.')
+    }
+    if (quote.isExpired) {
+      throw new HttpError(409, 'QUOTE_EXPIRED', 'Request a new checkout quote.')
+    }
+    const cinemaQuote = await getCinemaPriceQuote(config, quote.cinemaQuoteId, quote.sessionId)
+    const result = await createBookingOrder(pool, ownerId, key, parsed.data.quoteId, cinemaQuote)
+    response.setHeader('Cache-Control', 'no-store')
+    if (result.replay) {
+      response.setHeader('Idempotent-Replay', 'true')
+      response.json({ data: result.order })
+      return
+    }
+    response.status(201).json({ data: result.order })
+  })
+
+  app.get('/internal/v1/booking/orders/:id', async (request, response) => {
+    const orderId = parseUuid(request.params.id, 'order')
+    const order = await readOwnedOrder(pool, orderId, actorId(request))
+    if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The requested order was not found.')
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: order })
+  })
+
+  app.post('/internal/v1/booking/orders/:id/cancel', async (request, response) => {
+    if (
+      request.body !== undefined &&
+      (!request.body || typeof request.body !== 'object' || Object.keys(request.body).length > 0)
+    ) {
+      throw new HttpError(
+        400,
+        'CANCEL_REQUEST_INVALID',
+        'Order cancellation takes no request fields.',
+      )
+    }
+    const orderId = parseUuid(request.params.id, 'order')
+    const order = await cancelOwnedOrder(pool, orderId, actorId(request))
+    if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The requested order was not found.')
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: order })
   })
 
   app.post('/internal/v1/booking/holds', async (request, response) => {

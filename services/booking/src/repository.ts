@@ -234,6 +234,29 @@ export async function releaseOwnedHold(
     await expireOneHold(client, hold)
 
     if (hold.status === 'active' && hold.expires_at.getTime() > Date.now()) {
+      const linkedOrder = await client.query<{
+        id: string
+        hold_id: string
+        status: string
+      }>('select id, hold_id, status from booking.orders where hold_id = $1 for update', [hold.id])
+      if (
+        linkedOrder.rows[0] &&
+        !['awaiting_payment', 'cancelled', 'expired'].includes(linkedOrder.rows[0].status)
+      ) {
+        throw new HttpError(
+          409,
+          'HOLD_ORDER_CANNOT_RELEASE',
+          'This seat hold is attached to an order that can no longer be released.',
+        )
+      }
+      if (linkedOrder.rows[0]?.status === 'awaiting_payment') {
+        const cancelled = await client.query<{ id: string; hold_id: string }>(
+          "update booking.orders set status = 'cancelled', updated_at = now() " +
+            'where id = $1 returning id, hold_id',
+          [linkedOrder.rows[0].id],
+        )
+        await insertOrderOutboxEvents(client, cancelled.rows, 'order.cancelled')
+      }
       const released = await client.query(
         "update booking.seat_holds set status = 'released', updated_at = now() " +
           "where id = $1 and status = 'active' returning id",
@@ -271,7 +294,7 @@ async function expireDueBatch(
 ): Promise<number> {
   const expired = await client.query<Pick<HoldRow, 'id'>>(
     'with due as (' +
-      "select id from booking.seat_holds where status = 'active' and expires_at <= now() " +
+      "select id from booking.seat_holds where status = 'active' and expires_at <= clock_timestamp() " +
       'and ($2::uuid is null or session_id = $2) ' +
       'order by expires_at, id for update skip locked limit $1' +
       ") update booking.seat_holds hold set status = 'expired', updated_at = now() " +
@@ -286,20 +309,27 @@ async function expireDueBatch(
       "where state = 'held' and current_hold_id = any($1::uuid[])",
     [holdIds],
   )
+  await expirePendingOrders(client, holdIds)
   await insertOutboxEvents(client, holdIds, 'seat_hold.expired')
   return expired.rowCount ?? 0
 }
 
 async function expireOneHold(client: PoolClient, hold: HoldRow): Promise<void> {
-  if (hold.status !== 'active' || hold.expires_at.getTime() > Date.now()) return
+  if (hold.status !== 'active') return
+  const due = await client.query<{ is_expired: boolean }>(
+    'select expires_at <= clock_timestamp() as is_expired from booking.seat_holds where id = $1',
+    [hold.id],
+  )
+  if (!due.rows[0]?.is_expired) return
   const expired = await client.query(
     "update booking.seat_holds set status = 'expired', updated_at = now() " +
-      "where id = $1 and status = 'active' and expires_at <= now() returning id",
+      "where id = $1 and status = 'active' and expires_at <= clock_timestamp() returning id",
     [hold.id],
   )
   if (expired.rowCount) {
     hold.status = 'expired'
     await releaseInventoryForHold(client, hold.id)
+    await expirePendingOrders(client, [hold.id])
     await insertHoldEvent(client, hold.id, 'seat_hold.expired')
   }
 }
@@ -319,6 +349,33 @@ async function insertHoldEvent(
   eventType: 'seat_hold.created' | 'seat_hold.released' | 'seat_hold.expired',
 ): Promise<void> {
   await insertOutboxEvents(client, [holdId], eventType)
+}
+
+async function expirePendingOrders(client: PoolClient, holdIds: string[]): Promise<void> {
+  if (!holdIds.length) return
+  const expired = await client.query<{ id: string; hold_id: string }>(
+    "update booking.orders set status = 'expired', updated_at = now() " +
+      "where hold_id = any($1::uuid[]) and status = 'awaiting_payment' " +
+      'returning id, hold_id',
+    [holdIds],
+  )
+  await insertOrderOutboxEvents(client, expired.rows, 'order.expired')
+}
+
+async function insertOrderOutboxEvents(
+  client: PoolClient,
+  orders: Array<{ id: string; hold_id: string }>,
+  eventType: 'order.created' | 'order.cancelled' | 'order.expired',
+): Promise<void> {
+  if (!orders.length) return
+  await client.query(
+    'insert into booking.hold_events_outbox (aggregate_id, event_type, payload) ' +
+      "select order_row.hold_id, $2, jsonb_build_object('orderId', order_row.id, " +
+      "'holdId', order_row.hold_id, 'totalAmount', order_row.total_amount, " +
+      "'currency', order_row.currency) from booking.orders order_row " +
+      'where order_row.id = any($1::uuid[])',
+    [orders.map((order) => order.id), eventType],
+  )
 }
 
 async function insertOutboxEvents(
