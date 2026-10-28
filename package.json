@@ -32,6 +32,8 @@
     "supabase:link:dev": "node scripts/supabase-dev.mjs link",
     "supabase:db:dry-run": "node scripts/supabase-dev.mjs dry-run",
     "supabase:db:push:dev": "node scripts/supabase-dev.mjs push",
+    "supabase:seed:generate": "node --import tsx scripts/generate-ui-seed.mjs",
+    "supabase:db:seed:dev": "node scripts/supabase-dev.mjs seed",
     "supabase:migrations:status": "node scripts/supabase-dev.mjs status",
     "supabase:db:types": "node scripts/supabase-dev.mjs types"
   },
@@ -49,6 +51,7 @@
     "supabase": "2.122.0",
     "tailwindcss": "latest",
     "typescript": "latest",
+    "tsx": "^4.23.15",
     "vite": "latest"
   }
 }

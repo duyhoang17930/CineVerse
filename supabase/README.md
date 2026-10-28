@@ -31,6 +31,18 @@ The repository scripts verify that the configured reference resolves to a projec
 
 After a migration changes a service schema, regenerate its types with `npm run supabase:db:types -- identity` (replace `identity` with the service name) and commit the generated file with that service phase.
 
+## Frontend reference data
+
+The SQL file supabase/seeds/cineverse_ui_reference_seed.sql is generated from the movie, cinema, shop, and booking fixtures in src/fixtures. Regenerate it after changing those fixtures with:
+
+    npm run supabase:seed:generate
+
+Local supabase db reset applies the seed after migrations. To seed the hosted development project, set SUPABASE_DEV_PROJECT_REF, link it, apply migrations with npm run supabase:db:push:dev, then run:
+
+    npm run supabase:db:seed:dev
+
+The hosted seed command checks that the linked project is named cineverse-dev. The seed publishes movie metadata, the three cinemas that have complete addresses in the UI fixture, reference shop prices with zero stock, and captured concession prices. It omits artwork until private Storage files and rights are approved. The captured schedules are from 27 October 2026, so no active sessions or ticket prices are created from them. Treat every seeded price as development reference data, not approved live pricing. Do not apply this seed to production.
+
 ## Service access
 
 The migration creates `cineverse_<service>_owner` and `cineverse_<service>_runtime` roles as `NOLOGIN` roles. The owner role owns one schema and is granted to the project `postgres` migration role so migrations can `SET LOCAL ROLE` and configure default privileges; the runtime role receives only that schema's table and sequence privileges. These are not service credentials. Each service migration must run inside a transaction and set only its own owner role before creating objects. Provision a separate login/secret for each service in the approved secret manager, then grant that login membership in exactly one matching runtime role. Never give backend services the shared `service_role` key for business-table access; it bypasses RLS and is project-wide. Keep database URLs and Auth admin credentials out of source control and the browser bundle.

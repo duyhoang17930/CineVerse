@@ -78,7 +78,7 @@ if (command === 'link') {
   const projectRef = getDevelopmentProjectRef()
   const result = runCli(['link', '--project-ref', projectRef])
   process.exitCode = result.status ?? 1
-} else if (['dry-run', 'push', 'status', 'types'].includes(command)) {
+} else if (['dry-run', 'push', 'seed', 'status', 'types'].includes(command)) {
   const projectRef = getDevelopmentProjectRef()
   ensureLinked(projectRef)
 
@@ -87,6 +87,15 @@ if (command === 'link') {
     process.exitCode = result.status ?? 1
   } else if (command === 'push') {
     const result = runCli(['db', 'push', '--linked'])
+    process.exitCode = result.status ?? 1
+  } else if (command === 'seed') {
+    const result = runCli([
+      'db',
+      'query',
+      '--linked',
+      '--file',
+      'supabase/seeds/cineverse_ui_reference_seed.sql',
+    ])
     process.exitCode = result.status ?? 1
   } else if (command === 'status') {
     const result = runCli(['migration', 'list', '--linked'])
@@ -110,5 +119,5 @@ if (command === 'link') {
     }
   }
 } else {
-  fail('Usage: node scripts/supabase-dev.mjs <link|dry-run|push|status|types> [service]')
+  fail('Usage: node scripts/supabase-dev.mjs <link|dry-run|push|seed|status|types> [service]')
 }
