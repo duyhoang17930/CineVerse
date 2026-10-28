@@ -61,7 +61,12 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/cinema'
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      CINEMA_DATABASE_URL: ${CINEMA_DATABASE_URL:-}
+      CINEMA_SERVICE_TOKEN: ${CINEMA_SERVICE_TOKEN:-}
     networks: [backend]
     restart: unless-stopped
 

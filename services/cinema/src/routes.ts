@@ -1,0 +1,309 @@
+import { createHash } from 'node:crypto'
+import type { Pool } from '@cineverse/database'
+import {
+  cinemaQuoteRequestSchema,
+  cinemaScheduleQuerySchema,
+  cinemaVenueListQuerySchema,
+  catalogSlugParamsSchema,
+} from '@cineverse/contracts'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { HttpError, writeLog } from '@cineverse/http'
+import type { Express, Request, Response } from 'express'
+import { requireCinemaServiceToken } from './auth.js'
+import type { CinemaConfig } from './config.js'
+import {
+  createTicketQuote,
+  getQuoteById,
+  getSessionById,
+  getVenueBySlug,
+  listCities,
+  listSchedules,
+  listVenues,
+  readCinemaRevision,
+  toSchedule,
+  toVenueDetail,
+} from './repository.js'
+
+interface Cursor {
+  revision: number
+  key: string
+}
+
+export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaConfig): void {
+  const supabase = createClient(config.supabaseUrl, config.supabasePublishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
+  app.use('/internal/v1/cinema', requireCinemaServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/cinema/cities', async (request, response) => {
+    const query = parseQuery(
+      cinemaVenueListQuerySchema.pick({ limit: true, cursor: true }),
+      request,
+    )
+    const revision = await readCinemaRevision(pool)
+    const after = readCursor(query.cursor, revision)?.key
+    const rows = await listCities(pool, after, query.limit + 1)
+    const pageRows = rows.slice(0, query.limit)
+    const nextCursor =
+      rows.length > query.limit
+        ? encodeCursor({ revision, key: pageRows[pageRows.length - 1]!.slug })
+        : null
+    sendCached(request, response, revision, {
+      data: pageRows.map((city) => ({
+        slug: city.slug,
+        name: city.name,
+        countryCode: city.country_code,
+      })),
+      page: { limit: query.limit, nextCursor },
+    })
+  })
+
+  app.get('/internal/v1/cinema/venues', async (request, response) => {
+    const query = parseQuery(cinemaVenueListQuerySchema, request)
+    const revision = await readCinemaRevision(pool)
+    const after = readCursor(query.cursor, revision)?.key
+    const rows = await listVenues(pool, {
+      citySlug: query.citySlug,
+      after,
+      limit: query.limit + 1,
+    })
+    const pageRows = rows.slice(0, query.limit)
+    const nextCursor =
+      rows.length > query.limit
+        ? encodeCursor({ revision, key: pageRows[pageRows.length - 1]!.slug })
+        : null
+    sendCached(request, response, revision, {
+      data: pageRows.map((venue) => ({
+        slug: venue.slug,
+        name: venue.name,
+        city: { slug: venue.city_slug, name: venue.city_name },
+      })),
+      page: { limit: query.limit, nextCursor },
+    })
+  })
+
+  app.get('/internal/v1/cinema/venues/:slug', async (request, response) => {
+    const { slug } = parseSlug(request.params.slug)
+    const locale = parseLocale(request.query.locale)
+    const revision = await readCinemaRevision(pool)
+    const venue = await getVenueBySlug(pool, slug, locale)
+    if (!venue) throw new HttpError(404, 'VENUE_NOT_FOUND', 'The requested cinema was not found.')
+    const signedUrls = await signGallery(supabase, venue.gallery)
+    sendCached(request, response, revision, { data: toVenueDetail(venue, signedUrls) })
+  })
+
+  app.get('/internal/v1/cinema/schedules', async (request, response) => {
+    const query = parseQuery(cinemaScheduleQuerySchema, request)
+    assertCalendarDate(query.date)
+    const revision = await readCinemaRevision(pool)
+    const after = readCursor(query.cursor, revision)
+    const afterPosition = after ? parseScheduleKey(after.key) : undefined
+    const rows = await listSchedules(pool, {
+      date: query.date,
+      citySlug: query.citySlug,
+      movieSlug: query.movieSlug,
+      afterStart: afterPosition?.startsAt,
+      afterId: afterPosition?.id,
+      limit: query.limit + 1,
+    })
+    const pageRows = rows.slice(0, query.limit)
+    const last = pageRows[pageRows.length - 1]
+    const nextCursor =
+      rows.length > query.limit && last
+        ? encodeCursor({ revision, key: JSON.stringify([last.starts_at.toISOString(), last.id]) })
+        : null
+    sendCached(request, response, revision, {
+      data: pageRows.map(toSchedule),
+      page: { limit: query.limit, nextCursor },
+    })
+  })
+
+  app.get('/internal/v1/cinema/sessions/:id', async (request, response) => {
+    const id = parseUuid(request.params.id)
+    const revision = await readCinemaRevision(pool)
+    const session = await getSessionById(pool, id)
+    if (!session)
+      throw new HttpError(404, 'SESSION_NOT_FOUND', 'The requested session was not found.')
+    if (session.sales_state !== 'open' || session.starts_at.getTime() <= Date.now()) {
+      throw new HttpError(409, 'SESSION_UNAVAILABLE', 'This session is not available for booking.')
+    }
+    sendCached(request, response, revision, { data: toSchedule(session) })
+  })
+
+  app.post('/internal/v1/cinema/quotes', async (request, response) => {
+    const parsed = cinemaQuoteRequestSchema.safeParse(request.body)
+    if (!parsed.success) {
+      throw new HttpError(
+        400,
+        'VALIDATION_ERROR',
+        'Check the submitted ticket selection and try again.',
+      )
+    }
+    const key = idempotencyKey(request.header('idempotency-key'))
+    const quote = await createTicketQuote(pool, parsed.data, key)
+    response.setHeader('Cache-Control', 'no-store')
+    response.status(201).json({ data: quote })
+  })
+
+  app.get('/internal/v1/cinema/quotes/:id', async (request, response) => {
+    const id = parseUuid(request.params.id)
+    const quote = await getQuoteById(pool, id)
+    if (!quote)
+      throw new HttpError(404, 'QUOTE_NOT_FOUND', 'The requested price quote was not found.')
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: quote })
+  })
+}
+
+function parseQuery<T>(
+  schema: { safeParse: (value: unknown) => { success: true; data: T } | { success: false } },
+  request: Request,
+): T {
+  const url = new URL(request.originalUrl, 'http://cinema.local')
+  const result = schema.safeParse(Object.fromEntries(url.searchParams.entries()))
+  if (!result.success)
+    throw new HttpError(400, 'QUERY_INVALID', 'Check the query parameters and try again.')
+  return result.data
+}
+
+function parseSlug(value: string | string[] | undefined): { slug: string } {
+  const result = catalogSlugParamsSchema.safeParse({ slug: value })
+  if (!result.success) throw new HttpError(400, 'SLUG_INVALID', 'The requested slug is invalid.')
+  return result.data
+}
+
+function parseLocale(value: unknown): string {
+  const result = cinemaVenueListQuerySchema.shape.locale.safeParse(value ?? 'vi')
+  if (!result.success)
+    throw new HttpError(400, 'LOCALE_INVALID', 'The requested locale is invalid.')
+  return result.data
+}
+
+function parseUuid(value: string | string[] | undefined): string {
+  if (
+    typeof value !== 'string' ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+  ) {
+    throw new HttpError(400, 'ID_INVALID', 'The requested ID is invalid.')
+  }
+  return value
+}
+
+function assertCalendarDate(value: string): void {
+  const date = new Date(`${value}T00:00:00.000Z`)
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new HttpError(400, 'DATE_INVALID', 'The requested date is invalid.')
+  }
+}
+
+function idempotencyKey(value: string | undefined): string {
+  if (!value || value.length < 16 || value.length > 128 || !/^[-A-Za-z0-9_.:]+$/.test(value)) {
+    throw new HttpError(
+      400,
+      'IDEMPOTENCY_KEY_INVALID',
+      'A valid Idempotency-Key header is required.',
+    )
+  }
+  return value
+}
+
+function readCursor(encoded: string | undefined, revision: number): Cursor | undefined {
+  if (!encoded) return undefined
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded))
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  let value: unknown
+  try {
+    value = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'))
+  } catch {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('revision' in value) ||
+    !('key' in value) ||
+    typeof value.revision !== 'number' ||
+    !Number.isSafeInteger(value.revision) ||
+    typeof value.key !== 'string' ||
+    value.key.length < 1 ||
+    value.key.length > 120
+  ) {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  if (value.revision !== revision) {
+    throw new HttpError(409, 'CURSOR_STALE', 'Cinema data changed. Restart from the first page.')
+  }
+  return { revision: value.revision, key: value.key }
+}
+
+function parseScheduleKey(value: string): { startsAt: string; id: string } {
+  let decoded: unknown
+  try {
+    decoded = JSON.parse(value)
+  } catch {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  if (
+    !Array.isArray(decoded) ||
+    decoded.length !== 2 ||
+    typeof decoded[0] !== 'string' ||
+    typeof decoded[1] !== 'string'
+  ) {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  const startsAt = new Date(decoded[0])
+  if (Number.isNaN(startsAt.getTime()) || startsAt.toISOString() !== decoded[0]) {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  return { startsAt: decoded[0], id: parseUuid(decoded[1]) }
+}
+
+function encodeCursor(cursor: Cursor): string {
+  return Buffer.from(JSON.stringify(cursor)).toString('base64url')
+}
+
+function sendCached(
+  request: Request,
+  response: Response,
+  revision: number,
+  payload: Record<string, unknown>,
+): void {
+  const body = JSON.stringify(payload)
+  const etag = `"${createHash('sha256').update(`${revision}:${body}`).digest('base64url')}"`
+  response.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=30')
+  response.setHeader('ETag', etag)
+  response.setHeader('X-Cinema-Revision', String(revision))
+  if (request.header('if-none-match') === etag) {
+    response.status(304).end()
+    return
+  }
+  response.json(payload)
+}
+
+async function signGallery(
+  supabase: SupabaseClient<any>,
+  assets: Array<{ bucket_id: string; object_path: string; alt_text: string }>,
+): Promise<Map<string, string>> {
+  const paths = [
+    ...new Set(
+      assets
+        .filter((asset) => asset.bucket_id === 'cinema-private')
+        .map((asset) => asset.object_path),
+    ),
+  ]
+  if (paths.length === 0) return new Map()
+  const { data, error } = await supabase.storage.from('cinema-private').createSignedUrls(paths, 300)
+  if (error || !data) {
+    writeLog({
+      level: 'warn',
+      event: 'cinema.media_signing_failed',
+      errorType: error instanceof Error ? error.name : 'StorageError',
+    })
+    return new Map()
+  }
+  return new Map(
+    data.flatMap((item) =>
+      item.path && item.signedUrl && !item.error ? [[item.path, item.signedUrl] as const] : [],
+    ),
+  )
+}

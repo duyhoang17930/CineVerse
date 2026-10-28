@@ -83,3 +83,57 @@ export const catalogContentListQuerySchema = z
   .strict()
 
 export const catalogSlugParamsSchema = z.object({ slug: catalogSlugSchema }).strict()
+
+export const cinemaVenueListQuerySchema = z
+  .object({
+    citySlug: catalogSlugSchema.optional(),
+    locale: catalogLocaleSchema,
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+    cursor: catalogCursorSchema,
+  })
+  .strict()
+
+export const cinemaScheduleQuerySchema = z
+  .object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    citySlug: catalogSlugSchema.optional(),
+    movieSlug: catalogSlugSchema.optional(),
+    locale: catalogLocaleSchema,
+    limit: z.coerce.number().int().min(1).max(50).default(50),
+    cursor: catalogCursorSchema,
+  })
+  .strict()
+
+export const cinemaQuoteRequestSchema = z
+  .object({
+    sessionId: z.string().uuid(),
+    locale: catalogLocaleSchema,
+    tickets: z
+      .array(
+        z
+          .object({
+            ticketClass: catalogSlugSchema,
+            quantity: z.number().int().min(1).max(8),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(8),
+  })
+  .strict()
+  .superRefine((value, context) => {
+    if (value.tickets.reduce((total, item) => total + item.quantity, 0) > 8) {
+      context.addIssue({
+        code: 'custom',
+        path: ['tickets'],
+        message: 'At most eight tickets may be quoted.',
+      })
+    }
+    if (new Set(value.tickets.map((item) => item.ticketClass)).size !== value.tickets.length) {
+      context.addIssue({
+        code: 'custom',
+        path: ['tickets'],
+        message: 'Ticket classes must be unique.',
+      })
+    }
+  })

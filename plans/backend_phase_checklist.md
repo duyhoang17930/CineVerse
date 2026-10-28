@@ -11,7 +11,7 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 | P2    | Supabase topology, migrations and access       | Source implementation complete; hosted project validation pending    | P2 source implementation commit |
 | P3    | Identity, sessions and membership              | Source implementation complete; hosted Auth lifecycle pending        | P3 identity commit              |
 | P4    | Catalog, editorial and media APIs              | Source implementation complete; hosted/data-owner acceptance pending | P4 source commit                |
-| P5    | Cinema, schedules, auditorium and pricing      | Planned                                                              | Pending                         |
+| P5    | Cinema, schedules, auditorium and pricing      | Source implementation complete; hosted/data-owner acceptance pending | P5 source commit                |
 | P6    | Atomic seat inventory and holds                | Planned                                                              | Pending                         |
 | P7    | Booking orders, concessions and quotes         | Planned                                                              | Pending                         |
 | P8    | Promotion claims and Stars accounting          | Planned                                                              | Pending                         |
@@ -36,7 +36,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [ ] P3: Verify Auth confirmation/recovery/refresh/revocation against hosted project and configure email redirects/delivery.
 - [x] P4: Add read-only published catalog/search/shelf/editorial APIs, versioned source-attributed records, rights-gated media URLs, stable pagination and cache revision metadata.
 - [ ] P4: Import and publish only owner-approved catalog/content; verify media rights, workflow/audit and schema isolation on `cineverse-dev`.
-- [ ] P5: Publish venue, auditorium, schedule and expiring quote APIs.
+- [x] P5: Add venue/auditorium/layout/schedule APIs and idempotent server-priced ticket quotes with version snapshots.
+- [ ] P5: Apply migration and verify owner-approved venue, schedule, layout, price and Storage data on `cineverse-dev`.
 - [ ] P6: Prove atomic holds, expiry, release, idempotency and contention.
 - [ ] P7: Create server-priced order snapshots and safe retries.
 - [ ] P8: Prove voucher caps and Stars reserve/capture/release.
@@ -112,3 +113,11 @@ Added migration `20261028000002_catalog_content.sql` for versioned, localized mo
 Added the private read-only Express API and [OpenAPI contract](../services/catalog/openapi.yaml): bounded movie list/filter/search/detail, shelves, article/policy/FAQ/service-copy list/detail, locale fallback, explicit unpublished/not-found behavior, revision-bound cursors, ETags, short shared cache headers, and five-minute signed URLs for approved/in-date private artwork only. Storage RLS rechecks current media rights before signing. Catalog uses its own database URL and service token. Draft editing is not exposed while staff roles and content ownership remain unapproved. UI fixture ports are unchanged; gateway/browser cutover remains P12.
 
 Checks: backend build and typecheck passed; catalog API tests passed (2); Compose config parsed; Prettier and `git diff --check` passed; existing UI production build passed with no UI source changes. Hosted SQL migration, grant-denial, content import, Storage rights policy and hosted cache behavior remain pending until the user creates `cineverse-dev` and owners approve their sources. This phase does not claim hosted acceptance.
+
+## P5 evidence — 2026-10-28
+
+Added migration `20261028000003_cinema_schedule_pricing.sql` for cities, venues, contacts, facilities, auditoriums, versioned seat layouts, sessions, ticket classes, effective weekday/time/format price rules, durable short-lived quotes, source attribution, audit trails and publication revisions. Session publication requires a published city/venue/auditorium/layout chain; sessions cannot be published in the past. The private `cinema-private` bucket signs only approved, currently valid gallery assets. Cinema runtime can read source data and insert/read quotes, but cannot change venue or pricing records.
+
+Added the private [Cinema OpenAPI contract](../services/cinema/openapi.yaml) and service routes for city/venue/detail/schedule/session reads, plus quote create/read. Dates use each city's timezone. Quotes require a stable idempotency key, select an unambiguous published price rule on the server, snapshot session/rule versions and line/fee totals, and expire after two minutes. Client price/currency fields are rejected. No captured venue, schedule or price values were imported. Gateway/frontend cutover stays in P12; seat inventory/holds stay in P6.
+
+Checks: backend build and typecheck passed; Cinema API/quote tests passed (3); Compose config parsed; Prettier and `git diff --check` passed; UI production build passed without UI source changes. Hosted SQL, Storage policy, role grants, schedule/content authority and real quote behavior remain pending until the user creates `cineverse-dev` and the data owners approve their sources.

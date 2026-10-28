@@ -37,7 +37,7 @@ The migration creates `cineverse_<service>_owner` and `cineverse_<service>_runti
 
 New functions created by a service owner role are not executable by `PUBLIC` by default. New tables and sequences created by the matching owner role receive grants for that service's runtime role. User-scoped tables still require explicit RLS policies in their service migration. Do not add cross-schema foreign keys or joins.
 
-The foundation creates the `catalog-public`, `cinema-public` and `retail-public` buckets, but P4 stores catalog source artwork in the private `catalog-private` bucket and signs short-lived URLs only while its rights record is active. Cinema and retail uploads remain gated on their respective data owners. No bucket accepts browser uploads; upload and replacement must go through a trusted backend/admin flow.
+The foundation creates the `catalog-public`, `cinema-public` and `retail-public` buckets, but P4/P5 store catalog and venue source artwork in `catalog-private` and `cinema-private`. Their Storage policies sign short-lived URLs only while the matching rights record is active. Retail uploads remain gated on their data owner. No bucket accepts browser uploads; upload and replacement must go through a trusted backend/admin flow.
 
 ## Local Supabase
 

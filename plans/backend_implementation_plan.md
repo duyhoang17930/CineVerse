@@ -278,6 +278,11 @@ expired media rights never produce public asset URLs.
 5. Version layouts/pricing; existing holds retain their versions.
 6. Add validated operator import/edit/approval, preview and audit. Browser never submits price.
 
+The service exposes private read contracts until P12. Schedule rows reference catalog movie slugs without cross-schema
+foreign keys. Venue, auditorium, layout, session and pricing records stay empty until their owners approve source data.
+Quote creation accepts ticket classes and quantities only, stores server-calculated line/fee snapshots under an
+idempotency key, and fails when the session is closed or no single approved rule matches.
+
 **Gate:** valid session relationships; closed sessions cannot be booked; unknown dates/prices unavailable, not copied.
 
 **Commit:** feat(cinema): implement venue schedules and price quotes.

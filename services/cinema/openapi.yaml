@@ -1,0 +1,162 @@
+openapi: 3.1.0
+info:
+  title: CineVerse Cinema Service
+  version: 1.0.0
+  description: Private venue, schedule, auditorium and server-priced ticket quote API.
+servers:
+  - url: http://cinema:3000
+    description: Private development network; not a browser endpoint
+security:
+  - serviceToken: []
+paths:
+  /internal/v1/cinema/cities:
+    get:
+      operationId: listCities
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { description: Published cities with published venues. }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+  /internal/v1/cinema/venues:
+    get:
+      operationId: listVenues
+      parameters:
+        - name: citySlug
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: locale
+          in: query
+          schema: { type: string, default: vi }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { description: Published venue summaries in stable slug order. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+  /internal/v1/cinema/venues/{slug}:
+    get:
+      operationId: getVenue
+      parameters:
+        - $ref: '#/components/parameters/SlugPath'
+        - name: locale
+          in: query
+          schema: { type: string, default: vi }
+      responses:
+        '200':
+          { description: Published venue, facilities, auditoriums, contacts and approved gallery. }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '404': { description: Venue does not exist or is not published. }
+  /internal/v1/cinema/schedules:
+    get:
+      operationId: listSchedules
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: citySlug
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: movieSlug
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: locale
+          in: query
+          schema: { type: string, default: vi }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { description: Future published open sessions in local start-time order. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+  /internal/v1/cinema/sessions/{id}:
+    get:
+      operationId: getSession
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+      responses:
+        '200': { description: One open future session with its layout version. }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '404': { description: Session does not exist or is not published. }
+        '409': { description: Session is closed or has started. }
+  /internal/v1/cinema/quotes:
+    post:
+      operationId: createTicketQuote
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 16, maxLength: 128, pattern: '^[-A-Za-z0-9_.:]+$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sessionId, tickets]
+              properties:
+                sessionId: { type: string, format: uuid }
+                locale: { type: string, default: vi }
+                tickets:
+                  type: array
+                  minItems: 1
+                  maxItems: 8
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [ticketClass, quantity]
+                    properties:
+                      ticketClass: { $ref: '#/components/schemas/Slug' }
+                      quantity: { type: integer, minimum: 1, maximum: 8 }
+      responses:
+        '201': { description: Two-minute server-calculated quote snapshot. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '409': { description: Session, price, currency or idempotency conflict. }
+  /internal/v1/cinema/quotes/{id}:
+    get:
+      operationId: getTicketQuote
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+      responses:
+        '200': { description: Unexpired immutable quote snapshot. }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '404': { description: Quote does not exist. }
+        '410': { description: Quote has expired. }
+components:
+  securitySchemes:
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Service-Token
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string, maxLength: 512 }
+    SlugPath:
+      name: slug
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Slug' }
+    UuidPath:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    Slug:
+      type: string
+      maxLength: 120
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+  responses:
+    InvalidRequest:
+      description: The request query, body, date or identifier is invalid.
+    ServiceAuthRequired:
+      description: The caller did not provide the cinema service token.

@@ -25,6 +25,8 @@
     "start:identity": "npm run start --workspace=@cineverse/identity",
     "dev:catalog": "npm run dev --workspace=@cineverse/catalog",
     "start:catalog": "npm run start --workspace=@cineverse/catalog",
+    "dev:cinema": "npm run dev --workspace=@cineverse/cinema",
+    "start:cinema": "npm run start --workspace=@cineverse/cinema",
     "supabase:link:dev": "node scripts/supabase-dev.mjs link",
     "supabase:db:dry-run": "node scripts/supabase-dev.mjs dry-run",
     "supabase:db:push:dev": "node scripts/supabase-dev.mjs push",
