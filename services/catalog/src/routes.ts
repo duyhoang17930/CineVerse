@@ -1,8 +1,11 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
 import {
   adminCatalogContentDraftCreateSchema,
   adminCatalogContentDraftUpdateSchema,
+  adminCatalogMediaRightsCommandSchema,
+  adminCatalogMediaUploadMetadataSchema,
+  adminCatalogMediaUnlinkCommandSchema,
   adminCatalogVersionCommandSchema,
   adminCatalogWorkflowCommandSchema,
   adminCatalogContentQuerySchema,
@@ -17,7 +20,7 @@ import {
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { HttpError, writeLog } from '@cineverse/http'
 import { z } from 'zod'
-import type { Express, Request, Response } from 'express'
+import express, { type Express, type Request, type Response } from 'express'
 import { requireCatalogStaff, requireInternalServiceToken } from './auth.js'
 import type { CatalogConfig } from './config.js'
 import {
@@ -25,10 +28,13 @@ import {
   createStaffContentVersion,
   createStaffMovieDraft,
   createStaffMovieVersion,
+  createStaffMediaUploadGrant,
   getContentBySlug,
   getMovieBySlug,
   getStaffMovieById,
   getStaffContentById,
+  getStaffMediaPaths,
+  authorizeStaffMediaPreview,
   getShelfTitle,
   listContent,
   listMovies,
@@ -36,6 +42,9 @@ import {
   listStaffMovies,
   listStaffContent,
   listStaffCatalogAudit,
+  registerStaffUploadedMedia,
+  reviewStaffMediaRights,
+  unlinkStaffMedia,
   updateStaffContentDraft,
   updateStaffMovieDraft,
   transitionStaffCatalogRecord,
@@ -162,11 +171,12 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     const rows = await listContent(pool, query.kind, query.locale, after, query.limit + 1)
     const hasMore = rows.length > query.limit
     const pageRows = rows.slice(0, query.limit)
+    const signedUrls = await signArtwork(supabase, pageRows)
     const nextCursor = hasMore
       ? encodeCursor({ revision, key: pageRows[pageRows.length - 1]!.slug })
       : null
     sendCatalogResponse(request, response, revision, {
-      data: pageRows.map((entry) => toContent(entry)),
+      data: pageRows.map((entry) => toContent(entry, false, signedUrls)),
       page: { limit: query.limit, nextCursor },
     })
   })
@@ -179,7 +189,10 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     const content = await getContentBySlug(pool, kind, slug, locale)
     if (!content)
       throw new HttpError(404, 'CONTENT_NOT_FOUND', 'The requested content was not found.')
-    sendCatalogResponse(request, response, revision, { data: toContent(content, true) })
+    const signedUrls = await signArtwork(supabase, [content])
+    sendCatalogResponse(request, response, revision, {
+      data: toContent(content, true, signedUrls),
+    })
   })
 
   app.get('/internal/v1/catalog/staff/movies', async (request, response) => {
@@ -202,7 +215,24 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     await requireCatalogStaff(request, response, config, 'catalog.content.read')
     const movie = await getStaffMovieById(pool, id.data)
     if (!movie) throw new HttpError(404, 'MOVIE_NOT_FOUND', 'The requested movie was not found.')
-    response.json({ data: movie })
+    await authorizeStaffMediaPreview(
+      pool,
+      movie.artworks.map((asset) => asset.assetId),
+    )
+    const paths = await getStaffMediaPaths(
+      pool,
+      movie.artworks.map((asset) => asset.assetId),
+    )
+    const previewUrls = await signMediaPaths(supabase, [...paths.values()])
+    response.json({
+      data: {
+        ...movie,
+        artworks: movie.artworks.map((asset) => ({
+          ...asset,
+          previewUrl: previewUrls.get(paths.get(asset.assetId) ?? '') ?? null,
+        })),
+      },
+    })
   })
 
   app.get('/internal/v1/catalog/staff/movies/:id/audit', async (request, response) => {
@@ -286,6 +316,67 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     response.status(result.replay ? 200 : 201).json({ data: result.data })
   })
 
+  app.post(
+    '/internal/v1/catalog/staff/movies/:id/artwork',
+    express.raw({ type: [...mediaContentTypes], limit: '15mb' }),
+    async (request, response) => {
+      response.setHeader('Cache-Control', 'no-store')
+      const id = parseUuid(request.params.id, 'movie')
+      const upload = mediaRequest(request)
+      const actorId = await requireCatalogStaff(request, response, config, 'catalog.media.upload')
+      const assetId = randomUUID()
+      const objectPath = mediaObjectPath('movie', id, assetId, upload.mediaType)
+      const grant = await createStaffMediaUploadGrant(pool, {
+        actorId,
+        requestId: requestId(request),
+        idempotencyKey: idempotencyKey(request),
+        assetId,
+        entityType: 'movie',
+        entityId: id,
+        objectPath,
+        mediaType: upload.mediaType,
+        fileHash: createHash('sha256').update(upload.bytes).digest('hex'),
+        metadata: upload.metadata,
+      })
+      if (grant.completed) {
+        await authorizeStaffMediaPreview(pool, [grant.assetId])
+        const previewUrls = await signMediaPaths(supabase, [grant.objectPath])
+        response.setHeader('Idempotent-Replay', 'true')
+        response.json({
+          data: { ...grant.completed, previewUrl: previewUrls.get(grant.objectPath) ?? null },
+        })
+        return
+      }
+      const { error } = await supabase.storage
+        .from('catalog-private')
+        .upload(grant.objectPath, upload.bytes, { contentType: upload.mediaType, upsert: false })
+      if (error && error.statusCode !== '409') {
+        writeLog({ level: 'warn', event: 'catalog.media_upload_failed', errorType: error.name })
+        throw new HttpError(
+          503,
+          'MEDIA_STORAGE_UNAVAILABLE',
+          'The image could not be stored. Try again.',
+        )
+      }
+      const asset = await registerStaffUploadedMedia(pool, {
+        actorId,
+        requestId: requestId(request),
+        assetId: grant.assetId,
+        fileSize: upload.bytes.byteLength,
+        mediaType: upload.mediaType,
+        width: upload.width,
+        height: upload.height,
+      })
+      await authorizeStaffMediaPreview(pool, [grant.assetId])
+      response.setHeader('Cache-Control', 'no-store')
+      if (grant.replay) response.setHeader('Idempotent-Replay', 'true')
+      const previewUrls = await signMediaPaths(supabase, [grant.objectPath])
+      response.status(201).json({
+        data: { ...asset, previewUrl: previewUrls.get(grant.objectPath) ?? null },
+      })
+    },
+  )
+
   app.get('/internal/v1/catalog/staff/content', async (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
     const query = parseQuery(adminCatalogContentQuerySchema, request)
@@ -307,7 +398,24 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     const content = await getStaffContentById(pool, id.data)
     if (!content)
       throw new HttpError(404, 'CONTENT_NOT_FOUND', 'The requested content was not found.')
-    response.json({ data: content })
+    await authorizeStaffMediaPreview(
+      pool,
+      content.artworks.map((asset) => asset.id),
+    )
+    const paths = await getStaffMediaPaths(
+      pool,
+      content.artworks.map((asset) => asset.id),
+    )
+    const previewUrls = await signMediaPaths(supabase, [...paths.values()])
+    response.json({
+      data: {
+        ...content,
+        artworks: content.artworks.map((asset) => ({
+          ...asset,
+          previewUrl: previewUrls.get(paths.get(asset.id) ?? '') ?? null,
+        })),
+      },
+    })
   })
 
   app.get('/internal/v1/catalog/staff/content/:id/audit', async (request, response) => {
@@ -390,6 +498,273 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     if (result.replay) response.setHeader('Idempotent-Replay', 'true')
     response.status(result.replay ? 200 : 201).json({ data: result.data })
   })
+
+  app.post(
+    '/internal/v1/catalog/staff/content/:id/artwork',
+    express.raw({ type: [...mediaContentTypes], limit: '15mb' }),
+    async (request, response) => {
+      response.setHeader('Cache-Control', 'no-store')
+      const id = parseUuid(request.params.id, 'content')
+      const upload = mediaRequest(request)
+      const actorId = await requireCatalogStaff(request, response, config, 'catalog.media.upload')
+      const assetId = randomUUID()
+      const objectPath = mediaObjectPath('content_entry', id, assetId, upload.mediaType)
+      const grant = await createStaffMediaUploadGrant(pool, {
+        actorId,
+        requestId: requestId(request),
+        idempotencyKey: idempotencyKey(request),
+        assetId,
+        entityType: 'content_entry',
+        entityId: id,
+        objectPath,
+        mediaType: upload.mediaType,
+        fileHash: createHash('sha256').update(upload.bytes).digest('hex'),
+        metadata: upload.metadata,
+      })
+      if (grant.completed) {
+        await authorizeStaffMediaPreview(pool, [grant.assetId])
+        const previewUrls = await signMediaPaths(supabase, [grant.objectPath])
+        response.setHeader('Idempotent-Replay', 'true')
+        response.json({
+          data: { ...grant.completed, previewUrl: previewUrls.get(grant.objectPath) ?? null },
+        })
+        return
+      }
+      const { error } = await supabase.storage
+        .from('catalog-private')
+        .upload(grant.objectPath, upload.bytes, { contentType: upload.mediaType, upsert: false })
+      if (error && error.statusCode !== '409') {
+        writeLog({ level: 'warn', event: 'catalog.media_upload_failed', errorType: error.name })
+        throw new HttpError(
+          503,
+          'MEDIA_STORAGE_UNAVAILABLE',
+          'The image could not be stored. Try again.',
+        )
+      }
+      const asset = await registerStaffUploadedMedia(pool, {
+        actorId,
+        requestId: requestId(request),
+        assetId: grant.assetId,
+        fileSize: upload.bytes.byteLength,
+        mediaType: upload.mediaType,
+        width: upload.width,
+        height: upload.height,
+      })
+      await authorizeStaffMediaPreview(pool, [grant.assetId])
+      response.setHeader('Cache-Control', 'no-store')
+      if (grant.replay) response.setHeader('Idempotent-Replay', 'true')
+      const previewUrls = await signMediaPaths(supabase, [grant.objectPath])
+      response.status(201).json({
+        data: { ...asset, previewUrl: previewUrls.get(grant.objectPath) ?? null },
+      })
+    },
+  )
+
+  app.post('/internal/v1/catalog/staff/media/:assetId/rights', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const assetId = z.string().uuid().safeParse(request.params.assetId)
+    if (!assetId.success)
+      throw new HttpError(400, 'INVALID_ID', 'A valid media asset ID is required.')
+    const command = parseBody(adminCatalogMediaRightsCommandSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.media.rights')
+    const result = await reviewStaffMediaRights(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      assetId: assetId.data,
+      command,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.json({ data: result.data })
+  })
+
+  app.post(
+    '/internal/v1/catalog/staff/movies/:id/artwork/:assetId/unlink',
+    async (request, response) => {
+      response.setHeader('Cache-Control', 'no-store')
+      const id = parseUuid(request.params.id, 'movie')
+      const assetId = parseUuid(request.params.assetId, 'media asset')
+      const command = parseBody(adminCatalogMediaUnlinkCommandSchema, request)
+      const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+      const result = await unlinkStaffMedia(pool, {
+        actorId,
+        requestId: requestId(request),
+        idempotencyKey: idempotencyKey(request),
+        entityType: 'movie',
+        entityId: id,
+        assetId,
+        command,
+      })
+      if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+      response.json({ data: { unlinked: true } })
+    },
+  )
+
+  app.post(
+    '/internal/v1/catalog/staff/content/:id/artwork/:assetId/unlink',
+    async (request, response) => {
+      response.setHeader('Cache-Control', 'no-store')
+      const id = parseUuid(request.params.id, 'content')
+      const assetId = parseUuid(request.params.assetId, 'media asset')
+      const command = parseBody(adminCatalogMediaUnlinkCommandSchema, request)
+      const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+      const result = await unlinkStaffMedia(pool, {
+        actorId,
+        requestId: requestId(request),
+        idempotencyKey: idempotencyKey(request),
+        entityType: 'content_entry',
+        entityId: id,
+        assetId,
+        command,
+      })
+      if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+      response.json({ data: { unlinked: true } })
+    },
+  )
+}
+
+const mediaContentTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const
+
+function mediaRequest(request: Request): {
+  bytes: Buffer
+  mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif'
+  width: number
+  height: number
+  metadata: z.infer<typeof adminCatalogMediaUploadMetadataSchema>
+} {
+  const parsedType = z.enum(mediaContentTypes).safeParse(request.header('content-type'))
+  if (!parsedType.success || !Buffer.isBuffer(request.body) || request.body.byteLength < 1) {
+    throw new HttpError(415, 'MEDIA_UPLOAD_INVALID', 'Choose a supported image file.')
+  }
+  const dimensions = readImageDimensions(request.body, parsedType.data)
+  let metadata: unknown
+  try {
+    metadata = JSON.parse(request.header('x-catalog-media-metadata') ?? '')
+  } catch {
+    throw new HttpError(
+      400,
+      'MEDIA_METADATA_INVALID',
+      'Check the image rights and alt-text fields.',
+    )
+  }
+  const parsedMetadata = adminCatalogMediaUploadMetadataSchema.safeParse(metadata)
+  if (!parsedMetadata.success) {
+    throw new HttpError(
+      400,
+      'MEDIA_METADATA_INVALID',
+      'Check the image rights and alt-text fields.',
+    )
+  }
+  return {
+    bytes: request.body,
+    mediaType: parsedType.data,
+    ...dimensions,
+    metadata: parsedMetadata.data,
+  }
+}
+
+function readImageDimensions(
+  bytes: Buffer,
+  mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif',
+): { width: number; height: number } {
+  let dimensions: { width: number; height: number } | null = null
+  if (
+    mediaType === 'image/png' &&
+    bytes.length >= 24 &&
+    bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+  ) {
+    dimensions = { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
+  } else if (
+    mediaType === 'image/jpeg' &&
+    bytes.length >= 4 &&
+    bytes[0] === 0xff &&
+    bytes[1] === 0xd8
+  ) {
+    let offset = 2
+    const startOfFrame = new Set([
+      0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+    ])
+    while (offset + 4 <= bytes.length) {
+      while (offset < bytes.length && bytes[offset] !== 0xff) offset += 1
+      while (offset < bytes.length && bytes[offset] === 0xff) offset += 1
+      const marker = bytes[offset++]
+      if (marker === undefined || marker === 0xda || marker === 0xd9) break
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue
+      if (offset + 2 > bytes.length) break
+      const segmentLength = bytes.readUInt16BE(offset)
+      if (segmentLength < 2 || offset + segmentLength > bytes.length) break
+      if (startOfFrame.has(marker) && segmentLength >= 7) {
+        const dataOffset = offset + 2
+        dimensions = {
+          height: bytes.readUInt16BE(dataOffset + 1),
+          width: bytes.readUInt16BE(dataOffset + 3),
+        }
+        break
+      }
+      offset += segmentLength
+    }
+  } else if (
+    mediaType === 'image/webp' &&
+    bytes.length >= 30 &&
+    bytes.toString('ascii', 0, 4) === 'RIFF' &&
+    bytes.toString('ascii', 8, 12) === 'WEBP'
+  ) {
+    const chunk = bytes.toString('ascii', 12, 16)
+    if (chunk === 'VP8X') {
+      dimensions = {
+        width: 1 + bytes.readUIntLE(24, 3),
+        height: 1 + bytes.readUIntLE(27, 3),
+      }
+    } else if (chunk === 'VP8 ' && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      dimensions = {
+        width: bytes.readUInt16LE(26) & 0x3fff,
+        height: bytes.readUInt16LE(28) & 0x3fff,
+      }
+    } else if (chunk === 'VP8L' && bytes[20] === 0x2f) {
+      const bits = bytes.readUInt32LE(21)
+      dimensions = { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 }
+    }
+  } else if (
+    mediaType === 'image/avif' &&
+    bytes.length >= 16 &&
+    bytes.toString('ascii', 4, 8) === 'ftyp' &&
+    (bytes.toString('ascii', 8, 12) === 'avif' || bytes.toString('ascii', 8, 12) === 'avis')
+  ) {
+    for (let offset = 4; offset + 16 <= bytes.length; offset += 1) {
+      if (bytes.toString('ascii', offset, offset + 4) === 'ispe') {
+        dimensions = {
+          width: bytes.readUInt32BE(offset + 8),
+          height: bytes.readUInt32BE(offset + 12),
+        }
+        break
+      }
+    }
+  }
+  if (
+    !dimensions ||
+    dimensions.width < 1 ||
+    dimensions.height < 1 ||
+    dimensions.width > 20_000 ||
+    dimensions.height > 20_000 ||
+    dimensions.width * dimensions.height > 100_000_000
+  ) {
+    throw new HttpError(
+      415,
+      'MEDIA_UPLOAD_INVALID',
+      'The image file is malformed or has unsupported dimensions.',
+    )
+  }
+  return dimensions
+}
+
+function mediaObjectPath(
+  entityType: 'movie' | 'content_entry',
+  entityId: string,
+  assetId: string,
+  mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif',
+): string {
+  const extension = mediaType === 'image/jpeg' ? 'jpg' : mediaType.slice('image/'.length)
+  return `drafts/${entityType}/${entityId}/${assetId}.${extension}`
 }
 
 function catalogWorkflowPermission(
@@ -453,6 +828,12 @@ function parseSlug(value: string | string[] | undefined): { slug: string } {
     throw new HttpError(400, 'SLUG_INVALID', 'The requested slug is invalid.')
   }
   return result.data
+}
+
+function parseUuid(value: string | string[] | undefined, label: string): string {
+  const parsed = z.string().uuid().safeParse(value)
+  if (!parsed.success) throw new HttpError(400, 'INVALID_ID', `A valid ${label} ID is required.`)
+  return parsed.data
 }
 
 function parseLocale(value: unknown): string {
@@ -544,6 +925,14 @@ async function signArtwork(
       ),
     ),
   ]
+  return signMediaPaths(supabase, paths)
+}
+
+async function signMediaPaths(
+  supabase: SupabaseClient<any>,
+  requestedPaths: string[],
+): Promise<Map<string, string>> {
+  const paths = [...new Set(requestedPaths)]
   if (paths.length === 0) return new Map()
 
   const { data, error } = await supabase.storage

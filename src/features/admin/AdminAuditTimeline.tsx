@@ -6,9 +6,11 @@ import { readAdminCatalogContentAudit, readAdminCatalogMovieAudit } from '../../
 export function CatalogAuditHistory({
   entityType,
   recordId,
+  reloadKey = 0,
 }: {
   entityType: 'movie' | 'content'
   recordId: string
+  reloadKey?: number
 }) {
   const [events, setEvents] = useState<AdminCatalogAuditEvent[]>([])
   const [loading, setLoading] = useState(true)
@@ -36,7 +38,7 @@ export function CatalogAuditHistory({
     return () => {
       active = false
     }
-  }, [entityType, recordId])
+  }, [entityType, recordId, reloadKey])
 
   return (
     <section className="mt-5 rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">

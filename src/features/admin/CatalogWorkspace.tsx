@@ -19,6 +19,7 @@ import {
   type CatalogVersionDiffField,
 } from './CatalogVersionHistory'
 import type { AdminPermission } from '../../api/admin'
+import { CatalogMediaManager } from './CatalogMediaManager'
 
 const statuses: CatalogMovieStatus[] = [
   'draft',
@@ -486,51 +487,15 @@ function CatalogMovieDetailView({
                   <p className="mt-3 text-sm text-[#777781]">No genres are linked to this movie.</p>
                 )}
               </section>
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Media and rights</h2>
-                {movie.artworks.length ? (
-                  <div className="mt-3 space-y-3">
-                    {movie.artworks.map((asset, index) => (
-                      <article
-                        key={`${asset.variant}-${index}`}
-                        className="rounded-xl bg-[#f8f8f9] p-4"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <p className="text-xs font-extrabold capitalize">{asset.variant}</p>
-                            <p className="mt-1 text-xs text-[#666671]">Alt text: {asset.altText}</p>
-                          </div>
-                          <RightsBadge status={asset.rightsStatus} />
-                        </div>
-                        <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-                          <InfoRow
-                            label="Rights owner"
-                            value={asset.rightsOwner || 'Not recorded'}
-                          />
-                          <InfoRow
-                            label="License reference"
-                            value={asset.licenseReference || 'Not recorded'}
-                          />
-                          <InfoRow
-                            label="Rights start"
-                            value={
-                              asset.rightsStart ? formatDate(asset.rightsStart) : 'No start date'
-                            }
-                          />
-                          <InfoRow
-                            label="Rights end"
-                            value={asset.rightsEnd ? formatDate(asset.rightsEnd) : 'No end date'}
-                          />
-                        </dl>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-3 text-sm text-[#777781]">
-                    No artwork is linked to this record.
-                  </p>
-                )}
-              </section>
+              <CatalogMediaManager
+                entityType="movie"
+                recordId={movie.id}
+                status={movie.status}
+                updatedAt={movie.updatedAt}
+                artworks={movie.artworks.map((asset) => ({ ...asset, id: asset.assetId }))}
+                permissions={permissions}
+                onRefresh={() => setReloadKey((key) => key + 1)}
+              />
             </div>
 
             <aside className="space-y-5">
@@ -598,7 +563,7 @@ function CatalogMovieDetailView({
               onClose={() => setComparison(null)}
             />
           )}
-          <CatalogAuditHistory entityType="movie" recordId={movie.id} />
+          <CatalogAuditHistory entityType="movie" recordId={movie.id} reloadKey={reloadKey} />
         </>
       )}
     </section>
@@ -1045,22 +1010,6 @@ function StatusBadge({ status }: { status: CatalogMovieStatus }) {
   return (
     <span className="inline-flex rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#666671]">
       {statusLabel(status)}
-    </span>
-  )
-}
-
-function RightsBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    unverified: 'bg-amber-50 text-amber-700',
-    approved: 'bg-emerald-50 text-emerald-700',
-    rejected: 'bg-red-50 text-red-700',
-    expired: 'bg-[#f2f2f4] text-[#777781]',
-  }
-  return (
-    <span
-      className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${styles[status] || styles.unverified}`}
-    >
-      {status}
     </span>
   )
 }

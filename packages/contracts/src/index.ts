@@ -501,6 +501,27 @@ export const adminCatalogContentDetailSchema = adminCatalogContentSummarySchema
           .strict(),
       )
       .max(50),
+    artworks: z
+      .array(
+        z
+          .object({
+            id: z.string().uuid(),
+            variant: z.enum(['poster', 'landscape', 'hero', 'cover', 'inline']),
+            altText: z.string().min(1).max(300),
+            mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/avif']),
+            width: z.number().int().positive().nullable(),
+            height: z.number().int().positive().nullable(),
+            rightsStatus: z.enum(['unverified', 'approved', 'rejected', 'expired']),
+            rightsOwner: z.string().max(200).nullable(),
+            licenseReference: z.string().max(500).nullable(),
+            rightsStart: z.string().nullable(),
+            rightsEnd: z.string().nullable(),
+            updatedAt: z.string(),
+            previewUrl: z.string().url().nullable().optional(),
+          })
+          .strict(),
+      )
+      .max(100),
   })
   .strict()
 export type AdminCatalogContentDetail = z.infer<typeof adminCatalogContentDetailSchema>
@@ -563,13 +584,19 @@ export const adminCatalogMovieDetailSchema = adminCatalogMovieSummarySchema
     artworks: z.array(
       z
         .object({
+          assetId: z.string().uuid(),
           variant: z.enum(['poster', 'landscape', 'hero']),
-          altText: z.string(),
+          altText: z.string().min(1).max(300),
+          mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/avif']),
+          width: z.number().int().positive().nullable(),
+          height: z.number().int().positive().nullable(),
           rightsStatus: z.enum(['unverified', 'approved', 'rejected', 'expired']),
-          rightsOwner: z.string().nullable(),
-          licenseReference: z.string().nullable(),
+          rightsOwner: z.string().max(200).nullable(),
+          licenseReference: z.string().max(500).nullable(),
           rightsStart: z.string().nullable(),
           rightsEnd: z.string().nullable(),
+          updatedAt: z.string(),
+          previewUrl: z.string().url().nullable().optional(),
         })
         .strict(),
     ),
@@ -715,6 +742,72 @@ export const adminCatalogVersionCommandSchema = z
   .strict()
 export type AdminCatalogVersionCommand = z.infer<typeof adminCatalogVersionCommandSchema>
 
+export const adminCatalogMediaUploadMetadataSchema = z
+  .object({
+    variant: z.enum(['poster', 'landscape', 'hero', 'cover', 'inline']),
+    altText: z.string().trim().min(1).max(300),
+    rightsOwner: z.string().trim().min(1).max(200),
+    licenseReference: z.string().trim().min(1).max(500),
+    rightsStart: z.string().datetime({ offset: true }).nullable(),
+    rightsEnd: z.string().datetime({ offset: true }).nullable(),
+    expectedUpdatedAt: z.string().min(1).max(80),
+  })
+  .strict()
+  .superRefine((input, context) => {
+    if (
+      input.rightsStart &&
+      input.rightsEnd &&
+      Date.parse(input.rightsEnd) <= Date.parse(input.rightsStart)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['rightsEnd'],
+        message: 'The rights end date must be later than the start date.',
+      })
+    }
+  })
+export type AdminCatalogMediaUploadMetadata = z.infer<typeof adminCatalogMediaUploadMetadataSchema>
+
+export const adminCatalogMediaAssetSchema = z
+  .object({
+    id: z.string().uuid(),
+    variant: z.enum(['poster', 'landscape', 'hero', 'cover', 'inline']),
+    altText: z.string().min(1).max(300),
+    mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/avif']),
+    width: z.number().int().positive().nullable(),
+    height: z.number().int().positive().nullable(),
+    rightsStatus: z.enum(['unverified', 'approved', 'rejected', 'expired']),
+    rightsOwner: z.string().max(200).nullable(),
+    licenseReference: z.string().max(500).nullable(),
+    rightsStart: z.string().nullable(),
+    rightsEnd: z.string().nullable(),
+    updatedAt: z.string(),
+    previewUrl: z.string().url().nullable().optional(),
+  })
+  .strict()
+export type AdminCatalogMediaAsset = z.infer<typeof adminCatalogMediaAssetSchema>
+
+export const adminCatalogMediaUploadResponseSchema = z
+  .object({ data: adminCatalogMediaAssetSchema })
+  .strict()
+
+export const adminCatalogMediaRightsCommandSchema = z
+  .object({
+    action: z.enum(['approve', 'reject', 'expire']),
+    expectedUpdatedAt: z.string().min(1).max(80),
+    reasonCode: z.string().regex(/^[A-Za-z0-9._:-]{1,80}$/),
+  })
+  .strict()
+export type AdminCatalogMediaRightsCommand = z.infer<typeof adminCatalogMediaRightsCommandSchema>
+
+export const adminCatalogMediaUnlinkCommandSchema = z
+  .object({
+    expectedUpdatedAt: z.string().min(1).max(80),
+    reasonCode: z.string().regex(/^[A-Za-z0-9._:-]{1,80}$/),
+  })
+  .strict()
+export type AdminCatalogMediaUnlinkCommand = z.infer<typeof adminCatalogMediaUnlinkCommandSchema>
+
 export const adminCatalogAuditEventSchema = z
   .object({
     id: z.string().max(32),
@@ -726,6 +819,11 @@ export const adminCatalogAuditEventSchema = z
       'published',
       'archived',
       'reopened',
+      'media_linked',
+      'media_unlinked',
+      'media_rights_approved',
+      'media_rights_rejected',
+      'media_rights_expired',
     ]),
     target: z.string().max(120),
     actorLabel: z.string().max(120),

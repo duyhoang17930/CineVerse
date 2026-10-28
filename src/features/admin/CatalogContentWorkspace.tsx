@@ -20,6 +20,7 @@ import {
   type CatalogVersionDiffField,
 } from './CatalogVersionHistory'
 import type { AdminPermission } from '../../api/admin'
+import { CatalogMediaManager } from './CatalogMediaManager'
 
 const kinds: CatalogContentKind[] = ['article', 'policy', 'faq', 'service']
 const statuses: CatalogMovieStatus[] = [
@@ -454,12 +455,23 @@ function ContentDetailView({
             </div>
           </div>
           <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-            <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-              <h2 className="text-sm font-extrabold">Markdown body</h2>
-              <pre className="mt-4 max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#f8f8f9] p-4 font-mono text-xs leading-6 text-[#4d4d57]">
-                {content.bodyMarkdown || 'No body has been provided.'}
-              </pre>
-            </section>
+            <div className="space-y-5">
+              <CatalogMediaManager
+                entityType="content"
+                recordId={content.id}
+                status={content.status}
+                updatedAt={content.updatedAt}
+                artworks={content.artworks}
+                permissions={permissions}
+                onRefresh={() => setReloadKey((key) => key + 1)}
+              />
+              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="text-sm font-extrabold">Markdown body</h2>
+                <pre className="mt-4 max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#f8f8f9] p-4 font-mono text-xs leading-6 text-[#4d4d57]">
+                  {content.bodyMarkdown || 'No body has been provided.'}
+                </pre>
+              </section>
+            </div>
             <aside className="space-y-5">
               <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
                 <h2 className="text-sm font-extrabold">Publication details</h2>
@@ -523,7 +535,7 @@ function ContentDetailView({
               onClose={() => setComparison(null)}
             />
           )}
-          <CatalogAuditHistory entityType="content" recordId={content.id} />
+          <CatalogAuditHistory entityType="content" recordId={content.id} reloadKey={reloadKey} />
         </>
       )}
     </section>

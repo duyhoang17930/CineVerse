@@ -7,6 +7,10 @@ import type {
   AdminCatalogContentDraftUpdate,
   AdminCatalogContentKind,
   AdminCatalogContentQuery,
+  AdminCatalogMediaAsset,
+  AdminCatalogMediaRightsCommand,
+  AdminCatalogMediaUploadMetadata,
+  AdminCatalogMediaUnlinkCommand,
   AdminCatalogMovieDraftInput,
   AdminCatalogMovieDraftUpdate,
   AdminCatalogMovieStatus,
@@ -56,6 +60,12 @@ interface ContentRow {
   category: string | null
   effective_at: string | null
   published_at: string
+  artworks: Array<{
+    variant: string
+    bucket_id: string
+    object_path: string
+    alt_text: string
+  }>
 }
 
 const movieFields = `
@@ -177,13 +187,16 @@ export async function getStaffMovieById(
     characterName: string | null
   }>
   artworks: Array<{
+    assetId: string
     variant: 'poster' | 'landscape' | 'hero'
     altText: string
+    mediaType: AdminCatalogMediaAsset['mediaType']
     rightsStatus: 'unverified' | 'approved' | 'rejected' | 'expired'
     rightsOwner: string | null
     licenseReference: string | null
     rightsStart: string | null
     rightsEnd: string | null
+    updatedAt: string
   }>
   versionHistory: StaffVersionSummary[]
 } | null> {
@@ -246,17 +259,26 @@ export async function getStaffMovieById(
       [movieId],
     ),
     pool.query<{
+      assetId: string
       variant: 'poster' | 'landscape' | 'hero'
       altText: string
+      mediaType: AdminCatalogMediaAsset['mediaType']
+      width: number | null
+      height: number | null
       rightsStatus: 'unverified' | 'approved' | 'rejected' | 'expired'
       rightsOwner: string | null
       licenseReference: string | null
       rightsStart: string | null
       rightsEnd: string | null
+      updatedAt: string
+      objectPath: string
     }>(
-      `select artwork.variant, asset.alt_text as "altText", asset.rights_status as "rightsStatus",
+      `select asset.id as "assetId", artwork.variant, asset.alt_text as "altText",
+        asset.media_type as "mediaType", asset.width, asset.height,
+        asset.rights_status as "rightsStatus",
         asset.rights_owner as "rightsOwner", asset.license_reference as "licenseReference",
-        asset.rights_start::text as "rightsStart", asset.rights_end::text as "rightsEnd"
+        asset.rights_start::text as "rightsStart", asset.rights_end::text as "rightsEnd",
+        asset.updated_at::text as "updatedAt", asset.object_path as "objectPath"
        from catalog.movie_artworks artwork
        join catalog.media_assets asset on asset.id = artwork.asset_id
        where artwork.movie_id = $1 order by artwork.variant, artwork.position`,
@@ -267,7 +289,7 @@ export async function getStaffMovieById(
     ...movie,
     genres: genres.rows,
     credits: credits.rows,
-    artworks: artworks.rows,
+    artworks: artworks.rows.map(({ objectPath: _objectPath, ...asset }) => asset),
   }
 }
 
@@ -323,6 +345,7 @@ export async function getStaffContentById(
       validUntil: string | null
       createdAt: string
       versionHistory: StaffVersionSummary[]
+      artworks: AdminCatalogMediaAsset[]
     })
   | null
 > {
@@ -334,6 +357,7 @@ export async function getStaffContentById(
       validUntil: string | null
       createdAt: string
       versionHistory: StaffVersionSummary[]
+      artworks: AdminCatalogMediaAsset[]
     }
   >(
     `select record.id, record.kind, record.slug, record.locale, record.version,
@@ -353,7 +377,46 @@ export async function getStaffContentById(
      from catalog.content_entries record where record.id = $1`,
     [contentId],
   )
-  return result.rows[0] ?? null
+  const content = result.rows[0]
+  if (!content) return null
+  const artworks = await pool.query<AdminCatalogMediaAsset & { objectPath: string }>(
+    `select asset.id as id, relation.variant, asset.alt_text as "altText",
+       asset.media_type as "mediaType", asset.rights_status as "rightsStatus",
+       asset.width, asset.height,
+       asset.rights_owner as "rightsOwner", asset.license_reference as "licenseReference",
+       asset.rights_start::text as "rightsStart", asset.rights_end::text as "rightsEnd",
+       asset.updated_at::text as "updatedAt", asset.object_path as "objectPath"
+     from catalog.content_artworks relation
+     join catalog.media_assets asset on asset.id = relation.asset_id
+     where relation.content_id = $1 order by relation.variant, relation.position`,
+    [contentId],
+  )
+  return {
+    ...content,
+    artworks: artworks.rows.map(({ objectPath: _objectPath, ...asset }) => asset),
+  }
+}
+
+export async function getStaffMediaPaths(
+  pool: Pool,
+  assetIds: string[],
+): Promise<Map<string, string>> {
+  if (!assetIds.length) return new Map()
+  const result = await pool.query<{ id: string; objectPath: string }>(
+    'select id, object_path as "objectPath" from catalog.media_assets where id = any($1::uuid[])',
+    [assetIds],
+  )
+  return new Map(result.rows.map((asset) => [asset.id, asset.objectPath]))
+}
+
+export async function authorizeStaffMediaPreview(pool: Pool, assetIds: string[]): Promise<void> {
+  if (!assetIds.length) return
+  await pool.query(
+    `update catalog.staff_media_upload_grants
+       set preview_until = clock_timestamp() + interval '5 minutes'
+     where id = any($1::uuid[]) and consumed_at is not null`,
+    [assetIds],
+  )
 }
 
 export async function listStaffCatalogAudit(
@@ -377,18 +440,66 @@ export async function listStaffCatalogAudit(
      order by id desc limit 50`,
     [input.entityType, input.entityId],
   )
+  const artworkEvents = await pool.query<{
+    id: string
+    action: AdminCatalogAuditEvent['action']
+    actorId: string | null
+    permission: string | null
+    reasonCode: string | null
+    requestId: string | null
+    occurredAt: string
+  }>(
+    `select id::text as id, ('media_' || action) as action,
+       actor_id::text as "actorId", permission_name as permission,
+       reason_code as "reasonCode", request_id::text as "requestId",
+       occurred_at::text as "occurredAt"
+     from catalog.media_artwork_audit
+     where entity_type = $1 and entity_id = $2`,
+    [input.entityType, input.entityId],
+  )
+  const rightsEvents = await pool.query<{
+    id: string
+    action: AdminCatalogAuditEvent['action']
+    actorId: string | null
+    permission: string | null
+    reasonCode: string | null
+    requestId: string | null
+    occurredAt: string
+  }>(
+    `select rights_event.id::text as id,
+       case rights_event.to_status
+         when 'approved' then 'media_rights_approved'
+         when 'rejected' then 'media_rights_rejected'
+         else 'media_rights_expired'
+       end as action,
+       rights_event.actor_id::text as "actorId",
+       rights_event.permission_name as permission,
+       rights_event.reason_code as "reasonCode",
+       rights_event.request_id::text as "requestId",
+       rights_event.occurred_at::text as "occurredAt"
+     from catalog.media_rights_audit rights_event
+     where rights_event.to_status in ('approved', 'rejected', 'expired')
+       and rights_event.asset_id in (
+         select artwork_event.asset_id from catalog.media_artwork_audit artwork_event
+         where artwork_event.entity_type = $1 and artwork_event.entity_id = $2
+       )`,
+    [input.entityType, input.entityId],
+  )
   const target = input.entityType === 'movie' ? 'Movie' : 'Editorial content'
-  return result.rows.map((event) => ({
-    id: event.id,
-    action: event.action,
-    target,
-    actorLabel: event.actorId ? 'Staff member' : 'Catalog owner or import workflow',
-    permission: event.permission,
-    result: 'accepted',
-    reasonCode: event.reasonCode,
-    requestId: event.requestId,
-    occurredAt: event.occurredAt,
-  }))
+  return [...result.rows, ...artworkEvents.rows, ...rightsEvents.rows]
+    .sort((left, right) => Date.parse(right.occurredAt) - Date.parse(left.occurredAt))
+    .slice(0, 50)
+    .map((event) => ({
+      id: event.id,
+      action: event.action,
+      target,
+      actorLabel: event.actorId ? 'Staff member' : 'Catalog owner or import workflow',
+      permission: event.permission,
+      result: 'accepted',
+      reasonCode: event.reasonCode,
+      requestId: event.requestId,
+      occurredAt: event.occurredAt,
+    }))
 }
 
 export async function createStaffMovieDraft(
@@ -717,6 +828,7 @@ export async function updateStaffContentDraft(
 }
 
 type StaffCatalogEntity = 'movie' | 'content_entry'
+type StaffIdempotencyEntity = StaffCatalogEntity | 'media_asset'
 type StaffCatalogWorkflowAction = AdminCatalogWorkflowCommand['action']
 type StaffIdempotencyAction =
   | 'created'
@@ -1033,6 +1145,10 @@ export async function createStaffContentVersion(
           [input.contentId],
         )
         const id = inserted.rows[0]!.id
+        await client.query(
+          'insert into catalog.content_artworks (content_id, asset_id, variant, position) select $1, asset_id, variant, position from catalog.content_artworks where content_id = $2',
+          [id, input.contentId],
+        )
         await insertStaffIdempotency(client, {
           actorId: input.actorId,
           keyHash,
@@ -1052,19 +1168,498 @@ export async function createStaffContentVersion(
   return { data, replay: outcome.replay }
 }
 
+export async function createStaffMediaUploadGrant(
+  pool: Pool,
+  input: {
+    actorId: string
+    requestId: string
+    idempotencyKey: string
+    assetId: string
+    entityType: StaffCatalogEntity
+    entityId: string
+    objectPath: string
+    mediaType: AdminCatalogMediaAsset['mediaType']
+    fileHash: string
+    metadata: AdminCatalogMediaUploadMetadata
+  },
+): Promise<{
+  assetId: string
+  objectPath: string
+  replay: boolean
+  completed?: AdminCatalogMediaAsset
+}> {
+  const keyHash = sha256(input.idempotencyKey)
+  const fingerprint = sha256(
+    JSON.stringify({
+      entityType: input.entityType,
+      entityId: input.entityId,
+      mediaType: input.mediaType,
+      fileHash: input.fileHash,
+      metadata: input.metadata,
+    }),
+  )
+  let grant: { assetId: string; objectPath: string; consumed: boolean; replay: boolean }
+  try {
+    grant = await withStaffCommand(
+      pool,
+      {
+        actorId: input.actorId,
+        requestId: input.requestId,
+        permission: 'catalog.media.upload',
+        reasonCode: 'media_upload',
+      },
+      async (client) => {
+        await client.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [
+          `${input.actorId}:${keyHash}`,
+        ])
+        const existing = await client.query<{
+          id: string
+          object_path: string
+          request_fingerprint: string
+          consumed_at: string | null
+        }>(
+          `select id, object_path, request_fingerprint, consumed_at::text as consumed_at
+           from catalog.staff_media_upload_grants
+           where staff_id = $1 and idempotency_key_hash = $2 for update`,
+          [input.actorId, keyHash],
+        )
+        const previous = existing.rows[0]
+        if (previous) {
+          if (previous.request_fingerprint !== fingerprint) {
+            throw new HttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'Use a new key for this upload.')
+          }
+          return {
+            assetId: previous.id,
+            objectPath: previous.object_path,
+            consumed: previous.consumed_at !== null,
+            replay: true,
+          }
+        }
+
+        validateMediaVariant(input.entityType, input.metadata.variant)
+        const table = input.entityType === 'movie' ? 'catalog.movies' : 'catalog.content_entries'
+        await requireEditableDraft(client, table, input.entityId)
+        const current = await client.query<{ updatedAt: string }>(
+          `select updated_at::text as "updatedAt" from ${table} where id = $1`,
+          [input.entityId],
+        )
+        if (current.rows[0]?.updatedAt !== input.metadata.expectedUpdatedAt) {
+          throw new HttpError(
+            409,
+            'CATALOG_VERSION_CONFLICT',
+            'Reload the draft before uploading media.',
+          )
+        }
+        const expiry = new Date(Date.now() + 10 * 60 * 1000).toISOString()
+        await client.query(
+          `insert into catalog.staff_media_upload_grants
+            (id, staff_id, entity_type, entity_id, object_path, media_type, variant, alt_text,
+             rights_owner, license_reference, rights_start, rights_end, expected_updated_at,
+             idempotency_key_hash, request_fingerprint, request_id, expires_at)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::timestamptz,
+             $14, $15, $16, $17::timestamptz)`,
+          [
+            input.assetId,
+            input.actorId,
+            input.entityType,
+            input.entityId,
+            input.objectPath,
+            input.mediaType,
+            input.metadata.variant,
+            input.metadata.altText,
+            input.metadata.rightsOwner,
+            input.metadata.licenseReference,
+            input.metadata.rightsStart,
+            input.metadata.rightsEnd,
+            input.metadata.expectedUpdatedAt,
+            keyHash,
+            fingerprint,
+            input.requestId,
+            expiry,
+          ],
+        )
+        return {
+          assetId: input.assetId,
+          objectPath: input.objectPath,
+          consumed: false,
+          replay: false,
+        }
+      },
+    )
+  } catch (error) {
+    throw mapCatalogMutationError(error)
+  }
+
+  if (grant.consumed) {
+    const completed = await getStaffMediaAsset(pool, grant.assetId)
+    if (!completed) {
+      throw new HttpError(409, 'MEDIA_UPLOAD_INCOMPLETE', 'Start a new upload for this draft.')
+    }
+    return { assetId: grant.assetId, objectPath: grant.objectPath, replay: true, completed }
+  }
+  return grant
+}
+
+export async function registerStaffUploadedMedia(
+  pool: Pool,
+  input: {
+    actorId: string
+    requestId: string
+    assetId: string
+    fileSize: number
+    mediaType: AdminCatalogMediaAsset['mediaType']
+    width: number
+    height: number
+  },
+): Promise<AdminCatalogMediaAsset> {
+  try {
+    await withStaffCommand(
+      pool,
+      {
+        actorId: input.actorId,
+        requestId: input.requestId,
+        permission: 'catalog.media.upload',
+        reasonCode: 'media_upload',
+      },
+      async (client) => {
+        const selected = await client.query<{
+          entity_type: StaffCatalogEntity
+          entity_id: string
+          object_path: string
+          media_type: AdminCatalogMediaAsset['mediaType']
+          variant: AdminCatalogMediaUploadMetadata['variant']
+          alt_text: string
+          rights_owner: string
+          license_reference: string
+          rights_start: string | null
+          rights_end: string | null
+          expected_updated_at: string
+          consumed_at: string | null
+          expires_at: string
+        }>(
+          `select entity_type, entity_id, object_path, media_type, variant, alt_text,
+             rights_owner, license_reference, rights_start::text as rights_start,
+             rights_end::text as rights_end, expected_updated_at::text as expected_updated_at,
+             consumed_at::text as consumed_at, expires_at::text as expires_at
+           from catalog.staff_media_upload_grants
+           where id = $1 and staff_id = $2 for update`,
+          [input.assetId, input.actorId],
+        )
+        const grant = selected.rows[0]
+        if (!grant)
+          throw new HttpError(
+            404,
+            'MEDIA_UPLOAD_GRANT_NOT_FOUND',
+            'The upload is no longer available.',
+          )
+        if (grant.consumed_at) return
+        if (Date.parse(grant.expires_at) <= Date.now()) {
+          throw new HttpError(409, 'MEDIA_UPLOAD_GRANT_EXPIRED', 'Start a new image upload.')
+        }
+        if (
+          input.mediaType !== grant.media_type ||
+          input.fileSize < 1 ||
+          input.fileSize > 15 * 1024 * 1024
+        ) {
+          throw new HttpError(
+            400,
+            'MEDIA_UPLOAD_INVALID',
+            'The selected image does not meet the upload limits.',
+          )
+        }
+        const table = grant.entity_type === 'movie' ? 'catalog.movies' : 'catalog.content_entries'
+        await requireEditableDraft(client, table, grant.entity_id)
+        const current = await client.query<{ updatedAt: string }>(
+          `select updated_at::text as "updatedAt" from ${table} where id = $1`,
+          [grant.entity_id],
+        )
+        if (current.rows[0]?.updatedAt !== grant.expected_updated_at) {
+          throw new HttpError(
+            409,
+            'CATALOG_VERSION_CONFLICT',
+            'Reload the draft before attaching this image.',
+          )
+        }
+        await client.query(
+          `insert into catalog.media_assets
+            (id, bucket_id, object_path, alt_text, media_type, width, height,
+             rights_owner, license_reference, rights_start, rights_end)
+           values ($1, 'catalog-private', $2, $3, $4, $5, $6, $7, $8, $9::timestamptz, $10::timestamptz)`,
+          [
+            input.assetId,
+            grant.object_path,
+            grant.alt_text,
+            grant.media_type,
+            input.width,
+            input.height,
+            grant.rights_owner,
+            grant.license_reference,
+            grant.rights_start,
+            grant.rights_end,
+          ],
+        )
+        if (grant.entity_type === 'movie') {
+          await client.query(
+            'delete from catalog.movie_artworks where movie_id = $1 and variant = $2',
+            [grant.entity_id, grant.variant],
+          )
+          await client.query(
+            'insert into catalog.movie_artworks (movie_id, asset_id, variant, position) values ($1, $2, $3, 0)',
+            [grant.entity_id, input.assetId, grant.variant],
+          )
+        } else {
+          if (grant.variant === 'cover') {
+            await client.query(
+              "delete from catalog.content_artworks where content_id = $1 and variant = 'cover'",
+              [grant.entity_id],
+            )
+          }
+          await client.query(
+            `insert into catalog.content_artworks (content_id, asset_id, variant, position)
+             select $1, $2, $3, coalesce(max(position), -1) + 1
+             from catalog.content_artworks where content_id = $1 and variant = $3`,
+            [grant.entity_id, input.assetId, grant.variant],
+          )
+        }
+        await client.query(
+          'update catalog.staff_media_upload_grants set consumed_at = clock_timestamp() where id = $1',
+          [input.assetId],
+        )
+      },
+    )
+  } catch (error) {
+    throw mapCatalogMutationError(error)
+  }
+  const asset = await getStaffMediaAsset(pool, input.assetId)
+  if (!asset) throw new Error('Uploaded Catalog media could not be read')
+  return asset
+}
+
+export async function getStaffMediaAsset(
+  pool: Pool,
+  assetId: string,
+): Promise<AdminCatalogMediaAsset | null> {
+  const result = await pool.query<AdminCatalogMediaAsset>(
+    `select asset.id, linked.variant, asset.alt_text as "altText", asset.media_type as "mediaType",
+       asset.width, asset.height,
+       asset.rights_status as "rightsStatus", asset.rights_owner as "rightsOwner",
+       asset.license_reference as "licenseReference", asset.rights_start::text as "rightsStart",
+       asset.rights_end::text as "rightsEnd", asset.updated_at::text as "updatedAt"
+     from catalog.media_assets asset
+     join lateral (
+       select artwork.variant from catalog.movie_artworks artwork where artwork.asset_id = asset.id
+       union all
+       select artwork.variant from catalog.content_artworks artwork where artwork.asset_id = asset.id
+       union all
+       select upload.variant from catalog.staff_media_upload_grants upload where upload.id = asset.id
+       limit 1
+     ) linked on true
+     where asset.id = $1`,
+    [assetId],
+  )
+  return result.rows[0] ?? null
+}
+
+export async function reviewStaffMediaRights(
+  pool: Pool,
+  input: {
+    actorId: string
+    requestId: string
+    idempotencyKey: string
+    assetId: string
+    command: AdminCatalogMediaRightsCommand
+  },
+): Promise<{ data: AdminCatalogMediaAsset; replay: boolean }> {
+  const keyHash = sha256(input.idempotencyKey)
+  const fingerprint = sha256(JSON.stringify({ assetId: input.assetId, command: input.command }))
+  let replay = false
+  try {
+    await withStaffCommand(
+      pool,
+      {
+        actorId: input.actorId,
+        requestId: input.requestId,
+        permission: 'catalog.media.rights',
+        reasonCode: input.command.reasonCode,
+      },
+      async (client) => {
+        const previous = await findStaffIdempotency(
+          client,
+          input.actorId,
+          keyHash,
+          fingerprint,
+          'media_asset',
+        )
+        if (previous) {
+          replay = true
+          return
+        }
+        const current = await client.query<{
+          updated_at: string
+          rights_status: string
+          rights_end: string | null
+        }>(
+          'select updated_at::text as updated_at, rights_status, rights_end::text as rights_end from catalog.media_assets where id = $1 for update',
+          [input.assetId],
+        )
+        if (!current.rows[0]) {
+          throw new HttpError(404, 'MEDIA_ASSET_NOT_FOUND', 'The media asset was not found.')
+        }
+        const allowedStatus =
+          input.command.action === 'expire'
+            ? current.rows[0].rights_status !== 'expired' &&
+              current.rows[0].rights_end !== null &&
+              Date.parse(current.rows[0].rights_end) <= Date.now()
+            : current.rows[0].rights_status === 'unverified'
+        if (current.rows[0].updated_at !== input.command.expectedUpdatedAt || !allowedStatus) {
+          throw new HttpError(
+            409,
+            'MEDIA_RIGHTS_CONFLICT',
+            'Reload the media rights record before reviewing it.',
+          )
+        }
+        const target =
+          input.command.action === 'approve'
+            ? 'approved'
+            : input.command.action === 'reject'
+              ? 'rejected'
+              : 'expired'
+        const changed = await client.query<{ changed: boolean }>(
+          'select catalog.apply_staff_media_rights($1, $2, $3::timestamptz) as changed',
+          [input.assetId, target, input.command.expectedUpdatedAt],
+        )
+        if (!changed.rows[0]?.changed) {
+          throw new HttpError(
+            409,
+            'MEDIA_RIGHTS_CONFLICT',
+            'Reload the media rights record before reviewing it.',
+          )
+        }
+        await insertStaffIdempotency(client, {
+          actorId: input.actorId,
+          keyHash,
+          fingerprint,
+          entityType: 'media_asset',
+          entityId: input.assetId,
+          action: 'updated',
+        })
+      },
+    )
+  } catch (error) {
+    throw mapCatalogMutationError(error)
+  }
+  const data = await getStaffMediaAsset(pool, input.assetId)
+  if (!data) throw new HttpError(404, 'MEDIA_ASSET_NOT_FOUND', 'The media asset was not found.')
+  return { data, replay }
+}
+
+export async function unlinkStaffMedia(
+  pool: Pool,
+  input: {
+    actorId: string
+    requestId: string
+    idempotencyKey: string
+    entityType: StaffCatalogEntity
+    entityId: string
+    assetId: string
+    command: AdminCatalogMediaUnlinkCommand
+  },
+): Promise<{ replay: boolean }> {
+  const keyHash = sha256(input.idempotencyKey)
+  const fingerprint = sha256(
+    JSON.stringify({
+      entityType: input.entityType,
+      entityId: input.entityId,
+      assetId: input.assetId,
+      command: input.command,
+    }),
+  )
+  let replay = false
+  try {
+    await withStaffCommand(
+      pool,
+      {
+        actorId: input.actorId,
+        requestId: input.requestId,
+        permission: 'catalog.content.edit',
+        reasonCode: input.command.reasonCode,
+      },
+      async (client) => {
+        const previous = await findStaffIdempotency(
+          client,
+          input.actorId,
+          keyHash,
+          fingerprint,
+          'media_asset',
+        )
+        if (previous) {
+          if (previous !== input.assetId) {
+            throw new HttpError(
+              409,
+              'IDEMPOTENCY_KEY_REUSED',
+              'Use a new request key for this change.',
+            )
+          }
+          replay = true
+          return
+        }
+
+        const table = input.entityType === 'movie' ? 'catalog.movies' : 'catalog.content_entries'
+        await requireEditableDraft(client, table, input.entityId)
+        const current = await client.query<{ updatedAt: string }>(
+          `select updated_at::text as "updatedAt" from ${table} where id = $1`,
+          [input.entityId],
+        )
+        if (current.rows[0]?.updatedAt !== input.command.expectedUpdatedAt) {
+          throw new HttpError(
+            409,
+            'CATALOG_VERSION_CONFLICT',
+            'Reload the draft before removing this image.',
+          )
+        }
+        const relation =
+          input.entityType === 'movie' ? 'catalog.movie_artworks' : 'catalog.content_artworks'
+        const entityColumn = input.entityType === 'movie' ? 'movie_id' : 'content_id'
+        const removed = await client.query(
+          `delete from ${relation} where ${entityColumn} = $1 and asset_id = $2 returning asset_id`,
+          [input.entityId, input.assetId],
+        )
+        if (!removed.rowCount) {
+          throw new HttpError(
+            404,
+            'MEDIA_LINK_NOT_FOUND',
+            'This image is no longer linked to the draft.',
+          )
+        }
+        await insertStaffIdempotency(client, {
+          actorId: input.actorId,
+          keyHash,
+          fingerprint,
+          entityType: 'media_asset',
+          entityId: input.assetId,
+          action: 'updated',
+        })
+      },
+    )
+  } catch (error) {
+    throw mapCatalogMutationError(error)
+  }
+  return { replay }
+}
+
 async function findStaffIdempotency(
   client: PoolClient,
   actorId: string,
   keyHash: string,
   fingerprint: string,
-  entityType: 'movie' | 'content_entry',
+  entityType: StaffIdempotencyEntity,
 ): Promise<string | null> {
   await client.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [
     `${actorId}:${keyHash}`,
   ])
   const previous = await client.query<{
     request_fingerprint: string
-    entity_type: 'movie' | 'content_entry'
+    entity_type: StaffIdempotencyEntity
     entity_id: string
   }>(
     'select request_fingerprint, entity_type, entity_id from catalog.staff_idempotency ' +
@@ -1107,7 +1702,7 @@ async function insertStaffIdempotency(
     actorId: string
     keyHash: string
     fingerprint: string
-    entityType: 'movie' | 'content_entry'
+    entityType: StaffIdempotencyEntity
     entityId: string
     action: StaffIdempotencyAction
   },
@@ -1146,6 +1741,20 @@ async function requireEditableDraft(
 
 function sha256(value: string): string {
   return createHash('sha256').update(value).digest('hex')
+}
+
+function validateMediaVariant(
+  entityType: StaffCatalogEntity,
+  variant: AdminCatalogMediaUploadMetadata['variant'],
+): void {
+  const allowed = entityType === 'movie' ? ['poster', 'landscape', 'hero'] : ['cover', 'inline']
+  if (!allowed.includes(variant)) {
+    throw new HttpError(
+      400,
+      'MEDIA_VARIANT_INVALID',
+      'Choose an image position supported by this record.',
+    )
+  }
 }
 
 function mapCatalogMutationError(error: unknown): Error {
@@ -1363,7 +1972,20 @@ export async function listContent(
           entry.effective_at desc nulls last, entry.version desc
       )
       select id, kind, slug, locale, version, title, summary, body_markdown,
-        category, effective_at::text as effective_at, published_at::text as published_at
+        category, effective_at::text as effective_at, published_at::text as published_at,
+        (
+          select coalesce(jsonb_agg(jsonb_build_object(
+            'variant', artwork.variant, 'bucket_id', asset.bucket_id,
+            'object_path', asset.object_path, 'alt_text', asset.alt_text
+          ) order by artwork.variant, artwork.position), '[]'::jsonb)
+          from catalog.content_artworks artwork
+          join catalog.media_assets asset on asset.id = artwork.asset_id
+          where artwork.content_id = selected.id
+            and asset.bucket_id = 'catalog-private'
+            and asset.rights_status = 'approved'
+            and (asset.rights_start is null or asset.rights_start <= now())
+            and (asset.rights_end is null or asset.rights_end > now())
+        ) as artworks
       from selected
       order by slug
       limit $5
@@ -1382,7 +2004,20 @@ export async function getContentBySlug(
   const result = await pool.query<ContentRow>(
     `
       select id, kind, slug, locale, version, title, summary, body_markdown,
-        category, effective_at::text as effective_at, published_at::text as published_at
+        category, effective_at::text as effective_at, published_at::text as published_at,
+        (
+          select coalesce(jsonb_agg(jsonb_build_object(
+            'variant', artwork.variant, 'bucket_id', asset.bucket_id,
+            'object_path', asset.object_path, 'alt_text', asset.alt_text
+          ) order by artwork.variant, artwork.position), '[]'::jsonb)
+          from catalog.content_artworks artwork
+          join catalog.media_assets asset on asset.id = artwork.asset_id
+          where artwork.content_id = entry.id
+            and asset.bucket_id = 'catalog-private'
+            and asset.rights_status = 'approved'
+            and (asset.rights_start is null or asset.rights_start <= now())
+            and (asset.rights_end is null or asset.rights_end > now())
+        ) as artworks
       from catalog.content_entries entry
       where entry.kind = $1
         and entry.slug = $2
@@ -1440,7 +2075,11 @@ export function toMovieDetail(
   }
 }
 
-export function toContent(content: ContentRow, includeBody = false): Record<string, unknown> {
+export function toContent(
+  content: ContentRow,
+  includeBody = false,
+  signedUrls: Map<string, string> = new Map(),
+): Record<string, unknown> {
   return {
     kind: content.kind,
     slug: content.slug,
@@ -1449,6 +2088,10 @@ export function toContent(content: ContentRow, includeBody = false): Record<stri
     title: content.title,
     summary: content.summary,
     ...(includeBody ? { bodyMarkdown: content.body_markdown } : {}),
+    artworks: content.artworks.flatMap((asset) => {
+      const url = signedUrls.get(asset.object_path)
+      return url ? [{ variant: asset.variant, url, altText: asset.alt_text }] : []
+    }),
     category: content.category,
     ...(content.effective_at ? { effectiveAt: content.effective_at } : {}),
     publishedAt: content.published_at,

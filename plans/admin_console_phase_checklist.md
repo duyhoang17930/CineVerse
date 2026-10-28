@@ -9,7 +9,8 @@ Tracks [admin_console_full_crud_plan.md](admin_console_full_crud_plan.md) for th
 | F0 | Pending owner decisions | Write owners, publish separation, PII visibility, audit retention, media rights, and operational command policies remain open. |
 | F1 | Foundation complete | Gateway-only mutation client, shared form/error/conflict states, transaction-local actor/request context, audit timeline presentation, and default-deny CRUD permissions. |
 | F2 | Complete | Movie/editorial draft CRUD, lifecycle commands, version history/comparison, idempotency, optimistic conflicts, and audit events are wired through Gateway and Catalog. Review/publish/archive stay default-deny until roles are approved. |
-| F3–F10 | Not started | Awaiting domain implementation and relevant owner gates. |
+| F3 | Source implemented; phase gate pending | Private uploads, rights metadata/review/expiry, draft replacement/unlink, audit, and private preview are wired. Rights reviewers, cleanup retention, and hosted migration acceptance remain pending. |
+| F4–F10 | Not started | Awaiting domain implementation and relevant owner gates. |
 
 ## Phase gates
 

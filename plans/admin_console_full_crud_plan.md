@@ -16,8 +16,8 @@ Current committed admin capabilities include:
 
 | Area | Current capability | Full-management work remaining |
 | --- | --- | --- |
-| Catalog movies and editorial | Permissioned list/detail, draft create/edit, genre/credit relations, lifecycle commands, version history/comparison, audit history | Private media upload and rights workflow |
-| Catalog media | Rights metadata is visible on existing movie records | Private upload, metadata registration, rights workflow, draft linking, replacement and safe cleanup |
+| Catalog movies and editorial | Permissioned list/detail, draft create/edit, genre/credit relations, lifecycle commands, version history/comparison, audit history | Owner acceptance and hosted validation |
+| Catalog media | Private movie/editorial upload, server-verified dimensions, rights metadata, draft replacement/unlink, private preview, rights review/expiry commands, and link/rights audit history | Owner-approved cleanup retention and hosted validation |
 | Cinema venues | Permissioned read-only details for venues, contacts, facilities, auditoriums, and layout history | City/venue/contact/facility/auditorium authoring, layout editing/versioning, media workflow |
 | Schedules and ticket pricing | Permissioned schedule/detail and pricing-rule reads | Schedule and ticket-class authoring, safe sales-state commands, price drafts, conflict checks, preview, publication |
 | Booking offers | Read-only currently valid concessions and active promotions | Draft versions, validation, preview, publication/archive, approval and audit |

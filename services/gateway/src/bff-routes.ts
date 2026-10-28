@@ -1,12 +1,17 @@
 import { timingSafeEqual } from 'node:crypto'
 import { parse as parseCookie } from 'cookie'
 import { rateLimit } from 'express-rate-limit'
+import express from 'express'
 import {
   adminCatalogAuditResponseSchema,
   adminCatalogContentDraftCreateSchema,
   adminCatalogContentDraftUpdateSchema,
   adminCatalogVersionCommandSchema,
   adminCatalogWorkflowCommandSchema,
+  adminCatalogMediaRightsCommandSchema,
+  adminCatalogMediaUnlinkCommandSchema,
+  adminCatalogMediaUploadMetadataSchema,
+  adminCatalogMediaUploadResponseSchema,
   adminCatalogContentDetailSchema,
   adminCatalogContentQuerySchema,
   adminCatalogContentSummarySchema,
@@ -336,6 +341,23 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     })
   })
 
+  app.post(
+    '/api/v1/admin/catalog/movies/:id/artwork',
+    express.raw({ type: [...mediaContentTypes], limit: '15mb' }),
+    async (request, response) => {
+      const id = parseUuid(request.params.id, 'catalog movie')
+      const metadata = parseMediaMetadataHeader(request)
+      await proxyCatalogStaffRequest(request, response, config, {
+        method: 'POST',
+        path: `/internal/v1/catalog/staff/movies/${id}/artwork`,
+        rawBody: true,
+        mediaMetadata: metadata,
+        idempotency: true,
+        responseKind: 'media',
+      })
+    },
+  )
+
   app.get('/api/v1/admin/catalog/content', async (request, response) => {
     const query = parseQuery(adminCatalogContentQuerySchema, request)
     await proxyCatalogStaffRequest(request, response, config, {
@@ -406,6 +428,67 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
       responseKind: 'content-detail',
     })
   })
+
+  app.post(
+    '/api/v1/admin/catalog/content/:id/artwork',
+    express.raw({ type: [...mediaContentTypes], limit: '15mb' }),
+    async (request, response) => {
+      const id = parseUuid(request.params.id, 'catalog content')
+      const metadata = parseMediaMetadataHeader(request)
+      await proxyCatalogStaffRequest(request, response, config, {
+        method: 'POST',
+        path: `/internal/v1/catalog/staff/content/${id}/artwork`,
+        rawBody: true,
+        mediaMetadata: metadata,
+        idempotency: true,
+        responseKind: 'media',
+      })
+    },
+  )
+
+  app.post('/api/v1/admin/catalog/media/:assetId/rights', async (request, response) => {
+    const assetId = parseUuid(request.params.assetId, 'catalog media asset')
+    const body = parseBody(adminCatalogMediaRightsCommandSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'POST',
+      path: `/internal/v1/catalog/staff/media/${assetId}/rights`,
+      body,
+      idempotency: true,
+      responseKind: 'media',
+    })
+  })
+
+  app.post(
+    '/api/v1/admin/catalog/movies/:id/artwork/:assetId/unlink',
+    async (request, response) => {
+      const id = parseUuid(request.params.id, 'catalog movie')
+      const assetId = parseUuid(request.params.assetId, 'catalog media asset')
+      const body = parseBody(adminCatalogMediaUnlinkCommandSchema, request)
+      await proxyCatalogStaffRequest(request, response, config, {
+        method: 'POST',
+        path: `/internal/v1/catalog/staff/movies/${id}/artwork/${assetId}/unlink`,
+        body,
+        idempotency: true,
+        responseKind: 'unlink',
+      })
+    },
+  )
+
+  app.post(
+    '/api/v1/admin/catalog/content/:id/artwork/:assetId/unlink',
+    async (request, response) => {
+      const id = parseUuid(request.params.id, 'catalog content')
+      const assetId = parseUuid(request.params.assetId, 'catalog media asset')
+      const body = parseBody(adminCatalogMediaUnlinkCommandSchema, request)
+      await proxyCatalogStaffRequest(request, response, config, {
+        method: 'POST',
+        path: `/internal/v1/catalog/staff/content/${id}/artwork/${assetId}/unlink`,
+        body,
+        idempotency: true,
+        responseKind: 'unlink',
+      })
+    },
+  )
 
   app.get('/api/v1/admin/cinema/venues', async (request, response) => {
     const query = parseQuery(adminCinemaVenuesQuerySchema, request)
@@ -1083,8 +1166,17 @@ async function proxyCatalogStaffRequest(
     method?: 'GET' | 'POST' | 'PATCH'
     path: string
     body?: unknown
+    rawBody?: boolean
+    mediaMetadata?: unknown
     idempotency?: boolean
-    responseKind: 'movie-list' | 'movie-detail' | 'content-list' | 'content-detail' | 'audit'
+    responseKind:
+      | 'movie-list'
+      | 'movie-detail'
+      | 'content-list'
+      | 'content-detail'
+      | 'audit'
+      | 'media'
+      | 'unlink'
   },
 ): Promise<void> {
   try {
@@ -1099,7 +1191,19 @@ async function proxyCatalogStaffRequest(
       'X-Request-Id': String(response.locals.requestId ?? ''),
       Cookie: request.headers.cookie ?? '',
     })
-    if (options.body !== undefined) headers.set('Content-Type', 'application/json')
+    if (options.rawBody) {
+      if (!Buffer.isBuffer(request.body)) {
+        throw new HttpError(415, 'MEDIA_UPLOAD_INVALID', 'Choose a supported image file.')
+      }
+      const contentType = z.enum(mediaContentTypes).safeParse(request.header('content-type'))
+      if (!contentType.success || !options.mediaMetadata) {
+        throw new HttpError(415, 'MEDIA_UPLOAD_INVALID', 'Choose a supported image file.')
+      }
+      headers.set('Content-Type', contentType.data)
+      headers.set('X-Catalog-Media-Metadata', JSON.stringify(options.mediaMetadata))
+    } else if (options.body !== undefined) {
+      headers.set('Content-Type', 'application/json')
+    }
     if (options.idempotency) {
       const key = request.header('idempotency-key')
       if (!key || key.length < 16 || key.length > 128 || !/^[-A-Za-z0-9_.:]+$/.test(key)) {
@@ -1112,7 +1216,11 @@ async function proxyCatalogStaffRequest(
       upstream = await fetch(target.url + options.path, {
         method,
         headers,
-        ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+        ...(options.rawBody
+          ? { body: Uint8Array.from(request.body as Buffer) }
+          : options.body === undefined
+            ? {}
+            : { body: JSON.stringify(options.body) }),
         cache: 'no-store',
         redirect: 'manual',
         signal: AbortSignal.timeout(5_000),
@@ -1199,6 +1307,33 @@ async function proxyCatalogStaffRequest(
           502,
           'CATALOG_RESPONSE_INVALID',
           'Catalog returned an invalid audit response.',
+        )
+      }
+      response.status(upstream.status).json(result.data)
+      return
+    }
+    if (options.responseKind === 'media') {
+      const result = adminCatalogMediaUploadResponseSchema.safeParse(payload)
+      if (!result.success) {
+        throw new HttpError(
+          502,
+          'CATALOG_RESPONSE_INVALID',
+          'Catalog returned an invalid media response.',
+        )
+      }
+      response.status(upstream.status).json(result.data)
+      return
+    }
+    if (options.responseKind === 'unlink') {
+      const result = z
+        .object({ data: z.object({ unlinked: z.literal(true) }).strict() })
+        .strict()
+        .safeParse(payload)
+      if (!result.success) {
+        throw new HttpError(
+          502,
+          'CATALOG_RESPONSE_INVALID',
+          'Catalog returned an invalid media response.',
         )
       }
       response.status(upstream.status).json(result.data)
@@ -1929,6 +2064,30 @@ function assertBrowserMutation(request: Request, config: GatewayConfig): void {
 function parseQuery<T extends z.ZodType>(schema: T, request: Request): z.infer<T> {
   const parsed = schema.safeParse(readQuery(request))
   if (!parsed.success) throw new HttpError(400, 'QUERY_INVALID', 'Check the query parameters.')
+  return parsed.data
+}
+
+const mediaContentTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const
+
+function parseMediaMetadataHeader(request: Request) {
+  let value: unknown
+  try {
+    value = JSON.parse(request.header('x-catalog-media-metadata') ?? '')
+  } catch {
+    throw new HttpError(
+      400,
+      'MEDIA_METADATA_INVALID',
+      'Check the image rights and alt-text fields.',
+    )
+  }
+  const parsed = adminCatalogMediaUploadMetadataSchema.safeParse(value)
+  if (!parsed.success) {
+    throw new HttpError(
+      400,
+      'MEDIA_METADATA_INVALID',
+      'Check the image rights and alt-text fields.',
+    )
+  }
   return parsed.data
 }
 

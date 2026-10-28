@@ -25,6 +25,7 @@ function ApiArticleDetailPage({ slug }: { slug: string }) {
     summary?: string | null
     bodyMarkdown?: string
     version?: number
+    artworks?: Array<{ variant?: string; url: string; altText: string }>
   } | null
   const relatedItems =
     related.status === 'ready'
@@ -44,6 +45,15 @@ function ApiArticleDetailPage({ slug }: { slug: string }) {
         <>
           <h1 className="text-[28px] font-semibold leading-snug">{data?.title}</h1>
           {data?.summary && <p className="my-5 text-base leading-7 text-muted">{data.summary}</p>}
+          {data?.artworks?.map((artwork, index) => (
+            <figure key={`${artwork.variant || 'image'}-${index}`} className="my-6">
+              <img
+                src={artwork.url}
+                alt={artwork.altText}
+                className="max-h-[560px] w-full rounded-lg object-cover"
+              />
+            </figure>
+          ))}
           <article className="policy-copy space-y-4">
             {body.map((block, index) => (
               <p key={index} className="whitespace-pre-wrap">

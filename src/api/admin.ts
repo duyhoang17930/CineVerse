@@ -6,6 +6,10 @@ import type {
   AdminCatalogContentDraftUpdate,
   AdminCatalogMovieDraftInput,
   AdminCatalogMovieDraftUpdate,
+  AdminCatalogMediaAsset,
+  AdminCatalogMediaRightsCommand,
+  AdminCatalogMediaUnlinkCommand,
+  AdminCatalogMediaUploadMetadata,
   AdminCatalogVersionCommand,
   AdminCatalogWorkflowCommand,
 } from '@cineverse/contracts'
@@ -78,13 +82,19 @@ export interface AdminCatalogMovieDetail extends AdminCatalogMovieSummary {
     characterName: string | null
   }>
   artworks: Array<{
+    assetId: string
     variant: 'poster' | 'landscape' | 'hero'
     altText: string
+    mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif'
+    width: number | null
+    height: number | null
     rightsStatus: 'unverified' | 'approved' | 'rejected' | 'expired'
     rightsOwner: string | null
     licenseReference: string | null
     rightsStart: string | null
     rightsEnd: string | null
+    updatedAt: string
+    previewUrl?: string | null
   }>
 }
 
@@ -112,6 +122,7 @@ export interface AdminCatalogContentDetail extends AdminCatalogContentSummary {
   validUntil: string | null
   createdAt: string
   versionHistory: AdminCatalogVersionSummary[]
+  artworks: AdminCatalogMediaAsset[]
 }
 
 export interface AdminCatalogVersionSummary {
@@ -523,6 +534,18 @@ export async function createAdminCatalogMovieVersion(
   })
 }
 
+export async function uploadAdminCatalogMovieArtwork(
+  id: string,
+  file: File,
+  metadata: AdminCatalogMediaUploadMetadata,
+): Promise<{ data: AdminCatalogMediaAsset }> {
+  return uploadAdminCatalogMedia(
+    `/api/v1/admin/catalog/movies/${encodeURIComponent(id)}/artwork`,
+    file,
+    metadata,
+  )
+}
+
 export async function listAdminCatalogContent(input: {
   kind: CatalogContentKind
   locale: string
@@ -590,6 +613,67 @@ export async function createAdminCatalogContentVersion(
   return sendAdminMutation(`/api/v1/admin/catalog/content/${encodeURIComponent(id)}/versions`, {
     method: 'POST',
     body: command,
+  })
+}
+
+export async function uploadAdminCatalogContentArtwork(
+  id: string,
+  file: File,
+  metadata: AdminCatalogMediaUploadMetadata,
+): Promise<{ data: AdminCatalogMediaAsset }> {
+  return uploadAdminCatalogMedia(
+    `/api/v1/admin/catalog/content/${encodeURIComponent(id)}/artwork`,
+    file,
+    metadata,
+  )
+}
+
+export async function reviewAdminCatalogMediaRights(
+  assetId: string,
+  command: AdminCatalogMediaRightsCommand,
+): Promise<{ data: AdminCatalogMediaAsset }> {
+  return sendAdminMutation(`/api/v1/admin/catalog/media/${encodeURIComponent(assetId)}/rights`, {
+    method: 'POST',
+    body: command,
+  })
+}
+
+export async function unlinkAdminCatalogMovieArtwork(
+  recordId: string,
+  assetId: string,
+  command: AdminCatalogMediaUnlinkCommand,
+): Promise<{ data: { unlinked: true } }> {
+  return sendAdminMutation(
+    `/api/v1/admin/catalog/movies/${encodeURIComponent(recordId)}/artwork/${encodeURIComponent(assetId)}/unlink`,
+    { method: 'POST', body: command },
+  )
+}
+
+export async function unlinkAdminCatalogContentArtwork(
+  recordId: string,
+  assetId: string,
+  command: AdminCatalogMediaUnlinkCommand,
+): Promise<{ data: { unlinked: true } }> {
+  return sendAdminMutation(
+    `/api/v1/admin/catalog/content/${encodeURIComponent(recordId)}/artwork/${encodeURIComponent(assetId)}/unlink`,
+    { method: 'POST', body: command },
+  )
+}
+
+async function uploadAdminCatalogMedia(
+  route: string,
+  file: File,
+  metadata: AdminCatalogMediaUploadMetadata,
+): Promise<{ data: AdminCatalogMediaAsset }> {
+  return adminApiRequest(route, {
+    method: 'POST',
+    headers: {
+      'Content-Type': file.type,
+      'Idempotency-Key': createIdempotencyKey(),
+      'X-Catalog-Media-Metadata': JSON.stringify(metadata),
+    },
+    body: file,
+    cache: 'no-store',
   })
 }
 
