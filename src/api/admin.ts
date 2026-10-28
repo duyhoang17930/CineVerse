@@ -15,6 +15,7 @@ export const adminPermissions = [
   'booking.inventory.manage',
   'booking.offers.read',
   'booking.offers.manage',
+  'retail.catalog.read',
 ] as const
 
 export type AdminPermission = (typeof adminPermissions)[number]
@@ -210,6 +211,47 @@ export interface AdminBookingPromotion {
   sourceOwner: string | null
   sourceReference: string | null
   publishedAt: string
+}
+
+export interface AdminRetailProductVariant {
+  id: string
+  sku: string
+  label: string
+  status: 'active' | 'archived'
+  price: {
+    amount: string
+    currency: string
+    version: number
+    validFrom: string
+    validUntil: string | null
+    sourceOwner: string
+    sourceReference: string
+  } | null
+  inventory: {
+    availableQuantity: number
+    reservedQuantity: number
+    soldQuantity: number
+    sourceOwner: string
+    sourceReference: string
+    updatedAt: string
+  } | null
+}
+
+export interface AdminRetailProduct {
+  id: string
+  slug: string
+  title: string
+  description: string
+  category: string
+  status: 'draft' | 'published' | 'archived'
+  sourceOwner: string
+  sourceReference: string
+  publishedAt: string | null
+  createdAt: string
+  updatedAt: string
+  variants: AdminRetailProductVariant[]
+  variantCount: number
+  variantsTruncated: boolean
 }
 
 export interface SupportCaseSummary {
@@ -478,6 +520,21 @@ export async function listAdminBookingPromotions(input: {
   const query = new URLSearchParams({ locale: input.locale, limit: String(input.limit) })
   if (input.cursor) query.set('cursor', input.cursor)
   return adminApiRequest(`/api/v1/admin/booking/promotions?${query.toString()}`)
+}
+
+export async function listAdminRetailProducts(input: {
+  limit: number
+  q?: string
+  cursor?: string
+}): Promise<{ data: AdminRetailProduct[]; page: { limit: number; nextCursor: string | null } }> {
+  const query = new URLSearchParams({ limit: String(input.limit) })
+  if (input.q) query.set('q', input.q)
+  if (input.cursor) query.set('cursor', input.cursor)
+  return adminApiRequest(`/api/v1/admin/retail/products?${query.toString()}`)
+}
+
+export async function readAdminRetailProduct(slug: string): Promise<{ data: AdminRetailProduct }> {
+  return adminApiRequest(`/api/v1/admin/retail/products/${encodeURIComponent(slug)}`)
 }
 
 function isAdminPermission(value: unknown): value is AdminPermission {

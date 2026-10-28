@@ -55,6 +55,7 @@ export const adminPermissionSchema = z.enum([
   'booking.inventory.manage',
   'booking.offers.read',
   'booking.offers.manage',
+  'retail.catalog.read',
 ])
 export type AdminPermission = z.infer<typeof adminPermissionSchema>
 
@@ -316,6 +317,78 @@ export const adminBookingPromotionSchema = z
   })
   .strict()
 export type AdminBookingPromotion = z.infer<typeof adminBookingPromotionSchema>
+export const adminRetailProductsQuerySchema = z
+  .object({
+    q: z.string().trim().min(1).max(120).optional(),
+    cursor: z
+      .string()
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+      .max(500)
+      .optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
+export type AdminRetailProductsQuery = z.infer<typeof adminRetailProductsQuerySchema>
+export const adminRetailProductSlugSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(500)
+export const adminRetailProductVariantSchema = z
+  .object({
+    id: z.string().uuid(),
+    sku: z.string().min(1).max(80),
+    label: z.string().min(1).max(120),
+    status: z.enum(['active', 'archived']),
+    price: z
+      .object({
+        amount: z.string().max(20),
+        currency: z.string().regex(/^[A-Z]{3}$/),
+        version: z.number().int().positive(),
+        validFrom: z.string(),
+        validUntil: z.string().nullable(),
+        sourceOwner: z.string().max(160),
+        sourceReference: z.string().max(1_000),
+      })
+      .strict()
+      .nullable(),
+    inventory: z
+      .object({
+        availableQuantity: z.number().int().nonnegative(),
+        reservedQuantity: z.number().int().nonnegative(),
+        soldQuantity: z.number().int().nonnegative(),
+        sourceOwner: z.string().max(160),
+        sourceReference: z.string().max(1_000),
+        updatedAt: z.string(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict()
+export type AdminRetailProductVariant = z.infer<typeof adminRetailProductVariantSchema>
+export const adminRetailProductStatusSchema = z.enum(['draft', 'published', 'archived'])
+export type AdminRetailProductStatus = z.infer<typeof adminRetailProductStatusSchema>
+export const adminRetailProductSchema = z
+  .object({
+    id: z.string().uuid(),
+    slug: adminRetailProductSlugSchema,
+    title: z.string().min(1).max(180),
+    description: z.string().max(4_000),
+    category: z
+      .string()
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+      .max(500),
+    status: adminRetailProductStatusSchema,
+    sourceOwner: z.string().min(1).max(160),
+    sourceReference: z.string().min(1).max(1_000),
+    publishedAt: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    variants: z.array(adminRetailProductVariantSchema).max(100),
+    variantCount: z.number().int().nonnegative(),
+    variantsTruncated: z.boolean(),
+  })
+  .strict()
+export type AdminRetailProduct = z.infer<typeof adminRetailProductSchema>
 export const adminCatalogMoviesQuerySchema = z
   .object({
     locale: catalogLocaleSchema,

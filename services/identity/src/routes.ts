@@ -45,6 +45,7 @@ const staffPermissionRoles = {
   'booking.inventory.manage': ['venue_operator'],
   'booking.offers.read': ['finance_operator'],
   'booking.offers.manage': ['finance_operator'],
+  'retail.catalog.read': [],
 } as const
 type StaffPermission = keyof typeof staffPermissionRoles
 const staffPermissions = Object.keys(staffPermissionRoles) as StaffPermission[]

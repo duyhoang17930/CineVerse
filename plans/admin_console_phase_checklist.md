@@ -13,7 +13,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 | A4 | Cinema and auditorium administration | In progress | Permissioned read-only venue detail includes city, contacts, facilities, auditoriums, and layout history |
 | A5 | Scheduling and ticket pricing | In progress | Permissioned read-only schedule and pricing rule browsers; authoring and publication remain owner-gated |
 | A6 | Concessions, promotions, booking operations | In progress | Permissioned read-only active published offer browser; order access and offer writes remain owner-policy gated |
-| A7 | CineTag products, inventory, fulfillment | Planned | Not started |
+| A7 | CineTag products, inventory, fulfillment | In progress | Platform-admin-only read-only published product and stock browser; authoring, adjustments, and orders remain gated |
 | A8 | Support case operations | Complete | Gateway BFF, queue/detail/status, idempotent notes, contact masking and retention display; commit 5e834db |
 | A9 | Member operations and staff access | Planned | Not started |
 | A10 | Payment review, audit search, operations | Planned | Not started |
@@ -35,6 +35,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 - [x] A4: Add bounded, permission-checked venue list/detail reads for city, contact, facility, auditorium, and layout history.
 - [x] A5: Add bounded, permission-checked schedule/detail and versioned pricing rule reads without exposing write commands.
 - [x] A6: Add bounded, permission-checked reads for currently published concession prices and active promotion terms; omit voucher hashes and keep order details out of scope pending owner policy.
+- [x] A7: Add bounded, permission-checked reads for published products, current prices, and stock snapshots; omit private media and keep writes and orders unavailable pending owner policy.
 - [ ] A4: Add city/venue/auditorium/layout management and validation.
 - [ ] A5: Add schedule, ticket class, pricing rule and server-side preview workflows.
 - [ ] A6: Add concession/promotion editing and safe, read-only-default order support.

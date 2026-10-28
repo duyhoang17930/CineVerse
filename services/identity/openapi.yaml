@@ -38,6 +38,7 @@ paths:
                     - cinema.pricing.manage
                     - booking.inventory.manage
                     - booking.offers.manage
+                    - retail.catalog.read
       responses:
         '200': { description: Permission allowed; response includes authorized true only. }
         '401': { description: Missing or invalid service token or user session. }

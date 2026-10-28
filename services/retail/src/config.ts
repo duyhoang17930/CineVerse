@@ -6,6 +6,8 @@ export interface RetailConfig {
   supabaseUrl: string
   supabasePublishableKey: string
   serviceToken: string
+  identityServiceUrl: string
+  identityStaffServiceToken: string
   orderTtlSeconds: number
 }
 
@@ -15,6 +17,8 @@ export function readRetailConfig(): RetailConfig {
   const supabaseUrl = required('SUPABASE_URL')
   const supabasePublishableKey = required('SUPABASE_PUBLISHABLE_KEY')
   const serviceToken = required('RETAIL_SERVICE_TOKEN')
+  const identityServiceUrl = required('IDENTITY_SERVICE_URL')
+  const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
   const configuredTtl = process.env.RETAIL_ORDER_TTL_SECONDS?.trim()
   const orderTtlSeconds = configuredTtl ? Number(configuredTtl) : 900
 
@@ -22,6 +26,10 @@ export function readRetailConfig(): RetailConfig {
   validateSupabaseUrl(supabaseUrl, runtime.environment === 'production')
   if (serviceToken.length < 32)
     throw new Error('RETAIL_SERVICE_TOKEN must be at least 32 characters')
+  validateIdentityServiceUrl(identityServiceUrl, runtime.environment === 'production')
+  if (identityStaffServiceToken.length < 32 || identityStaffServiceToken === serviceToken) {
+    throw new Error('IDENTITY_STAFF_SERVICE_TOKEN must be distinct and at least 32 characters')
+  }
   if (!Number.isInteger(orderTtlSeconds) || orderTtlSeconds < 60 || orderTtlSeconds > 3600) {
     throw new Error('RETAIL_ORDER_TTL_SECONDS must be between 60 and 3600')
   }
@@ -34,6 +42,8 @@ export function readRetailConfig(): RetailConfig {
     supabaseUrl: supabaseUrl.replace(/\/$/, ''),
     supabasePublishableKey,
     serviceToken,
+    identityServiceUrl: new URL(identityServiceUrl).origin,
+    identityStaffServiceToken,
     orderTtlSeconds,
   }
 }
@@ -73,5 +83,25 @@ function validateSupabaseUrl(value: string, requireHttps: boolean): void {
     parsed.hash
   ) {
     throw new Error('SUPABASE_URL must be an HTTP(S) origin without credentials or a path')
+  }
+}
+
+function validateIdentityServiceUrl(value: string, requireHttps: boolean): void {
+  let parsed: URL
+  try {
+    parsed = new URL(value)
+  } catch {
+    throw new Error('IDENTITY_SERVICE_URL must be an absolute URL')
+  }
+  if (
+    !['http:', 'https:'].includes(parsed.protocol) ||
+    (requireHttps && parsed.protocol !== 'https:') ||
+    parsed.pathname !== '/' ||
+    parsed.username ||
+    parsed.password ||
+    parsed.search ||
+    parsed.hash
+  ) {
+    throw new Error('IDENTITY_SERVICE_URL must be an HTTP(S) origin without credentials or a path')
   }
 }

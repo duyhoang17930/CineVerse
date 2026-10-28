@@ -160,7 +160,7 @@ Use permissions for every list, detail, and mutation. Suggested permission keys:
 | cinema.sessions.read / cinema.sessions.manage / cinema.pricing.read / cinema.pricing.manage | Inspect schedule and published price state; change schedules and versioned ticket price rules only after owner workflow approval |
 | booking.concessions.manage / booking.offers.manage / booking.orders.read | Edit concession prices or campaigns; inspect booking orders |
 | booking.orders.manage | Invoke only the separately approved cancellation/recovery commands |
-| retail.products.manage / retail.inventory.adjust / retail.orders.read / retail.orders.fulfill | Product and price changes, stock ledger operations, order reads and fulfillment |
+| retail.catalog.read / retail.products.manage / retail.inventory.adjust / retail.orders.read / retail.orders.fulfill | Inspect published catalog and stock data; product/price changes, stock ledger operations, order reads and fulfillment |
 | support.cases.read / support.cases.manage / support.cases.notes | Existing support-specific capabilities |
 | identity.members.read / identity.membership.manage / identity.stars.adjust | Restricted member lookup and audited account/Stars operations |
 | identity.staff_roles.manage | Assign/revoke roles through Identity's audited workflow |
@@ -295,11 +295,11 @@ Each phase ends with reviewed contracts/migrations, phase evidence, checklist up
 
 **Dependency:** A1, A2. **Size:** large.
 
-1. Add Retail staff APIs for product draft/edit/publish, variants, price versions, and product media.
+1. Add Retail staff APIs for product draft/edit/publish, variants, price versions, and product media. The first slice exposes bounded reads of published products, current prices, and stock snapshots; access remains limited to platform administrators until a Retail staff role is approved.
 2. Add a migration for append-only inventory movements with before/after quantities, delta, source, actor, reason code, idempotency key, and timestamp.
 3. Implement stock adjustment as an atomic service command that checks nonnegative available stock and reserved quantity; prohibit direct quantity form edits.
-4. Add order lookup and explicit fulfillment transition only after retail/payment owners approve allowed transitions and responsibility.
-5. Build product/variant forms, price history, stock movement ledger, and order fulfillment queue.
+4. Add order lookup and explicit fulfillment transition only after Retail/Payments owners approve which teams may inspect customer orders, allowed transitions, and responsibility.
+5. Build product/variant forms, price history, stock movement ledger, and order fulfillment queue. Until owner approval, show published records only, omit private media, and keep stock adjustment and order workflows unavailable.
 
 **Gate:** stock corrections cannot oversell or lower inventory below reserved stock; retry does not apply a second adjustment; published product/price history remains immutable.
 

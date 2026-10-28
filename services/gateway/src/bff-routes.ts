@@ -15,6 +15,9 @@ import {
   adminBookingOfferQuerySchema,
   adminBookingConcessionSchema,
   adminBookingPromotionSchema,
+  adminRetailProductsQuerySchema,
+  adminRetailProductSchema,
+  adminRetailProductSlugSchema,
   adminCatalogMovieDetailSchema,
   adminCatalogMovieSummarySchema,
   adminCatalogMoviesQuerySchema,
@@ -128,6 +131,17 @@ const adminBookingPromotionListResponseSchema = z
     data: z.array(adminBookingPromotionSchema),
     page: z
       .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
+      .strict(),
+  })
+  .strict()
+const adminRetailProductListResponseSchema = z
+  .object({
+    data: z.array(adminRetailProductSchema),
+    page: z
+      .object({
+        limit: z.number().int().min(1).max(50),
+        nextCursor: z.string().max(500).nullable(),
+      })
       .strict(),
   })
   .strict()
@@ -313,6 +327,27 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     await proxyBookingOfferRequest(request, response, config, {
       path: '/internal/v1/booking/staff/promotions' + encodeQuery(query),
       responseKind: 'promotions',
+    })
+  })
+
+  app.get('/api/v1/admin/retail/products', async (request, response) => {
+    const query = parseQuery(adminRetailProductsQuerySchema, request)
+    await proxyRetailStaffRequest(request, response, config, {
+      path: '/internal/v1/retail/staff/products' + encodeQuery(query),
+      responseKind: 'list',
+    })
+  })
+
+  app.get('/api/v1/admin/retail/products/:slug', async (request, response) => {
+    const slug = parseValue(
+      adminRetailProductSlugSchema,
+      request.params.slug,
+      'INVALID_SLUG',
+      'A valid product slug is required.',
+    )
+    await proxyRetailStaffRequest(request, response, config, {
+      path: `/internal/v1/retail/staff/products/${encodeURIComponent(slug)}`,
+      responseKind: 'detail',
     })
   })
 
@@ -1221,6 +1256,105 @@ async function proxyBookingOfferRequest(
       error: {
         code: 'BOOKING_UNAVAILABLE',
         message: 'Booking is temporarily unavailable.',
+        requestId: response.locals.requestId,
+      },
+    })
+  }
+}
+
+async function proxyRetailStaffRequest(
+  request: Request,
+  response: Response,
+  config: GatewayConfig,
+  options: { path: string; responseKind: 'list' | 'detail' },
+): Promise<void> {
+  try {
+    const actorId = await resolveActor(request, response, config)
+    const target = config.services.retail
+    let upstream: globalThis.Response
+    try {
+      upstream = await fetch(target.url + options.path, {
+        headers: {
+          Accept: 'application/json',
+          'X-CineVerse-Service-Token': target.token,
+          'X-CineVerse-Staff-Id': actorId,
+          'X-Request-Id': String(response.locals.requestId ?? ''),
+          Cookie: request.headers.cookie ?? '',
+        },
+        cache: 'no-store',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(5_000),
+      })
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === 'TimeoutError'
+      throw new HttpError(
+        timedOut ? 504 : 503,
+        timedOut ? 'RETAIL_TIMEOUT' : 'RETAIL_UNAVAILABLE',
+        timedOut ? 'The Retail request timed out.' : 'Retail is temporarily unavailable.',
+      )
+    }
+
+    response.setHeader('Cache-Control', 'no-store')
+    for (const cookie of upstream.headers.getSetCookie()) response.append('Set-Cookie', cookie)
+    let payload: unknown
+    try {
+      const text = await upstream.text()
+      payload = text ? JSON.parse(text) : {}
+    } catch {
+      throw new HttpError(502, 'RETAIL_RESPONSE_INVALID', 'Retail returned an invalid response.')
+    }
+    if (!upstream.ok) {
+      const error = z
+        .object({
+          error: z
+            .object({
+              code: z.string().max(80),
+              message: z.string().max(300),
+              requestId: z.string().max(100).optional(),
+            })
+            .passthrough(),
+        })
+        .passthrough()
+        .safeParse(payload)
+      if (!error.success) {
+        throw new HttpError(502, 'RETAIL_RESPONSE_INVALID', 'Retail returned an invalid response.')
+      }
+      response.status(upstream.status).json({
+        error: {
+          code: error.data.error.code,
+          message: error.data.error.message,
+          requestId: error.data.error.requestId ?? response.locals.requestId,
+        },
+      })
+      return
+    }
+
+    const schema =
+      options.responseKind === 'list'
+        ? adminRetailProductListResponseSchema
+        : z.object({ data: adminRetailProductSchema }).strict()
+    const result = schema.safeParse(payload)
+    if (!result.success) {
+      throw new HttpError(502, 'RETAIL_RESPONSE_INVALID', 'Retail returned an invalid response.')
+    }
+    response.status(upstream.status).json(result.data)
+  } catch (error) {
+    response.setHeader('Cache-Control', 'no-store')
+    if (error instanceof HttpError) {
+      response.status(error.status).json({
+        error: { code: error.code, message: error.message, requestId: response.locals.requestId },
+      })
+      return
+    }
+    writeLog({
+      level: 'error',
+      event: 'gateway.retail_admin_proxy_failed',
+      errorType: error instanceof Error ? error.name : 'UnknownError',
+    })
+    response.status(503).json({
+      error: {
+        code: 'RETAIL_UNAVAILABLE',
+        message: 'Retail is temporarily unavailable.',
         requestId: response.locals.requestId,
       },
     })

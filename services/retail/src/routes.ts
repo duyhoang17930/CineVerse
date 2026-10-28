@@ -1,10 +1,10 @@
-import { timingSafeEqual } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { HttpError, writeLog } from '@cineverse/http'
-import type { Express, NextFunction, Request, Response } from 'express'
+import type { Express, Request } from 'express'
 import { z } from 'zod'
 import type { RetailConfig } from './config.js'
+import { requireRetailServiceToken, requireRetailStaff } from './auth.js'
 import {
   cancelRetailOrder,
   createRetailOrder,
@@ -15,12 +15,41 @@ import {
   removeRetailCartItem,
   setRetailCartItem,
 } from './repository.js'
+import { adminRetailProductsQuerySchema } from '@cineverse/contracts'
+import { listStaffProducts, readStaffProduct } from './staff-repository.js'
 
 export function registerRetailRoutes(app: Express, pool: Pool, config: RetailConfig): void {
   const supabase = createClient(config.supabaseUrl, config.supabasePublishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
-  app.use('/internal/v1/retail', requireServiceToken(config.serviceToken))
+  app.use('/internal/v1/retail', requireRetailServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/retail/staff/products', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = adminRetailProductsQuerySchema.safeParse(
+      Object.fromEntries(
+        new URL(request.originalUrl, 'http://retail.local').searchParams.entries(),
+      ),
+    )
+    if (!query.success) throw new HttpError(400, 'QUERY_INVALID', 'Check the product filters.')
+    await requireRetailStaff(request, response, config, 'retail.catalog.read')
+    const rows = await listStaffProducts(pool, query.data)
+    const hasMore = rows.length > query.data.limit
+    const data = rows.slice(0, query.data.limit)
+    response.json({
+      data,
+      page: { limit: query.data.limit, nextCursor: hasMore ? (data.at(-1)?.slug ?? null) : null },
+    })
+  })
+
+  app.get('/internal/v1/retail/staff/products/:slug', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const slug = parseSlug(request.params.slug)
+    await requireRetailStaff(request, response, config, 'retail.catalog.read')
+    const product = await readStaffProduct(pool, slug)
+    if (!product) throw new HttpError(404, 'PRODUCT_NOT_FOUND', 'The product was not found.')
+    response.json({ data: product })
+  })
 
   app.get('/internal/v1/retail/products', async (request, response) => {
     const query = z
@@ -180,19 +209,6 @@ function toPublicProduct(
 ) {
   const { imagePath, ...rest } = product
   return { ...rest, imageUrl: imagePath ? (signedImages.get(imagePath) ?? null) : null }
-}
-
-function requireServiceToken(expectedToken: string) {
-  const expected = Buffer.from(expectedToken)
-  return (request: Request, _response: Response, next: NextFunction) => {
-    const supplied = request.header('x-cineverse-service-token')
-    const actual = supplied ? Buffer.from(supplied) : Buffer.alloc(0)
-    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
-      next(new HttpError(401, 'SERVICE_AUTH_REQUIRED', 'Service authentication is required.'))
-      return
-    }
-    next()
-  }
 }
 
 function actorId(request: Request): string {

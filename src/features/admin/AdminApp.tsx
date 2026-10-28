@@ -13,6 +13,7 @@ import { CatalogWorkspace } from './CatalogWorkspace'
 import { CatalogContentWorkspace } from './CatalogContentWorkspace'
 import { CinemaVenueWorkspace } from './CinemaVenueWorkspace'
 import { CinemaPlanningWorkspace } from './CinemaPlanningWorkspace'
+import { RetailWorkspace } from './RetailWorkspace'
 import { BookingOffersWorkspace } from './BookingOffersWorkspace'
 
 type AccessState = 'loading' | 'anonymous' | 'denied' | 'ready' | 'error'
@@ -41,6 +42,11 @@ const adminSections: Array<{
     label: 'Booking offers',
     description: 'Published concession prices and active promotions.',
     permissions: ['booking.offers.read', 'booking.offers.manage'],
+  },
+  {
+    label: 'CineTag products',
+    description: 'Published product records and current stock snapshots.',
+    permissions: ['retail.catalog.read'],
   },
   {
     label: 'Support cases',
@@ -173,6 +179,16 @@ export function AdminApp({ pathname }: { pathname: string }) {
   const canReadOffers =
     session.permissions.includes('booking.offers.read') ||
     session.permissions.includes('booking.offers.manage')
+  const retailProductSlug = pathname.match(/^\/admin\/retail\/products\/([a-z0-9-]+)$/i)?.[1]
+  const isRetailArea = pathname === '/admin/retail/products' || Boolean(retailProductSlug)
+  const canReadRetail = session.permissions.includes('retail.catalog.read')
+  const isWorkspaceArea =
+    isSupportArea ||
+    isCatalogArea ||
+    isCinemaArea ||
+    isCinemaPlanningArea ||
+    isOffersArea ||
+    isRetailArea
 
   if (isSupportArea && !canReadSupport) {
     return (
@@ -264,6 +280,21 @@ export function AdminApp({ pathname }: { pathname: string }) {
     )
   }
 
+  if (isRetailArea && !canReadRetail) {
+    return (
+      <AdminMessage
+        eyebrow="Access restricted"
+        title="You cannot view Retail records"
+        body="Your current staff permissions do not include CineTag catalog access."
+        action={
+          <a className="admin-button admin-button-secondary" href="/admin">
+            Return to overview
+          </a>
+        }
+      />
+    )
+  }
+
   async function endSession() {
     try {
       await signOutFromAdmin()
@@ -325,12 +356,8 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <nav aria-label="Admin navigation" className="space-y-1">
             <a
               href="/admin"
-              aria-current={
-                isSupportArea || isCatalogArea || isCinemaArea || isCinemaPlanningArea || isOffersArea
-                  ? undefined
-                  : 'page'
-              }
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isSupportArea || isCatalogArea || isCinemaArea || isCinemaPlanningArea || isOffersArea ? 'text-[#5e5e68] hover:bg-[#f7f7f8]' : 'bg-[#fff0e3] text-[#c85d08]'}`}
+              aria-current={isWorkspaceArea ? undefined : 'page'}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isWorkspaceArea ? 'text-[#5e5e68] hover:bg-[#f7f7f8]' : 'bg-[#fff0e3] text-[#c85d08]'}`}
             >
               <span aria-hidden="true">⌂</span>
               Overview
@@ -385,6 +412,16 @@ export function AdminApp({ pathname }: { pathname: string }) {
                 Booking offers
               </a>
             )}
+            {canReadRetail && (
+              <a
+                href="/admin/retail/products"
+                aria-current={isRetailArea ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isRetailArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
+              >
+                <span aria-hidden="true">▦</span>
+                CineTag products
+              </a>
+            )}
             {canReadCatalog && (
               <a
                 href="/admin/catalog/content"
@@ -409,8 +446,8 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <div className="mt-8 rounded-2xl bg-[#f7f7f8] p-4">
             <p className="text-xs font-extrabold">Access is permission-based</p>
             <p className="mt-1.5 text-xs leading-5 text-[#70707a]">
-              Catalog and Cinema records are read-only. Support actions are available to authorized
-              staff.
+              Catalog, Cinema, and Retail records are read-only. Support actions are available to
+              authorized staff.
             </p>
           </div>
         </aside>
@@ -421,7 +458,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
               {message}
             </p>
           )}
-          {!isSupportArea && !isCatalogArea && !isCinemaArea && !isCinemaPlanningArea && !isOffersArea && (
+          {!isWorkspaceArea && (
             <div className="flex flex-wrap items-start justify-between gap-5">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
@@ -483,6 +520,10 @@ export function AdminApp({ pathname }: { pathname: string }) {
             <div className="mt-8">
               <BookingOffersWorkspace />
             </div>
+          ) : isRetailArea ? (
+            <div className="mt-8">
+              <RetailWorkspace slug={retailProductSlug} />
+            </div>
           ) : (
             <>
               <section className="mt-8 rounded-2xl border border-[#ead9c8] bg-white p-5 shadow-sm sm:p-6">
@@ -523,6 +564,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
                         section.label === 'Schedules and pricing' &&
                         (canReadSchedules || canReadPricing)
                       const offersReady = section.label === 'Booking offers' && canReadOffers
+                      const retailReady = section.label === 'CineTag products' && canReadRetail
                       return (
                         <article
                           key={section.label}
@@ -531,7 +573,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
                           <div className="flex items-start justify-between gap-4">
                             <h3 className="text-sm font-extrabold">{section.label}</h3>
                             <span className="shrink-0 rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-bold text-[#777781]">
-                              {supportReady || catalogReady || cinemaReady || planningReady || offersReady
+                              {supportReady || catalogReady || cinemaReady || planningReady || offersReady || retailReady
                                 ? 'Available'
                                 : 'Coming soon'}
                             </span>
@@ -597,6 +639,14 @@ export function AdminApp({ pathname }: { pathname: string }) {
                               href="/admin/booking/offers"
                             >
                               Open offers and concessions
+                            </a>
+                          )}
+                          {retailReady && (
+                            <a
+                              className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+                              href="/admin/retail/products"
+                            >
+                              Open CineTag products
                             </a>
                           )}
                         </article>
