@@ -94,29 +94,33 @@ export function QuickBooking({ sidebar = false }: { sidebar?: boolean }) {
             <option key={date}>{date}</option>
           ))}
         </select>
-        <select
-          required
-          aria-label="Suất mua nhanh"
-          disabled={!day}
-          className="ui-input"
-          value={session}
-          onChange={(e) => setSession(e.target.value)}
-        >
-          <option value="">④ Chọn suất</option>
-          {available
-            .filter((s) => s.date === day)
-            .map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.time}
-              </option>
-            ))}
-        </select>
-        <button
-          disabled={!session}
-          className="min-h-11 rounded bg-brand px-5 py-3 text-sm text-white disabled:opacity-50"
-        >
-          Mua vé nhanh
-        </button>
+        {(!sidebar || day) && (
+          <select
+            required
+            aria-label="Suất mua nhanh"
+            disabled={!day}
+            className="ui-input"
+            value={session}
+            onChange={(e) => setSession(e.target.value)}
+          >
+            <option value="">④ Chọn suất</option>
+            {available
+              .filter((s) => s.date === day)
+              .map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.time}
+                </option>
+              ))}
+          </select>
+        )}
+        {(!sidebar || session) && (
+          <button
+            disabled={!session}
+            className="min-h-11 rounded bg-brand px-5 py-3 text-sm text-white disabled:opacity-50"
+          >
+            Mua vé nhanh
+          </button>
+        )}
       </div>
     </form>
   )

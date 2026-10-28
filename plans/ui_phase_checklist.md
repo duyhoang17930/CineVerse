@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P3 are complete; P4-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P4 are complete; P5-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -10,7 +10,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P1    | Authored React architecture and fixtures                | Complete                | See P1 evidence below and phase commit  |
 | P2    | Cinema shell, layouts, and shared controls              | Complete                 | See P2 evidence                        |
 | P3    | Cinema homepage and movie shelves                       | Complete                 | See P3 evidence                        |
-| P4    | Distinct active and archive movie details               | Pending                 | Not yet recorded                        |
+| P4    | Distinct active and archive movie details               | Complete                 | See P4 evidence                        |
 | P5    | Booking selection states                                | Pending                 | Not yet recorded                        |
 | P6    | Accurate auditorium and seat-hold UI                    | Pending                 | Not yet recorded                        |
 | P7    | Concessions and checkout layout                         | Pending                 | Not yet recorded                        |
@@ -29,7 +29,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P1: Authored React architecture and fixtures; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P2: Cinema shell, layouts, and shared controls; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P3: Cinema homepage and movie shelves; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P4: Distinct active and archive movie details; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P4: Distinct active and archive movie details; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P5: Booking selection states; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P6: Accurate auditorium and seat-hold UI; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P7: Concessions and checkout layout; complete its tasks and acceptance gate in the main plan before committing.
@@ -112,3 +112,9 @@ Commit: `feat(ui): rebuild cinema navigation layouts and shared controls`.
 Authored homepage and shelves replace all generated-reference imports for these pages. Home includes recovered SEVENTEEN banner with neighbouring previews, quick booking, eight source-order posters with badges and keyboard overlays, editorial tabs, nine-offer carousel, app download and full introduction. Shelves contain 16/28/5 movies and named React informational sections. Recovered CSS-embedded image bytes only; no page conversion or generated runtime metadata. Source 6/8/35/44 reviewed, screenshots `artifacts/ui/p3/`. Two discovery tests pass: carousel, trailer unavailable dialog, editorial switching, valid home booking context, shelf counts, loaded images and 390px overflow. Production build/format pass. Existing saved references hide some lazy-loaded artwork; supplied valid images are displayed. Blog tab data receives full editorial verification in P12; other regions have only captured availability.
 
 Commit: `feat(ui): implement cinema home and complete movie shelves`.
+
+## P4 evidence — 2026-10-28
+
+Replaced generated active/archive detail rendering with named components. Active: dark trailer hero, overlapping poster, exact runtime/date/rating, eight cast, unknown producer, synopsis and all 31 captured cinema rows with distinct formats/times. Archive: source metadata, four stills, four cast rows, updating trivia, review excerpt and related links. Unknown movies no longer fall back to karaoke. Source 48/49 screenshots compared; full-page app captures in `artifacts/ui/p4/`; header/content widths refined against these references. Two tests pass for exact facts, Da Nang schedule, booking URL, archive/no sessions, still dialog and unknown route. Build/format pass. Missing trailer media remains explicitly unavailable. Later dates show no sessions rather than invented availability. Archive review expansion has no supplied full review and says so.
+
+Commit: `feat(ui): rebuild movie detail and archive layouts`.

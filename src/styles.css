@@ -211,7 +211,7 @@ img {
 }
 
 .container-page {
-  width: min(1240px, calc(100% - 40px));
+  width: min(1280px, calc(100% - 40px));
   margin-inline: auto;
 }
 .container-narrow {

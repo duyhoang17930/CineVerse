@@ -10,7 +10,7 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
             : '/assets/reference/galaxy-cinema-dc3db847.png'
         }
         alt="Galaxy Cinema"
-        className="h-auto w-24 lg:w-32"
+        className="h-auto w-24 lg:w-[115px]"
       />
     </Link>
   )

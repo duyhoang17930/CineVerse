@@ -247,7 +247,7 @@ export function Header({ path }: { path: string }) {
   }
   return (
     <header className="site-header relative z-40 border-b border-gray-100 bg-white text-[#34445d]">
-      <div className="container-page flex min-h-20 items-center gap-4 py-4 lg:min-h-[138px]">
+      <div className="container-page flex min-h-20 items-center gap-4 py-4 lg:min-h-[108px]">
         <Brand />
         <Link
           to="/booking"

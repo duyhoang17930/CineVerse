@@ -1,15 +1,27 @@
 import type { ReactNode } from 'react'
 import { Link } from '../components'
-import { nowShowing } from '../fixtures/movies'
+import { nowShowing, bookingCatalog } from '../fixtures/movies'
 import { QuickBooking } from './QuickBooking'
 import { AgeBadge, RatingBadge } from './CinemaControls'
 
-export function MovieSidebar() {
+export function MovieSidebar({ booking = true }: { booking?: boolean }) {
   return (
     <aside className="space-y-8">
-      <QuickBooking sidebar />
+      {booking && <QuickBooking sidebar />}
       <h2 className="section-title">Phim đang chiếu</h2>
-      {nowShowing.slice(0, 3).map((m) => (
+      {[
+        ...nowShowing.slice(0, 2),
+        {
+          ...bookingCatalog[2],
+          score: 9,
+          age: 'T13' as const,
+          artwork: {
+            ...bookingCatalog[2].artwork,
+            landscape:
+              '/assets/reference/bts-world-tour-arirang-in-sao-paulo-live-viewing-493b0034.webp',
+          },
+        },
+      ].map((m) => (
         <Link key={m.slug} to={'/movies/' + m.slug} className="block">
           <div className="relative aspect-[3/2] overflow-hidden rounded bg-gray-100">
             {m.artwork.landscape ? (
