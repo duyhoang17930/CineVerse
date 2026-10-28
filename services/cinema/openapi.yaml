@@ -9,6 +9,40 @@ servers:
 security:
   - serviceToken: []
 paths:
+  /internal/v1/cinema/staff/venues:
+    get:
+      operationId: listStaffVenues
+      description: No-store staff read requiring cinema.venues.read, a verified Identity session, and a Gateway-derived staff ID.
+      parameters:
+        - name: citySlug
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: status
+          in: query
+          schema: { type: string, enum: [draft, in_review, changes_requested, published, archived] }
+        - name: q
+          in: query
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - name: cursor
+          in: query
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { description: Bounded venue summaries across publication states. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '403': { description: Staff session lacks cinema.venues.read. }
+  /internal/v1/cinema/staff/venues/{id}:
+    get:
+      operationId: getStaffVenue
+      description: No-store venue details and bounded auditorium layout history. Media URLs are never signed.
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+      responses:
+        '200': { description: Permission-checked venue, city, contacts, facilities, auditoriums, and layout metadata. }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '403': { description: Staff session lacks cinema.venues.read. }
+        '404': { description: Venue does not exist. }
   /internal/v1/cinema/cities:
     get:
       operationId: listCities

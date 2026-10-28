@@ -156,7 +156,7 @@ Use permissions for every list, detail, and mutation. Suggested permission keys:
 | admin.overview.read | Read only the dashboard cards the actor is permitted to see |
 | catalog.content.read / catalog.content.edit / catalog.content.publish | View, draft/edit, and publish catalog/editorial versions |
 | catalog.media.manage / catalog.media.rights | Upload or link private files; verify or expire rights records |
-| cinema.venues.manage / cinema.layouts.manage | Edit venue facts, contacts, facilities, and draft layout versions |
+| cinema.venues.read / cinema.venues.manage / cinema.layouts.manage | Inspect venue facts, contacts, facilities, auditorium/layout history; edit only after owner workflow approval |
 | cinema.sessions.manage / cinema.pricing.manage | Schedule changes and versioned ticket price rules |
 | booking.concessions.manage / booking.offers.manage / booking.orders.read | Edit concession prices or campaigns; inspect booking orders |
 | booking.orders.manage | Invoke only the separately approved cancellation/recovery commands |

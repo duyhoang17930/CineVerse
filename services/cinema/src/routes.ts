@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
 import {
+  adminCinemaVenuesQuerySchema,
   cinemaQuoteRequestSchema,
   cinemaScheduleQuerySchema,
   cinemaVenueListQuerySchema,
@@ -10,16 +11,18 @@ import {
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { HttpError, writeLog } from '@cineverse/http'
 import type { Express, Request, Response } from 'express'
-import { requireCinemaServiceToken } from './auth.js'
+import { requireCinemaServiceToken, requireCinemaStaff } from './auth.js'
 import type { CinemaConfig } from './config.js'
 import {
   createTicketQuote,
+  getStaffVenueById,
   getQuoteById,
   getSessionById,
   getSessionLayout,
   getVenueBySlug,
   listCities,
   listSchedules,
+  listStaffVenues,
   listVenues,
   readCinemaRevision,
   toSchedule,
@@ -36,6 +39,29 @@ export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaCon
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
   app.use('/internal/v1/cinema', requireCinemaServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/cinema/staff/venues', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = parseQuery(adminCinemaVenuesQuerySchema, request)
+    await requireCinemaStaff(request, response, config, 'cinema.venues.read')
+    const rows = await listStaffVenues(pool, query)
+    const hasMore = rows.length > query.limit
+    const data = rows.slice(0, query.limit)
+    response.json({
+      data,
+      page: { limit: query.limit, nextCursor: hasMore ? (data.at(-1)?.id ?? null) : null },
+    })
+  })
+
+  app.get('/internal/v1/cinema/staff/venues/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid venue ID is required.')
+    await requireCinemaStaff(request, response, config, 'cinema.venues.read')
+    const venue = await getStaffVenueById(pool, id.data)
+    if (!venue) throw new HttpError(404, 'VENUE_NOT_FOUND', 'The requested venue was not found.')
+    response.json({ data: venue })
+  })
 
   app.get('/internal/v1/cinema/cities', async (request, response) => {
     const query = parseQuery(

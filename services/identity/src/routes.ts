@@ -37,6 +37,7 @@ const staffPermissionRoles = {
   'support.cases.notes': ['support_agent'],
   'catalog.content.read': ['content_editor'],
   'catalog.content.edit': ['content_editor'],
+  'cinema.venues.read': ['venue_operator'],
   'cinema.venues.manage': ['venue_operator'],
   'cinema.pricing.manage': ['finance_operator'],
   'booking.inventory.manage': ['venue_operator'],

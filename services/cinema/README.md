@@ -5,8 +5,8 @@ pricing rules, and expiring price quotes. Its runtime uses only `CINEMA_DATABASE
 tables directly.
 
 The service listens on port 3103 directly and port 3000 in Compose. Compose does not publish the service port. All
-`/internal/v1/cinema` routes require `X-CineVerse-Service-Token` matching `CINEMA_SERVICE_TOKEN`. The gateway will add
-public routes through its allow-list in P12. UI fixtures remain untouched.
+`/internal/v1/cinema` routes require `X-CineVerse-Service-Token` matching `CINEMA_SERVICE_TOKEN`. Staff routes also
+verify the sealed Identity session and requested permission. The Gateway derives the staff ID before forwarding it.
 
 ## Read API and quotes
 
@@ -15,6 +15,9 @@ OpenAPI contract: [openapi.yaml](openapi.yaml).
 - `GET /internal/v1/cinema/cities` and `/venues`: bounded published venue data.
 - `GET /internal/v1/cinema/venues/{slug}`: public contacts, facilities, auditoriums, current layout versions and
   approved gallery images.
+- `GET /internal/v1/cinema/staff/venues` and `/staff/venues/{id}`: permission-checked, no-store venue records across
+  workflow states, including contact, facility, auditorium, and layout history metadata. These routes do not sign
+  media or permit writes.
 - `GET /internal/v1/cinema/schedules`: sessions for a local `YYYY-MM-DD`, optionally filtered by city and movie slug.
   Only future, published, open sessions are listed.
 - `GET /internal/v1/cinema/sessions/{id}`: one open future session.
@@ -43,6 +46,7 @@ API is exposed until venue, pricing owners and staff roles are approved.
 
 ## Local startup
 
-Set `CINEMA_DATABASE_URL`, `CINEMA_SERVICE_TOKEN`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY` in the root `.env`.
+Set `CINEMA_DATABASE_URL`, `CINEMA_SERVICE_TOKEN`, `IDENTITY_SERVICE_URL`, `IDENTITY_STAFF_SERVICE_TOKEN`, `SUPABASE_URL`,
+and `SUPABASE_PUBLISHABLE_KEY` in the root `.env`.
 Run `npm run build:backend` once, then `npm run dev:cinema`. Hosted migration and Storage policy checks remain pending
 until the user creates and links `cineverse-dev`.

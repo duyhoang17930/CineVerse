@@ -11,6 +11,7 @@ import { apiMode } from '../../api/mode'
 import { SupportWorkspace } from './SupportWorkspace'
 import { CatalogWorkspace } from './CatalogWorkspace'
 import { CatalogContentWorkspace } from './CatalogContentWorkspace'
+import { CinemaVenueWorkspace } from './CinemaVenueWorkspace'
 
 type AccessState = 'loading' | 'anonymous' | 'denied' | 'ready' | 'error'
 
@@ -26,8 +27,8 @@ const adminSections: Array<{
   },
   {
     label: 'Cinema operations',
-    description: 'Cinema details, contacts, auditoriums, and seat layouts.',
-    permissions: ['cinema.venues.manage'],
+    description: 'Venue details, contacts, auditoriums, and seat layout history.',
+    permissions: ['cinema.venues.read', 'cinema.venues.manage'],
   },
   {
     label: 'Schedules and pricing',
@@ -153,6 +154,9 @@ export function AdminApp({ pathname }: { pathname: string }) {
   const isCatalogContentArea = pathname === '/admin/catalog/content' || Boolean(catalogContentId)
   const isCatalogArea = isCatalogMovieArea || isCatalogContentArea
   const canReadCatalog = session.permissions.includes('catalog.content.read')
+  const cinemaVenueId = pathname.match(/^\/admin\/cinema\/venues\/([0-9a-f-]+)$/i)?.[1]
+  const isCinemaArea = pathname === '/admin/cinema/venues' || Boolean(cinemaVenueId)
+  const canReadCinema = session.permissions.includes('cinema.venues.read') || session.permissions.includes('cinema.venues.manage')
 
   if (isSupportArea && !canReadSupport) {
     return (
@@ -180,6 +184,17 @@ export function AdminApp({ pathname }: { pathname: string }) {
             Return to overview
           </a>
         }
+      />
+    )
+  }
+
+  if (isCinemaArea && !canReadCinema) {
+    return (
+      <AdminMessage
+        eyebrow="Access restricted"
+        title="You cannot view cinema records"
+        body="Your current staff permissions do not include venue access."
+        action={<a className="admin-button admin-button-secondary" href="/admin">Return to overview</a>}
       />
     )
   }
@@ -245,8 +260,8 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <nav aria-label="Admin navigation" className="space-y-1">
             <a
               href="/admin"
-              aria-current={isSupportArea || isCatalogArea ? undefined : 'page'}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isSupportArea || isCatalogArea ? 'text-[#5e5e68] hover:bg-[#f7f7f8]' : 'bg-[#fff0e3] text-[#c85d08]'}`}
+              aria-current={isSupportArea || isCatalogArea || isCinemaArea ? undefined : 'page'}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isSupportArea || isCatalogArea || isCinemaArea ? 'text-[#5e5e68] hover:bg-[#f7f7f8]' : 'bg-[#fff0e3] text-[#c85d08]'}`}
             >
               <span aria-hidden="true">⌂</span>
               Overview
@@ -259,6 +274,16 @@ export function AdminApp({ pathname }: { pathname: string }) {
               >
                 <span aria-hidden="true">▣</span>
                 Movie records
+              </a>
+            )}
+            {canReadCinema && (
+              <a
+                href="/admin/cinema/venues"
+                aria-current={isCinemaArea ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isCinemaArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
+              >
+                <span aria-hidden="true">⌂</span>
+                Cinema venues
               </a>
             )}
             {canReadCatalog && (
@@ -285,7 +310,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <div className="mt-8 rounded-2xl bg-[#f7f7f8] p-4">
             <p className="text-xs font-extrabold">Access is permission-based</p>
             <p className="mt-1.5 text-xs leading-5 text-[#70707a]">
-              Support workflows are available to authorized staff. Other management tools are still being connected.
+              Catalog and Cinema records are read-only. Support actions are available to authorized staff.
             </p>
           </div>
         </aside>
@@ -296,7 +321,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
               {message}
             </p>
           )}
-          {!isSupportArea && !isCatalogArea && (
+          {!isSupportArea && !isCatalogArea && !isCinemaArea && (
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
@@ -337,6 +362,10 @@ export function AdminApp({ pathname }: { pathname: string }) {
             <div className="mt-8">
               <CatalogContentWorkspace contentId={catalogContentId} />
             </div>
+          ) : isCinemaArea ? (
+            <div className="mt-8">
+              <CinemaVenueWorkspace venueId={cinemaVenueId} />
+            </div>
           ) : (
             <>
           <section className="mt-8 rounded-2xl border border-[#ead9c8] bg-white p-5 shadow-sm sm:p-6">
@@ -344,7 +373,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
               <div>
                 <h2 className="text-sm font-extrabold">Workflows follow service permissions</h2>
                 <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-                  The console uses the public Gateway and owner-service APIs. Support changes are audited and Catalog records are read-only; authoring, pricing, inventory, member, and payment workflows remain disabled until their service policies are ready.
+                  The console uses the public Gateway and owner-service APIs. Support changes are audited; Catalog and Cinema records are read-only. Authoring, pricing, inventory, member, and payment workflows remain disabled until their owner policies are ready.
                 </p>
               </div>
               <span className="rounded-full bg-[#fff0e3] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#c85d08]">
@@ -369,6 +398,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
                 {visibleSections.map((section) => {
                   const supportReady = section.label === 'Support cases' && canReadSupport
                   const catalogReady = section.label === 'Catalog and content' && canReadCatalog
+                  const cinemaReady = section.label === 'Cinema operations' && canReadCinema
                   return (
                     <article
                       key={section.label}
@@ -377,7 +407,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
                       <div className="flex items-start justify-between gap-4">
                         <h3 className="text-sm font-extrabold">{section.label}</h3>
                         <span className="shrink-0 rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-bold text-[#777781]">
-                          {supportReady || catalogReady ? 'Available' : 'Coming soon'}
+                          {supportReady || catalogReady || cinemaReady ? 'Available' : 'Coming soon'}
                         </span>
                       </div>
                       <p className="mt-2 text-sm leading-6 text-[#6d6d77]">{section.description}</p>
@@ -395,6 +425,11 @@ export function AdminApp({ pathname }: { pathname: string }) {
                             Open editorial content
                           </a>
                         </div>
+                      )}
+                      {cinemaReady && (
+                        <a className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/cinema/venues">
+                          Open venue records
+                        </a>
                       )}
                     </article>
                   )

@@ -47,6 +47,7 @@ export const adminPermissionSchema = z.enum([
   'support.cases.notes',
   'catalog.content.read',
   'catalog.content.edit',
+  'cinema.venues.read',
   'cinema.venues.manage',
   'cinema.pricing.manage',
   'booking.inventory.manage',
@@ -103,6 +104,69 @@ export const adminCatalogMovieStatusSchema = z.enum([
   'archived',
 ])
 export type AdminCatalogMovieStatus = z.infer<typeof adminCatalogMovieStatusSchema>
+export const adminCinemaVenuesQuerySchema = z
+  .object({
+    citySlug: catalogSlugSchema.optional(),
+    status: adminCatalogMovieStatusSchema.optional(),
+    q: z.string().trim().min(1).max(100).optional(),
+    cursor: z.string().uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
+export type AdminCinemaVenuesQuery = z.infer<typeof adminCinemaVenuesQuerySchema>
+export const adminCinemaVenueSummarySchema = z
+  .object({
+    id: z.string().uuid(),
+    slug: catalogSlugSchema,
+    name: z.string().min(1).max(180),
+    citySlug: catalogSlugSchema,
+    cityName: z.string().min(1).max(120),
+    status: adminCatalogMovieStatusSchema,
+    updatedAt: z.string(),
+  })
+  .strict()
+export type AdminCinemaVenueSummary = z.infer<typeof adminCinemaVenueSummarySchema>
+export const adminCinemaVenueDetailSchema = adminCinemaVenueSummarySchema
+  .extend({
+    address: z.string().min(1).max(500),
+    phone: z.string().max(40).nullable(),
+    websiteUrl: z.string().max(1000).nullable(),
+    sourceOwner: z.string().max(160).nullable(),
+    sourceReference: z.string().max(1_000).nullable(),
+    publishedAt: z.string().nullable(),
+    createdAt: z.string(),
+    city: z.object({
+      timezone: z.string().min(1).max(80),
+      countryCode: z.string().length(2),
+      status: adminCatalogMovieStatusSchema,
+    }).strict(),
+    contacts: z.array(z.object({
+      kind: z.enum(['phone', 'website', 'map']),
+      label: z.string().min(1).max(100),
+      value: z.string().min(1).max(1000),
+    }).strict()).max(100),
+    facilities: z.array(z.object({ slug: catalogSlugSchema, name: z.string().min(1).max(120) }).strict()).max(200),
+    auditoriums: z.array(z.object({
+      id: z.string().uuid(),
+      code: z.string().min(1).max(50),
+      name: z.string().min(1).max(120),
+      status: adminCatalogMovieStatusSchema,
+      sourceOwner: z.string().max(160).nullable(),
+      sourceReference: z.string().max(1_000).nullable(),
+      publishedAt: z.string().nullable(),
+      layouts: z.array(z.object({
+        version: z.number().int().positive(),
+        status: adminCatalogMovieStatusSchema,
+        seatCount: z.number().int().min(1).max(5000),
+        sourceOwner: z.string().max(160).nullable(),
+        sourceReference: z.string().max(1_000).nullable(),
+        publishedAt: z.string().nullable(),
+        createdAt: z.string(),
+      }).strict()).max(100),
+    }).strict()).max(200),
+  })
+  .strict()
+export type AdminCinemaVenueDetail = z.infer<typeof adminCinemaVenueDetailSchema>
 export const adminCatalogMoviesQuerySchema = z
   .object({
     locale: catalogLocaleSchema,

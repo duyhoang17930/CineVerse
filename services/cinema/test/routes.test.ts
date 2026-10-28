@@ -23,6 +23,8 @@ const config: CinemaConfig = {
   supabaseUrl: 'https://example.supabase.co',
   supabasePublishableKey: 'test-publishable-key',
   serviceToken,
+  identityServiceUrl: 'http://identity:3000',
+  identityStaffServiceToken: 's'.repeat(48),
 }
 
 describe('cinema API', () => {

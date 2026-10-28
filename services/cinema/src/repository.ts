@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
+import type { AdminCinemaVenueDetail, AdminCinemaVenueSummary, AdminCinemaVenuesQuery } from '@cineverse/contracts'
 import { HttpError } from '@cineverse/http'
 
 export interface VenueFilters {
@@ -22,6 +23,135 @@ export interface QuoteInput {
   sessionId: string
   locale: string
   tickets: Array<{ ticketClass: string; quantity: number }>
+}
+
+export async function listStaffVenues(
+  pool: Pool,
+  filters: AdminCinemaVenuesQuery,
+): Promise<AdminCinemaVenueSummary[]> {
+  const result = await pool.query<AdminCinemaVenueSummary>(
+    `select venue.id, venue.slug, venue.name, city.slug as "citySlug", city.name as "cityName",
+       venue.status, venue.updated_at::text as "updatedAt"
+     from cinema.venues venue
+     join cinema.cities city on city.id = venue.city_id
+     where ($1::text is null or city.slug = $1)
+       and ($2::text is null or venue.status = $2)
+       and ($3::text is null or strpos(lower(venue.name), lower($3)) > 0
+         or strpos(lower(venue.slug), lower($3)) > 0 or strpos(lower(city.name), lower($3)) > 0)
+       and ($4::uuid is null or venue.id < $4)
+     order by venue.id desc limit $5`,
+    [filters.citySlug ?? null, filters.status ?? null, filters.q ?? null, filters.cursor ?? null, filters.limit + 1],
+  )
+  return result.rows
+}
+
+export async function getStaffVenueById(
+  pool: Pool,
+  venueId: string,
+): Promise<AdminCinemaVenueDetail | null> {
+  const selected = await pool.query<{
+    id: string
+    slug: string
+    name: string
+    citySlug: string
+    cityName: string
+    status: AdminCinemaVenueDetail['status']
+    updatedAt: string
+    address: string
+    phone: string | null
+    websiteUrl: string | null
+    sourceOwner: string | null
+    sourceReference: string | null
+    publishedAt: string | null
+    createdAt: string
+    cityTimezone: string
+    cityCountryCode: string
+    cityStatus: AdminCinemaVenueDetail['status']
+  }>(
+    `select venue.id, venue.slug, venue.name, venue.status,
+       venue.updated_at::text as "updatedAt", venue.address, venue.phone,
+       venue.website_url as "websiteUrl", venue.source_owner as "sourceOwner",
+       venue.source_reference as "sourceReference", venue.published_at::text as "publishedAt",
+       venue.created_at::text as "createdAt", city.slug as "citySlug", city.name as "cityName",
+       city.timezone as "cityTimezone", city.country_code as "cityCountryCode", city.status as "cityStatus"
+     from cinema.venues venue
+     join cinema.cities city on city.id = venue.city_id
+     where venue.id = $1 limit 1`,
+    [venueId],
+  )
+  const venue = selected.rows[0]
+  if (!venue) return null
+
+  const [contacts, facilities, auditoriums] = await Promise.all([
+    pool.query<AdminCinemaVenueDetail['contacts'][number]>(
+      `select kind, label, value from cinema.venue_contacts
+       where venue_id = $1 order by position, id limit 100`,
+      [venueId],
+    ),
+    pool.query<AdminCinemaVenueDetail['facilities'][number]>(
+      `select distinct on (facility.slug) facility.slug, facility.name
+       from cinema.venue_facilities relation
+       join cinema.facilities facility on facility.slug = relation.facility_slug
+         and facility.locale = relation.locale
+       where relation.venue_id = $1 and facility.locale = any($2::text[])
+       order by facility.slug, (facility.locale = 'vi') desc, facility.name limit 200`,
+      [venueId, ['vi', 'en']],
+    ),
+    pool.query<{
+      id: string
+      code: string
+      name: string
+      status: AdminCinemaVenueDetail['status']
+      sourceOwner: string | null
+      sourceReference: string | null
+      publishedAt: string | null
+      layouts: AdminCinemaVenueDetail['auditoriums'][number]['layouts']
+    }>(
+      `select auditorium.id, auditorium.code, auditorium.name, auditorium.status,
+         auditorium.source_owner as "sourceOwner", auditorium.source_reference as "sourceReference",
+         auditorium.published_at::text as "publishedAt",
+         layout_versions.layouts
+       from cinema.auditoriums auditorium
+       left join lateral (
+         select coalesce(jsonb_agg(jsonb_build_object(
+             'version', layout.version, 'status', layout.status, 'seatCount', layout.seat_count,
+             'sourceOwner', layout.source_owner, 'sourceReference', layout.source_reference,
+             'publishedAt', layout.published_at::text, 'createdAt', layout.created_at::text
+           ) order by layout.version desc), '[]'::jsonb) as layouts
+         from (
+           select * from cinema.auditorium_layouts
+           where auditorium_id = auditorium.id order by version desc limit 100
+         ) layout
+       ) layout_versions on true
+       where auditorium.venue_id = $1 order by auditorium.code limit 200`,
+      [venueId],
+    ),
+  ])
+
+  return {
+    id: venue.id,
+    slug: venue.slug,
+    name: venue.name,
+    citySlug: venue.citySlug,
+    cityName: venue.cityName,
+    status: venue.status,
+    updatedAt: venue.updatedAt,
+    address: venue.address,
+    phone: venue.phone,
+    websiteUrl: venue.websiteUrl,
+    sourceOwner: venue.sourceOwner,
+    sourceReference: venue.sourceReference,
+    publishedAt: venue.publishedAt,
+    createdAt: venue.createdAt,
+    city: {
+      timezone: venue.cityTimezone,
+      countryCode: venue.cityCountryCode,
+      status: venue.cityStatus,
+    },
+    contacts: contacts.rows,
+    facilities: facilities.rows,
+    auditoriums: auditoriums.rows,
+  }
 }
 
 interface VenueRow {
