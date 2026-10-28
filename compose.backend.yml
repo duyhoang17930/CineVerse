@@ -97,7 +97,12 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/payments'
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      PAYMENTS_DATABASE_URL: ${PAYMENTS_DATABASE_URL:-}
+      PAYMENTS_SERVICE_TOKEN: ${PAYMENTS_SERVICE_TOKEN:-}
+      BOOKING_SERVICE_URL: http://booking:3000
+      BOOKING_SERVICE_TOKEN: ${BOOKING_SERVICE_TOKEN:-}
     networks: [backend]
     restart: unless-stopped
 

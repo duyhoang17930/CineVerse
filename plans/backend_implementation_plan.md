@@ -355,6 +355,12 @@ payable.
 
 **Gate:** no double charge/confirm on retry; forged/stale callback fails; inconsistency reconciles; no card number/CVV.
 
+The implementation records owner-scoped, idempotent payment attempts only after reading the authoritative order
+through Booking; callers cannot submit price or currency. Since no provider is contracted, attempts remain
+`provider_unconfigured` and no callback route or success simulation is enabled. The provider adapter, signature
+verification, refund/late-success orchestration and sandbox certification remain gated on Finance's provider and
+settlement decisions.
+
 **Commit:** feat(payments): add provider attempts and verified callbacks.
 
 ### P10 — CineTag commerce

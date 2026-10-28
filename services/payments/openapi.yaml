@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info:
+  title: CineVerse Payments Service
+  version: 1.0.0
+  description: Private payment-attempt API. Provider initiation remains disabled until an approved adapter exists.
+servers:
+  - url: http://payments:3000
+    description: Private development network; not a browser endpoint
+security:
+  - serviceToken: []
+paths:
+  /internal/v1/payments/attempts:
+    post:
+      operationId: createPaymentAttempt
+      description: Reads the authoritative owner-scoped order from Booking; the current response records provider_unconfigured and cannot charge.
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [orderId]
+              properties:
+                orderId: { type: string, format: uuid }
+      responses:
+        '202':
+          {
+            description: Attempt persisted; providerAvailable is false until provider approval and adapter deployment.,
+          }
+        '400': { description: Invalid request or idempotency key. }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: Order does not exist or belongs to another actor. }
+        '409': { description: Order expired, already paid, or Stars benefit is not reserved. }
+        '503': { description: Booking order could not be verified. }
+  /internal/v1/payments/attempts/{id}:
+    get:
+      operationId: getPaymentAttempt
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ActorId'
+      responses:
+        '200':
+          { description: Owner-scoped status only; no provider secret or payment instrument data. }
+        '401': { description: Missing service authentication or verified actor. }
+        '404': { description: Attempt does not exist or belongs to another actor. }
+components:
+  securitySchemes:
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Service-Token
+  parameters:
+    ActorId:
+      {
+        name: X-CineVerse-Actor-Id,
+        in: header,
+        required: true,
+        schema: { type: string, format: uuid },
+      }
+    IdempotencyKey:
+      {
+        name: Idempotency-Key,
+        in: header,
+        required: true,
+        schema: { type: string, minLength: 16, maxLength: 128 },
+      }

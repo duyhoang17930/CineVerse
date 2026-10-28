@@ -15,7 +15,7 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 | P6    | Atomic seat inventory and holds                | Source implementation complete; hosted concurrency gate pending         | [P6 evidence](backend_p6_evidence.md) |
 | P7    | Booking orders, concessions and quotes         | Source implementation complete; approved price and hosted gates pending | [P7 evidence](backend_p7_evidence.md) |
 | P8    | Promotion claims and Stars accounting          | Source implementation complete; business and hosted checks pending      | [P8 evidence](backend_p8_evidence.md) |
-| P9    | Payment attempts, callbacks and reconciliation | Planned                                                                 | Pending                               |
+| P9    | Payment attempts, callbacks and reconciliation | Attempt source scaffold complete; provider and sandbox gates pending    | [P9 evidence](backend_p9_evidence.md) |
 | P10   | CineTag commerce                               | Planned                                                                 | Pending                               |
 | P11   | Support submissions                            | Planned                                                                 | Pending                               |
 | P12   | Public gateway and frontend cutover            | Planned                                                                 | Pending                               |
@@ -44,6 +44,7 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [ ] P7: Verify approved concession sources and hosted quote/order expiry, cancellation and isolation.
 - [x] P8: Add versioned hashed voucher campaigns, atomic caps, Stars reserve/capture/release APIs and retryable Booking outbox handling.
 - [ ] P8: Prove voucher caps and Stars reserve/capture/release.
+- [x] P9: Persist idempotent attempts from authoritative Booking amounts; keep initiation unavailable without a contracted provider.
 - [ ] P9: Certify sandbox callback, late payment, retry, refund and reconciliation.
 - [ ] P10: Add verified products, cart ownership, stock and separate order.
 - [ ] P11: Add durable feedback, staff access, anti-abuse and retention.
