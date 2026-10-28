@@ -18,8 +18,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 | P9    | Payment attempts, callbacks and reconciliation | Attempt source scaffold complete; provider and sandbox gates pending    | [P9 evidence](backend_p9_evidence.md)   |
 | P10   | CineTag commerce                               | Source implementation complete; catalog and hosted stock gates pending  | [P10 evidence](backend_p10_evidence.md) |
 | P11   | Support submissions                            | Source implementation complete; consent and staff-role gates pending    | [P11 evidence](backend_p11_evidence.md) |
-| P12   | Public gateway and frontend cutover            | Gateway/adapters complete; screen cutover held behind production gate    | [P12 evidence](backend_p12_evidence.md) |
-| P13   | Outbox, broker and saga                        | Planned                                                                 | Pending                                 |
+| P12   | Public gateway and frontend cutover            | Gateway/adapters complete; screen cutover held behind production gate   | [P12 evidence](backend_p12_evidence.md) |
+| P13   | Outbox, broker and saga                        | Relay/inbox foundation complete; broker and saga wiring gated           | [P13 evidence](backend_p13_evidence.md) |
 | P14   | Security, operations and deployment readiness  | Planned                                                                 | Pending                                 |
 | P15   | End-to-end acceptance and launch readiness     | Planned                                                                 | Pending                                 |
 
@@ -54,7 +54,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [x] P11: Add durable feedback, staff access, anti-abuse and retention.
 - [x] P12: Add an allow-listed BFF, actor verification, CSRF/Origin checks, typed browser clients and OpenAPI contract; production rejects fixture mode.
 - [ ] P12: Connect every data-backed screen through API adapters and verify empty/loading/error/stale-quote states before enabling production UI.
-- [ ] P13: Prove outbox, deduplicated consumers and restart-safe saga.
+- [x] P13: Add versioned event envelopes, leased outbox relay, bounded retry/dead-letter and transactional inbox dedup foundation.
+- [ ] P13: Select and wire the durable broker, then prove delivery, replay, restart-safe saga and operational alerts.
 - [ ] P14: Complete security review, restore, alerts, runbooks, migrations and release automation.
 - [ ] P15: Complete synthetic end-to-end, concurrency, failure and UI acceptance.
 - [ ] Every phase: record evidence, review diff, run that phase's checks and commit separately.

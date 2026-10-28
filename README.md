@@ -30,7 +30,7 @@ See the [UI implementation plan](plans/ui_implementation_plan.md), [UI phase che
 - `src/app/routes.ts`: public URL aliases and cinema/payment/recruitment layout ownership.
 - `src/domain/`, `src/fixtures/`, `src/assets/catalog.ts`: explicit movie, schedule, seat, concession, provider, merchandise, editorial and venue records.
 - `src/features/`, `src/components/`, `src/SiteLayout.tsx`: authored React pages, named article/policy bodies, shared cinema controls and focus-managed dialogs.
-- `src/services/ports/`, `src/services/mock/`: catalog/scheduling service boundaries with ready, empty, error and delayed scenarios. `src/api/`: credentialed public gateway client, typed BFF contracts and API port adapters.
+- `src/services/ports/`, `src/services/mock/`: catalog/scheduling service boundaries with ready, empty, error and delayed scenarios. `src/api/`: credentialed public gateway client, typed BFF contracts and API port adapters. `packages/events/` contains the versioned outbox/inbox delivery foundation; broker selection remains pending.
 - `scripts/`: read-only inventory and image extraction/review tooling. The image manifest is tooling metadata. No HTML-to-React/document conversion, fuzzy runtime asset lookup or generic snapshot renderer remains.
 
 `tests/fixtures/reference-routes.json` maps the 55 captures to public routes. `openReference` seeds captured booking states only inside tests; capture IDs are not application routes or domain identifiers. The special empty-search scenario preserves the captured Karaoke query while normal search returns catalog matches.

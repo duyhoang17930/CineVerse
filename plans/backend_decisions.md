@@ -30,4 +30,6 @@ Status: P0 technical defaults recorded 2026-10-28. This is not approval to launc
 - P10/P11: product stock/fulfilment and support staffing/retention.
 - P13/P14: broker, hosting topology, alert owners, restore objectives and release/incident process.
 
+Supabase Queues was reviewed during P13. The Supabase module page currently marks it Public Alpha, so it remains a candidate rather than an accepted production broker until the platform owner approves that maturity level or selects another provider: [Supabase Queues module status](https://supabase.com/modules/queues).
+
 These inputs do not block the framework skeleton. Affected phases remain gated until the owner records an answer; examples and local data stay synthetic.

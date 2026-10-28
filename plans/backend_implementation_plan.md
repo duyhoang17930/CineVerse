@@ -425,15 +425,17 @@ The gateway contract and typed adapters are implemented in P12. The existing pag
 
 **Dependency:** P6-P9, P10. **Size:** medium.
 
-1. Select durable broker in P0 and publish event envelope/versioning.
-2. Implement outbox delivery, bounded retries, dead-letter queue, inbox dedup and age monitoring.
-3. Persist checkout saga/compensations so restart resumes safely.
+1. Select durable broker in P0 and publish the versioned event envelope. The relay remains unstarted until a publisher is selected.
+2. Implement leased outbox delivery, bounded retries, dead-letter retention, transactional inbox dedup and age monitoring.
+3. Persist checkout saga/compensations so restart resumes safely after broker semantics are selected.
 4. Add event-fed order/member history projections and rebuild procedure.
 5. Check broker outage, duplicate/reordered/poison messages, restart, replay and partial outage; audit replay.
 
 **Gate:** no committed change lost before publish; duplicates safe; saga resumes; failures alert an owner.
 
 **Commit:** feat(events): harden outbox delivery and checkout saga.
+
+The versioned envelope, broker-neutral relay, transactional inbox helper and outbox schema fields are implemented in P13. No publisher is configured: Supabase Queues is currently marked Public Alpha and the production platform owner has not selected or approved a broker. Relay activation, durable delivery proof, saga replay and age alerts remain gated.
 
 ### P14 — Security, observability, administration and deployment readiness
 

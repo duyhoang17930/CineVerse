@@ -69,7 +69,7 @@ async function claimNextEvent(pool: Pool): Promise<OutboxEvent | null> {
     const selected = await client.query<OutboxEvent>(
       'select id, event_type, payload, attempts from booking.hold_events_outbox event_row ' +
         "where delivered_at is null and event_type in ('stars.reserve', 'stars.release', 'stars.capture') " +
-        'and next_attempt_at <= clock_timestamp() ' +
+        'and dead_lettered_at is null and next_attempt_at <= clock_timestamp() ' +
         "and (event_row.event_type <> 'stars.release' or not exists (" +
         'select 1 from booking.hold_events_outbox reserve_row ' +
         "where reserve_row.event_type = 'stars.reserve' and reserve_row.delivered_at is null " +
@@ -190,7 +190,8 @@ async function completeEvent(pool: Pool, event: OutboxEvent, payload: StarsPaylo
       )
     }
     await client.query(
-      'update booking.hold_events_outbox set delivered_at = clock_timestamp() where id = $1',
+      'update booking.hold_events_outbox set delivered_at = clock_timestamp(), ' +
+        'last_error_code = null where id = $1',
       [event.id],
     )
   })
@@ -237,11 +238,28 @@ async function retryEvent(
       return
     }
 
+    if (event.attempts >= 20) {
+      await client.query(
+        'update booking.hold_events_outbox set dead_lettered_at = clock_timestamp(), ' +
+          'last_error_code = $2 where id = $1 and delivered_at is null',
+        [event.id, error instanceof Error ? error.name.slice(0, 80) : 'UnknownError'],
+      )
+      writeLog({
+        level: 'error',
+        event: 'booking.stars_outbox_dead_lettered',
+        outboxId: event.id,
+        attempts: event.attempts,
+        errorType: error instanceof Error ? error.name : 'UnknownError',
+      })
+      return
+    }
+
     const delaySeconds = Math.min(300, 2 ** Math.min(event.attempts, 8))
     await client.query(
       'update booking.hold_events_outbox set next_attempt_at = ' +
-        'clock_timestamp() + make_interval(secs => $2) where id = $1 and delivered_at is null',
-      [event.id, delaySeconds],
+        'clock_timestamp() + make_interval(secs => $2), ' +
+        'last_error_code = $3 where id = $1 and delivered_at is null',
+      [event.id, delaySeconds, error instanceof Error ? error.name.slice(0, 80) : 'UnknownError'],
     )
     if (error instanceof HttpError && error.status < 500) {
       writeLog({
