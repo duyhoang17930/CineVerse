@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P4 are complete; P5-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P5 are complete; P6-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -11,7 +11,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P2    | Cinema shell, layouts, and shared controls              | Complete                 | See P2 evidence                        |
 | P3    | Cinema homepage and movie shelves                       | Complete                 | See P3 evidence                        |
 | P4    | Distinct active and archive movie details               | Complete                 | See P4 evidence                        |
-| P5    | Booking selection states                                | Pending                 | Not yet recorded                        |
+| P5    | Booking selection states                                | Complete                 | See P5 evidence                        |
 | P6    | Accurate auditorium and seat-hold UI                    | Pending                 | Not yet recorded                        |
 | P7    | Concessions and checkout layout                         | Pending                 | Not yet recorded                        |
 | P8    | Payment, ticket confirmation, and MoMo                  | Pending                 | Not yet recorded                        |
@@ -30,7 +30,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P2: Cinema shell, layouts, and shared controls; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P3: Cinema homepage and movie shelves; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P4: Distinct active and archive movie details; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P5: Booking selection states; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P5: Booking selection states; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P6: Accurate auditorium and seat-hold UI; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P7: Concessions and checkout layout; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P8: Payment, ticket confirmation, and MoMo; complete its tasks and acceptance gate in the main plan before committing.
@@ -118,3 +118,9 @@ Commit: `feat(ui): implement cinema home and complete movie shelves`.
 Replaced generated active/archive detail rendering with named components. Active: dark trailer hero, overlapping poster, exact runtime/date/rating, eight cast, unknown producer, synopsis and all 31 captured cinema rows with distinct formats/times. Archive: source metadata, four stills, four cast rows, updating trivia, review excerpt and related links. Unknown movies no longer fall back to karaoke. Source 48/49 screenshots compared; full-page app captures in `artifacts/ui/p4/`; header/content widths refined against these references. Two tests pass for exact facts, Da Nang schedule, booking URL, archive/no sessions, still dialog and unknown route. Build/format pass. Missing trailer media remains explicitly unavailable. Later dates show no sessions rather than invented availability. Archive review expansion has no supplied full review and says so.
 
 Commit: `feat(ui): rebuild movie detail and archive layouts`.
+
+## P5 evidence — 2026-10-28
+
+Rebuilt selection as three collapsible panels, 13 city chips, movie carousel, three-day strip and cinema/session filter; added five-label progress, orange-top summary and right-column actions. Versioned and validated stored drafts, reducer-based dependent resets, URL prerequisites, context entry and expiry recovery. Source 46/47/50 inspected and captured independently at `artifacts/ui/p5/`; desktop and 360px overflow checked. Six targeted tests pass, including all selection states, malformed storage, dependent reset, complete booking/refresh/provider return and expired hold. Build/format pass. Corrected global CSS rules that overrode Tailwind font/colour utilities. Unknown schedules are explicit empty states; only captured dates/times can be selected.
+
+Commit: `feat(ui): reproduce cinema booking selection states`.

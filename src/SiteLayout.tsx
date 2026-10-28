@@ -4,7 +4,7 @@ import { Header } from './features/SiteHeader'
 import { Brand } from './components/Brand'
 import { Dialog } from './components/Dialog'
 
-export function CinemaFooter() {
+export function CinemaFooter({ flush = false }: { flush?: boolean }) {
   const groups = [
     {
       title: 'Giới thiệu',
@@ -37,7 +37,7 @@ export function CinemaFooter() {
     },
   ]
   return (
-    <footer className="mt-16 bg-[#333] py-10 text-[#ccc]">
+    <footer className={(flush ? '' : 'mt-16 ') + 'bg-[#333] py-10 text-[#ccc]'}>
       <div className="container-page">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {groups.map((group) => (
@@ -135,7 +135,7 @@ export function SiteLayout({ path, children }: { path: string; children: ReactNo
       <main id="main-content" className="min-h-[65vh]">
         {children}
       </main>
-      <CinemaFooter />
+      <CinemaFooter flush={path === '/booking'} />
     </div>
   )
 }

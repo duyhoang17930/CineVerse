@@ -30,9 +30,8 @@ for (const snapshot of snapshots) {
 
 test('booking selection, refresh, totals, confirmation and provider return', async ({ page }) => {
   await page.goto('/booking')
-  await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click()
-  await expect(page.getByRole('alert')).toContainText('Vui lòng chọn')
-  await page.getByLabel('Khu vực', { exact: true }).selectOption('Đà Nẵng')
+  await expect(page.getByRole('button', { name: 'Tiếp tục', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: 'Đà Nẵng', exact: true }).click()
   await page.getByRole('button', { name: 'Án Mạng Karaoke', exact: true }).click()
   await page.getByRole('button', { name: '22:30', exact: true }).last().click()
   await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click()
@@ -45,7 +44,10 @@ test('booking selection, refresh, totals, confirmation and provider return', asy
   await expect(page.getByTestId('order-total')).toHaveText('140.000 ₫')
   await page.getByRole('button', { name: 'Tiếp tục', exact: true }).click()
   await page.getByLabel('VNPAY', { exact: true }).check()
-  await page.getByRole('button', { name: 'Thanh toán', exact: true }).click()
+  await page
+    .getByRole('complementary')
+    .getByRole('button', { name: 'Thanh toán', exact: true })
+    .click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Xác nhận thanh toán' })).toBeDisabled()
   await page.getByRole('checkbox').check()

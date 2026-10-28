@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useReducer, useState } from 'react'
 import { Button, Link, useNavigate } from '../../components'
 import { Dialog } from '../../components/Dialog'
 import { Concessions } from './Concessions'
@@ -6,20 +6,31 @@ import { OrderSummary } from './OrderSummary'
 import { PaymentOptions } from './PaymentOptions'
 import { SeatPicker } from './SeatPicker'
 import { Selection } from './Selection'
-import { initialDraft, saveDraft, steps, type BookingDraft } from './model'
+import {
+  bookingReducer,
+  initialDraft,
+  saveDraft,
+  selectedSession,
+  steps,
+  type BookingDraft,
+} from './model'
 
 export function BookingPage({ search }: { search: string }) {
   const navigate = useNavigate()
   const params = new URLSearchParams(search)
-  const [draft, setDraft] = useState(() => initialDraft(search))
+  const [draft, dispatch] = useReducer(bookingReducer, search, initialDraft)
   const [error, setError] = useState('')
   const [confirmed, setConfirmed] = useState(false)
-  const [cancel, setCancel] = useState(false)
   const [terms, setTerms] = useState(false)
   const [now, setNow] = useState(Date.now())
   const requested = Math.max(0, steps.indexOf(params.get('step') as (typeof steps)[number]))
-  const validSession = Boolean(draft.city && draft.movie && draft.cinema && draft.time)
-  const step = !validSession ? 0 : requested > 1 && !draft.seats.length ? 1 : requested
+  const validSession = Boolean(selectedSession(draft))
+  const step =
+    !validSession || (requested > 0 && !draft.expires)
+      ? 0
+      : requested > 1 && !draft.seats.length
+        ? 1
+        : requested
   const expired = draft.expires > 0 && draft.expires <= now
   const remaining = Math.max(0, Math.ceil((draft.expires - now) / 1000))
   useEffect(() => {
@@ -30,14 +41,18 @@ export function BookingPage({ search }: { search: string }) {
     return () => clearInterval(timer)
   }, [])
   useEffect(() => {
-    setConfirmed(new URLSearchParams(search).get('confirm') === '1')
+    setConfirmed(
+      new URLSearchParams(search).get('confirm') === '1' && validSession && draft.seats.length > 0,
+    )
     setTerms(false)
     setError('')
-  }, [search])
-  const patch = (update: Partial<BookingDraft>) => setDraft((d) => ({ ...d, ...update }))
+  }, [search, validSession, draft.seats.length])
+  const patch = (update: Partial<BookingDraft>) => dispatch({ type: 'patch', patch: update })
   const select = (update: Partial<BookingDraft>) => {
-    patch({ ...update, seats: [], quantities: {}, voucher: '', expires: 0, status: 'draft' })
+    dispatch({ type: 'select', patch: update })
     setError('')
+    if (['city', 'movie', 'cinema', 'day', 'time'].some((key) => params.has(key)))
+      navigate('/booking')
   }
   const go = (index: number) => {
     setConfirmed(false)
@@ -49,8 +64,9 @@ export function BookingPage({ search }: { search: string }) {
       setError('Vui lòng chọn khu vực, phim và suất chiếu.')
       return
     }
+    if (expired) return
     if (step === 0) {
-      patch({ expires: Date.now() + 600000 })
+      if (!draft.expires) patch({ expires: Date.now() + 600000 })
       go(1)
       return
     }
@@ -64,6 +80,7 @@ export function BookingPage({ search }: { search: string }) {
     } else go(step + 1)
   }
   const toggle = (seat: string) => {
+    if (expired) return
     if (draft.seats.includes(seat)) patch({ seats: draft.seats.filter((s) => s !== seat) })
     else if (draft.seats.length >= 8) setError('Bạn có thể chọn tối đa 8 ghế.')
     else {
@@ -75,58 +92,55 @@ export function BookingPage({ search }: { search: string }) {
     if (!terms || expired) return
     const order = { ...draft, status: 'pending' as const }
     saveDraft(order)
-    setDraft(order)
+    patch(order)
     navigate('/payment/' + (draft.payment === 'MoMo' ? 'momo' : 'preview'))
   }
+  const expire = () => {
+    dispatch({ type: 'expire' })
+    go(0)
+  }
   return (
-    <div className="container-page py-8">
-      <div className="mb-7 flex items-center justify-between gap-4">
-        <p className="text-xs text-muted">Đặt vé trực tuyến · Giao diện mẫu</p>
-        <button onClick={() => setCancel(true)} className="text-sm text-muted">
-          Hủy giao dịch
-        </button>
-      </div>
+    <div className="bg-[#f8f8f8]">
       <nav
         aria-label="Các bước đặt vé"
-        className="mb-8 flex gap-4 overflow-x-auto border-b border-line"
+        className="flex justify-center overflow-x-auto border-t-4 border-gray-100 bg-white px-4 py-4"
       >
-        {['Chọn phim / Rạp / Suất', 'Chọn ghế', 'Chọn thức ăn', 'Thanh toán'].map((label, i) => (
-          <button
-            key={label}
-            disabled={i > step}
-            onClick={() => go(i)}
-            aria-current={step === i ? 'step' : undefined}
-            className={
-              'shrink-0 border-b-2 px-3 pb-4 text-sm font-bold disabled:opacity-40 ' +
-              (step === i ? 'border-brand text-brand' : 'border-transparent')
-            }
-          >
-            {i + 1}. {label}
-          </button>
-        ))}
+        <div className="flex border-b border-line">
+          {['Chọn phim / Rạp / Suất', 'Chọn ghế', 'Chọn thức ăn', 'Thanh toán', 'Xác nhận'].map(
+            (label, i) => (
+              <button
+                key={label}
+                disabled={i > step || i === 4}
+                onClick={() => go(i)}
+                aria-current={step === i ? 'step' : undefined}
+                className={
+                  'shrink-0 border-b-2 px-3 pb-4 text-sm disabled:text-gray-300 ' +
+                  (step === i ? 'border-[#034ea2] text-[#034ea2]' : 'border-transparent')
+                }
+              >
+                {label}
+              </button>
+            ),
+          )}
+        </div>
       </nav>
-      {draft.expires > 0 && (
-        <p role="timer" className="mb-5 text-right text-sm">
-          Thời gian giữ ghế:{' '}
-          <strong className="text-brand">
-            {String(Math.floor(remaining / 60)).padStart(2, '0')}:
-            {String(remaining % 60).padStart(2, '0')}
-          </strong>
-        </p>
-      )}
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_330px]">
-        <div className="min-w-0 rounded border border-line bg-white p-4 sm:p-6">
+      <div className="container-page grid max-w-[1248px] items-start gap-4 py-8 pb-20 lg:grid-cols-[minmax(0,2.1fr)_minmax(340px,1fr)]">
+        <div className="min-w-0">
           {step === 0 && <Selection draft={draft} onChange={select} />}
           {step === 1 && (
-            <SeatPicker
-              seats={draft.seats}
-              time={draft.time}
-              onToggle={toggle}
-              onTime={(time) => {
-                if (time !== draft.time)
-                  patch({ time, seats: [], quantities: {}, expires: Date.now() + 600000 })
-              }}
-            />
+            <div className="bg-white p-5 shadow-sm">
+              <SeatPicker
+                seats={draft.seats}
+                time={draft.time}
+                onToggle={toggle}
+                onTime={(time) => {
+                  if (time !== draft.time) {
+                    select({ time })
+                    go(0)
+                  }
+                }}
+              />
+            </div>
           )}
           {step === 2 && (
             <Concessions
@@ -142,14 +156,34 @@ export function BookingPage({ search }: { search: string }) {
               {error}
             </p>
           )}
-          <div className="mt-8 flex justify-between border-t border-line pt-5">
-            <Button variant="outline" onClick={() => (step ? go(step - 1) : navigate('/'))}>
-              Quay lại
-            </Button>
-            <Button onClick={next}>{step === 3 ? 'Thanh toán' : 'Tiếp tục'}</Button>
-          </div>
         </div>
-        <OrderSummary draft={draft} />
+        <aside className="lg:pt-4">
+          {draft.expires > 0 && (
+            <p role="timer" className="mb-4 text-center text-sm">
+              Thời gian giữ ghế:{' '}
+              <strong className="text-xl text-brand">
+                {String(Math.floor(remaining / 60)).padStart(2, '0')}:
+                {String(remaining % 60).padStart(2, '0')}
+              </strong>
+            </p>
+          )}
+          <OrderSummary draft={draft} />
+          <div className="mt-8 grid grid-cols-2 gap-4">
+            <button
+              className="py-3 text-brand"
+              onClick={() => (step ? go(step - 1) : navigate('/'))}
+            >
+              Quay lại
+            </button>
+            <button
+              disabled={!validSession || expired || (step > 0 && !draft.seats.length)}
+              className="rounded bg-brand py-3 text-white disabled:opacity-40"
+              onClick={next}
+            >
+              {step === 3 ? 'Thanh toán' : 'Tiếp tục'}
+            </button>
+          </div>
+        </aside>
       </div>
       {confirmed && !expired && (
         <Dialog title="Xác nhận thông tin đặt vé" onClose={() => setConfirmed(false)}>
@@ -181,41 +215,11 @@ export function BookingPage({ search }: { search: string }) {
         </Dialog>
       )}
       {expired && (
-        <Dialog
-          title="Hết thời gian giữ ghế"
-          onClose={() => {
-            patch({ seats: [], quantities: {}, expires: 0 })
-            go(0)
-          }}
-        >
+        <Dialog title="Hết thời gian giữ ghế" onClose={expire}>
           <p>Phiên giữ ghế mẫu đã hết hạn. Vui lòng chọn lại suất và ghế.</p>
-          <Button
-            className="mt-5"
-            onClick={() => {
-              patch({ seats: [], quantities: {}, expires: 0 })
-              go(0)
-            }}
-          >
+          <Button className="mt-5" onClick={expire}>
             Chọn lại suất chiếu
           </Button>
-        </Dialog>
-      )}
-      {cancel && (
-        <Dialog title="Hủy giao dịch?" onClose={() => setCancel(false)}>
-          <p>Ghế và thức ăn đã chọn sẽ được bỏ khỏi giao dịch này.</p>
-          <div className="mt-6 flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setCancel(false)}>
-              Tiếp tục đặt vé
-            </Button>
-            <Button
-              onClick={() => {
-                sessionStorage.removeItem('cine-booking')
-                navigate('/')
-              }}
-            >
-              Hủy giao dịch
-            </Button>
-          </div>
         </Dialog>
       )}
     </div>

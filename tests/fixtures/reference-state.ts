@@ -13,6 +13,7 @@ export async function openReference(page: Page, id: number) {
   if (id === 2 || (id >= 46 && id !== 48 && id !== 49)) {
     const stage = id === 2 ? 54 : id
     const draft: BookingDraft = {
+      version: 1,
       city: stage >= 47 ? 'Đà Nẵng' : '',
       movie: stage >= 50 ? 'an-mang-karaoke' : '',
       cinema: stage >= 50 ? 'coop-da-nang' : '',
