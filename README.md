@@ -15,7 +15,7 @@ Dev/preview accept request headers up to 64 KiB for localhost cookies. If HTTP 4
 
 ## Implementation and evidence
 
-See the [implementation plan](plans/ui_implementation_plan.md), [phase commits/checklist](plans/ui_phase_checklist.md), and [55-row final evidence](plans/ui_final_evidence.md). Each implementation phase has a separate commit. Original HTML files remain reference material under `requirements/ui_html` and are never served by the application.
+See the [UI implementation plan](plans/ui_implementation_plan.md), [UI phase checklist](plans/ui_phase_checklist.md), and [55-row UI evidence](plans/ui_final_evidence.md). The planned Express/Supabase backend is documented in the [backend implementation plan](plans/backend_implementation_plan.md) and [backend phase checklist](plans/backend_phase_checklist.md). Saved HTML files remain references under requirements/ui_html and are never served by the application.
 
 - `src/app/routes.ts`: public URL aliases and cinema/payment/recruitment layout ownership.
 - `src/domain/`, `src/fixtures/`, `src/assets/catalog.ts`: explicit movie, schedule, seat, concession, provider, merchandise, editorial and venue records.
