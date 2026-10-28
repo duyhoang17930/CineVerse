@@ -69,6 +69,7 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
       .object({
         status: z.enum(['new', 'in_progress', 'resolved', 'spam']).optional(),
         cursor: z.string().uuid().optional(),
+        reference: z.string().uuid().optional(),
         limit: z.coerce.number().int().min(1).max(50).default(20),
       })
       .strict()
@@ -81,6 +82,7 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
       {
         status: query.data.status,
         cursor: query.data.cursor,
+        reference: query.data.reference,
         limit: query.data.limit + 1,
       },
       staffId,
@@ -131,9 +133,18 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
       throw new HttpError(400, 'CASE_NOTE_INVALID', 'Enter a note up to 2000 characters.')
     const caseId = parseUuid(request.params.id)
     const staff = await requireSupportStaff(request, response, config, 'support.cases.notes')
-    if (!(await addSupportCaseNote(pool, caseId, staff, parsed.data.note))) {
+    const result = await addSupportCaseNote(
+      pool,
+      caseId,
+      staff,
+      parsed.data.note,
+      idempotencyKey(request),
+      config.dataHashSecret,
+    )
+    if (!result) {
       throw new HttpError(404, 'CASE_NOT_FOUND', 'The support case was not found.')
     }
+    if (result === 'replayed') response.setHeader('Idempotent-Replay', 'true')
     response.setHeader('Cache-Control', 'no-store')
     response.status(201).json({ data: { status: 'added' } })
   })

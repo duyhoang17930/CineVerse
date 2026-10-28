@@ -20,6 +20,40 @@ import type { GatewayConfig } from './config.js'
 
 type ServiceName = keyof GatewayConfig['services']
 
+const supportStatusSchema = z.enum(['new', 'in_progress', 'resolved', 'spam'])
+const supportCaseSchema = z
+  .object({
+    id: z.string().uuid(),
+    name: z.string().max(100),
+    email: z.string().email().max(254),
+    phone: z.string().nullable(),
+    message: z.string().max(3000),
+    status: supportStatusSchema,
+    consentVersion: z.string().max(80),
+    consentedAt: z.string(),
+    retentionUntil: z.string(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .strict()
+const supportDetailSchema = supportCaseSchema.extend({
+  notes: z.array(
+    z.object({ staffId: z.string().uuid(), note: z.string().max(2000), createdAt: z.string() }).strict(),
+  ),
+  audit: z.array(
+    z
+      .object({
+        actorType: z.enum(['submitter', 'staff', 'system']),
+        actorId: z.string().uuid().nullable(),
+        action: z.string().max(80),
+        previousStatus: supportStatusSchema.nullable(),
+        nextStatus: supportStatusSchema.nullable(),
+        createdAt: z.string(),
+      })
+      .strict(),
+  ),
+})
+
 export function registerBffRoutes(app: Express, config: GatewayConfig): void {
   const apiLimit = rateLimit({
     windowMs: 60_000,
@@ -37,6 +71,142 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
   })
   app.use('/api/v1', apiLimit)
   app.use('/api/v1/support/cases', supportLimit)
+  app.use(
+    '/api/v1/admin',
+    rateLimit({
+      windowMs: 60_000,
+      limit: 60,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      handler: (_request, response) => rateLimited(response),
+    }),
+  )
+
+  app.get('/api/v1/admin/session', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const cookies = parseCookie(request.headers.cookie ?? '')
+    if (!cookies[config.sessionCookieName]) {
+      throw new HttpError(401, 'SESSION_REQUIRED', 'Sign in with an authorized staff account.')
+    }
+
+    let upstream: globalThis.Response
+    try {
+      upstream = await fetch(
+        config.identityServiceUrl + '/internal/v1/identity/staff/permissions',
+        {
+          headers: {
+            Accept: 'application/json',
+            'X-CineVerse-Service-Token': config.identityStaffServiceToken,
+            Cookie: request.headers.cookie ?? '',
+            'X-Request-Id': String(response.locals.requestId ?? ''),
+          },
+          cache: 'no-store',
+          redirect: 'manual',
+          signal: AbortSignal.timeout(3_000),
+        },
+      )
+    } catch {
+      throw new HttpError(
+        503,
+        'STAFF_AUTHORIZATION_UNAVAILABLE',
+        'Staff access could not be checked. Try again shortly.',
+      )
+    }
+
+    for (const cookie of upstream.headers.getSetCookie()) response.append('Set-Cookie', cookie)
+    const text = await upstream.text()
+    let payload: unknown
+    try {
+      payload = text ? JSON.parse(text) : {}
+    } catch {
+      throw new HttpError(
+        502,
+        'STAFF_AUTHORIZATION_INVALID',
+        'Staff access could not be checked. Try again shortly.',
+      )
+    }
+    if (!upstream.ok) {
+      response.status(upstream.status).json(payload)
+      return
+    }
+    const staffSession = z
+      .object({
+        staff: z.object({ displayName: z.string().nullable() }).strict(),
+        permissions: z.array(
+          z.enum([
+            'support.cases.read',
+            'support.cases.manage',
+            'support.cases.notes',
+            'catalog.content.edit',
+            'cinema.venues.manage',
+            'cinema.pricing.manage',
+            'booking.inventory.manage',
+            'booking.offers.manage',
+          ]),
+        ),
+      })
+      .strict()
+      .safeParse(payload)
+    if (!staffSession.success) {
+      throw new HttpError(
+        502,
+        'STAFF_AUTHORIZATION_INVALID',
+        'Staff access could not be checked. Try again shortly.',
+      )
+    }
+    response.json(staffSession.data)
+  })
+
+  app.get('/api/v1/admin/support/cases', async (request, response) => {
+    const query = parseQuery(
+      z
+        .object({
+          status: supportStatusSchema.optional(),
+          cursor: z.string().uuid().optional(),
+          reference: z.string().uuid().optional(),
+          limit: z.coerce.number().int().min(1).max(50).default(20),
+        })
+        .strict(),
+      request,
+    )
+    await proxySupportStaffRequest(request, response, config, {
+      method: 'GET',
+      path: '/internal/v1/support/staff/cases' + encodeQuery(query),
+      responseKind: 'list',
+    })
+  })
+
+  app.get('/api/v1/admin/support/cases/:id', async (request, response) => {
+    const id = parseUuid(request.params.id, 'support case')
+    await proxySupportStaffRequest(request, response, config, {
+      method: 'GET',
+      path: `/internal/v1/support/staff/cases/${id}`,
+      responseKind: 'detail',
+    })
+  })
+
+  app.patch('/api/v1/admin/support/cases/:id/status', async (request, response) => {
+    const id = parseUuid(request.params.id, 'support case')
+    const body = parseBody(z.object({ status: supportStatusSchema }).strict(), request)
+    await proxySupportStaffRequest(request, response, config, {
+      method: 'PATCH',
+      path: `/internal/v1/support/staff/cases/${id}/status`,
+      body,
+      responseKind: 'case',
+    })
+  })
+
+  app.post('/api/v1/admin/support/cases/:id/notes', async (request, response) => {
+    const id = parseUuid(request.params.id, 'support case')
+    const body = parseBody(z.object({ note: z.string().trim().min(1).max(2000) }).strict(), request)
+    await proxySupportStaffRequest(request, response, config, {
+      method: 'POST',
+      path: `/internal/v1/support/staff/cases/${id}/notes`,
+      body,
+      idempotency: true,
+      responseKind: 'note',
+    })
+  })
 
   app.get('/api/v1/catalog/movies', async (request, response) => {
     const query = parseQuery(catalogListQuerySchema, request)
@@ -551,6 +721,212 @@ async function proxyDomainRequest(
         requestId: response.locals.requestId,
       },
     })
+  }
+}
+
+interface SupportStaffProxyOptions {
+  method: 'GET' | 'PATCH' | 'POST'
+  path: string
+  body?: unknown
+  idempotency?: boolean
+  responseKind: 'list' | 'detail' | 'case' | 'note'
+}
+
+async function proxySupportStaffRequest(
+  request: Request,
+  response: Response,
+  config: GatewayConfig,
+  options: SupportStaffProxyOptions,
+): Promise<void> {
+  try {
+    const isMutation = options.method !== 'GET'
+    if (isMutation) assertBrowserMutation(request, config)
+    const actorId = await resolveActor(request, response, config)
+    const target = config.services.support
+    const headers = new Headers({
+      Accept: 'application/json',
+      'X-CineVerse-Service-Token': target.token,
+      'X-CineVerse-Staff-Token': config.supportStaffServiceToken,
+      'X-CineVerse-Staff-Id': actorId,
+      'X-Request-Id': String(response.locals.requestId ?? ''),
+      Cookie: request.headers.cookie ?? '',
+    })
+    if (options.body !== undefined) headers.set('Content-Type', 'application/json')
+    if (options.idempotency) {
+      const key = request.header('idempotency-key')
+      if (!key || key.length < 16 || key.length > 128 || !/^[-A-Za-z0-9_.:]+$/.test(key)) {
+        throw new HttpError(400, 'IDEMPOTENCY_KEY_REQUIRED', 'A valid Idempotency-Key is required.')
+      }
+      headers.set('Idempotency-Key', key)
+    }
+
+    let upstream: globalThis.Response
+    try {
+      upstream = await fetch(target.url + options.path, {
+        method: options.method,
+        headers,
+        ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+        cache: 'no-store',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(5_000),
+      })
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === 'TimeoutError'
+      throw new HttpError(
+        timedOut ? 504 : 503,
+        timedOut ? 'SUPPORT_TIMEOUT' : 'SUPPORT_UNAVAILABLE',
+        timedOut ? 'The support request timed out.' : 'Support is temporarily unavailable.',
+      )
+    }
+
+    response.setHeader('Cache-Control', 'no-store')
+    for (const cookie of upstream.headers.getSetCookie()) response.append('Set-Cookie', cookie)
+    if (upstream.headers.get('idempotent-replay') === 'true') {
+      response.setHeader('Idempotent-Replay', 'true')
+    }
+    let payload: unknown
+    try {
+      const text = await upstream.text()
+      payload = text ? JSON.parse(text) : {}
+    } catch {
+      throw new HttpError(502, 'SUPPORT_RESPONSE_INVALID', 'Support returned an invalid response.')
+    }
+
+    if (!upstream.ok) {
+      const error = z
+        .object({
+          error: z
+            .object({
+              code: z.string().max(80),
+              message: z.string().max(300),
+              requestId: z.string().max(100).optional(),
+            })
+            .passthrough(),
+        })
+        .passthrough()
+        .safeParse(payload)
+      if (!error.success) {
+        throw new HttpError(502, 'SUPPORT_RESPONSE_INVALID', 'Support returned an invalid response.')
+      }
+      response.status(upstream.status).json({
+        error: {
+          code: error.data.error.code,
+          message: error.data.error.message,
+          requestId: error.data.error.requestId ?? response.locals.requestId,
+        },
+      })
+      return
+    }
+
+    response.status(upstream.status).json(sanitizeSupportStaffPayload(payload, options.responseKind))
+  } catch (error) {
+    response.setHeader('Cache-Control', 'no-store')
+    if (error instanceof HttpError) {
+      response.status(error.status).json({
+        error: { code: error.code, message: error.message, requestId: response.locals.requestId },
+      })
+      return
+    }
+    writeLog({
+      level: 'error',
+      event: 'gateway.support_admin_proxy_failed',
+      errorType: error instanceof Error ? error.name : 'UnknownError',
+    })
+    response.status(503).json({
+      error: {
+        code: 'SUPPORT_UNAVAILABLE',
+        message: 'Support is temporarily unavailable.',
+        requestId: response.locals.requestId,
+      },
+    })
+  }
+}
+
+function sanitizeSupportStaffPayload(
+  payload: unknown,
+  kind: SupportStaffProxyOptions['responseKind'],
+): unknown {
+  if (kind === 'note') {
+    const parsed = z
+      .object({ data: z.object({ status: z.literal('added') }).strict() })
+      .strict()
+      .safeParse(payload)
+    if (!parsed.success) {
+      throw new HttpError(502, 'SUPPORT_RESPONSE_INVALID', 'Support returned an invalid response.')
+    }
+    return parsed.data
+  }
+
+  if (kind === 'list') {
+    const parsed = z
+      .object({
+        data: z.array(supportCaseSchema),
+        page: z
+          .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
+          .strict(),
+      })
+      .strict()
+      .safeParse(payload)
+    if (!parsed.success) {
+      throw new HttpError(502, 'SUPPORT_RESPONSE_INVALID', 'Support returned an invalid response.')
+    }
+    return {
+      data: parsed.data.data.map((record) => sanitizeSupportCase(record, false)),
+      page: parsed.data.page,
+    }
+  }
+
+  if (kind === 'detail') {
+    const parsed = z
+      .object({ data: supportDetailSchema })
+      .strict()
+      .safeParse(payload)
+    if (!parsed.success) {
+      throw new HttpError(502, 'SUPPORT_RESPONSE_INVALID', 'Support returned an invalid response.')
+    }
+    const record = parsed.data.data
+    return {
+      data: {
+        ...sanitizeSupportCase(record, true),
+        notes: record.notes.map((note) => ({
+          staffLabel: 'Staff member',
+          note: note.note,
+          createdAt: note.createdAt,
+        })),
+        audit: record.audit.map((event) => ({
+          actorType: event.actorType,
+          action: event.action,
+          previousStatus: event.previousStatus,
+          nextStatus: event.nextStatus,
+          createdAt: event.createdAt,
+        })),
+      },
+    }
+  }
+
+  const parsed = z.object({ data: supportCaseSchema }).strict().safeParse(payload)
+  if (!parsed.success) {
+    throw new HttpError(502, 'SUPPORT_RESPONSE_INVALID', 'Support returned an invalid response.')
+  }
+  return { data: sanitizeSupportCase(parsed.data.data, true) }
+}
+
+function sanitizeSupportCase(
+  record: z.infer<typeof supportCaseSchema>,
+  includeMessage: boolean,
+): Record<string, unknown> {
+  return {
+    id: record.id,
+    name: record.name,
+    email: '••••@••••',
+    phone: record.phone ? `••••${record.phone.replace(/\D/g, '').slice(-2)}` : null,
+    ...(includeMessage ? { message: record.message } : {}),
+    status: record.status,
+    consentVersion: record.consentVersion,
+    consentedAt: record.consentedAt,
+    retentionUntil: record.retentionUntil,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
   }
 }
 

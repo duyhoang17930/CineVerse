@@ -40,6 +40,8 @@ const staffPermissionRoles = {
   'booking.inventory.manage': ['venue_operator'],
   'booking.offers.manage': ['finance_operator'],
 } as const
+type StaffPermission = keyof typeof staffPermissionRoles
+const staffPermissions = Object.keys(staffPermissionRoles) as StaffPermission[]
 
 export function registerIdentityRoutes(router: Router, config: IdentityConfig, pool: Pool): void {
   const claimsVerifier = createAuthClient(config)
@@ -85,6 +87,22 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
     next()
   })
 
+  router.get('/internal/v1/identity/staff/permissions', async (request, response) => {
+    const actor = await requireCurrentUser(request, response, config, pool, claimsVerifier)
+    const result = await pool.query<{ role_name: string }>(
+      'select role_name from identity.user_roles where user_id = $1',
+      [actor.id],
+    )
+    const roles = new Set(result.rows.map((row) => row.role_name))
+    const permissions = staffPermissions.filter(
+      (permission) =>
+        roles.has('platform_admin') ||
+        staffPermissionRoles[permission].some((role) => roles.has(role)),
+    )
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ staff: { displayName: actor.displayName }, permissions })
+  })
+
   router.post('/internal/v1/identity/staff/authorize', async (request, response) => {
     const input = parseBody(
       z
@@ -108,7 +126,7 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
     if (actor.id !== input.userId) {
       throw new HttpError(403, 'STAFF_FORBIDDEN', 'This staff account cannot perform this action.')
     }
-    const roles = staffPermissionRoles[input.permission]
+    const roles = staffPermissionRoles[input.permission as StaffPermission]
     const result = await pool.query<{ authorized: boolean }>(
       'select exists (select 1 from identity.user_roles ' +
         'where user_id = $1 and role_name = any($2::text[])) as authorized',

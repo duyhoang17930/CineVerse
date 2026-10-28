@@ -351,3 +351,40 @@ img {
     grid-auto-columns: calc((100% - 16px) / 2);
   }
 }
+
+.admin-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+.admin-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.admin-button-primary {
+  border: 1px solid #e36e13;
+  background: #e36e13;
+  color: white;
+}
+.admin-button-primary:hover:not(:disabled) {
+  border-color: #c85d08;
+  background: #c85d08;
+}
+.admin-button-secondary {
+  border: 1px solid #e1e1e5;
+  background: white;
+  color: #34343c;
+}
+.admin-button-secondary:hover:not(:disabled) {
+  background: #f7f7f8;
+}
+.admin-button:focus-visible {
+  outline: 3px solid rgb(227 110 19 / 35%);
+  outline-offset: 2px;
+}

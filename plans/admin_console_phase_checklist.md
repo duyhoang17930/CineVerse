@@ -1,20 +1,20 @@
 # CineVerse admin console implementation checklist
 
-Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.md). This file is a planning baseline; no admin implementation or staff access has been created.
+Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.md). Implementation is underway. Completed checklist items describe only the current committed slices; they do not indicate that a phase is fully accepted.
 
 ## Phase gates
 
 | Phase | Scope | Status | Evidence / commit |
 | --- | --- | --- | --- |
 | A0 | Administration scope, owners, access policy | Planned | Open owner decisions |
-| A1 | Staff authorization and admin API foundation | Planned | Not started |
-| A2 | Admin shell, session UX, reusable data screens | Planned | Not started |
+| A1 | Staff authorization and admin API foundation | In progress | Staff permission discovery via Identity and Gateway session endpoint |
+| A2 | Admin shell, session UX, reusable data screens | In progress | API-only /admin shell and session states |
 | A3 | Catalog, editorial, media administration | Planned | Not started |
 | A4 | Cinema and auditorium administration | Planned | Not started |
 | A5 | Scheduling and ticket pricing | Planned | Not started |
 | A6 | Concessions, promotions, booking operations | Planned | Not started |
 | A7 | CineTag products, inventory, fulfillment | Planned | Not started |
-| A8 | Support case operations | Planned | Not started |
+| A8 | Support case operations | Complete | Gateway BFF, queue/detail/status, idempotent notes, contact masking and retention display |
 | A9 | Member operations and staff access | Planned | Not started |
 | A10 | Payment review, audit search, operations | Planned | Not started |
 | A11 | Acceptance, security review, release readiness | Planned | Not started |
@@ -23,17 +23,18 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 
 - [ ] A0: Approve service/data owners, role matrix, staff MFA, bootstrap and break-glass process.
 - [ ] A0: Define member PII access, audit retention, dual control and safe operational commands.
-- [ ] A1: Extend Identity permissions and add server-derived staff actor context.
-- [ ] A1: Add Gateway admin routes and owner-service staff APIs with negative authorization coverage.
+- [x] A1: Add server-derived staff permission discovery to Identity.
+- [x] A1: Add a Gateway session endpoint that forwards only the current sealed session.
+- [ ] A1: Add owner-service staff APIs with negative authorization coverage.
 - [ ] A1: Add audited role assignment/revocation and last-admin protection.
-- [ ] A2: Add /admin shell and permission-aware navigation without changing public routes.
+- [x] A2: Add /admin shell, sign-in, access-denied and permission-aware overview without changing public routes.
 - [ ] A2: Add strict admin API client, common tables/forms/states and accessible interactions.
 - [ ] A3: Add Catalog authoring, review/publish/version and private media-rights workflow.
 - [ ] A4: Add city/venue/auditorium/layout management and validation.
 - [ ] A5: Add schedule, ticket class, pricing rule and server-side preview workflows.
 - [ ] A6: Add concession/promotion editing and safe, read-only-default order support.
 - [ ] A7: Add Retail authoring, inventory movement schema, adjustment command and fulfillment workflow.
-- [ ] A8: Expose Support staff routes through Gateway and add case workspace with PII controls.
+- [x] A8: Expose Support staff routes through Gateway and add case workspace with PII controls, audited/idempotent actions and retention visibility.
 - [ ] A9: Add restricted member/Stars operations and dual-controlled staff access UI.
 - [ ] A10: Add payment review, audit search and partial-failure-safe overview.
 - [ ] A11: Verify all role boundaries, state transitions, redaction, accessibility, and service isolation.
@@ -41,7 +42,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 
 ## Cross-phase invariants
 
-- [ ] Admin UI never connects directly to Supabase or an internal service.
+- [x] Admin UI uses the public Gateway only and never connects directly to Supabase or an internal service.
 - [ ] The server validates permissions for reads and writes; hidden buttons are not an access control.
 - [ ] Published, financial, audit, and ledger history is immutable and corrected through domain commands.
 - [ ] Every privileged action records a verified actor and owner-service audit event.

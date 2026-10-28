@@ -73,6 +73,9 @@ const SearchPage = lazy(() =>
 const CareersPage = lazy(() =>
   import('./features/careers-page').then((module) => ({ default: module.CareersPage })),
 )
+const AdminApp = lazy(() =>
+  import('./features/admin/AdminApp').then((module) => ({ default: module.AdminApp })),
+)
 const BookingPage = lazy(() =>
   import('./features/booking/BookingPage').then((module) => ({ default: module.BookingPage })),
 )
@@ -142,7 +145,8 @@ function RouteView({ location }: { location: LocationState }) {
   let page: ReactNode = <NotFoundPage />
   const standalone = layoutFor(path) !== 'cinema'
 
-  if (path === routes.home) page = <HomePage />
+  if (path === '/admin' || path.startsWith('/admin/')) page = <AdminApp pathname={path} />
+  else if (path === routes.home) page = <HomePage />
   else if (path === '/search') page = <SearchPage initialQuery={query.get('q') || ''} />
   else if (path === '/movies/now-showing') page = <MovieListPage kind="now" />
   else if (path === '/movies/coming-soon') page = <MovieListPage kind="coming" />
@@ -194,7 +198,7 @@ function RouteView({ location }: { location: LocationState }) {
   } else if (path.startsWith('/movies/'))
     page = <MovieDetailPage slug={path.slice('/movies/'.length)} />
 
-  if (standalone) return <>{page}</>
+  if (standalone || path === '/admin' || path.startsWith('/admin/')) return <>{page}</>
   return <SiteLayout path={path}>{page}</SiteLayout>
 }
 

@@ -19,6 +19,7 @@ export interface SupportCase {
   status: 'new' | 'in_progress' | 'resolved' | 'spam'
   consentVersion: string
   consentedAt: string
+  retentionUntil: string
   createdAt: string
   updatedAt: string
 }
@@ -32,6 +33,7 @@ interface CaseRow {
   status: SupportCase['status']
   consent_version: string
   consented_at: Date
+  purge_after: Date
   created_at: Date
   updated_at: Date
 }
@@ -129,16 +131,16 @@ export async function submitSupportCase(
 
 export async function listSupportCases(
   pool: Pool,
-  options: { status?: SupportCase['status']; cursor?: string; limit: number },
+  options: { status?: SupportCase['status']; cursor?: string; reference?: string; limit: number },
   staffId: string,
 ): Promise<SupportCase[]> {
   return inTransaction(pool, async (client) => {
     const result = await client.query<CaseRow>(
       'select id, submitter_name, submitter_email, submitter_phone, message, status, consent_version, ' +
-        'consented_at, created_at, updated_at from support.cases ' +
+        'consented_at, purge_after, created_at, updated_at from support.cases ' +
         'where ($1::text is null or status = $1) and ($2::uuid is null or id < $2) ' +
-        'order by id desc limit $3',
-      [options.status ?? null, options.cursor ?? null, options.limit],
+        'and ($3::uuid is null or id = $3) order by id desc limit $4',
+      [options.status ?? null, options.cursor ?? null, options.reference ?? null, options.limit],
     )
     for (const row of result.rows) {
       await client.query(
@@ -154,7 +156,7 @@ export async function readSupportCase(pool: Pool, caseId: string, staffId: strin
   return inTransaction(pool, async (client) => {
     const selected = await client.query<CaseRow>(
       'select id, submitter_name, submitter_email, submitter_phone, message, status, consent_version, ' +
-        'consented_at, created_at, updated_at from support.cases where id = $1',
+        'consented_at, purge_after, created_at, updated_at from support.cases where id = $1',
       [caseId],
     )
     const row = selected.rows[0]
@@ -235,7 +237,7 @@ export async function changeSupportCaseStatus(
     }
     const result = await client.query<CaseRow>(
       'select id, submitter_name, submitter_email, submitter_phone, message, status, consent_version, ' +
-        'consented_at, created_at, updated_at from support.cases where id = $1',
+        'consented_at, purge_after, created_at, updated_at from support.cases where id = $1',
       [caseId],
     )
     return result.rows[0] ? toSupportCase(result.rows[0]) : null
@@ -247,22 +249,61 @@ export async function addSupportCaseNote(
   caseId: string,
   staffId: string,
   note: string,
-): Promise<boolean> {
+  idempotencyKey: string,
+  hashSecret: string,
+): Promise<'added' | 'replayed' | null> {
+  const idempotencyHash = createHmac('sha256', hashSecret)
+    .update('support-staff-note-key:v1:' + idempotencyKey)
+    .digest('hex')
+  const requestFingerprint = createHmac('sha256', hashSecret)
+    .update(JSON.stringify({ caseId, note }))
+    .digest('hex')
+
   return inTransaction(pool, async (client) => {
+    const prior = await client.query<{ case_id: string; request_fingerprint: string }>(
+      'select case_id, request_fingerprint from support.staff_notes ' +
+        'where staff_id = $1 and idempotency_key_hash = $2 for update',
+      [staffId, idempotencyHash],
+    )
+    if (prior.rows[0]) {
+      if (prior.rows[0].case_id !== caseId || prior.rows[0].request_fingerprint !== requestFingerprint) {
+        throw new HttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'Use a new request key for different note content.')
+      }
+      return 'replayed'
+    }
+
     const existing = await client.query<{ id: string }>(
       'select id from support.cases where id = $1 for update',
       [caseId],
     )
-    if (!existing.rowCount) return false
-    await client.query(
-      'insert into support.staff_notes (case_id, staff_id, note) values ($1, $2, $3)',
-      [caseId, staffId, note],
+    if (!existing.rowCount) return null
+    const inserted = await client.query<{ id: string }>(
+      'insert into support.staff_notes ' +
+        '(case_id, staff_id, note, idempotency_key_hash, request_fingerprint) ' +
+        'values ($1, $2, $3, $4, $5) ' +
+        'on conflict (staff_id, idempotency_key_hash) where idempotency_key_hash is not null ' +
+        'do nothing returning id',
+      [caseId, staffId, note, idempotencyHash, requestFingerprint],
     )
+    if (!inserted.rows[0]) {
+      const collision = await client.query<{ case_id: string; request_fingerprint: string }>(
+        'select case_id, request_fingerprint from support.staff_notes ' +
+          'where staff_id = $1 and idempotency_key_hash = $2',
+        [staffId, idempotencyHash],
+      )
+      if (
+        collision.rows[0]?.case_id !== caseId ||
+        collision.rows[0]?.request_fingerprint !== requestFingerprint
+      ) {
+        throw new HttpError(409, 'IDEMPOTENCY_KEY_REUSED', 'Use a new request key for different note content.')
+      }
+      return 'replayed'
+    }
     await client.query(
       "insert into support.case_audit (case_id, actor_type, actor_id, action) values ($1, 'staff', $2, 'note_added')",
       [caseId, staffId],
     )
-    return true
+    return 'added'
   })
 }
 
@@ -298,6 +339,7 @@ function toSupportCase(row: CaseRow): SupportCase {
     status: row.status,
     consentVersion: row.consent_version,
     consentedAt: row.consented_at.toISOString(),
+    retentionUntil: row.purge_after.toISOString(),
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   }

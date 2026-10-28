@@ -4,6 +4,8 @@ export interface GatewayConfig {
   runtime: RuntimeConfig
   identityServiceUrl: string
   internalServiceToken: string
+  identityStaffServiceToken: string
+  supportStaffServiceToken: string
   sessionCookieName: string
   csrfCookieName: string
   services: {
@@ -25,6 +27,8 @@ export function readGatewayConfig(): GatewayConfig {
   const runtime = readRuntimeConfig('gateway', 3000, true)
   const identityServiceUrl = required('IDENTITY_SERVICE_URL')
   const internalServiceToken = required('INTERNAL_SERVICE_TOKEN')
+  const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
+  const supportStaffServiceToken = required('SUPPORT_STAFF_SERVICE_TOKEN')
   const services = {
     catalog: serviceTarget('CATALOG_SERVICE_URL', 'CATALOG_SERVICE_TOKEN', runtime),
     cinema: serviceTarget('CINEMA_SERVICE_URL', 'CINEMA_SERVICE_TOKEN', runtime),
@@ -54,12 +58,33 @@ export function readGatewayConfig(): GatewayConfig {
   if (internalServiceToken.length < 32) {
     throw new Error('INTERNAL_SERVICE_TOKEN must be at least 32 characters')
   }
+  if (identityStaffServiceToken.length < 32) {
+    throw new Error('IDENTITY_STAFF_SERVICE_TOKEN must be at least 32 characters')
+  }
+  if (identityStaffServiceToken === internalServiceToken) {
+    throw new Error('IDENTITY_STAFF_SERVICE_TOKEN must be distinct from INTERNAL_SERVICE_TOKEN')
+  }
+  if (supportStaffServiceToken.length < 32) {
+    throw new Error('SUPPORT_STAFF_SERVICE_TOKEN must be at least 32 characters')
+  }
+  if (
+    new Set([
+      supportStaffServiceToken,
+      services.support.token,
+      identityStaffServiceToken,
+      internalServiceToken,
+    ]).size !== 4
+  ) {
+    throw new Error('Gateway and staff service tokens must be distinct')
+  }
 
   const cookiePrefix = runtime.environment === 'production' ? '__Host-' : ''
   return {
     runtime,
     identityServiceUrl: parsed.origin,
     internalServiceToken,
+    identityStaffServiceToken,
+    supportStaffServiceToken,
     sessionCookieName: `${cookiePrefix}cv-session`,
     csrfCookieName: `${cookiePrefix}cv-csrf`,
     services,
