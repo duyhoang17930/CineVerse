@@ -1,3 +1,7 @@
+x-backend-environment: &backend-environment
+  NODE_ENV: development
+  PORT: 3000
+
 services:
   gateway:
     build:
@@ -6,9 +10,10 @@ services:
       args:
         SERVICE_WORKSPACE: '@cineverse/gateway'
     environment:
-      NODE_ENV: development
-      PORT: 3000
+      <<: *backend-environment
       CORS_ORIGINS: http://localhost:5173
+      IDENTITY_SERVICE_URL: http://identity:3000
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
     ports:
       - '3001:3000'
     networks: [backend]
@@ -20,9 +25,18 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/identity'
-    environment: &service-environment
-      NODE_ENV: development
-      PORT: 3000
+    environment:
+      <<: *backend-environment
+      CORS_ORIGINS: http://localhost:5173
+      SITE_URL: http://localhost:5173
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      IDENTITY_DATABASE_URL: ${IDENTITY_DATABASE_URL:-}
+      SESSION_COOKIE_SECRET: ${SESSION_COOKIE_SECRET:-}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
+      CONSENT_TERMS_VERSION: ${CONSENT_TERMS_VERSION:-}
+      CONSENT_PRIVACY_VERSION: ${CONSENT_PRIVACY_VERSION:-}
+      CONSENT_MARKETING_VERSION: ${CONSENT_MARKETING_VERSION:-}
     networks: [backend]
     restart: unless-stopped
 
@@ -32,7 +46,7 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/catalog'
-    environment: *service-environment
+    environment: *backend-environment
     networks: [backend]
     restart: unless-stopped
 
@@ -42,7 +56,7 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/cinema'
-    environment: *service-environment
+    environment: *backend-environment
     networks: [backend]
     restart: unless-stopped
 
@@ -52,7 +66,7 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/booking'
-    environment: *service-environment
+    environment: *backend-environment
     networks: [backend]
     restart: unless-stopped
 
@@ -62,7 +76,7 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/payments'
-    environment: *service-environment
+    environment: *backend-environment
     networks: [backend]
     restart: unless-stopped
 
@@ -72,7 +86,7 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/retail'
-    environment: *service-environment
+    environment: *backend-environment
     networks: [backend]
     restart: unless-stopped
 
@@ -82,7 +96,7 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/support'
-    environment: *service-environment
+    environment: *backend-environment
     networks: [backend]
     restart: unless-stopped
 

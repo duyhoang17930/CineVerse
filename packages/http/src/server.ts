@@ -4,7 +4,11 @@ import { createServiceApp } from './app.js'
 import type { RuntimeConfig } from './config.js'
 import { writeLog } from './errors.js'
 
-export function listen(app: Express, config: RuntimeConfig): void {
+export function listen(
+  app: Express,
+  config: RuntimeConfig,
+  shutdownHook: () => Promise<void> = async () => {},
+): void {
   const server = app.listen(config.port, '0.0.0.0', () => {
     writeLog({
       level: 'info',
@@ -35,8 +39,19 @@ export function listen(app: Express, config: RuntimeConfig): void {
       process.exitCode = 1
     }, 10_000)
     timeout.unref()
-    server.close((error) => {
+    server.close(async (error) => {
       clearTimeout(timeout)
+      try {
+        await shutdownHook()
+      } catch (shutdownError) {
+        writeLog({
+          level: 'error',
+          event: 'service.shutdown_resource_failed',
+          service: config.serviceName,
+          errorType: shutdownError instanceof Error ? shutdownError.name : 'UnknownError',
+        })
+        process.exitCode = 1
+      }
       if (error) {
         writeLog({
           level: 'error',

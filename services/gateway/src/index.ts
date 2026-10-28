@@ -1,3 +1,34 @@
-import { startService } from '@cineverse/http'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { config as loadDotEnv } from 'dotenv'
+import { createServiceApp, listen, writeLog } from '@cineverse/http'
+import { readGatewayConfig } from './config.js'
+import { registerAuthRoutes } from './auth-routes.js'
 
-startService('gateway', 3000, true)
+loadDotEnv({ path: resolve(fileURLToPath(new URL('../../../.env', import.meta.url))) })
+
+try {
+  const config = readGatewayConfig()
+  const app = createServiceApp({
+    config: config.runtime,
+    publicGateway: true,
+    readinessCheck: async () => {
+      const response = await fetch(`${config.identityServiceUrl}/health/ready`, {
+        signal: AbortSignal.timeout(2_000),
+        cache: 'no-store',
+      })
+      if (!response.ok) throw new Error('Identity service is not ready')
+    },
+    registerRoutes: (serviceApp) => registerAuthRoutes(serviceApp, config),
+  })
+
+  listen(app, config.runtime)
+} catch (error) {
+  writeLog({
+    level: 'error',
+    event: 'service.start_failed',
+    service: 'gateway',
+    errorType: error instanceof Error ? error.name : 'UnknownError',
+  })
+  process.exitCode = 1
+}

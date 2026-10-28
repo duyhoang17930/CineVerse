@@ -155,7 +155,7 @@ Booking owns both the hold and order database boundary, so it can atomically tur
 
 ### Identity and session
 
-Use Supabase Auth for credentials, verification, recovery and supported identity providers. Express validates JWT signature via configured issuer JWKS and checks issuer, audience, expiry and claims. Recommended browser boundary: BFF proxies auth operations and sets short-lived credentials in Secure, HttpOnly, SameSite=Lax cookies. Mutations require CSRF and origin checks. Define refresh rotation/revocation in P0. If platform constraints prevent this design, approve an alternative before implementation; do not put refresh tokens in localStorage.
+Use Supabase Auth for credentials, verification, recovery and supported identity providers. The Identity service validates access-token claims with Supabase Auth's JWKS-backed `getClaims` and refreshes near expiry. The gateway proxies auth operations and never returns tokens to JavaScript; Identity seals access and refresh tokens in a 12-hour HttpOnly, SameSite=Lax cookie (Secure, `__Host-` in production). Mutations require a matching CSRF cookie/header and allow-listed Origin. Guest checkout and account deletion remain disabled until their privacy and retention policies are approved.
 
 Allow guest checkout only after policy defines secure ticket retrieval/support. Bind guest orders to a revocable high-entropy secret or verified contact; store only a secret hash. Sequential IDs never authorize access.
 

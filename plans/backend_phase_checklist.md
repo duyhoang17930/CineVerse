@@ -4,24 +4,24 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 
 ## Phase gates
 
-| Phase | Scope                                          | Status                                                             | Evidence / commit              |
-| ----- | ---------------------------------------------- | ------------------------------------------------------------------ | ------------------------------ |
-| P0    | Decisions, data authority and inventory        | Complete: technical defaults recorded; owner approvals remain open | 589b5bd / backend_decisions.md |
-| P1    | Express workspace and service foundation       | Complete; Docker daemon unavailable for image build                | See P1 evidence / phase commit |
-| P2    | Supabase topology, migrations and access       | Source implementation complete; hosted project validation pending | P2 source implementation commit |
-| P3    | Identity, sessions and membership              | Planned                                                            | Pending                        |
-| P4    | Catalog, editorial and media APIs              | Planned                                                            | Pending                        |
-| P5    | Cinema, schedules, auditorium and pricing      | Planned                                                            | Pending                        |
-| P6    | Atomic seat inventory and holds                | Planned                                                            | Pending                        |
-| P7    | Booking orders, concessions and quotes         | Planned                                                            | Pending                        |
-| P8    | Promotion claims and Stars accounting          | Planned                                                            | Pending                        |
-| P9    | Payment attempts, callbacks and reconciliation | Planned                                                            | Pending                        |
-| P10   | CineTag commerce                               | Planned                                                            | Pending                        |
-| P11   | Support submissions                            | Planned                                                            | Pending                        |
-| P12   | Public gateway and frontend cutover            | Planned                                                            | Pending                        |
-| P13   | Outbox, broker and saga                        | Planned                                                            | Pending                        |
-| P14   | Security, operations and deployment readiness  | Planned                                                            | Pending                        |
-| P15   | End-to-end acceptance and launch readiness     | Planned                                                            | Pending                        |
+| Phase | Scope                                          | Status                                                             | Evidence / commit               |
+| ----- | ---------------------------------------------- | ------------------------------------------------------------------ | ------------------------------- |
+| P0    | Decisions, data authority and inventory        | Complete: technical defaults recorded; owner approvals remain open | 589b5bd / backend_decisions.md  |
+| P1    | Express workspace and service foundation       | Complete; Docker daemon unavailable for image build                | See P1 evidence / phase commit  |
+| P2    | Supabase topology, migrations and access       | Source implementation complete; hosted project validation pending  | P2 source implementation commit |
+| P3    | Identity, sessions and membership              | Source implementation complete; hosted Auth lifecycle pending      | P3 identity commit              |
+| P4    | Catalog, editorial and media APIs              | Planned                                                            | Pending                         |
+| P5    | Cinema, schedules, auditorium and pricing      | Planned                                                            | Pending                         |
+| P6    | Atomic seat inventory and holds                | Planned                                                            | Pending                         |
+| P7    | Booking orders, concessions and quotes         | Planned                                                            | Pending                         |
+| P8    | Promotion claims and Stars accounting          | Planned                                                            | Pending                         |
+| P9    | Payment attempts, callbacks and reconciliation | Planned                                                            | Pending                         |
+| P10   | CineTag commerce                               | Planned                                                            | Pending                         |
+| P11   | Support submissions                            | Planned                                                            | Pending                         |
+| P12   | Public gateway and frontend cutover            | Planned                                                            | Pending                         |
+| P13   | Outbox, broker and saga                        | Planned                                                            | Pending                         |
+| P14   | Security, operations and deployment readiness  | Planned                                                            | Pending                         |
+| P15   | End-to-end acceptance and launch readiness     | Planned                                                            | Pending                         |
 
 ## Delivery checklist
 
@@ -32,7 +32,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [x] P2: Add hosted-dev config, owner/runtime roles, isolated service schemas, scoped Storage buckets, and guarded migration/type commands.
 - [ ] P2: Create and link the hosted `cineverse-dev` project; apply migrations; verify service schema isolation and grants.
 - [ ] P2: Verify RLS/grants, Storage and non-production restore.
-- [ ] P3: Complete Supabase Auth, BFF session, profile and member ledger.
+- [x] P3: Implement gateway-proxied Auth routes, sealed server cookies, CSRF checks, profile/membership schema and append-only Stars ledger.
+- [ ] P3: Verify Auth confirmation/recovery/refresh/revocation against hosted project and configure email redirects/delivery.
 - [ ] P4: Publish reviewed catalog/content APIs, rights and pagination.
 - [ ] P5: Publish venue, auditorium, schedule and expiring quote APIs.
 - [ ] P6: Prove atomic holds, expiry, release, idempotency and contention.
@@ -96,3 +97,9 @@ Pinned Supabase CLI 2.122.0 as a root development dependency and initialized `su
 Added guarded link, migration dry-run/apply, status and per-service type generation commands. The scripts require `SUPABASE_DEV_PROJECT_REF` to match a Supabase project named `cineverse-dev`, preventing accidental use of another linked project.
 
 The migration has not been applied or executed against PostgreSQL. P2 source implementation is committed; hosted verification remains pending until the user creates and links the CineVerse development project. Migration replay, role denial, Storage behavior and restore remain cloud checks. Local Supabase checks remain unavailable while Docker is unavailable.
+
+## P3 evidence — 2026-10-28
+
+Added shared request contracts; a schema-scoped Postgres pool package; Supabase Auth sign-up, password sign-in, email verification, recovery, password change, refresh and local sign-out through Identity; an allow-listed gateway proxy; 12-hour encrypted HttpOnly cookies; CSRF/origin checks; in-memory auth rate limiting; and profile, membership, customer-role, consent-history and append-only Stars schema. Identity uses only the publishable Auth key and its own database URL. No guest-order path or staff-role assignment API exists.
+
+Checks: backend build and typecheck passed; identity cookie/CSRF unit tests passed (3); Compose config parsed; UI build was previously green and UI files were untouched. Hosted Auth, SQL migration, email and cross-user isolation checks remain pending because the dev project has not been created. This is a source implementation commit, not cloud acceptance.

@@ -21,6 +21,8 @@
     "typecheck:backend": "npm run build --workspace=@cineverse/http && npm run typecheck --workspaces --if-present",
     "dev:gateway": "npm run dev --workspace=@cineverse/gateway",
     "start:gateway": "npm run start --workspace=@cineverse/gateway",
+    "dev:identity": "npm run dev --workspace=@cineverse/identity",
+    "start:identity": "npm run start --workspace=@cineverse/identity",
     "supabase:link:dev": "node scripts/supabase-dev.mjs link",
     "supabase:db:dry-run": "node scripts/supabase-dev.mjs dry-run",
     "supabase:db:push:dev": "node scripts/supabase-dev.mjs push",
