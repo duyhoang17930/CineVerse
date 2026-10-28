@@ -164,7 +164,7 @@ Use permissions for every list, detail, and mutation. Suggested permission keys:
 | support.cases.read / support.cases.manage / support.cases.notes | Existing support-specific capabilities |
 | identity.members.read / identity.membership.manage / identity.stars.adjust | Restricted member lookup and audited account/Stars operations |
 | identity.staff_roles.manage | Assign/revoke roles through Identity's audited workflow |
-| payments.reconciliation.read / payments.reconciliation.manage | Read reconciliation state or use an approved provider-aware command |
+| payments.reconciliation.read / payments.reconciliation.manage | Read redacted attempt/reconciliation state; use a provider-aware command only after approval |
 | admin.audit.read | Search permitted audit records |
 
 Role mapping defaults to least privilege. Separate content author from publisher where staffing allows; separate stock adjustment from product publishing and payment review from payment operation. Keep platform_admin as a tightly controlled recovery role rather than routine access. Every service validates permission independently through Identity, even when the Gateway has already checked it.
@@ -337,11 +337,11 @@ Each phase ends with reviewed contracts/migrations, phase evidence, checklist up
 
 **Dependency:** A1, A2, A6–A9. **Size:** large.
 
-1. Add a read-only Payments staff API for attempts and reconciliation status with sensitive provider fields redacted.
+1. Add a read-only Payments staff API for attempts and reconciliation status with sensitive provider fields redacted. The first slice omits order/member/provider references and grants access only to platform administrators until payment-review access is approved.
 2. Keep provider execution, refund, and settlement actions unavailable until contract, sandbox, signature/replay, finance, and compensation gates are complete.
-3. Add audit list/detail APIs by service, actor, action, record, outcome, request ID, and time window, with service-owned reads.
+3. Add audit list/detail APIs by service, actor, action, record, outcome, request ID, and time window, with service-owned reads, after owners approve audit access and retention.
 4. Add overview API composed from bounded per-service counts and queues with partial-failure status.
-5. Build audit search, safe event detail, operational queue cards, stale-data labels, and partial-unavailability UI.
+5. Build audit search, safe event detail, operational queue cards, stale-data labels, and partial-unavailability UI. Until owner approval, expose only redacted payment-attempt reads and do not expose cross-service audit or provider actions.
 
 **Gate:** no console action can alter raw payment attempts/events or audit rows; overview failures are explicit and do not show false zeroes; audit search is permissioned and redacted.
 

@@ -33,12 +33,18 @@ paths:
                     - support.cases.read
                     - support.cases.manage
                     - support.cases.notes
+                    - catalog.content.read
                     - catalog.content.edit
+                    - cinema.venues.read
                     - cinema.venues.manage
+                    - cinema.sessions.read
+                    - cinema.pricing.read
                     - cinema.pricing.manage
                     - booking.inventory.manage
+                    - booking.offers.read
                     - booking.offers.manage
                     - retail.catalog.read
+                    - payments.reconciliation.read
       responses:
         '200': { description: Permission allowed; response includes authorized true only. }
         '401': { description: Missing or invalid service token or user session. }

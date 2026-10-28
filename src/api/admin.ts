@@ -16,6 +16,7 @@ export const adminPermissions = [
   'booking.offers.read',
   'booking.offers.manage',
   'retail.catalog.read',
+  'payments.reconciliation.read',
 ] as const
 
 export type AdminPermission = (typeof adminPermissions)[number]
@@ -252,6 +253,28 @@ export interface AdminRetailProduct {
   variants: AdminRetailProductVariant[]
   variantCount: number
   variantsTruncated: boolean
+}
+
+export type AdminPaymentAttemptStatus =
+  | 'provider_unconfigured'
+  | 'pending'
+  | 'succeeded'
+  | 'failed'
+  | 'cancelled'
+  | 'late_success'
+  | 'refund_pending'
+  | 'refunded'
+  | 'reconciliation_required'
+
+export interface AdminPaymentAttempt {
+  id: string
+  attemptNumber: number
+  amount: string
+  currency: string
+  status: AdminPaymentAttemptStatus
+  createdAt: string
+  updatedAt: string
+  expiresAt: string | null
 }
 
 export interface SupportCaseSummary {
@@ -535,6 +558,21 @@ export async function listAdminRetailProducts(input: {
 
 export async function readAdminRetailProduct(slug: string): Promise<{ data: AdminRetailProduct }> {
   return adminApiRequest(`/api/v1/admin/retail/products/${encodeURIComponent(slug)}`)
+}
+
+export async function listAdminPaymentAttempts(input: {
+  limit: number
+  status?: AdminPaymentAttemptStatus
+  cursor?: string
+}): Promise<{ data: AdminPaymentAttempt[]; page: { limit: number; nextCursor: string | null } }> {
+  const query = new URLSearchParams({ limit: String(input.limit) })
+  if (input.status) query.set('status', input.status)
+  if (input.cursor) query.set('cursor', input.cursor)
+  return adminApiRequest(`/api/v1/admin/payments/attempts?${query.toString()}`)
+}
+
+export async function readAdminPaymentAttempt(id: string): Promise<{ data: AdminPaymentAttempt }> {
+  return adminApiRequest(`/api/v1/admin/payments/attempts/${encodeURIComponent(id)}`)
 }
 
 function isAdminPermission(value: unknown): value is AdminPermission {

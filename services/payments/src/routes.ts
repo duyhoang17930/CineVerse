@@ -1,9 +1,12 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import type { Pool, PoolClient } from '@cineverse/database'
+import { adminPaymentAttemptsQuerySchema } from '@cineverse/contracts'
 import { HttpError } from '@cineverse/http'
-import type { Express, NextFunction, Request, Response as ExpressResponse } from 'express'
+import type { Express, Request } from 'express'
 import { z } from 'zod'
 import type { PaymentsConfig } from './config.js'
+import { requirePaymentsServiceToken, requirePaymentsStaff } from './auth.js'
+import { listStaffPaymentAttempts, readStaffPaymentAttempt } from './staff-repository.js'
 
 interface BookingOrder {
   id: string
@@ -36,7 +39,43 @@ interface PaymentAttemptRow {
 }
 
 export function registerPaymentsRoutes(app: Express, pool: Pool, config: PaymentsConfig): void {
-  app.use('/internal/v1/payments', requireServiceToken(config.serviceToken))
+  app.use('/internal/v1/payments', requirePaymentsServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/payments/staff/attempts', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = adminPaymentAttemptsQuerySchema.safeParse(
+      Object.fromEntries(
+        new URL(request.originalUrl, 'http://payments.local').searchParams.entries(),
+      ),
+    )
+    if (!query.success) throw new HttpError(400, 'QUERY_INVALID', 'Check the payment filters.')
+    await requirePaymentsStaff(request, response, config, 'payments.reconciliation.read')
+    const cursor = query.data.cursor ? parsePaymentCursor(query.data.cursor) : undefined
+    const rows = await listStaffPaymentAttempts(pool, {
+      status: query.data.status,
+      cursor,
+      limit: query.data.limit + 1,
+    })
+    const hasMore = rows.length > query.data.limit
+    const data = rows.slice(0, query.data.limit)
+    response.json({
+      data,
+      page: {
+        limit: query.data.limit,
+        nextCursor: hasMore && data.length ? encodePaymentCursor(data[data.length - 1]!) : null,
+      },
+    })
+  })
+
+  app.get('/internal/v1/payments/staff/attempts/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const attemptId = parseUuid(request.params.id)
+    await requirePaymentsStaff(request, response, config, 'payments.reconciliation.read')
+    const attempt = await readStaffPaymentAttempt(pool, attemptId)
+    if (!attempt)
+      throw new HttpError(404, 'PAYMENT_ATTEMPT_NOT_FOUND', 'The payment was not found.')
+    response.json({ data: attempt })
+  })
 
   app.post('/internal/v1/payments/attempts', async (request, response) => {
     const body = z.object({ orderId: z.string().uuid() }).strict().safeParse(request.body)
@@ -218,17 +257,26 @@ function toPublicAttempt(attempt: PaymentAttemptRow) {
   }
 }
 
-function requireServiceToken(expectedToken: string) {
-  const expected = Buffer.from(expectedToken)
-  return (request: Request, _response: ExpressResponse, next: NextFunction) => {
-    const supplied = request.header('x-cineverse-service-token')
-    const actual = supplied ? Buffer.from(supplied) : Buffer.alloc(0)
-    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
-      next(new HttpError(401, 'SERVICE_AUTH_REQUIRED', 'Service authentication is required.'))
-      return
-    }
-    next()
+function parsePaymentCursor(value: string): { id: string; createdAt: string } {
+  let payload: unknown
+  try {
+    payload = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'))
+  } catch {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The payment cursor is invalid.')
   }
+  const parsed = z
+    .object({ id: z.string().uuid(), createdAt: z.string().datetime() })
+    .strict()
+    .safeParse(payload)
+  if (!parsed.success) throw new HttpError(400, 'CURSOR_INVALID', 'The payment cursor is invalid.')
+  return parsed.data
+}
+
+function encodePaymentCursor(attempt: { id: string; createdAt: string }): string {
+  return Buffer.from(
+    JSON.stringify({ id: attempt.id, createdAt: attempt.createdAt }),
+    'utf8',
+  ).toString('base64url')
 }
 
 function actorId(request: Request): string {

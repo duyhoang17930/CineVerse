@@ -141,6 +141,8 @@ services:
       PAYMENTS_SERVICE_TOKEN: ${PAYMENTS_SERVICE_TOKEN:-}
       BOOKING_SERVICE_URL: http://booking:3000
       BOOKING_SERVICE_TOKEN: ${BOOKING_SERVICE_TOKEN:-}
+      IDENTITY_SERVICE_URL: http://identity:3000
+      IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped

@@ -32,7 +32,7 @@ earnings are seeded by this service.
 
 ## Runtime configuration
 
-Copy `.env.backend.example` to the ignored root `.env` file. Identity and gateway load that file for local workspace runs; Compose also reads it for variable interpolation. Set the Supabase URL/publishable key, a dedicated Identity database login URL, and random values for `SESSION_COOKIE_SECRET` (32 random bytes encoded as base64), `INTERNAL_SERVICE_TOKEN` (at least 32 random bytes encoded as base64url), and `IDENTITY_STARS_SERVICE_TOKEN` (at least 32 random bytes encoded as base64url). The Stars token is shared only with Booking. Use a distinct database login that is a member only of `cineverse_identity_runtime`; do not use `service_role` for business-table access.
+Copy `.env.backend.example` to the ignored root `.env` file. Identity and gateway load that file for local workspace runs; Compose also reads it for variable interpolation. Set the Supabase URL/publishable key, a dedicated Identity database login URL, and random values for `SESSION_COOKIE_SECRET` (32 random bytes encoded as base64), `INTERNAL_SERVICE_TOKEN` (at least 32 random bytes encoded as base64url), `IDENTITY_STARS_SERVICE_TOKEN`, and `IDENTITY_STAFF_SERVICE_TOKEN`. The Stars token is shared only with Booking. The staff token is shared with Gateway and the owner services that verify staff permissions. Support uses a separate `SUPPORT_STAFF_SERVICE_TOKEN` shared only between Gateway and Support. Use a distinct database login that is a member only of `cineverse_identity_runtime`; do not use `service_role` for business-table access.
 
 Generate local secrets in PowerShell with:
 
@@ -41,7 +41,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
 ```
 
-Keep the outputs in `.env` or the deployment secret manager. The session cookie is encrypted with the first value and expires 12 hours after sign-in. Production cookies use `Secure`, `HttpOnly`, `SameSite=Lax`, and the `__Host-` prefix. The second value is shared only between Gateway and Identity; create the third value separately for the Identity and Booking Stars endpoints.
+Keep the outputs in `.env` or the deployment secret manager. The session cookie is encrypted with the first value and expires 12 hours after sign-in. Production cookies use `Secure`, `HttpOnly`, `SameSite=Lax`, and the `__Host-` prefix. The second value is shared only between Gateway and Identity; create separate values for the Identity and Booking Stars endpoints and for the staff permission check used by Gateway and owner services.
 
 In Supabase Auth URL settings, set the Site URL to `SITE_URL`, allow the exact `/auth/callback` and `/auth/recovery` redirects, keep email confirmation enabled, and configure a production SMTP provider before enabling real account flows. Customize the confirmation and password recovery templates to send `{{ .TokenHash }}` and the matching `type` to `{{ .RedirectTo }}`; the frontend callback/recovery pages added in P12 exchange that token through the gateway. Do not use the default link that returns session tokens in the URL fragment. Set the three `CONSENT_*_VERSION` variables only after the corresponding policy text is published and approved; otherwise consent writes return an unavailable response.
 

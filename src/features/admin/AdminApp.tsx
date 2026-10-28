@@ -15,6 +15,7 @@ import { CinemaVenueWorkspace } from './CinemaVenueWorkspace'
 import { CinemaPlanningWorkspace } from './CinemaPlanningWorkspace'
 import { RetailWorkspace } from './RetailWorkspace'
 import { BookingOffersWorkspace } from './BookingOffersWorkspace'
+import { PaymentsWorkspace } from './PaymentsWorkspace'
 
 type AccessState = 'loading' | 'anonymous' | 'denied' | 'ready' | 'error'
 
@@ -47,6 +48,11 @@ const adminSections: Array<{
     label: 'CineTag products',
     description: 'Published product records and current stock snapshots.',
     permissions: ['retail.catalog.read'],
+  },
+  {
+    label: 'Payment review',
+    description: 'Redacted payment attempt status and reconciliation signals.',
+    permissions: ['payments.reconciliation.read'],
   },
   {
     label: 'Support cases',
@@ -182,13 +188,17 @@ export function AdminApp({ pathname }: { pathname: string }) {
   const retailProductSlug = pathname.match(/^\/admin\/retail\/products\/([a-z0-9-]+)$/i)?.[1]
   const isRetailArea = pathname === '/admin/retail/products' || Boolean(retailProductSlug)
   const canReadRetail = session.permissions.includes('retail.catalog.read')
+  const paymentAttemptId = pathname.match(/^\/admin\/payments\/attempts\/([0-9a-f-]+)$/i)?.[1]
+  const isPaymentsArea = pathname === '/admin/payments/attempts' || Boolean(paymentAttemptId)
+  const canReadPayments = session.permissions.includes('payments.reconciliation.read')
   const isWorkspaceArea =
     isSupportArea ||
     isCatalogArea ||
     isCinemaArea ||
     isCinemaPlanningArea ||
     isOffersArea ||
-    isRetailArea
+    isRetailArea ||
+    isPaymentsArea
 
   if (isSupportArea && !canReadSupport) {
     return (
@@ -286,6 +296,21 @@ export function AdminApp({ pathname }: { pathname: string }) {
         eyebrow="Access restricted"
         title="You cannot view Retail records"
         body="Your current staff permissions do not include CineTag catalog access."
+        action={
+          <a className="admin-button admin-button-secondary" href="/admin">
+            Return to overview
+          </a>
+        }
+      />
+    )
+  }
+
+  if (isPaymentsArea && !canReadPayments) {
+    return (
+      <AdminMessage
+        eyebrow="Access restricted"
+        title="You cannot view payment records"
+        body="Your current staff permissions do not include payment review access."
         action={
           <a className="admin-button admin-button-secondary" href="/admin">
             Return to overview
@@ -422,6 +447,16 @@ export function AdminApp({ pathname }: { pathname: string }) {
                 CineTag products
               </a>
             )}
+            {canReadPayments && (
+              <a
+                href="/admin/payments/attempts"
+                aria-current={isPaymentsArea ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isPaymentsArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
+              >
+                <span aria-hidden="true">$</span>
+                Payment review
+              </a>
+            )}
             {canReadCatalog && (
               <a
                 href="/admin/catalog/content"
@@ -446,8 +481,8 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <div className="mt-8 rounded-2xl bg-[#f7f7f8] p-4">
             <p className="text-xs font-extrabold">Access is permission-based</p>
             <p className="mt-1.5 text-xs leading-5 text-[#70707a]">
-              Catalog, Cinema, and Retail records are read-only. Support actions are available to
-              authorized staff.
+              Catalog, Cinema, Retail, and payment records are read-only. Support actions are
+              available to authorized staff.
             </p>
           </div>
         </aside>
@@ -524,6 +559,10 @@ export function AdminApp({ pathname }: { pathname: string }) {
             <div className="mt-8">
               <RetailWorkspace slug={retailProductSlug} />
             </div>
+          ) : isPaymentsArea ? (
+            <div className="mt-8">
+              <PaymentsWorkspace attemptId={paymentAttemptId} />
+            </div>
           ) : (
             <>
               <section className="mt-8 rounded-2xl border border-[#ead9c8] bg-white p-5 shadow-sm sm:p-6">
@@ -532,9 +571,9 @@ export function AdminApp({ pathname }: { pathname: string }) {
                     <h2 className="text-sm font-extrabold">Workflows follow service permissions</h2>
                     <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#6d6d77]">
                       The console uses the public Gateway and owner-service APIs. Support changes
-                      are audited; Catalog and Cinema records are read-only. Authoring, pricing,
-                      inventory, member, and payment workflows remain disabled until their owner
-                      policies are ready.
+                      are audited; Catalog, Cinema, Retail, and payment review are read-only.
+                      Publication, stock adjustment, membership, provider, and fulfillment actions
+                      remain disabled until owner policies are ready.
                     </p>
                   </div>
                   <span className="rounded-full bg-[#fff0e3] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#c85d08]">
@@ -565,6 +604,15 @@ export function AdminApp({ pathname }: { pathname: string }) {
                         (canReadSchedules || canReadPricing)
                       const offersReady = section.label === 'Booking offers' && canReadOffers
                       const retailReady = section.label === 'CineTag products' && canReadRetail
+                      const paymentsReady = section.label === 'Payment review' && canReadPayments
+                      const sectionReady =
+                        supportReady ||
+                        catalogReady ||
+                        cinemaReady ||
+                        planningReady ||
+                        offersReady ||
+                        retailReady ||
+                        paymentsReady
                       return (
                         <article
                           key={section.label}
@@ -573,9 +621,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
                           <div className="flex items-start justify-between gap-4">
                             <h3 className="text-sm font-extrabold">{section.label}</h3>
                             <span className="shrink-0 rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-bold text-[#777781]">
-                              {supportReady || catalogReady || cinemaReady || planningReady || offersReady || retailReady
-                                ? 'Available'
-                                : 'Coming soon'}
+                              {sectionReady ? 'Available' : 'Coming soon'}
                             </span>
                           </div>
                           <p className="mt-2 text-sm leading-6 text-[#6d6d77]">
@@ -647,6 +693,14 @@ export function AdminApp({ pathname }: { pathname: string }) {
                               href="/admin/retail/products"
                             >
                               Open CineTag products
+                            </a>
+                          )}
+                          {paymentsReady && (
+                            <a
+                              className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+                              href="/admin/payments/attempts"
+                            >
+                              Open payment review
                             </a>
                           )}
                         </article>

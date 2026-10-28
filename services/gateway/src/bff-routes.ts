@@ -18,6 +18,8 @@ import {
   adminRetailProductsQuerySchema,
   adminRetailProductSchema,
   adminRetailProductSlugSchema,
+  adminPaymentAttemptsQuerySchema,
+  adminPaymentAttemptSchema,
   adminCatalogMovieDetailSchema,
   adminCatalogMovieSummarySchema,
   adminCatalogMoviesQuerySchema,
@@ -141,6 +143,20 @@ const adminRetailProductListResponseSchema = z
       .object({
         limit: z.number().int().min(1).max(50),
         nextCursor: z.string().max(500).nullable(),
+      })
+      .strict(),
+  })
+  .strict()
+const adminPaymentAttemptListResponseSchema = z
+  .object({
+    data: z.array(adminPaymentAttemptSchema),
+    page: z
+      .object({
+        limit: z.number().int().min(1).max(50),
+        nextCursor: z
+          .string()
+          .regex(/^[A-Za-z0-9_-]{1,200}$/)
+          .nullable(),
       })
       .strict(),
   })
@@ -347,6 +363,22 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     )
     await proxyRetailStaffRequest(request, response, config, {
       path: `/internal/v1/retail/staff/products/${encodeURIComponent(slug)}`,
+      responseKind: 'detail',
+    })
+  })
+
+  app.get('/api/v1/admin/payments/attempts', async (request, response) => {
+    const query = parseQuery(adminPaymentAttemptsQuerySchema, request)
+    await proxyPaymentStaffRequest(request, response, config, {
+      path: '/internal/v1/payments/staff/attempts' + encodeQuery(query),
+      responseKind: 'list',
+    })
+  })
+
+  app.get('/api/v1/admin/payments/attempts/:id', async (request, response) => {
+    const id = parseUuid(request.params.id, 'payment attempt')
+    await proxyPaymentStaffRequest(request, response, config, {
+      path: `/internal/v1/payments/staff/attempts/${id}`,
       responseKind: 'detail',
     })
   })
@@ -1355,6 +1387,117 @@ async function proxyRetailStaffRequest(
       error: {
         code: 'RETAIL_UNAVAILABLE',
         message: 'Retail is temporarily unavailable.',
+        requestId: response.locals.requestId,
+      },
+    })
+  }
+}
+
+async function proxyPaymentStaffRequest(
+  request: Request,
+  response: Response,
+  config: GatewayConfig,
+  options: { path: string; responseKind: 'list' | 'detail' },
+): Promise<void> {
+  try {
+    const actorId = await resolveActor(request, response, config)
+    const target = config.services.payments
+    let upstream: globalThis.Response
+    try {
+      upstream = await fetch(target.url + options.path, {
+        headers: {
+          Accept: 'application/json',
+          'X-CineVerse-Service-Token': target.token,
+          'X-CineVerse-Staff-Id': actorId,
+          'X-Request-Id': String(response.locals.requestId ?? ''),
+          Cookie: request.headers.cookie ?? '',
+        },
+        cache: 'no-store',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(5_000),
+      })
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === 'TimeoutError'
+      throw new HttpError(
+        timedOut ? 504 : 503,
+        timedOut ? 'PAYMENTS_TIMEOUT' : 'PAYMENTS_UNAVAILABLE',
+        timedOut ? 'The Payments request timed out.' : 'Payments is temporarily unavailable.',
+      )
+    }
+
+    response.setHeader('Cache-Control', 'no-store')
+    for (const cookie of upstream.headers.getSetCookie()) response.append('Set-Cookie', cookie)
+    let payload: unknown
+    try {
+      const text = await upstream.text()
+      payload = text ? JSON.parse(text) : {}
+    } catch {
+      throw new HttpError(
+        502,
+        'PAYMENTS_RESPONSE_INVALID',
+        'Payments returned an invalid response.',
+      )
+    }
+    if (!upstream.ok) {
+      const error = z
+        .object({
+          error: z
+            .object({
+              code: z.string().max(80),
+              message: z.string().max(300),
+              requestId: z.string().max(100).optional(),
+            })
+            .passthrough(),
+        })
+        .passthrough()
+        .safeParse(payload)
+      if (!error.success) {
+        throw new HttpError(
+          502,
+          'PAYMENTS_RESPONSE_INVALID',
+          'Payments returned an invalid response.',
+        )
+      }
+      response.status(upstream.status).json({
+        error: {
+          code: error.data.error.code,
+          message: error.data.error.message,
+          requestId: error.data.error.requestId ?? response.locals.requestId,
+        },
+      })
+      return
+    }
+
+    const schema =
+      options.responseKind === 'list'
+        ? adminPaymentAttemptListResponseSchema
+        : z.object({ data: adminPaymentAttemptSchema }).strict()
+    const result = schema.safeParse(payload)
+    if (!result.success) {
+      throw new HttpError(
+        502,
+        'PAYMENTS_RESPONSE_INVALID',
+        'Payments returned an invalid response.',
+      )
+    }
+    response.status(upstream.status).json(result.data)
+  } catch (error) {
+    response.setHeader('Cache-Control', 'no-store')
+    if (error instanceof HttpError) {
+      response.status(error.status).json({
+        error: { code: error.code, message: error.message, requestId: response.locals.requestId },
+      })
+      return
+    }
+    writeLog({
+      level: 'error',
+      event: 'gateway.payments_admin_proxy_failed',
+      errorType: error instanceof Error ? error.name : 'UnknownError',
+    })
+    response.status(503).json({
+      error: {
+        code: 'PAYMENTS_UNAVAILABLE',
+        message: 'Payments is temporarily unavailable.',
         requestId: response.locals.requestId,
       },
     })

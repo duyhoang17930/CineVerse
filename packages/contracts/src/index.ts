@@ -56,6 +56,7 @@ export const adminPermissionSchema = z.enum([
   'booking.offers.read',
   'booking.offers.manage',
   'retail.catalog.read',
+  'payments.reconciliation.read',
 ])
 export type AdminPermission = z.infer<typeof adminPermissionSchema>
 
@@ -389,6 +390,42 @@ export const adminRetailProductSchema = z
   })
   .strict()
 export type AdminRetailProduct = z.infer<typeof adminRetailProductSchema>
+export const adminPaymentAttemptStatusSchema = z.enum([
+  'provider_unconfigured',
+  'pending',
+  'succeeded',
+  'failed',
+  'cancelled',
+  'late_success',
+  'refund_pending',
+  'refunded',
+  'reconciliation_required',
+])
+export type AdminPaymentAttemptStatus = z.infer<typeof adminPaymentAttemptStatusSchema>
+export const adminPaymentAttemptsQuerySchema = z
+  .object({
+    status: adminPaymentAttemptStatusSchema.optional(),
+    cursor: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{1,200}$/)
+      .optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
+export type AdminPaymentAttemptsQuery = z.infer<typeof adminPaymentAttemptsQuerySchema>
+export const adminPaymentAttemptSchema = z
+  .object({
+    id: z.string().uuid(),
+    attemptNumber: z.number().int().positive(),
+    amount: z.string().max(20),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    status: adminPaymentAttemptStatusSchema,
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    expiresAt: z.string().nullable(),
+  })
+  .strict()
+export type AdminPaymentAttempt = z.infer<typeof adminPaymentAttemptSchema>
 export const adminCatalogMoviesQuerySchema = z
   .object({
     locale: catalogLocaleSchema,

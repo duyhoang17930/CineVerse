@@ -16,7 +16,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 | A7 | CineTag products, inventory, fulfillment | In progress | Platform-admin-only read-only published product and stock browser; authoring, adjustments, and orders remain gated |
 | A8 | Support case operations | Complete | Gateway BFF, queue/detail/status, idempotent notes, contact masking and retention display; commit 5e834db |
 | A9 | Member operations and staff access | Planned | Not started |
-| A10 | Payment review, audit search, operations | Planned | Not started |
+| A10 | Payment review, audit search, operations | In progress | Platform-admin-only redacted payment-attempt browser; refunds, provider actions, and cross-service audit search remain gated |
 | A11 | Acceptance, security review, release readiness | Planned | Not started |
 
 ## Delivery checklist
@@ -36,6 +36,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 - [x] A5: Add bounded, permission-checked schedule/detail and versioned pricing rule reads without exposing write commands.
 - [x] A6: Add bounded, permission-checked reads for currently published concession prices and active promotion terms; omit voucher hashes and keep order details out of scope pending owner policy.
 - [x] A7: Add bounded, permission-checked reads for published products, current prices, and stock snapshots; omit private media and keep writes and orders unavailable pending owner policy.
+- [x] A10: Add bounded, permission-checked redacted payment-attempt reads; omit order/member/provider references and keep provider actions and audit search unavailable pending owner policy.
 - [ ] A4: Add city/venue/auditorium/layout management and validation.
 - [ ] A5: Add schedule, ticket class, pricing rule and server-side preview workflows.
 - [ ] A6: Add concession/promotion editing and safe, read-only-default order support.
