@@ -5,8 +5,80 @@ import { reviewEntries, blogEntries, monthlyEntries } from '../fixtures/editoria
 import { KaraokeReviewContent } from './articles/KaraokeReviewContent'
 import { ShangChiContent } from './articles/ShangChiContent'
 import { OctoberFeatureContent } from './articles/OctoberFeatureContent'
+import { apiMode } from '../api/mode'
+import { publicApi } from '../api/public-api'
+import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 const articles = [...reviewEntries, ...blogEntries, ...monthlyEntries]
 export function ArticleDetailPage({ slug }: { slug: string }) {
+  return apiMode ? <ApiArticleDetailPage slug={slug} /> : <FixtureArticleDetailPage slug={slug} />
+}
+
+function ApiArticleDetailPage({ slug }: { slug: string }) {
+  const article = useApiResource('article:' + slug, () =>
+    publicApi.catalog.getContent('article', slug).then(({ data }) => data),
+  )
+  const related = useApiResource('article-list', () =>
+    publicApi.catalog.listContent({ kind: 'article', limit: 20 }).then(({ data }) => data),
+  )
+  const data = article.data as {
+    title?: string
+    summary?: string | null
+    bodyMarkdown?: string
+    version?: number
+  } | null
+  const relatedItems =
+    related.status === 'ready'
+      ? (related.data as Array<{ slug: string; title: string; summary?: string | null }>)
+      : []
+  const body = (data?.bodyMarkdown || '')
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+  return (
+    <EditorialLayout>
+      <nav className="mb-4 text-sm text-muted">
+        <Link to="/">Trang chủ</Link> / Góc điện ảnh / {data?.title || 'Bài viết'}
+      </nav>
+      <ApiResourceMessage state={article} />
+      {article.status === 'ready' && (
+        <>
+          <h1 className="text-[28px] font-semibold leading-snug">{data?.title}</h1>
+          {data?.summary && <p className="my-5 text-base leading-7 text-muted">{data.summary}</p>}
+          <article className="policy-copy space-y-4">
+            {body.map((block, index) => (
+              <p key={index} className="whitespace-pre-wrap">
+                {block.replace(/^#{1,6}\s+/, '')}
+              </p>
+            ))}
+          </article>
+          <section className="mt-10">
+            <h2 className="section-title mb-6">Bài viết liên quan</h2>
+            <ApiResourceMessage state={related} />
+            {related.status === 'ready' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {relatedItems
+                  .filter((item) => item.slug !== slug)
+                  .slice(0, 4)
+                  .map((item) => (
+                    <Link
+                      key={item.slug}
+                      to={'/blog/' + item.slug}
+                      className="rounded border p-4 hover:border-brand"
+                    >
+                      <h3 className="font-semibold">{item.title}</h3>
+                      <p className="mt-2 line-clamp-3 text-sm text-muted">{item.summary}</p>
+                    </Link>
+                  ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </EditorialLayout>
+  )
+}
+
+function FixtureArticleDetailPage({ slug }: { slug: string }) {
   const article = articles.find((a) => a.slug === slug)
   const body =
     slug === 'an-mang-karaoke-review' ? (

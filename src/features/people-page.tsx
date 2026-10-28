@@ -6,7 +6,68 @@ import { SocialActions } from './catalog-pages'
 import { directorEntries } from '../fixtures/library'
 import { jamesWanCredits, jamesWanPhotos, tranThanhCredits } from '../fixtures/people'
 import { JamesWanBiography } from './articles/JamesWanBiography'
+import { apiMode } from '../api/mode'
+import { listCatalogPeople } from '../api/people'
+import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 export function PersonDetailPage({ slug }: { slug: string }) {
+  return apiMode ? <ApiPersonDetailPage slug={slug} /> : <FixturePersonDetailPage slug={slug} />
+}
+
+function ApiPersonDetailPage({ slug }: { slug: string }) {
+  const resource = useApiResource('catalog-person:' + slug, async () => {
+    const [actors, directors] = await Promise.all([
+      listCatalogPeople('cast'),
+      listCatalogPeople('director'),
+    ])
+    return [...actors, ...directors].find((person) => person.slug === slug) ?? null
+  })
+  const person = resource.data
+  return (
+    <EditorialLayout>
+      <nav className="mb-4 text-sm text-muted">
+        <Link to="/">Trang chủ</Link> / Nhân vật
+      </nav>
+      <ApiResourceMessage state={resource} />
+      {resource.status === 'ready' && !person && (
+        <p role="status" className="py-8">
+          No published credit record was found for this person.
+        </p>
+      )}
+      {person && (
+        <>
+          <h1 className="text-2xl font-semibold">{person.name}</h1>
+          <p className="my-3 text-sm text-muted">Published film credits</p>
+          <section className="mt-8 grid gap-5 sm:grid-cols-2">
+            {person.movies.map((movie) => (
+              <article key={movie.slug} className="flex gap-3">
+                <Link to={'/movies/' + movie.slug} className="w-32 shrink-0">
+                  {movie.poster ? (
+                    <img
+                      src={movie.poster}
+                      alt=""
+                      className="aspect-[3/2] w-full rounded object-cover"
+                    />
+                  ) : (
+                    <div className="grid aspect-[3/2] place-items-center rounded bg-gray-100 text-xs">
+                      Artwork unavailable
+                    </div>
+                  )}
+                </Link>
+                <div>
+                  <Link to={'/movies/' + movie.slug} className="text-sm font-semibold">
+                    {movie.title}
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </section>
+        </>
+      )}
+    </EditorialLayout>
+  )
+}
+
+function FixturePersonDetailPage({ slug }: { slug: string }) {
   const [picture, setPicture] = useState<string | null>(null)
   const james = slug === 'james-wan'
   if (!james && slug !== 'tran-thanh')

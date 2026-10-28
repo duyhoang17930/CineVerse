@@ -3,9 +3,19 @@ import { Button, Link } from '../components'
 import { Dialog } from '../components/Dialog'
 import { merchandise, merchandiseCategories, type Merchandise } from '../fixtures/merchandise'
 import { readCart, saveCart, changeCart } from './merchandise/cart'
+import { apiMode } from '../api/mode'
+import { ApiCineTagPage } from './ApiCineTagPage'
 const money = (n: number) => n.toLocaleString('vi-VN') + ' ₫'
 const asset = (name: string) => '/assets/reference/' + name
 export function CineTagPage({ category }: { category: string }) {
+  return apiMode ? (
+    <ApiCineTagPage category={category} />
+  ) : (
+    <FixtureCineTagPage category={category} />
+  )
+}
+
+function FixtureCineTagPage({ category }: { category: string }) {
   const [detail, setDetail] = useState<Merchandise | null>(null)
   const [open, setOpen] = useState(false)
   const [buy, setBuy] = useState(false)

@@ -9,6 +9,10 @@ import {
 } from '../fixtures/library'
 import { reviewEntries, blogEntries, monthlyEntries } from '../fixtures/editorial'
 import { LibraryIntroduction } from './editorial-introductions'
+import { apiMode } from '../api/mode'
+import { publicApi, type MovieDto } from '../api/public-api'
+import { listCatalogPeople } from '../api/people'
+import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 export type DirectoryKind = 'library' | 'actors' | 'directors' | 'reviews' | 'blog' | 'monthly'
 const titles: Record<DirectoryKind, string> = {
   library: 'Phim điện ảnh',
@@ -201,11 +205,143 @@ export function DirectoryPage({ kind }: { kind: DirectoryKind }) {
   )
 }
 export function LibraryPage() {
-  return <DirectoryPage kind="library" />
+  return apiMode ? <ApiLibraryPage /> : <DirectoryPage kind="library" />
 }
 export function EditorialListPage({ kind }: { kind: 'reviews' | 'blog' | 'monthly' }) {
-  return <DirectoryPage key={kind} kind={kind} />
+  return apiMode ? <ApiEditorialListPage kind={kind} /> : <DirectoryPage key={kind} kind={kind} />
 }
 export function PeopleDirectoryPage({ kind }: { kind: 'actors' | 'directors' }) {
-  return <DirectoryPage key={kind} kind={kind} />
+  return apiMode ? <ApiPeopleDirectoryPage kind={kind} /> : <DirectoryPage key={kind} kind={kind} />
+}
+
+function ApiLibraryPage() {
+  const resource = useApiResource('catalog-library', () =>
+    publicApi.catalog.listMovies({ limit: 50 }).then(({ data }) => data),
+  )
+  return (
+    <EditorialLayout>
+      <h1 className="section-title">Phim điện ảnh</h1>
+      <ApiResourceMessage
+        state={resource}
+        isEmpty={resource.status === 'ready' && resource.data.length === 0}
+      />
+      {resource.status === 'ready' && (
+        <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+          {resource.data.map((movie: MovieDto) => (
+            <Link key={movie.slug} to={'/movies/' + movie.slug} className="group">
+              {movie.artwork.poster ? (
+                <img
+                  src={movie.artwork.poster}
+                  alt={movie.title}
+                  className="aspect-[2/3] w-full rounded object-cover"
+                />
+              ) : (
+                <div className="grid aspect-[2/3] place-items-center rounded bg-gray-100 text-xs text-muted">
+                  Ảnh đang cập nhật
+                </div>
+              )}
+              <h2 className="mt-2 font-semibold group-hover:text-brand">{movie.title}</h2>
+              <p className="mt-1 text-xs text-muted">
+                {movie.genres.map((genre) => genre.name).join(' · ')}
+              </p>
+            </Link>
+          ))}
+        </div>
+      )}
+    </EditorialLayout>
+  )
+}
+
+function ApiEditorialListPage({ kind }: { kind: 'reviews' | 'blog' | 'monthly' }) {
+  const resource = useApiResource('catalog-articles:' + kind, () =>
+    publicApi.catalog.listContent({ kind: 'article', limit: 50 }).then(({ data }) => data),
+  )
+  const items =
+    (
+      resource.data as
+        | Array<{ slug: string; title: string; summary?: string | null; category?: string | null }>
+        | undefined
+    )?.filter((entry) => !entry.category || entry.category === kind) ?? []
+  const title = titles[kind]
+  return (
+    <>
+      <EditorialLayout>
+        <h1 className="section-title">{title}</h1>
+        <ApiResourceMessage
+          state={resource}
+          isEmpty={resource.status === 'ready' && items.length === 0}
+          empty="No approved articles have been published for this section."
+        />
+        {resource.status === 'ready' && items.length > 0 && (
+          <div className="mt-6 space-y-5">
+            {items.map((entry) => (
+              <article key={entry.slug} className="flex gap-4 border-b pb-5">
+                <Link
+                  to={paths[kind] + entry.slug}
+                  className="grid aspect-[3/2] w-[30%] shrink-0 place-items-center rounded bg-gray-100 text-xs text-muted"
+                >
+                  Artwork pending
+                </Link>
+                <div>
+                  <Link
+                    to={paths[kind] + entry.slug}
+                    className="text-lg font-medium hover:text-brand"
+                  >
+                    {entry.title}
+                  </Link>
+                  <p className="mt-3 line-clamp-3 text-sm text-muted">{entry.summary}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </EditorialLayout>
+      <LibraryIntroduction kind={kind} />
+    </>
+  )
+}
+
+function ApiPeopleDirectoryPage({ kind }: { kind: 'actors' | 'directors' }) {
+  const role = kind === 'actors' ? 'cast' : 'director'
+  const resource = useApiResource('catalog-people:' + role, () => listCatalogPeople(role))
+  const title = titles[kind]
+  return (
+    <EditorialLayout>
+      <h1 className="section-title">{title}</h1>
+      <ApiResourceMessage
+        state={resource}
+        isEmpty={resource.status === 'ready' && resource.data.length === 0}
+      />
+      {resource.status === 'ready' && resource.data.length > 0 && (
+        <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+          {resource.data.map((person) => (
+            <article key={person.slug} className="rounded border p-3">
+              {person.movies[0]?.poster ? (
+                <img
+                  src={person.movies[0].poster}
+                  alt=""
+                  className="aspect-[3/2] w-full rounded object-cover"
+                />
+              ) : (
+                <div className="grid aspect-[3/2] place-items-center rounded bg-gray-100 text-xs text-muted">
+                  Ảnh đang cập nhật
+                </div>
+              )}
+              <h2 className="mt-3 font-semibold">{person.name}</h2>
+              <p className="mt-1 text-xs text-muted">
+                {person.movies.length} published film credits
+              </p>
+              <div className="mt-2 flex flex-wrap gap-x-2 text-xs">
+                {person.movies.slice(0, 3).map((movie) => (
+                  <Link key={movie.slug} to={'/movies/' + movie.slug} className="text-brand">
+                    {movie.title}
+                  </Link>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </EditorialLayout>
+  )
 }

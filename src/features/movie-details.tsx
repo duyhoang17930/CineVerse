@@ -7,6 +7,10 @@ import { CinemaSchedule } from '../components/CinemaSchedule'
 import { nowShowing } from '../fixtures/movies'
 import { upcoming } from '../fixtures/upcoming'
 import { reviewHighlights } from '../fixtures/home'
+import { apiMode } from '../api/mode'
+import { publicApi } from '../api/public-api'
+import { ApiResourceMessage, useApiResource } from '../api/use-resource'
+import { QuickBooking } from '../components/QuickBooking'
 
 const cast = [
   'Đại Nghĩa',
@@ -19,6 +23,7 @@ const cast = [
   'Phương Dung',
 ]
 export function MovieDetailPage({ slug }: { slug: string }) {
+  if (apiMode) return <ApiMovieDetailPage slug={slug} />
   if (slug === 'an-mang-karaoke') return <NowShowingMoviePage />
   if (slug === 'cua-lai-vo-bau') return <LibraryMoviePage />
   const movie = [...nowShowing, ...upcoming].find((m) => m.slug === slug)
@@ -33,6 +38,100 @@ export function MovieDetailPage({ slug }: { slug: string }) {
       </Link>
     </div>
   )
+}
+
+function ApiMovieDetailPage({ slug }: { slug: string }) {
+  const api = useApiResource(`movie-detail:${slug}`, async () => {
+    return (await publicApi.catalog.getMovie(slug)).data
+  })
+  const movie = api.data
+  if (api.status !== 'ready' || !movie) {
+    return (
+      <main className="container-page min-h-[50vh] py-12">
+        <ApiResourceMessage state={api} />
+      </main>
+    )
+  }
+  const landscape = movie.artwork.landscape ?? movie.artwork.hero ?? movie.artwork.poster
+  const directors = movie.credits.filter((credit) => credit.role === 'director')
+  const cast = movie.credits.filter((credit) => credit.role !== 'director')
+  return (
+    <div className="container-page grid gap-12 pb-12 pt-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(300px,1fr)]">
+      <div className="min-w-0">
+        {landscape && (
+          <div className="relative flex h-[300px] items-center justify-center overflow-hidden bg-black md:h-[500px]">
+            <img src={landscape} alt={movie.title} className="h-full max-w-full object-cover" />
+          </div>
+        )}
+        <div className="mt-8 flex flex-col gap-5 sm:flex-row">
+          {movie.artwork.poster && (
+            <img
+              className="relative -mt-9 h-[400px] w-48 shrink-0 self-start rounded border-2 border-white object-cover shadow-xl sm:w-[280px]"
+              src={movie.artwork.poster}
+              alt={movie.title}
+            />
+          )}
+          <div className="space-y-4 pt-5 text-sm">
+            <h1 className="flex flex-wrap items-center gap-4 text-3xl font-semibold">
+              {movie.title}
+              <AgeBadge age={movie.age} />
+            </h1>
+            {(movie.durationMinutes || movie.releaseDate) && (
+              <p>
+                {movie.durationMinutes ? `${movie.durationMinutes} phút` : ''}
+                {movie.durationMinutes && movie.releaseDate ? ' · ' : ''}
+                {movie.releaseDate ? displayReleaseDate(movie.releaseDate) : ''}
+              </p>
+            )}
+            {movie.score !== undefined && (
+              <p className="text-xl text-brand">★ {movie.score.toFixed(1)}</p>
+            )}
+            {!!movie.genres.length && (
+              <p>
+                <span className="text-muted">Thể loại:</span>　
+                {movie.genres.map((genre) => genre.name).join(', ')}
+              </p>
+            )}
+            {!!directors.length && (
+              <p>
+                <span className="text-muted">Đạo diễn:</span>　
+                {directors.map((credit) => credit.displayName).join(', ')}
+              </p>
+            )}
+            {!!cast.length && (
+              <p>
+                <span className="text-muted">Diễn viên:</span>　
+                {cast.map((credit) => credit.displayName).join(', ')}
+              </p>
+            )}
+          </div>
+        </div>
+        <section className="mt-10 space-y-5 text-sm leading-7">
+          <h2 className="section-title">Nội dung phim</h2>
+          {movie.synopsis ? (
+            <p>{movie.synopsis}</p>
+          ) : (
+            <p className="text-muted">Thông tin đang cập nhật.</p>
+          )}
+        </section>
+        <CinemaSchedule movie={movie.slug} />
+      </div>
+      <aside className="space-y-8 pt-8">
+        <QuickBooking sidebar />
+        <section>
+          <h2 className="section-title">Phim đang chiếu</h2>
+          <p className="mt-3 text-sm text-muted">
+            Lịch chiếu và giá vé được cung cấp trực tiếp từ hệ thống.
+          </p>
+        </section>
+      </aside>
+    </div>
+  )
+}
+
+function displayReleaseDate(value: string): string {
+  const date = new Date(`${value}T00:00:00`)
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('vi-VN').format(date)
 }
 
 function NowShowingMoviePage() {

@@ -17,8 +17,14 @@ import {
   steps,
   type BookingDraft,
 } from './model'
+import { apiMode } from '../../api/mode'
+import { ApiBookingPage } from './ApiBookingPage'
 
 export function BookingPage({ search }: { search: string }) {
+  return apiMode ? <ApiBookingPage search={search} /> : <FixtureBookingPage search={search} />
+}
+
+function FixtureBookingPage({ search }: { search: string }) {
   const navigate = useNavigate()
   const params = new URLSearchParams(search)
   const [draft, dispatch] = useReducer(bookingReducer, search, initialDraft)

@@ -2,8 +2,14 @@
 import { Button, Link, useNavigate } from '../../components'
 import { Dialog } from '../../components/Dialog'
 import { bookingMovies, readDraft, saveDraft, money, totals } from './model'
+import { apiMode } from '../../api/mode'
+import { ApiPaymentPage } from './ApiPaymentPage'
 
 export function PaymentPage({ search }: { search: string }) {
+  return apiMode ? <ApiPaymentPage search={search} /> : <FixturePaymentPage search={search} />
+}
+
+function FixturePaymentPage({ search }: { search: string }) {
   const [draft, setDraft] = useState(readDraft)
   const [cancel, setCancel] = useState(false)
   const [now, setNow] = useState(Date.now())

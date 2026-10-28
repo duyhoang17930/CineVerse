@@ -1,12 +1,13 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { apiMode, fixtureMode } from './api/mode'
 import './styles.css'
 
-const fixtureMode =
-  import.meta.env.DEV &&
-  (import.meta.env.VITE_CINEVERSE_DATA_MODE === undefined ||
-    import.meta.env.VITE_CINEVERSE_DATA_MODE === 'fixtures')
+const apiConfigured = Boolean(import.meta.env.VITE_PUBLIC_API_BASE_URL?.trim())
+const productionUiAccepted = import.meta.env.VITE_CINEVERSE_UI_ACCEPTED === 'true'
+const appAvailable =
+  fixtureMode || (apiMode && apiConfigured && (import.meta.env.DEV || productionUiAccepted))
 
 function ApiUnavailable() {
   return (
@@ -30,5 +31,5 @@ function ApiUnavailable() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>{fixtureMode ? <App /> : <ApiUnavailable />}</React.StrictMode>,
+  <React.StrictMode>{appAvailable ? <App /> : <ApiUnavailable />}</React.StrictMode>,
 )

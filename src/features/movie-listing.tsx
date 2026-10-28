@@ -3,10 +3,31 @@ import { Link } from '../components'
 import { MoviePoster } from '../components/MoviePoster'
 import { nowShowing, bookingCatalog } from '../fixtures/movies'
 import { upcoming, imaxMovies } from '../fixtures/upcoming'
+import { apiMode } from '../api/mode'
+import { publicApi } from '../api/public-api'
+import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 
 export function MovieListPage({ kind }: { kind: 'now' | 'coming' | 'imax' }) {
   const [region, setRegion] = useState('Toàn quốc')
-  const movies = kind === 'now' ? nowShowing : kind === 'coming' ? upcoming : imaxMovies
+  const api = useApiResource(
+    'movie-list:' + kind,
+    async () => {
+      const query =
+        kind === 'imax'
+          ? { genre: 'imax', limit: 50 }
+          : { releaseStatus: kind === 'now' ? 'now_showing' : 'coming_soon', limit: 50 }
+      return (await publicApi.catalog.listMovies(query)).data
+    },
+    apiMode,
+  )
+  const fixtureMovies = kind === 'now' ? nowShowing : kind === 'coming' ? upcoming : imaxMovies
+  const movies = apiMode ? (api.data ?? []) : fixtureMovies
+  const visibleMovies = apiMode
+    ? movies
+    : movies.filter(
+        (movie) =>
+          region === 'Toàn quốc' || bookingCatalog.some((item) => item.slug === movie.slug),
+      )
   return (
     <div className="container-page py-10">
       <nav className="mb-10 flex flex-wrap items-center gap-7">
@@ -31,6 +52,7 @@ export function MovieListPage({ kind }: { kind: 'now' | 'coming' | 'imax' }) {
           </Link>
         ))}
         <select
+          disabled={apiMode}
           aria-label="Khu vực phim"
           className="text-sm text-[#034ea2]"
           value={region}
@@ -40,15 +62,11 @@ export function MovieListPage({ kind }: { kind: 'now' | 'coming' | 'imax' }) {
           <option>Đà Nẵng</option>
         </select>
       </nav>
+      {apiMode && <ApiResourceMessage state={api} isEmpty={movies.length === 0} />}
       <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
-        {movies
-          .filter(
-            (movie) =>
-              region === 'Toàn quốc' || bookingCatalog.some((item) => item.slug === movie.slug),
-          )
-          .map((movie) => (
-            <MoviePoster key={movie.slug} movie={movie} />
-          ))}
+        {visibleMovies.map((movie) => (
+          <MoviePoster key={movie.slug} movie={movie} />
+        ))}
       </div>
       <div className="listing-copy mt-16 space-y-6 text-sm leading-7 text-[#555]">
         {kind === 'imax' ? (

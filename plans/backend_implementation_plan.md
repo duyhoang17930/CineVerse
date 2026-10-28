@@ -415,7 +415,7 @@ the exact text; public UI integration must wait for that approval and its explic
 7. Map timeout/loading/empty/error and stale quote/hold states for each connected screen.
 8. Cut over reads first, then account/checkout behind flags with rollback.
 
-The gateway contract and typed adapters are implemented in P12. The existing page components still read fixture modules directly and the API adapters are not yet selected by those pages. Production therefore renders an unavailable state until the visual screen cutover and real-data empty/error states are complete. No fixture-driven checkout or successful payment is exposed in a production build.
+The gateway contract and typed adapters are implemented in P12. API mode now connects movie discovery/detail, cinema schedules/detail, search, account and membership, editorial content, feedback, ticket booking/payment status, and CineTag products/cart/orders through the public Gateway. Fixture mode remains development-only. Production stays on the unavailable state until API mode, the public Gateway URL, and an explicit UI-acceptance flag are configured. Hosted data, visual acceptance and owner approval remain separate gates. No fixture-driven checkout or successful payment is exposed in API mode.
 
 **Gate:** browser calls only BFF; OpenAPI matches; no internal host/secret in build; errors differ from empty results.
 

@@ -7,6 +7,9 @@ import { MoviePoster } from '../components/MoviePoster'
 import { nowShowing, bookingCatalog } from '../fixtures/movies'
 import { upcoming, imaxMovies } from '../fixtures/upcoming'
 import { heroBanners, reviewHighlights, offers } from '../fixtures/home'
+import { apiMode } from '../api/mode'
+import { publicApi } from '../api/public-api'
+import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 import { AppDownloadSection, CinemaIntroduction } from './home-content'
 
 export function HomePage() {
@@ -14,7 +17,20 @@ export function HomePage() {
   const [region, setRegion] = useState('Toàn quốc')
   const [editorial, setEditorial] = useState('reviews')
   const carousel = useRef<HTMLDivElement>(null)
-  const movies = tab === 'now-showing' ? nowShowing : tab === 'coming-soon' ? upcoming : imaxMovies
+  const api = useApiResource(
+    'home-movies:' + tab,
+    async () => {
+      const query =
+        tab === 'imax'
+          ? { genre: 'imax', limit: 50 }
+          : { releaseStatus: tab === 'now-showing' ? 'now_showing' : 'coming_soon', limit: 50 }
+      return (await publicApi.catalog.listMovies(query)).data
+    },
+    apiMode,
+  )
+  const fixtureMovies =
+    tab === 'now-showing' ? nowShowing : tab === 'coming-soon' ? upcoming : imaxMovies
+  const movies = apiMode ? (api.data ?? []) : fixtureMovies
   return (
     <>
       <div className="pt-7">
@@ -44,6 +60,7 @@ export function HomePage() {
             </button>
           ))}
           <select
+            disabled={apiMode}
             className="text-sm text-[#034ea2]"
             aria-label="Khu vực phim"
             value={region}
@@ -53,11 +70,14 @@ export function HomePage() {
             <option>Đà Nẵng</option>
           </select>
         </nav>
+        {apiMode && <ApiResourceMessage state={api} isEmpty={movies.length === 0} />}
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
           {movies
             .filter(
               (movie) =>
-                region === 'Toàn quốc' || bookingCatalog.some((item) => item.slug === movie.slug),
+                apiMode ||
+                region === 'Toàn quốc' ||
+                bookingCatalog.some((item) => item.slug === movie.slug),
             )
             .slice(0, 8)
             .map((m) => (

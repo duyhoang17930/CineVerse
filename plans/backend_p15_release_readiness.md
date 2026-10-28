@@ -35,18 +35,18 @@ Public contracts are enumerated in [gateway/openapi.yaml](../services/gateway/op
 
 The accountable people must replace role labels with names and link the approval/evidence before go/no-go.
 
-| Decision                                                                                   | Required owner             | Status / evidence                               |
-| ------------------------------------------------------------------------------------------ | -------------------------- | ----------------------------------------------- |
-| Supabase project, region, Auth redirect/email setup, database topology and backups         | Platform owner             | Pending project creation                        |
-| Catalog data, media rights, schedules, venue layouts and ticket prices                     | Content / cinema owners    | Pending approved data                           |
-| Privacy, consent text, Support retention and access policy                                 | Privacy / support owners   | Pending approval                                |
-| Voucher caps, Stars conversion and accounting                                              | Commerce / finance owners  | Pending approval and hosted evidence            |
-| Provider contract, sandbox certification, callback verification, refund and reconciliation | Payments owner             | Pending provider selection; initiation disabled |
-| Durable broker, replay policy and outbox/dead-letter alert ownership                       | Platform / domain owners   | Pending broker selection                        |
-| Hosting, private network, ingress, secret manager, registry and trusted proxy hops         | Platform / security owners | Pending deployment selection                    |
-| SLO, RPO/RTO, alert destination, on-call and incident authority                            | Operations owner           | Pending named owners                            |
-| Staff accounts, role approvals and audit review                                            | Security / service owners  | Pending named operators and hosted drill        |
-| UI/API route cutover and visual acceptance                                                 | Product / frontend owner   | Pending page integration and hosted review      |
+| Decision                                                                                   | Required owner             | Status / evidence                                            |
+| ------------------------------------------------------------------------------------------ | -------------------------- | ------------------------------------------------------------ |
+| Supabase project, region, Auth redirect/email setup, database topology and backups         | Platform owner             | Pending project creation                                     |
+| Catalog data, media rights, schedules, venue layouts and ticket prices                     | Content / cinema owners    | Pending approved data                                        |
+| Privacy, consent text, Support retention and access policy                                 | Privacy / support owners   | Pending approval                                             |
+| Voucher caps, Stars conversion and accounting                                              | Commerce / finance owners  | Pending approval and hosted evidence                         |
+| Provider contract, sandbox certification, callback verification, refund and reconciliation | Payments owner             | Pending provider selection; initiation disabled              |
+| Durable broker, replay policy and outbox/dead-letter alert ownership                       | Platform / domain owners   | Pending broker selection                                     |
+| Hosting, private network, ingress, secret manager, registry and trusted proxy hops         | Platform / security owners | Pending deployment selection                                 |
+| SLO, RPO/RTO, alert destination, on-call and incident authority                            | Operations owner           | Pending named owners                                         |
+| Staff accounts, role approvals and audit review                                            | Security / service owners  | Pending named operators and hosted drill                     |
+| UI/API route cutover and visual acceptance                                                 | Product / frontend owner   | Source integration implemented; hosted visual review pending |
 
 ## Stop conditions
 

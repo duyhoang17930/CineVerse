@@ -1,6 +1,6 @@
 # CineVerse backend implementation phase checklist
 
-Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI remains on fixtures until adapter cutover. Production payment and launch require separate operational go/no-go.
+Tracks [backend_implementation_plan.md](backend_implementation_plan.md). Fixture UI is development-only; API mode uses the public Gateway. Production payment and launch require separate operational go/no-go.
 
 ## Phase gates
 
@@ -18,7 +18,7 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 | P9    | Payment attempts, callbacks and reconciliation | Attempt source scaffold complete; provider and sandbox gates pending    | [P9 evidence](backend_p9_evidence.md)          |
 | P10   | CineTag commerce                               | Source implementation complete; catalog and hosted stock gates pending  | [P10 evidence](backend_p10_evidence.md)        |
 | P11   | Support submissions                            | Source implementation complete; consent and staff-role gates pending    | [P11 evidence](backend_p11_evidence.md)        |
-| P12   | Public gateway and frontend cutover            | Gateway/adapters complete; screen cutover held behind production gate   | [P12 evidence](backend_p12_evidence.md)        |
+| P12   | Public gateway and frontend cutover            | Source integration implemented; hosted visual acceptance pending        | [P12 evidence](backend_p12_evidence.md)        |
 | P13   | Outbox, broker and saga                        | Relay/inbox foundation complete; broker and saga wiring gated           | [P13 evidence](backend_p13_evidence.md)        |
 | P14   | Security, operations and deployment readiness  | Source implemented; hosted and owner gates pending                      | [P14 evidence](backend_p14_evidence.md)        |
 | P15   | End-to-end acceptance and launch readiness     | Acceptance packet implemented; environment acceptance pending           | [P15 packet](backend_p15_release_readiness.md) |
@@ -53,7 +53,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [x] P10: Add verified products, cart ownership, stock and separate order.
 - [x] P11: Add durable feedback, staff access, anti-abuse and retention.
 - [x] P12: Add an allow-listed BFF, actor verification, CSRF/Origin checks, typed browser clients and OpenAPI contract; production rejects fixture mode.
-- [ ] P12: Connect every data-backed screen through API adapters and verify empty/loading/error/stale-quote states before enabling production UI.
+- [x] P12: Connect core data-backed screens to the typed Gateway adapters; keep fixture behavior development-only and provider handoff fail-closed.
+- [ ] P12: Review all reference routes and verify hosted empty/loading/error/stale-quote/expired-hold behavior before production UI acceptance.
 - [x] P13: Add versioned event envelopes, leased outbox relay, bounded retry/dead-letter and transactional inbox dedup foundation.
 - [ ] P13: Select and wire the durable broker, then prove delivery, replay, restart-safe saga and operational alerts.
 - [x] P14: Add trust-proxy controls, Identity-backed Support staff roles/audit, CI scans/builds and deployment/recovery runbooks.

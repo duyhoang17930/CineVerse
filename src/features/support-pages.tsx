@@ -5,8 +5,40 @@ import { cinemaDetails } from '../fixtures/cinemas'
 import { nowShowing } from '../fixtures/movies'
 import { MoviePoster } from '../components/MoviePoster'
 import { faqItems } from './faq-content'
+import { apiMode } from '../api/mode'
+import { createIdempotencyKey, publicApi } from '../api/public-api'
+import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 export function CinemaDirectoryPage() {
   const [city, setCity] = useState('')
+  const api = useApiResource(
+    'cinema-directory',
+    async () => {
+      const venues = (await publicApi.cinema.listVenues({ limit: 20 })).data
+      const details = await Promise.all(
+        venues.map((venue) => publicApi.cinema.getVenue(venue.slug)),
+      )
+      return details.map(({ data }) => ({
+        slug: data.slug,
+        name: data.name,
+        city: data.city.name,
+        address: data.address,
+        cover: data.gallery[0]?.url ?? null,
+      }))
+    },
+    apiMode,
+  )
+  const cards = apiMode
+    ? (api.data ?? [])
+    : cinemaDetails.map((venue) => ({
+        slug: venue.slug,
+        name: venue.name,
+        city: venue.city,
+        address: venue.address,
+        cover: venue.gallery[0] ?? null,
+      }))
+  const cities = apiMode
+    ? [...new Set(cards.map((venue) => venue.city))]
+    : ['TP Hồ Chí Minh', 'Đà Nẵng']
   return (
     <div className="container-page py-10">
       <h1 className="section-title">Rạp / Giá vé</h1>
@@ -17,21 +49,25 @@ export function CinemaDirectoryPage() {
         className="ui-input my-6 max-w-xs"
       >
         <option value="">Tất cả khu vực</option>
-        <option>TP Hồ Chí Minh</option>
-        <option>Đà Nẵng</option>
+        {cities.map((name) => (
+          <option key={name}>{name}</option>
+        ))}
       </select>
+      {apiMode && <ApiResourceMessage state={api} isEmpty={cards.length === 0} />}
       <div className="grid gap-6 md:grid-cols-3">
-        {cinemaDetails
-          .filter((c) => !city || c.city === city)
+        {cards
+          .filter((venue) => !city || venue.city === city)
           .map((c) => (
             <Link key={c.slug} to={'/cinemas/' + c.slug}>
-              <img
-                src={'/assets/reference/' + c.gallery[0]}
-                alt={c.name}
-                className="aspect-video w-full rounded object-cover"
-              />
+              {c.cover && (
+                <img
+                  src={apiMode ? c.cover : '/assets/reference/' + c.cover}
+                  alt={c.name}
+                  className="aspect-video w-full rounded object-cover"
+                />
+              )}
               <h2 className="my-4 text-xl font-semibold">{c.name}</h2>
-              <p className="text-sm leading-6">{c.address}</p>
+              <p className="text-sm leading-6">{c.address || c.city}</p>
             </Link>
           ))}
       </div>
@@ -108,7 +144,7 @@ export function SupportPage() {
   )
 }
 export function FeedbackPage() {
-  const [state, setState] = useState<'idle' | 'pending' | 'demo'>('idle')
+  const [state, setState] = useState<'idle' | 'pending' | 'demo' | 'sent'>('idle')
   const [error, setError] = useState('')
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -119,6 +155,26 @@ export function FeedbackPage() {
     }
     setError('')
     setState('pending')
+    if (apiMode) {
+      try {
+        await publicApi.support.submitCase(
+          {
+            name: String(f.get('name')).trim(),
+            email: String(f.get('email')).trim(),
+            phone: String(f.get('phone')).trim() || undefined,
+            message: String(f.get('message')).trim(),
+            consentAccepted: true,
+            website: String(f.get('website') ?? ''),
+          },
+          createIdempotencyKey(),
+        )
+        setState('sent')
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Không thể gửi góp ý lúc này.')
+        setState('idle')
+      }
+      return
+    }
     await new Promise((r) => setTimeout(r, 500))
     setState('demo')
   }
@@ -169,6 +225,25 @@ export function FeedbackPage() {
           rows={6}
           className="ui-input mt-4 text-sm"
         />
+        {apiMode && (
+          <label className="mt-4 flex items-start gap-3 text-sm leading-6">
+            <input className="mt-1" name="consent" type="checkbox" required />
+            <span>
+              Tôi đồng ý với{' '}
+              <Link className="text-brand underline" to="/legal/privacy">
+                chính sách bảo mật
+              </Link>{' '}
+              khi gửi góp ý này.
+            </span>
+          </label>
+        )}
+        <input
+          aria-hidden="true"
+          autoComplete="off"
+          className="absolute -left-[10000px]"
+          name="website"
+          tabIndex={-1}
+        />
         {error && (
           <p role="alert" className="mt-3 text-sm text-red-700">
             {error}
@@ -188,6 +263,11 @@ export function FeedbackPage() {
             Đã kiểm tra góp ý trong bản demo. Nội dung chưa được gửi ra ngoài.
           </p>
         )}
+        {state === 'sent' && (
+          <p role="status" className="mt-5 rounded bg-blue-50 p-4 text-sm">
+            Góp ý đã được tiếp nhận.
+          </p>
+        )}
       </form>
     </EditorialLayout>
   )
@@ -203,11 +283,21 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
     setSubmitted(initialQuery)
     setCaptured(new URLSearchParams(location.search).get('scenario') === 'empty')
   }, [initialQuery])
-  const movies = captured
-    ? []
-    : nowShowing.filter(
-        (m) => submitted && m.title.toLocaleLowerCase().includes(submitted.toLocaleLowerCase()),
-      )
+  const api = useApiResource(
+    'movie-search:' + submitted,
+    async () =>
+      submitted.trim().length < 2
+        ? []
+        : (await publicApi.catalog.searchMovies({ q: submitted, limit: 50 })).data,
+    apiMode,
+  )
+  const movies = apiMode
+    ? (api.data ?? [])
+    : captured
+      ? []
+      : nowShowing.filter(
+          (m) => submitted && m.title.toLocaleLowerCase().includes(submitted.toLocaleLowerCase()),
+        )
   return (
     <div className="mx-auto min-h-[230px] w-[min(900px,calc(100%-40px))] py-7">
       {captured && (
@@ -241,6 +331,9 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
       <h1 className="mt-4 text-sm">
         {movies.length} Kết quả tìm kiếm cho từ khoá : {submitted}
       </h1>
+      {apiMode && submitted.trim().length >= 2 && (
+        <ApiResourceMessage state={api} isEmpty={movies.length === 0} />
+      )}
       {!captured && (
         <form
           onSubmit={(e) => {

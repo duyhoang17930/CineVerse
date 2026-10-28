@@ -2,6 +2,8 @@ import { Brand } from '../components/Brand'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, Icon, Link, useNavigate, useToast } from '../components'
 import { Dialog } from '../components/Dialog'
+import { apiMode } from '../api/mode'
+import { publicApi } from '../api/public-api'
 
 const groups = [
   {
@@ -81,11 +83,44 @@ function AuthDialog({
   const [mode, setMode] = useState(initialMode)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const [submitting, setSubmitting] = useState(false)
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    if (mode === 'register' && form.get('password') !== form.get('confirm')) {
+    if (mode === 'register' && !apiMode && form.get('password') !== form.get('confirm')) {
       setError('Mật khẩu xác nhận chưa khớp.')
+      return
+    }
+    if (apiMode) {
+      setSubmitting(true)
+      setError('')
+      try {
+        const email = String(form.get('email') || '')
+        if (mode === 'reset') {
+          await publicApi.auth.recover(email)
+          setSent(true)
+        } else if (mode === 'register') {
+          const result = await publicApi.auth.register({
+            email,
+            password: String(form.get('password') || ''),
+            displayName: String(form.get('name') || '') || undefined,
+          })
+          if (result.user) {
+            signedIn()
+            close()
+          } else {
+            setSent(true)
+          }
+        } else {
+          await publicApi.auth.login({ email, password: String(form.get('password') || '') })
+          signedIn()
+          close()
+        }
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'The request could not be completed.')
+      } finally {
+        setSubmitting(false)
+      }
       return
     }
     if (mode === 'reset') {
@@ -109,7 +144,13 @@ function AuthDialog({
     >
       {sent ? (
         <div role="status" className="space-y-4">
-          <p>Yêu cầu khôi phục đã được ghi nhận trong phiên dùng thử.</p>
+          <p>
+            {apiMode
+              ? mode === 'reset'
+                ? 'If the account exists, recovery instructions will be emailed.'
+                : 'Check your email and confirm the account before signing in.'
+              : 'Yêu cầu khôi phục đã được ghi nhận trong phiên dùng thử.'}
+          </p>
           <Button
             onClick={() => {
               setSent(false)
@@ -121,7 +162,7 @@ function AuthDialog({
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
-          {mode === 'register' && (
+          {mode === 'register' && !apiMode && (
             <>
               <label className="ui-label">
                 Họ và tên
@@ -162,13 +203,13 @@ function AuthDialog({
                 className="ui-input"
                 name="password"
                 type="password"
-                minLength={6}
+                minLength={apiMode && mode === 'register' ? 12 : 6}
                 required
                 autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
               />
             </label>
           )}
-          {mode === 'register' && (
+          {mode === 'register' && !apiMode && (
             <>
               <label className="ui-label">
                 Xác nhận mật khẩu
@@ -176,7 +217,7 @@ function AuthDialog({
                   className="ui-input"
                   name="confirm"
                   type="password"
-                  minLength={6}
+                  minLength={apiMode ? 12 : 6}
                   required
                   autoComplete="new-password"
                 />
@@ -192,12 +233,14 @@ function AuthDialog({
               {error}
             </p>
           )}
-          <Button type="submit" className="w-full">
+          <Button type="submit" disabled={submitting} className="w-full">
             {mode === 'login' ? 'Đăng nhập' : mode === 'register' ? 'Đăng ký' : 'Gửi yêu cầu'}
           </Button>
-          <p className="text-xs text-muted">
-            Tài khoản dùng thử chỉ có hiệu lực trong phiên giao diện này.
-          </p>
+          {!apiMode && (
+            <p className="text-xs text-muted">
+              Tài khoản dùng thử chỉ có hiệu lực trong phiên giao diện này.
+            </p>
+          )}
           <div className="flex justify-between text-sm text-[#034ea2]">
             <button
               type="button"
@@ -224,11 +267,26 @@ export function Header({ path }: { path: string }) {
   const [mobile, setMobile] = useState(false)
   const [auth, setAuth] = useState<AuthMode | null>(null)
   const [member, setMember] = useState(
-    () => sessionStorage.getItem('cineverse-demo-member') === 'true',
+    () => !apiMode && sessionStorage.getItem('cineverse-demo-member') === 'true',
   )
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
   const toast = useToast()
+  useEffect(() => {
+    if (!apiMode) return
+    let active = true
+    publicApi.auth.session().then(
+      ({ user }) => {
+        if (active) setMember(Boolean(user))
+      },
+      () => {
+        if (active) setMember(false)
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [])
   useEffect(() => {
     const login = () => setAuth('login')
     const register = () => setAuth('register')
@@ -306,7 +364,7 @@ export function Header({ path }: { path: string }) {
           <div className="group relative text-xs">
             <button className="flex items-center gap-2 py-3">
               <Icon name="user" />
-              Thành viên · 0 Stars
+              {apiMode ? 'Tài khoản' : 'Thành viên · 0 Stars'}
             </button>
             <div className="invisible absolute right-0 w-44 border border-line bg-white p-3 shadow-lg group-hover:visible group-focus-within:visible">
               <Link to="/membership/rules" className="block py-2">
@@ -314,6 +372,18 @@ export function Header({ path }: { path: string }) {
               </Link>
               <button
                 onClick={() => {
+                  if (apiMode) {
+                    publicApi.auth.logout().then(
+                      () => {
+                        setMember(false)
+                        window.dispatchEvent(new Event('cine-auth-changed'))
+                        toast('Signed out.')
+                      },
+                      (cause: unknown) =>
+                        toast(cause instanceof Error ? cause.message : 'Could not sign out.'),
+                    )
+                    return
+                  }
                   sessionStorage.removeItem('cineverse-demo-member')
                   setMember(false)
                   toast('Đã đăng xuất.')
@@ -390,6 +460,7 @@ export function Header({ path }: { path: string }) {
           close={() => setAuth(null)}
           signedIn={() => {
             setMember(true)
+            if (apiMode) window.dispatchEvent(new Event('cine-auth-changed'))
             toast('Chào mừng thành viên CineVerse.')
           }}
         />
