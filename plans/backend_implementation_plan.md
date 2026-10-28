@@ -459,18 +459,20 @@ The hosted security grant review, role provisioning drill, restore/key rotation 
 
 **Dependency:** all phases. **Size:** large.
 
-1. Exercise every UI-backed route against integration projects with synthetic content.
-2. Run account/guest, browse/search, schedule, quote, competing holds, cancellation/expiry, concessions, offer/Stars and payment success/failure/late callback/ticket journeys.
-3. Run stock contention, feedback/staff access, retention and reconciliation.
-4. Verify desktop/mobile UI handles API empty/loading/error and has no production fixture fallback.
-5. Test target load, pool exhaustion, timeouts, broker loss, webhook storm and graceful degradation.
-6. Confirm data, rights, privacy, support, pricing and provider certification with named owners.
-7. Reconcile dashboards, alerts, recovery, migrations, flags and rollback. Assign remaining defects.
-8. Use restricted staged release only after separate operational go/no-go. Disable payment independently on failure.
+This phase prepares the launch acceptance packet and owner evidence record. It maps every public Gateway API group to an acceptance journey, names required business/platform approvals, records the evidence to capture, and lists deployment stop conditions. It does not claim acceptance until those journeys are exercised against the user's hosted project and a selected payment/broker/hosting environment.
 
-**Gate:** no unowned severity-one/two defect, no double-book/charge path, recovery demonstrated and owners accept launch checklist.
+1. Exercise account/session, catalog/search/content, cinema/schedule/quote, seat holds, booking/orders, offers/Stars, payment, CineTag and Support journeys against synthetic hosted data.
+2. Prove contention, idempotency, expiry, cancellation, payment callback/reconciliation, staff authorization, consent and retention behavior.
+3. Review the saved-reference UI across all 55 routes at desktop and mobile sizes; confirm API empty/loading/error states and production fixture rejection.
+4. Capture target-environment dependency, load, timeout, broker-loss, recovery, alert and graceful-degradation evidence.
+5. Obtain named data/rights, privacy, support, pricing, provider, platform and operations approvals; record remaining defects and owners.
+6. Proceed to a staged release only after a separate go/no-go. Keep payment independently disabled until its provider certification is accepted.
 
-**Commit:** test(backend): complete service contracts and checkout acceptance.
+The acceptance matrix is in [backend_p15_release_readiness.md](backend_p15_release_readiness.md). Do not mark P15 accepted while the Supabase project, data, provider, broker, hosting, alerts or owners are unavailable. Automated acceptance tests are not added or run as part of this source-only delivery.
+
+**Gate:** no unowned severity-one/two defect, no double-book/charge path, recovery demonstrated, and named owners accept the launch checklist.
+
+**Commit:** `docs(backend): prepare controlled launch acceptance packet`.
 
 ## 6. Dependencies and milestones
 

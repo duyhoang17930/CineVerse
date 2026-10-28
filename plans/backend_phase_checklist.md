@@ -4,24 +4,24 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 
 ## Phase gates
 
-| Phase | Scope                                          | Status                                                                  | Evidence / commit                       |
-| ----- | ---------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------- |
-| P0    | Decisions, data authority and inventory        | Complete: technical defaults recorded; owner approvals remain open      | 589b5bd / backend_decisions.md          |
-| P1    | Express workspace and service foundation       | Complete; Docker daemon unavailable for image build                     | See P1 evidence / phase commit          |
-| P2    | Supabase topology, migrations and access       | Source implementation complete; hosted project validation pending       | P2 source implementation commit         |
-| P3    | Identity, sessions and membership              | Source implementation complete; hosted Auth lifecycle pending           | P3 identity commit                      |
-| P4    | Catalog, editorial and media APIs              | Source implementation complete; hosted/data-owner acceptance pending    | P4 source commit                        |
-| P5    | Cinema, schedules, auditorium and pricing      | Source implementation complete; hosted/data-owner acceptance pending    | P5 source commit                        |
-| P6    | Atomic seat inventory and holds                | Source implementation complete; hosted concurrency gate pending         | [P6 evidence](backend_p6_evidence.md)   |
-| P7    | Booking orders, concessions and quotes         | Source implementation complete; approved price and hosted gates pending | [P7 evidence](backend_p7_evidence.md)   |
-| P8    | Promotion claims and Stars accounting          | Source implementation complete; business and hosted checks pending      | [P8 evidence](backend_p8_evidence.md)   |
-| P9    | Payment attempts, callbacks and reconciliation | Attempt source scaffold complete; provider and sandbox gates pending    | [P9 evidence](backend_p9_evidence.md)   |
-| P10   | CineTag commerce                               | Source implementation complete; catalog and hosted stock gates pending  | [P10 evidence](backend_p10_evidence.md) |
-| P11   | Support submissions                            | Source implementation complete; consent and staff-role gates pending    | [P11 evidence](backend_p11_evidence.md) |
-| P12   | Public gateway and frontend cutover            | Gateway/adapters complete; screen cutover held behind production gate   | [P12 evidence](backend_p12_evidence.md) |
-| P13   | Outbox, broker and saga                        | Relay/inbox foundation complete; broker and saga wiring gated           | [P13 evidence](backend_p13_evidence.md) |
-| P14   | Security, operations and deployment readiness  | Source implemented; hosted and owner gates pending                      | [P14 evidence](backend_p14_evidence.md) |
-| P15   | End-to-end acceptance and launch readiness     | Planned                                                                 | Pending                                 |
+| Phase | Scope                                          | Status                                                                  | Evidence / commit                              |
+| ----- | ---------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------- |
+| P0    | Decisions, data authority and inventory        | Complete: technical defaults recorded; owner approvals remain open      | 589b5bd / backend_decisions.md                 |
+| P1    | Express workspace and service foundation       | Complete; Docker daemon unavailable for image build                     | See P1 evidence / phase commit                 |
+| P2    | Supabase topology, migrations and access       | Source implementation complete; hosted project validation pending       | P2 source implementation commit                |
+| P3    | Identity, sessions and membership              | Source implementation complete; hosted Auth lifecycle pending           | P3 identity commit                             |
+| P4    | Catalog, editorial and media APIs              | Source implementation complete; hosted/data-owner acceptance pending    | P4 source commit                               |
+| P5    | Cinema, schedules, auditorium and pricing      | Source implementation complete; hosted/data-owner acceptance pending    | P5 source commit                               |
+| P6    | Atomic seat inventory and holds                | Source implementation complete; hosted concurrency gate pending         | [P6 evidence](backend_p6_evidence.md)          |
+| P7    | Booking orders, concessions and quotes         | Source implementation complete; approved price and hosted gates pending | [P7 evidence](backend_p7_evidence.md)          |
+| P8    | Promotion claims and Stars accounting          | Source implementation complete; business and hosted checks pending      | [P8 evidence](backend_p8_evidence.md)          |
+| P9    | Payment attempts, callbacks and reconciliation | Attempt source scaffold complete; provider and sandbox gates pending    | [P9 evidence](backend_p9_evidence.md)          |
+| P10   | CineTag commerce                               | Source implementation complete; catalog and hosted stock gates pending  | [P10 evidence](backend_p10_evidence.md)        |
+| P11   | Support submissions                            | Source implementation complete; consent and staff-role gates pending    | [P11 evidence](backend_p11_evidence.md)        |
+| P12   | Public gateway and frontend cutover            | Gateway/adapters complete; screen cutover held behind production gate   | [P12 evidence](backend_p12_evidence.md)        |
+| P13   | Outbox, broker and saga                        | Relay/inbox foundation complete; broker and saga wiring gated           | [P13 evidence](backend_p13_evidence.md)        |
+| P14   | Security, operations and deployment readiness  | Source implemented; hosted and owner gates pending                      | [P14 evidence](backend_p14_evidence.md)        |
+| P15   | End-to-end acceptance and launch readiness     | Acceptance packet implemented; environment acceptance pending           | [P15 packet](backend_p15_release_readiness.md) |
 
 ## Delivery checklist
 
@@ -58,7 +58,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [ ] P13: Select and wire the durable broker, then prove delivery, replay, restart-safe saga and operational alerts.
 - [x] P14: Add trust-proxy controls, Identity-backed Support staff roles/audit, CI scans/builds and deployment/recovery runbooks.
 - [ ] P14: Verify hosted grants/RLS and role audit; run restore/key rotation drills; configure ingress, shared rate limits, alerts and on-call.
-- [ ] P15: Complete synthetic end-to-end, concurrency, failure and UI acceptance.
+- [x] P15: Map public Gateway routes to synthetic journey, UI, failure, owner and evidence acceptance gates.
+- [ ] P15: Exercise the journeys, concurrency, provider/broker failures and 55-route desktop/mobile UI against the hosted target; collect owner approvals.
 - [ ] Every phase: record evidence, review diff, run that phase's checks and commit separately.
 - [ ] Before production: approve data/rights, privacy, pricing, provider terms, operations and go/no-go.
 
@@ -81,7 +82,7 @@ Commit:
 
 ## Final acceptance
 
-- [ ] P0-P15 complete with implementation commit and evidence.
+- [ ] P0-P15 source phases committed with evidence; hosted acceptance and owner sign-off recorded separately.
 - [ ] OpenAPI, migrations, event schemas and data owners are documented.
 - [ ] Cross-service access uses APIs/events; credentials are service-owned.
 - [ ] Browser calls only BFF; no secrets or trusted totals reach the client.

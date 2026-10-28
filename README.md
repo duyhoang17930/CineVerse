@@ -23,6 +23,8 @@ Copy `.env.backend.example` to `.env` when you are ready to supply local service
 
 The pinned Supabase CLI and initial hosted development migration are under `supabase/`. See [hosted Supabase setup](supabase/README.md). Hosted migrations do not require local Docker. The dev migration scripts verify the linked project name and reference before applying changes.
 
+Security boundaries and owner-only staff provisioning are documented in [SECURITY.md](SECURITY.md) and the [staff provisioning runbook](ops/runbooks/staff-role-provisioning.md). Deployment, recovery and hosted acceptance gates are in the [deployment runbook](ops/runbooks/deployment-and-recovery.md) and [P15 release readiness packet](plans/backend_p15_release_readiness.md).
+
 ## Implementation and evidence
 
 See the [UI implementation plan](plans/ui_implementation_plan.md), [UI phase checklist](plans/ui_phase_checklist.md), and [55-row UI evidence](plans/ui_final_evidence.md). The planned Express/Supabase backend is documented in the [backend implementation plan](plans/backend_implementation_plan.md) and [backend phase checklist](plans/backend_phase_checklist.md). Saved HTML files remain references under requirements/ui_html and are never served by the application.
