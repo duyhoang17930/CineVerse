@@ -113,6 +113,46 @@ export const adminCatalogMoviesQuerySchema = z
   })
   .strict()
 export type AdminCatalogMoviesQuery = z.infer<typeof adminCatalogMoviesQuerySchema>
+export const adminCatalogContentKindSchema = z.enum(['article', 'policy', 'faq', 'service'])
+export type AdminCatalogContentKind = z.infer<typeof adminCatalogContentKindSchema>
+export const adminCatalogContentQuerySchema = z
+  .object({
+    kind: adminCatalogContentKindSchema,
+    locale: catalogLocaleSchema,
+    status: adminCatalogMovieStatusSchema.optional(),
+    q: z.string().trim().min(1).max(100).optional(),
+    cursor: z.string().uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
+export type AdminCatalogContentQuery = z.infer<typeof adminCatalogContentQuerySchema>
+export const adminCatalogContentSummarySchema = z
+  .object({
+    id: z.string().uuid(),
+    kind: adminCatalogContentKindSchema,
+    slug: catalogSlugSchema,
+    locale: catalogLocaleSchema,
+    version: z.number().int().positive(),
+    title: z.string().min(1).max(240),
+    summary: z.string().max(2_000).nullable(),
+    category: z.string().max(120).nullable(),
+    status: adminCatalogMovieStatusSchema,
+    effectiveAt: z.string().nullable(),
+    publishedAt: z.string().nullable(),
+    updatedAt: z.string(),
+  })
+  .strict()
+export type AdminCatalogContentSummary = z.infer<typeof adminCatalogContentSummarySchema>
+export const adminCatalogContentDetailSchema = adminCatalogContentSummarySchema
+  .extend({
+    bodyMarkdown: z.string().max(100_000),
+    sourceOwner: z.string().max(160).nullable(),
+    sourceReference: z.string().max(1_000).nullable(),
+    validUntil: z.string().nullable(),
+    createdAt: z.string(),
+  })
+  .strict()
+export type AdminCatalogContentDetail = z.infer<typeof adminCatalogContentDetailSchema>
 export const adminCatalogMovieSummarySchema = z
   .object({
     id: z.string().uuid(),

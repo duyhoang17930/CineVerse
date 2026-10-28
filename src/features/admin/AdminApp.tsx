@@ -10,6 +10,7 @@ import {
 import { apiMode } from '../../api/mode'
 import { SupportWorkspace } from './SupportWorkspace'
 import { CatalogWorkspace } from './CatalogWorkspace'
+import { CatalogContentWorkspace } from './CatalogContentWorkspace'
 
 type AccessState = 'loading' | 'anonymous' | 'denied' | 'ready' | 'error'
 
@@ -147,7 +148,10 @@ export function AdminApp({ pathname }: { pathname: string }) {
   const isSupportArea = pathname === '/admin/support' || Boolean(supportCaseId)
   const canReadSupport = session.permissions.includes('support.cases.read')
   const catalogMovieId = pathname.match(/^\/admin\/catalog\/movies\/([0-9a-f-]+)$/i)?.[1]
-  const isCatalogArea = pathname === '/admin/catalog/movies' || Boolean(catalogMovieId)
+  const isCatalogMovieArea = pathname === '/admin/catalog/movies' || Boolean(catalogMovieId)
+  const catalogContentId = pathname.match(/^\/admin\/catalog\/content\/([0-9a-f-]+)$/i)?.[1]
+  const isCatalogContentArea = pathname === '/admin/catalog/content' || Boolean(catalogContentId)
+  const isCatalogArea = isCatalogMovieArea || isCatalogContentArea
   const canReadCatalog = session.permissions.includes('catalog.content.read')
 
   if (isSupportArea && !canReadSupport) {
@@ -250,11 +254,21 @@ export function AdminApp({ pathname }: { pathname: string }) {
             {canReadCatalog && (
               <a
                 href="/admin/catalog/movies"
-                aria-current={isCatalogArea ? 'page' : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isCatalogArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
+                aria-current={isCatalogMovieArea ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isCatalogMovieArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
               >
                 <span aria-hidden="true">▣</span>
-                Catalog
+                Movie records
+              </a>
+            )}
+            {canReadCatalog && (
+              <a
+                href="/admin/catalog/content"
+                aria-current={isCatalogContentArea ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isCatalogContentArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
+              >
+                <span aria-hidden="true">¶</span>
+                Editorial content
               </a>
             )}
             {canReadSupport && (
@@ -315,9 +329,13 @@ export function AdminApp({ pathname }: { pathname: string }) {
             <div className="mt-8">
               <SupportWorkspace caseId={supportCaseId} permissions={session.permissions} />
             </div>
-          ) : isCatalogArea ? (
+          ) : isCatalogMovieArea ? (
             <div className="mt-8">
               <CatalogWorkspace movieId={catalogMovieId} />
+            </div>
+          ) : isCatalogContentArea ? (
+            <div className="mt-8">
+              <CatalogContentWorkspace contentId={catalogContentId} />
             </div>
           ) : (
             <>
@@ -369,9 +387,14 @@ export function AdminApp({ pathname }: { pathname: string }) {
                         </a>
                       )}
                       {catalogReady && (
-                        <a className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/catalog/movies">
-                          Open movie records
-                        </a>
+                        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                          <a className="inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/catalog/movies">
+                            Open movie records
+                          </a>
+                          <a className="inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/catalog/content">
+                            Open editorial content
+                          </a>
+                        </div>
                       )}
                     </article>
                   )

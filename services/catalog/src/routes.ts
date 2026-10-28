@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
 import {
+  adminCatalogContentQuerySchema,
   adminCatalogMoviesQuerySchema,
   catalogContentListQuerySchema,
   catalogListQuerySchema,
@@ -17,11 +18,13 @@ import {
   getContentBySlug,
   getMovieBySlug,
   getStaffMovieById,
+  getStaffContentById,
   getShelfTitle,
   listContent,
   listMovies,
   listShelfMovies,
   listStaffMovies,
+  listStaffContent,
   readCatalogRevision,
   toContent,
   toMovieDetail,
@@ -186,6 +189,29 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     const movie = await getStaffMovieById(pool, id.data)
     if (!movie) throw new HttpError(404, 'MOVIE_NOT_FOUND', 'The requested movie was not found.')
     response.json({ data: movie })
+  })
+
+  app.get('/internal/v1/catalog/staff/content', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = parseQuery(adminCatalogContentQuerySchema, request)
+    await requireCatalogStaff(request, response, config, 'catalog.content.read')
+    const rows = await listStaffContent(pool, query)
+    const hasMore = rows.length > query.limit
+    const data = rows.slice(0, query.limit)
+    response.json({
+      data,
+      page: { limit: query.limit, nextCursor: hasMore ? (data.at(-1)?.id ?? null) : null },
+    })
+  })
+
+  app.get('/internal/v1/catalog/staff/content/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid content ID is required.')
+    await requireCatalogStaff(request, response, config, 'catalog.content.read')
+    const content = await getStaffContentById(pool, id.data)
+    if (!content) throw new HttpError(404, 'CONTENT_NOT_FOUND', 'The requested content was not found.')
+    response.json({ data: content })
   })
 }
 

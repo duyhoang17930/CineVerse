@@ -56,6 +56,31 @@ export interface AdminCatalogMovieDetail extends AdminCatalogMovieSummary {
   }>
 }
 
+export type CatalogContentKind = 'article' | 'policy' | 'faq' | 'service'
+
+export interface AdminCatalogContentSummary {
+  id: string
+  kind: CatalogContentKind
+  slug: string
+  locale: string
+  version: number
+  title: string
+  summary: string | null
+  category: string | null
+  status: CatalogMovieStatus
+  effectiveAt: string | null
+  publishedAt: string | null
+  updatedAt: string
+}
+
+export interface AdminCatalogContentDetail extends AdminCatalogContentSummary {
+  bodyMarkdown: string
+  sourceOwner: string | null
+  sourceReference: string | null
+  validUntil: string | null
+  createdAt: string
+}
+
 export interface SupportCaseSummary {
   id: string
   name: string
@@ -196,6 +221,31 @@ export async function listAdminCatalogMovies(
 
 export async function readAdminCatalogMovie(id: string): Promise<{ data: AdminCatalogMovieDetail }> {
   return adminApiRequest(`/api/v1/admin/catalog/movies/${encodeURIComponent(id)}`)
+}
+
+export async function listAdminCatalogContent(
+  input: {
+    kind: CatalogContentKind
+    locale: string
+    limit: number
+    status?: CatalogMovieStatus
+    q?: string
+    cursor?: string
+  },
+): Promise<{ data: AdminCatalogContentSummary[]; page: { limit: number; nextCursor: string | null } }> {
+  const query = new URLSearchParams({
+    kind: input.kind,
+    locale: input.locale,
+    limit: String(input.limit),
+  })
+  if (input.status) query.set('status', input.status)
+  if (input.q) query.set('q', input.q)
+  if (input.cursor) query.set('cursor', input.cursor)
+  return adminApiRequest(`/api/v1/admin/catalog/content?${query.toString()}`)
+}
+
+export async function readAdminCatalogContent(id: string): Promise<{ data: AdminCatalogContentDetail }> {
+  return adminApiRequest(`/api/v1/admin/catalog/content/${encodeURIComponent(id)}`)
 }
 
 function isAdminPermission(value: unknown): value is AdminPermission {

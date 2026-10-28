@@ -1,5 +1,10 @@
 import type { Pool } from '@cineverse/database'
-import type { AdminCatalogMovieStatus, AdminCatalogMoviesQuery } from '@cineverse/contracts'
+import type {
+  AdminCatalogContentKind,
+  AdminCatalogContentQuery,
+  AdminCatalogMovieStatus,
+  AdminCatalogMoviesQuery,
+} from '@cineverse/contracts'
 
 export type CatalogContentKind = 'article' | 'policy' | 'faq' | 'service'
 export type CatalogReleaseStatus = 'now_showing' | 'coming_soon' | 'ended'
@@ -115,7 +120,7 @@ export async function listStaffMovies(
        and ($4::uuid is null or id < $4)
      order by id desc
      limit $5`,
-    [filters.locale, filters.status ?? null, filters.q ?? null, filters.cursor ?? null, filters.limit],
+    [filters.locale, filters.status ?? null, filters.q ?? null, filters.cursor ?? null, filters.limit + 1],
   )
   return result.rows
 }
@@ -226,6 +231,68 @@ export async function getStaffMovieById(
     credits: credits.rows,
     artworks: artworks.rows,
   }
+}
+
+interface StaffContentSummary {
+  id: string
+  kind: AdminCatalogContentKind
+  slug: string
+  locale: string
+  version: number
+  title: string
+  summary: string | null
+  category: string | null
+  status: AdminCatalogMovieStatus
+  effectiveAt: string | null
+  publishedAt: string | null
+  updatedAt: string
+}
+
+export async function listStaffContent(
+  pool: Pool,
+  filters: AdminCatalogContentQuery,
+): Promise<StaffContentSummary[]> {
+  const result = await pool.query<StaffContentSummary>(
+    `select id, kind, slug, locale, version, title, summary, category, status,
+      effective_at::text as "effectiveAt", published_at::text as "publishedAt",
+      updated_at::text as "updatedAt"
+     from catalog.content_entries
+     where kind = $1 and locale = $2
+       and ($3::text is null or status = $3)
+       and ($4::text is null or strpos(lower(title), lower($4)) > 0 or strpos(lower(slug), lower($4)) > 0)
+       and ($5::uuid is null or id < $5)
+     order by id desc limit $6`,
+    [filters.kind, filters.locale, filters.status ?? null, filters.q ?? null, filters.cursor ?? null, filters.limit + 1],
+  )
+  return result.rows
+}
+
+export async function getStaffContentById(
+  pool: Pool,
+  contentId: string,
+): Promise<StaffContentSummary & {
+  bodyMarkdown: string
+  sourceOwner: string | null
+  sourceReference: string | null
+  validUntil: string | null
+  createdAt: string
+} | null> {
+  const result = await pool.query<StaffContentSummary & {
+    bodyMarkdown: string
+    sourceOwner: string | null
+    sourceReference: string | null
+    validUntil: string | null
+    createdAt: string
+  }>(
+    `select id, kind, slug, locale, version, title, summary, category, status,
+      body_markdown as "bodyMarkdown", source_owner as "sourceOwner",
+      source_reference as "sourceReference", effective_at::text as "effectiveAt",
+      published_at::text as "publishedAt", valid_until::text as "validUntil",
+      created_at::text as "createdAt", updated_at::text as "updatedAt"
+     from catalog.content_entries where id = $1`,
+    [contentId],
+  )
+  return result.rows[0] ?? null
 }
 
 export async function listMovies(pool: Pool, filters: MovieFilters): Promise<MovieRow[]> {

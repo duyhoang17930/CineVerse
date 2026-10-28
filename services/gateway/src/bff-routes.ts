@@ -2,6 +2,9 @@ import { timingSafeEqual } from 'node:crypto'
 import { parse as parseCookie } from 'cookie'
 import { rateLimit } from 'express-rate-limit'
 import {
+  adminCatalogContentDetailSchema,
+  adminCatalogContentQuerySchema,
+  adminCatalogContentSummarySchema,
   adminCatalogMovieDetailSchema,
   adminCatalogMovieSummarySchema,
   adminCatalogMoviesQuerySchema,
@@ -60,6 +63,14 @@ const supportDetailSchema = supportCaseSchema.extend({
 const adminCatalogMovieListResponseSchema = z
   .object({
     data: z.array(adminCatalogMovieSummarySchema),
+    page: z
+      .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
+      .strict(),
+  })
+  .strict()
+const adminCatalogContentListResponseSchema = z
+  .object({
+    data: z.array(adminCatalogContentSummarySchema),
     page: z
       .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
       .strict(),
@@ -166,7 +177,7 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     const query = parseQuery(adminCatalogMoviesQuerySchema, request)
     await proxyCatalogStaffRequest(request, response, config, {
       path: '/internal/v1/catalog/staff/movies' + encodeQuery(query),
-      responseKind: 'list',
+      responseKind: 'movie-list',
     })
   })
 
@@ -174,7 +185,23 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     const id = parseUuid(request.params.id, 'catalog movie')
     await proxyCatalogStaffRequest(request, response, config, {
       path: `/internal/v1/catalog/staff/movies/${id}`,
-      responseKind: 'detail',
+      responseKind: 'movie-detail',
+    })
+  })
+
+  app.get('/api/v1/admin/catalog/content', async (request, response) => {
+    const query = parseQuery(adminCatalogContentQuerySchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      path: '/internal/v1/catalog/staff/content' + encodeQuery(query),
+      responseKind: 'content-list',
+    })
+  })
+
+  app.get('/api/v1/admin/catalog/content/:id', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog content')
+    await proxyCatalogStaffRequest(request, response, config, {
+      path: `/internal/v1/catalog/staff/content/${id}`,
+      responseKind: 'content-detail',
     })
   })
 
@@ -757,7 +784,10 @@ async function proxyCatalogStaffRequest(
   request: Request,
   response: Response,
   config: GatewayConfig,
-  options: { path: string; responseKind: 'list' | 'detail' },
+  options: {
+    path: string
+    responseKind: 'movie-list' | 'movie-detail' | 'content-list' | 'content-detail'
+  },
 ): Promise<void> {
   try {
     const actorId = await resolveActor(request, response, config)
@@ -820,7 +850,7 @@ async function proxyCatalogStaffRequest(
       return
     }
 
-    if (options.responseKind === 'list') {
+    if (options.responseKind === 'movie-list') {
       const result = adminCatalogMovieListResponseSchema.safeParse(payload)
       if (!result.success) {
         throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
@@ -828,8 +858,19 @@ async function proxyCatalogStaffRequest(
       response.status(upstream.status).json(result.data)
       return
     }
+    if (options.responseKind === 'content-list') {
+      const result = adminCatalogContentListResponseSchema.safeParse(payload)
+      if (!result.success) {
+        throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
+      }
+      response.status(upstream.status).json(result.data)
+      return
+    }
+    const detailSchema = options.responseKind === 'movie-detail'
+      ? adminCatalogMovieDetailSchema
+      : adminCatalogContentDetailSchema
     const result = z
-      .object({ data: adminCatalogMovieDetailSchema })
+      .object({ data: detailSchema })
       .strict()
       .safeParse(payload)
     if (!result.success) {

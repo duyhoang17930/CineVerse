@@ -9,7 +9,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 | A0 | Administration scope, owners, access policy | Planned | Open owner decisions |
 | A1 | Staff authorization and admin API foundation | In progress | Staff permission discovery via Identity and Gateway session endpoint |
 | A2 | Admin shell, session UX, reusable data screens | In progress | API-only /admin shell and session states |
-| A3 | Catalog, editorial, media administration | In progress | Permissioned read-only movie list/detail, relations, and rights metadata |
+| A3 | Catalog, editorial, media administration | In progress | Permissioned read-only movie and editorial list/detail; Catalog authoring and media operations remain owner-gated |
 | A4 | Cinema and auditorium administration | Planned | Not started |
 | A5 | Scheduling and ticket pricing | Planned | Not started |
 | A6 | Concessions, promotions, booking operations | Planned | Not started |
@@ -31,6 +31,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 - [ ] A2: Add strict admin API client, common tables/forms/states and accessible interactions.
 - [ ] A3: Add Catalog authoring, review/publish/version and private media-rights workflow.
 - [x] A3: Add bounded, permission-checked movie list/detail reads without signing private media or exposing Catalog writes.
+- [x] A3: Add bounded, permission-checked editorial content list/detail reads for articles, policies, FAQs, and services.
 - [ ] A4: Add city/venue/auditorium/layout management and validation.
 - [ ] A5: Add schedule, ticket class, pricing rule and server-side preview workflows.
 - [ ] A6: Add concession/promotion editing and safe, read-only-default order support.
