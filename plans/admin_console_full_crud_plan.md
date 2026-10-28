@@ -16,7 +16,7 @@ Current committed admin capabilities include:
 
 | Area | Current capability | Full-management work remaining |
 | --- | --- | --- |
-| Catalog movies and editorial | Permissioned list/detail reads | Draft create/edit, relationships, review, versioning, publish/archive, audit history |
+| Catalog movies and editorial | Permissioned list/detail, draft create/edit, genre/credit relations, lifecycle commands, version history/comparison, audit history | Private media upload and rights workflow |
 | Catalog media | Rights metadata is visible on existing movie records | Private upload, metadata registration, rights workflow, draft linking, replacement and safe cleanup |
 | Cinema venues | Permissioned read-only details for venues, contacts, facilities, auditoriums, and layout history | City/venue/contact/facility/auditorium authoring, layout editing/versioning, media workflow |
 | Schedules and ticket pricing | Permissioned schedule/detail and pricing-rule reads | Schedule and ticket-class authoring, safe sales-state commands, price drafts, conflict checks, preview, publication |
@@ -25,7 +25,7 @@ Current committed admin capabilities include:
 | Support | Case queue/detail, status changes, append-only staff notes | Complete retention/privacy workflow and any owner-approved contact reveal; case body and notes remain immutable |
 | Payments | Platform-admin-only redacted attempt reads | Provider-aware review commands only after finance/provider approval; attempts and provider events remain immutable |
 
-The present implementation does not create or upload records in these areas. Retail and payment permissions currently default to `platform_admin` because their staff-access policy is unresolved. The Support workflow has limited writes, not general case CRUD.
+Catalog draft and lifecycle commands now exist behind granular permissions. The present implementation does not create or upload records in the other domains. Review, publish, archive, and media-rights permissions remain unassigned by default; Retail and payment permissions currently default to `platform_admin` because their staff-access policy is unresolved. The Support workflow has limited writes, not general case CRUD.
 
 ## 3. Domain-safe create, update, and delete rules
 
@@ -237,7 +237,7 @@ Start from the current permission schema and add narrowly scoped write permissio
 
 | Domain | Read | Write/lifecycle permissions |
 | --- | --- | --- |
-| Catalog | `catalog.content.read` | `catalog.content.edit`, `catalog.content.review`, `catalog.content.publish`, `catalog.media.upload`, `catalog.media.rights` |
+| Catalog | `catalog.content.read` | `catalog.content.edit`, `catalog.content.review`, `catalog.content.publish`, `catalog.content.archive`, `catalog.media.upload`, `catalog.media.rights` |
 | Cinema | `cinema.venues.read`, `cinema.sessions.read`, `cinema.pricing.read` | `cinema.venues.manage`, `cinema.layouts.manage`, `cinema.sessions.manage`, `cinema.pricing.manage`, `cinema.pricing.publish` |
 | Booking | `booking.offers.read`; `booking.orders.read` only by approved role | `booking.offers.edit`, `booking.offers.publish`, `booking.orders.cancel` only by approved role |
 | Retail | `retail.catalog.read`; `retail.orders.read` only by approved role | `retail.products.edit`, `retail.products.publish`, `retail.inventory.adjust`, `retail.orders.fulfill` only by approved role |

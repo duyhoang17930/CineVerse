@@ -40,6 +40,7 @@ const staffPermissionRoles = {
   'catalog.content.edit': ['content_editor'],
   'catalog.content.review': [],
   'catalog.content.publish': [],
+  'catalog.content.archive': [],
   'catalog.media.upload': [],
   'catalog.media.rights': [],
   'cinema.venues.read': ['venue_operator'],

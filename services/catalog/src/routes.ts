@@ -1,7 +1,13 @@
 import { createHash } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
 import {
+  adminCatalogContentDraftCreateSchema,
+  adminCatalogContentDraftUpdateSchema,
+  adminCatalogVersionCommandSchema,
+  adminCatalogWorkflowCommandSchema,
   adminCatalogContentQuerySchema,
+  adminCatalogMovieDraftCreateSchema,
+  adminCatalogMovieDraftUpdateSchema,
   adminCatalogMoviesQuerySchema,
   catalogContentListQuerySchema,
   catalogListQuerySchema,
@@ -15,6 +21,10 @@ import type { Express, Request, Response } from 'express'
 import { requireCatalogStaff, requireInternalServiceToken } from './auth.js'
 import type { CatalogConfig } from './config.js'
 import {
+  createStaffContentDraft,
+  createStaffContentVersion,
+  createStaffMovieDraft,
+  createStaffMovieVersion,
   getContentBySlug,
   getMovieBySlug,
   getStaffMovieById,
@@ -25,6 +35,10 @@ import {
   listShelfMovies,
   listStaffMovies,
   listStaffContent,
+  listStaffCatalogAudit,
+  updateStaffContentDraft,
+  updateStaffMovieDraft,
+  transitionStaffCatalogRecord,
   readCatalogRevision,
   toContent,
   toMovieDetail,
@@ -191,6 +205,87 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     response.json({ data: movie })
   })
 
+  app.get('/internal/v1/catalog/staff/movies/:id/audit', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid movie ID is required.')
+    await requireCatalogStaff(request, response, config, 'catalog.content.read')
+    response.json({
+      data: await listStaffCatalogAudit(pool, { entityType: 'movie', entityId: id.data }),
+    })
+  })
+
+  app.post('/internal/v1/catalog/staff/movies', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const movie = parseBody(adminCatalogMovieDraftCreateSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+    const result = await createStaffMovieDraft(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      movie,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.status(result.replay ? 200 : 201).json({ data: result.data })
+  })
+
+  app.patch('/internal/v1/catalog/staff/movies/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid movie ID is required.')
+    const movie = parseBody(adminCatalogMovieDraftUpdateSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+    const result = await updateStaffMovieDraft(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      movieId: id.data,
+      movie,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.json({ data: result.data })
+  })
+
+  app.post('/internal/v1/catalog/staff/movies/:id/commands', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid movie ID is required.')
+    const command = parseBody(adminCatalogWorkflowCommandSchema, request)
+    const actorId = await requireCatalogStaff(
+      request,
+      response,
+      config,
+      catalogWorkflowPermission(command.action),
+    )
+    const result = await transitionStaffCatalogRecord(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      entityType: 'movie',
+      entityId: id.data,
+      command,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.json({ data: result.data })
+  })
+
+  app.post('/internal/v1/catalog/staff/movies/:id/versions', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid movie ID is required.')
+    const command = parseBody(adminCatalogVersionCommandSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+    const result = await createStaffMovieVersion(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      movieId: id.data,
+      command,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.status(result.replay ? 200 : 201).json({ data: result.data })
+  })
+
   app.get('/internal/v1/catalog/staff/content', async (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
     const query = parseQuery(adminCatalogContentQuerySchema, request)
@@ -210,9 +305,133 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid content ID is required.')
     await requireCatalogStaff(request, response, config, 'catalog.content.read')
     const content = await getStaffContentById(pool, id.data)
-    if (!content) throw new HttpError(404, 'CONTENT_NOT_FOUND', 'The requested content was not found.')
+    if (!content)
+      throw new HttpError(404, 'CONTENT_NOT_FOUND', 'The requested content was not found.')
     response.json({ data: content })
   })
+
+  app.get('/internal/v1/catalog/staff/content/:id/audit', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid content ID is required.')
+    await requireCatalogStaff(request, response, config, 'catalog.content.read')
+    response.json({
+      data: await listStaffCatalogAudit(pool, { entityType: 'content_entry', entityId: id.data }),
+    })
+  })
+
+  app.post('/internal/v1/catalog/staff/content', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const content = parseBody(adminCatalogContentDraftCreateSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+    const result = await createStaffContentDraft(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      content,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.status(result.replay ? 200 : 201).json({ data: result.data })
+  })
+
+  app.patch('/internal/v1/catalog/staff/content/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid content ID is required.')
+    const content = parseBody(adminCatalogContentDraftUpdateSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+    const result = await updateStaffContentDraft(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      contentId: id.data,
+      content,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.json({ data: result.data })
+  })
+
+  app.post('/internal/v1/catalog/staff/content/:id/commands', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid content ID is required.')
+    const command = parseBody(adminCatalogWorkflowCommandSchema, request)
+    const actorId = await requireCatalogStaff(
+      request,
+      response,
+      config,
+      catalogWorkflowPermission(command.action),
+    )
+    const result = await transitionStaffCatalogRecord(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      entityType: 'content_entry',
+      entityId: id.data,
+      command,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.json({ data: result.data })
+  })
+
+  app.post('/internal/v1/catalog/staff/content/:id/versions', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid content ID is required.')
+    const command = parseBody(adminCatalogVersionCommandSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+    const result = await createStaffContentVersion(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      contentId: id.data,
+      command,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.status(result.replay ? 200 : 201).json({ data: result.data })
+  })
+}
+
+function catalogWorkflowPermission(
+  action: z.infer<typeof adminCatalogWorkflowCommandSchema>['action'],
+) {
+  switch (action) {
+    case 'submit_for_review':
+    case 'request_changes':
+      return 'catalog.content.review' as const
+    case 'return_to_draft':
+      return 'catalog.content.edit' as const
+    case 'publish':
+      return 'catalog.content.publish' as const
+    case 'archive':
+      return 'catalog.content.archive' as const
+    default:
+      throw new HttpError(400, 'CATALOG_ACTION_INVALID', 'The Catalog action is invalid.')
+  }
+}
+
+function parseBody<T extends z.ZodType>(schema: T, request: Request): z.infer<T> {
+  const parsed = schema.safeParse(request.body)
+  if (!parsed.success) {
+    throw new HttpError(400, 'REQUEST_INVALID', 'Check the submitted fields and try again.')
+  }
+  return parsed.data
+}
+
+function requestId(request: Request): string {
+  const parsed = z.string().uuid().safeParse(request.header('x-request-id'))
+  if (!parsed.success) {
+    throw new HttpError(400, 'REQUEST_ID_INVALID', 'The request could not be correlated safely.')
+  }
+  return parsed.data
+}
+
+function idempotencyKey(request: Request): string {
+  const key = request.header('idempotency-key')
+  if (!key || key.length < 16 || key.length > 128 || !/^[-A-Za-z0-9_.:]+$/.test(key)) {
+    throw new HttpError(400, 'IDEMPOTENCY_KEY_REQUIRED', 'A valid Idempotency-Key is required.')
+  }
+  return key
 }
 
 function parseQuery<T>(

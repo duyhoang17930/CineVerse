@@ -6,8 +6,8 @@ signed URLs for approved assets in the private `catalog-private` bucket. It uses
 receives a Supabase service-role key.
 
 The service listens on port 3102 when run directly and port 3000 in Compose. Compose does not publish its port. Every
-catalog API request requires `X-CineVerse-Service-Token` matching `CATALOG_SERVICE_TOKEN`; the gateway will call it
-through an explicit allow-list when the public BFF is implemented in P12.
+catalog API request requires `X-CineVerse-Service-Token` matching `CATALOG_SERVICE_TOKEN`; the public Gateway proxies
+staff routes through explicit admin allow-list entries.
 
 ## Read API
 
@@ -36,11 +36,15 @@ when the matching rights record is approved and its time window is active. The A
 only for those records; unreviewed, expired, or rejected assets never appear in responses. The older `catalog-public`
 bucket is not used by this service.
 
-The service runtime role has `SELECT` only. Draft, review, and publish transitions are represented in the schema and
-recorded in an append-only audit log, but no editor endpoint is exposed until staff role assignment and content owners
-are approved. Owner-controlled migration/import tooling must set the transaction-local `cineverse.actor_id` to the
-reviewer's UUID when it records a workflow transition. Legal and commercial copy must be approved and versioned by its
-owner before publication.
+The Catalog staff API can create and revise movie and editorial drafts for a verified staff session with
+`catalog.content.edit`. Draft writes use column-scoped database grants, optimistic timestamps, idempotency keys, and
+transaction-local actor/request metadata. Submit, request-changes, publish, return-to-draft, archive, and create-version
+commands validate permission at Identity and again at the database transition trigger. The runtime role cannot directly
+update publication status; its only status path is a restricted security-definer command. Review, publish, archive, and
+media-rights permissions have no staff role mapping by default. The append-only audit log stores action, actor,
+permission, reason code, and request ID without copying content or PII. Owner-controlled seed/import tooling must set
+`cineverse.permission` for each workflow transition and may set `cineverse.actor_id` when the action has a human
+reviewer. Legal and commercial copy still requires its owner before publication.
 
 ## Local startup
 

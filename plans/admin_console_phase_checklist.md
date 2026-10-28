@@ -7,8 +7,9 @@ Tracks [admin_console_full_crud_plan.md](admin_console_full_crud_plan.md) for th
 | Phase | Status | Current evidence |
 | --- | --- | --- |
 | F0 | Pending owner decisions | Write owners, publish separation, PII visibility, audit retention, media rights, and operational command policies remain open. |
-| F1 | Foundation complete | Gateway-only mutation client, shared form/error/conflict states, transaction-local actor/request context, audit timeline presentation, and default-deny CRUD permissions. No new domain write route is enabled. |
-| F2–F10 | Not started | Awaiting domain implementation and relevant owner gates. |
+| F1 | Foundation complete | Gateway-only mutation client, shared form/error/conflict states, transaction-local actor/request context, audit timeline presentation, and default-deny CRUD permissions. |
+| F2 | Complete | Movie/editorial draft CRUD, lifecycle commands, version history/comparison, idempotency, optimistic conflicts, and audit events are wired through Gateway and Catalog. Review/publish/archive stay default-deny until roles are approved. |
+| F3–F10 | Not started | Awaiting domain implementation and relevant owner gates. |
 
 ## Phase gates
 
@@ -17,7 +18,7 @@ Tracks [admin_console_full_crud_plan.md](admin_console_full_crud_plan.md) for th
 | A0 | Administration scope, owners, access policy | Planned | Open owner decisions |
 | A1 | Staff authorization and admin API foundation | In progress | Staff permission discovery via Identity and Gateway session endpoint |
 | A2 | Admin shell, session UX, reusable data screens | In progress | API-only /admin shell and session states |
-| A3 | Catalog, editorial, media administration | In progress | Permissioned read-only movie and editorial list/detail; Catalog authoring and media operations remain owner-gated |
+| A3 | Catalog, editorial, media administration | In progress | Draft CRUD and permissioned lifecycle/version workflows are available; private media upload and rights management remain owner-gated |
 | A4 | Cinema and auditorium administration | In progress | Permissioned read-only venue detail includes city, contacts, facilities, auditoriums, and layout history |
 | A5 | Scheduling and ticket pricing | In progress | Permissioned read-only schedule and pricing rule browsers; authoring and publication remain owner-gated |
 | A6 | Concessions, promotions, booking operations | In progress | Permissioned read-only active published offer browser; order access and offer writes remain owner-policy gated |

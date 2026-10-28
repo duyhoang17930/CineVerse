@@ -50,6 +50,7 @@ export const adminPermissionSchema = z.enum([
   'catalog.content.edit',
   'catalog.content.review',
   'catalog.content.publish',
+  'catalog.content.archive',
   'catalog.media.upload',
   'catalog.media.rights',
   'cinema.venues.read',
@@ -487,6 +488,19 @@ export const adminCatalogContentDetailSchema = adminCatalogContentSummarySchema
     sourceReference: z.string().max(1_000).nullable(),
     validUntil: z.string().nullable(),
     createdAt: z.string(),
+    versionHistory: z
+      .array(
+        z
+          .object({
+            id: z.string().uuid(),
+            version: z.number().int().positive(),
+            status: adminCatalogMovieStatusSchema,
+            updatedAt: z.string(),
+            publishedAt: z.string().nullable(),
+          })
+          .strict(),
+      )
+      .max(50),
   })
   .strict()
 export type AdminCatalogContentDetail = z.infer<typeof adminCatalogContentDetailSchema>
@@ -515,6 +529,19 @@ export const adminCatalogMovieDetailSchema = adminCatalogMovieSummarySchema
     sourceReference: z.string().nullable(),
     publishedAt: z.string().nullable(),
     createdAt: z.string(),
+    versionHistory: z
+      .array(
+        z
+          .object({
+            id: z.string().uuid(),
+            version: z.number().int().positive(),
+            status: adminCatalogMovieStatusSchema,
+            updatedAt: z.string(),
+            publishedAt: z.string().nullable(),
+          })
+          .strict(),
+      )
+      .max(50),
     genres: z.array(
       z
         .object({
@@ -549,6 +576,170 @@ export const adminCatalogMovieDetailSchema = adminCatalogMovieSummarySchema
   })
   .strict()
 export type AdminCatalogMovieDetail = z.infer<typeof adminCatalogMovieDetailSchema>
+
+const catalogMovieDraftFieldsSchema = z
+  .object({
+    slug: catalogSlugSchema,
+    locale: catalogLocaleSchema,
+    title: z.string().trim().min(1).max(240),
+    synopsis: z.string().trim().max(12_000).nullable(),
+    releaseDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable(),
+    durationMinutes: z.number().int().min(1).max(600).nullable(),
+    ageRating: z.enum(['P', 'K', 'T13', 'T16', 'T18']).nullable(),
+    score: z.number().min(0).max(10).nullable(),
+    scoreSource: z.string().trim().max(300).nullable(),
+    releaseStatus: z.enum(['now_showing', 'coming_soon', 'ended']),
+    sourceOwner: z.string().trim().max(160).nullable(),
+    sourceReference: z.string().trim().max(1_000).nullable(),
+    genreSlugs: z
+      .array(catalogSlugSchema)
+      .max(30)
+      .refine((items) => new Set(items).size === items.length),
+    credits: z
+      .array(
+        z
+          .object({
+            displayName: z.string().trim().min(1).max(160),
+            role: z.enum(['cast', 'director', 'writer', 'producer', 'composer']),
+            characterName: z.string().trim().max(160).nullable(),
+          })
+          .strict(),
+      )
+      .max(100),
+  })
+  .strict()
+function validateCatalogMovieDraft(
+  input: z.infer<typeof catalogMovieDraftFieldsSchema>,
+  context: z.RefinementCtx,
+): void {
+  if (input.score !== null && !input.scoreSource?.trim()) {
+    context.addIssue({
+      code: 'custom',
+      path: ['scoreSource'],
+      message: 'A score source is required when a score is set.',
+    })
+  }
+  if (input.releaseDate) {
+    const date = new Date(`${input.releaseDate}T00:00:00.000Z`)
+    if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== input.releaseDate) {
+      context.addIssue({
+        code: 'custom',
+        path: ['releaseDate'],
+        message: 'Enter a valid release date.',
+      })
+    }
+  }
+}
+
+export const adminCatalogMovieDraftCreateSchema =
+  catalogMovieDraftFieldsSchema.superRefine(validateCatalogMovieDraft)
+export const adminCatalogMovieDraftUpdateSchema = catalogMovieDraftFieldsSchema
+  .extend({ expectedUpdatedAt: z.string().min(1).max(80) })
+  .strict()
+  .superRefine(validateCatalogMovieDraft)
+export type AdminCatalogMovieDraftInput = z.infer<typeof catalogMovieDraftFieldsSchema>
+export type AdminCatalogMovieDraftUpdate = z.infer<typeof adminCatalogMovieDraftUpdateSchema>
+
+const catalogContentDraftFieldsSchema = z
+  .object({
+    kind: adminCatalogContentKindSchema,
+    slug: catalogSlugSchema,
+    locale: catalogLocaleSchema,
+    title: z.string().trim().min(1).max(240),
+    summary: z.string().trim().max(2_000).nullable(),
+    bodyMarkdown: z.string().max(100_000),
+    category: z.string().trim().max(120).nullable(),
+    sourceOwner: z.string().trim().max(160).nullable(),
+    sourceReference: z.string().trim().max(1_000).nullable(),
+    effectiveAt: z.string().datetime({ offset: true }).nullable(),
+    validUntil: z.string().datetime({ offset: true }).nullable(),
+  })
+  .strict()
+function validateCatalogContentDraft(
+  input: z.infer<typeof catalogContentDraftFieldsSchema>,
+  context: z.RefinementCtx,
+): void {
+  if (input.kind !== 'policy' && input.effectiveAt !== null) {
+    context.addIssue({
+      code: 'custom',
+      path: ['effectiveAt'],
+      message: 'Only policy content can have an effective date.',
+    })
+  }
+  if (
+    input.effectiveAt &&
+    input.validUntil &&
+    Date.parse(input.validUntil) <= Date.parse(input.effectiveAt)
+  ) {
+    context.addIssue({
+      code: 'custom',
+      path: ['validUntil'],
+      message: 'The end date must be later than the effective date.',
+    })
+  }
+}
+
+export const adminCatalogContentDraftCreateSchema = catalogContentDraftFieldsSchema.superRefine(
+  validateCatalogContentDraft,
+)
+export const adminCatalogContentDraftUpdateSchema = catalogContentDraftFieldsSchema
+  .extend({ expectedUpdatedAt: z.string().min(1).max(80) })
+  .strict()
+  .superRefine(validateCatalogContentDraft)
+export type AdminCatalogContentDraftInput = z.infer<typeof catalogContentDraftFieldsSchema>
+export type AdminCatalogContentDraftUpdate = z.infer<typeof adminCatalogContentDraftUpdateSchema>
+
+export const adminCatalogWorkflowCommandSchema = z
+  .object({
+    action: z.enum([
+      'submit_for_review',
+      'request_changes',
+      'return_to_draft',
+      'publish',
+      'archive',
+    ]),
+    expectedUpdatedAt: z.string().min(1).max(80),
+    reasonCode: z.string().regex(/^[A-Za-z0-9._:-]{1,80}$/),
+  })
+  .strict()
+export type AdminCatalogWorkflowCommand = z.infer<typeof adminCatalogWorkflowCommandSchema>
+
+export const adminCatalogVersionCommandSchema = z
+  .object({
+    expectedUpdatedAt: z.string().min(1).max(80),
+    reasonCode: z.string().regex(/^[A-Za-z0-9._:-]{1,80}$/),
+  })
+  .strict()
+export type AdminCatalogVersionCommand = z.infer<typeof adminCatalogVersionCommandSchema>
+
+export const adminCatalogAuditEventSchema = z
+  .object({
+    id: z.string().max(32),
+    action: z.enum([
+      'created',
+      'updated',
+      'submitted',
+      'changes_requested',
+      'published',
+      'archived',
+      'reopened',
+    ]),
+    target: z.string().max(120),
+    actorLabel: z.string().max(120),
+    permission: z.string().max(80).nullable(),
+    result: z.literal('accepted'),
+    reasonCode: z.string().max(80).nullable(),
+    requestId: z.string().uuid().nullable(),
+    occurredAt: z.string(),
+  })
+  .strict()
+export type AdminCatalogAuditEvent = z.infer<typeof adminCatalogAuditEventSchema>
+export const adminCatalogAuditResponseSchema = z
+  .object({ data: z.array(adminCatalogAuditEventSchema).max(50) })
+  .strict()
 
 export const catalogSlugParamsSchema = z.object({ slug: catalogSlugSchema }).strict()
 

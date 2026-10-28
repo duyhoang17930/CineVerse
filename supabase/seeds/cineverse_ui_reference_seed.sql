@@ -57,10 +57,12 @@ values
   ('gatto', 'vi', 'Gatto: Cuộc Phiêu Lưu Của Mèo Nero', 10, 'CineVerse frontend UI reference (development only)', null, 'coming_soon', 'CineVerse development UI seed', 'src/fixtures/movies.ts + src/fixtures/upcoming.ts (UI snapshot 2026-10-27)')
 on conflict (slug, locale, version) do nothing;
 
+select set_config('cineverse.permission', 'catalog.content.review', true);
 update catalog.movies
 set status = 'in_review', updated_at = now()
 where locale = 'vi' and source_owner = 'CineVerse development UI seed'
   and source_reference = 'src/fixtures/movies.ts + src/fixtures/upcoming.ts (UI snapshot 2026-10-27)' and status = 'draft';
+select set_config('cineverse.permission', 'catalog.content.publish', true);
 update catalog.movies
 set status = 'published', published_at = clock_timestamp(), updated_at = now()
 where locale = 'vi' and source_owner = 'CineVerse development UI seed'

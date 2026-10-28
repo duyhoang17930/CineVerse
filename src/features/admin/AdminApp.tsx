@@ -162,12 +162,21 @@ export function AdminApp({ pathname }: { pathname: string }) {
   const supportCaseId = pathname.match(/^\/admin\/support\/([0-9a-f-]+)$/i)?.[1]
   const isSupportArea = pathname === '/admin/support' || Boolean(supportCaseId)
   const canReadSupport = session.permissions.includes('support.cases.read')
-  const catalogMovieId = pathname.match(/^\/admin\/catalog\/movies\/([0-9a-f-]+)$/i)?.[1]
-  const isCatalogMovieArea = pathname === '/admin/catalog/movies' || Boolean(catalogMovieId)
-  const catalogContentId = pathname.match(/^\/admin\/catalog\/content\/([0-9a-f-]+)$/i)?.[1]
-  const isCatalogContentArea = pathname === '/admin/catalog/content' || Boolean(catalogContentId)
+  const movieRoute = pathname.match(/^\/admin\/catalog\/movies\/([0-9a-f-]+)(?:\/(edit))?$/i)
+  const catalogMovieId = movieRoute?.[1]
+  const catalogMovieEdit = movieRoute?.[2] === 'edit'
+  const catalogMovieCreate = pathname === '/admin/catalog/movies/new'
+  const isCatalogMovieArea =
+    pathname === '/admin/catalog/movies' || Boolean(catalogMovieId) || catalogMovieCreate
+  const contentRoute = pathname.match(/^\/admin\/catalog\/content\/([0-9a-f-]+)(?:\/(edit))?$/i)
+  const catalogContentId = contentRoute?.[1]
+  const catalogContentEdit = contentRoute?.[2] === 'edit'
+  const catalogContentCreate = pathname === '/admin/catalog/content/new'
+  const isCatalogContentArea =
+    pathname === '/admin/catalog/content' || Boolean(catalogContentId) || catalogContentCreate
   const isCatalogArea = isCatalogMovieArea || isCatalogContentArea
   const canReadCatalog = session.permissions.includes('catalog.content.read')
+  const canEditCatalog = session.permissions.includes('catalog.content.edit')
   const cinemaVenueId = pathname.match(/^\/admin\/cinema\/venues\/([0-9a-f-]+)$/i)?.[1]
   const isCinemaArea = pathname === '/admin/cinema/venues' || Boolean(cinemaVenueId)
   const canReadCinema =
@@ -481,8 +490,8 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <div className="mt-8 rounded-2xl bg-[#f7f7f8] p-4">
             <p className="text-xs font-extrabold">Access is permission-based</p>
             <p className="mt-1.5 text-xs leading-5 text-[#70707a]">
-              Catalog, Cinema, Retail, and payment records are read-only. Support actions are
-              available to authorized staff.
+              Catalog draft and workflow actions use separate permissions. Support actions are
+              available to authorized staff; other management workflows remain read-only.
             </p>
           </div>
         </aside>
@@ -534,11 +543,23 @@ export function AdminApp({ pathname }: { pathname: string }) {
             </div>
           ) : isCatalogMovieArea ? (
             <div className="mt-8">
-              <CatalogWorkspace movieId={catalogMovieId} />
+              <CatalogWorkspace
+                movieId={catalogMovieId}
+                create={catalogMovieCreate}
+                edit={catalogMovieEdit}
+                canEdit={canEditCatalog}
+                permissions={session.permissions}
+              />
             </div>
           ) : isCatalogContentArea ? (
             <div className="mt-8">
-              <CatalogContentWorkspace contentId={catalogContentId} />
+              <CatalogContentWorkspace
+                contentId={catalogContentId}
+                create={catalogContentCreate}
+                edit={catalogContentEdit}
+                canEdit={canEditCatalog}
+                permissions={session.permissions}
+              />
             </div>
           ) : isCinemaArea ? (
             <div className="mt-8">
@@ -571,9 +592,10 @@ export function AdminApp({ pathname }: { pathname: string }) {
                     <h2 className="text-sm font-extrabold">Workflows follow service permissions</h2>
                     <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#6d6d77]">
                       The console uses the public Gateway and owner-service APIs. Support changes
-                      are audited; Catalog, Cinema, Retail, and payment review are read-only.
-                      Publication, stock adjustment, membership, provider, and fulfillment actions
-                      remain disabled until owner policies are ready.
+                      are audited. Catalog drafts and lifecycle actions are permission-gated;
+                      Cinema, Retail, and payment review stay read-only. Publication, stock
+                      adjustment, membership, provider, and fulfillment actions remain disabled
+                      until owner policies are ready.
                     </p>
                   </div>
                   <span className="rounded-full bg-[#fff0e3] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#c85d08]">

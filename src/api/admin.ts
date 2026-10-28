@@ -1,5 +1,14 @@
 import { PublicApiError, publicApiRequest } from './client'
 import { createIdempotencyKey } from './public-api'
+import type {
+  AdminCatalogAuditEvent,
+  AdminCatalogContentDraftInput,
+  AdminCatalogContentDraftUpdate,
+  AdminCatalogMovieDraftInput,
+  AdminCatalogMovieDraftUpdate,
+  AdminCatalogVersionCommand,
+  AdminCatalogWorkflowCommand,
+} from '@cineverse/contracts'
 
 export const adminPermissions = [
   'support.cases.read',
@@ -10,6 +19,7 @@ export const adminPermissions = [
   'catalog.content.edit',
   'catalog.content.review',
   'catalog.content.publish',
+  'catalog.content.archive',
   'catalog.media.upload',
   'catalog.media.rights',
   'cinema.venues.read',
@@ -60,6 +70,7 @@ export interface AdminCatalogMovieDetail extends AdminCatalogMovieSummary {
   sourceReference: string | null
   publishedAt: string | null
   createdAt: string
+  versionHistory: AdminCatalogVersionSummary[]
   genres: Array<{ slug: string; name: string; status: 'draft' | 'published' | 'archived' }>
   credits: Array<{
     displayName: string
@@ -100,6 +111,15 @@ export interface AdminCatalogContentDetail extends AdminCatalogContentSummary {
   sourceReference: string | null
   validUntil: string | null
   createdAt: string
+  versionHistory: AdminCatalogVersionSummary[]
+}
+
+export interface AdminCatalogVersionSummary {
+  id: string
+  version: number
+  status: CatalogMovieStatus
+  updatedAt: string
+  publishedAt: string | null
 }
 
 export interface AdminCinemaVenueSummary {
@@ -461,6 +481,48 @@ export async function readAdminCatalogMovie(
   return adminApiRequest(`/api/v1/admin/catalog/movies/${encodeURIComponent(id)}`)
 }
 
+export async function readAdminCatalogMovieAudit(
+  id: string,
+): Promise<{ data: AdminCatalogAuditEvent[] }> {
+  return adminApiRequest(`/api/v1/admin/catalog/movies/${encodeURIComponent(id)}/audit`)
+}
+
+export async function createAdminCatalogMovieDraft(
+  input: AdminCatalogMovieDraftInput,
+): Promise<{ data: AdminCatalogMovieDetail }> {
+  return sendAdminMutation('/api/v1/admin/catalog/movies', { method: 'POST', body: input })
+}
+
+export async function updateAdminCatalogMovieDraft(
+  id: string,
+  input: AdminCatalogMovieDraftUpdate,
+): Promise<{ data: AdminCatalogMovieDetail }> {
+  return sendAdminMutation(`/api/v1/admin/catalog/movies/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: input,
+  })
+}
+
+export async function transitionAdminCatalogMovie(
+  id: string,
+  command: AdminCatalogWorkflowCommand,
+): Promise<{ data: AdminCatalogMovieDetail }> {
+  return sendAdminMutation(`/api/v1/admin/catalog/movies/${encodeURIComponent(id)}/commands`, {
+    method: 'POST',
+    body: command,
+  })
+}
+
+export async function createAdminCatalogMovieVersion(
+  id: string,
+  command: AdminCatalogVersionCommand,
+): Promise<{ data: AdminCatalogMovieDetail }> {
+  return sendAdminMutation(`/api/v1/admin/catalog/movies/${encodeURIComponent(id)}/versions`, {
+    method: 'POST',
+    body: command,
+  })
+}
+
 export async function listAdminCatalogContent(input: {
   kind: CatalogContentKind
   locale: string
@@ -487,6 +549,48 @@ export async function readAdminCatalogContent(
   id: string,
 ): Promise<{ data: AdminCatalogContentDetail }> {
   return adminApiRequest(`/api/v1/admin/catalog/content/${encodeURIComponent(id)}`)
+}
+
+export async function readAdminCatalogContentAudit(
+  id: string,
+): Promise<{ data: AdminCatalogAuditEvent[] }> {
+  return adminApiRequest(`/api/v1/admin/catalog/content/${encodeURIComponent(id)}/audit`)
+}
+
+export async function createAdminCatalogContentDraft(
+  input: AdminCatalogContentDraftInput,
+): Promise<{ data: AdminCatalogContentDetail }> {
+  return sendAdminMutation('/api/v1/admin/catalog/content', { method: 'POST', body: input })
+}
+
+export async function updateAdminCatalogContentDraft(
+  id: string,
+  input: AdminCatalogContentDraftUpdate,
+): Promise<{ data: AdminCatalogContentDetail }> {
+  return sendAdminMutation(`/api/v1/admin/catalog/content/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: input,
+  })
+}
+
+export async function transitionAdminCatalogContent(
+  id: string,
+  command: AdminCatalogWorkflowCommand,
+): Promise<{ data: AdminCatalogContentDetail }> {
+  return sendAdminMutation(`/api/v1/admin/catalog/content/${encodeURIComponent(id)}/commands`, {
+    method: 'POST',
+    body: command,
+  })
+}
+
+export async function createAdminCatalogContentVersion(
+  id: string,
+  command: AdminCatalogVersionCommand,
+): Promise<{ data: AdminCatalogContentDetail }> {
+  return sendAdminMutation(`/api/v1/admin/catalog/content/${encodeURIComponent(id)}/versions`, {
+    method: 'POST',
+    body: command,
+  })
 }
 
 export async function listAdminCinemaVenues(input: {

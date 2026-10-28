@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import type { NextFunction, Request, Response } from 'express'
 import { HttpError } from '@cineverse/http'
+import type { AdminPermission } from '@cineverse/contracts'
 import { z } from 'zod'
 import type { CatalogConfig } from './config.js'
 
@@ -21,7 +22,7 @@ export async function requireCatalogStaff(
   request: Request,
   response: Response,
   config: CatalogConfig,
-  permission: 'catalog.content.read',
+  permission: AdminPermission,
 ): Promise<string> {
   const staffId = z.string().uuid().safeParse(request.header('x-cineverse-staff-id'))
   if (!staffId.success || !request.headers.cookie) {
@@ -75,7 +76,12 @@ export async function requireCatalogStaff(
       'Staff authorization is temporarily unavailable.',
     )
   }
-  if (!z.object({ authorized: z.literal(true) }).strict().safeParse(payload).success) {
+  if (
+    !z
+      .object({ authorized: z.literal(true) })
+      .strict()
+      .safeParse(payload).success
+  ) {
     throw new HttpError(403, 'STAFF_FORBIDDEN', 'This staff account cannot perform this action.')
   }
   return staffId.data

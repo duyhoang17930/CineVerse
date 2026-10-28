@@ -2,6 +2,11 @@ import { timingSafeEqual } from 'node:crypto'
 import { parse as parseCookie } from 'cookie'
 import { rateLimit } from 'express-rate-limit'
 import {
+  adminCatalogAuditResponseSchema,
+  adminCatalogContentDraftCreateSchema,
+  adminCatalogContentDraftUpdateSchema,
+  adminCatalogVersionCommandSchema,
+  adminCatalogWorkflowCommandSchema,
   adminCatalogContentDetailSchema,
   adminCatalogContentQuerySchema,
   adminCatalogContentSummarySchema,
@@ -20,6 +25,8 @@ import {
   adminRetailProductSlugSchema,
   adminPaymentAttemptsQuerySchema,
   adminPaymentAttemptSchema,
+  adminCatalogMovieDraftCreateSchema,
+  adminCatalogMovieDraftUpdateSchema,
   adminCatalogMovieDetailSchema,
   adminCatalogMovieSummarySchema,
   adminCatalogMoviesQuerySchema,
@@ -274,6 +281,61 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     })
   })
 
+  app.get('/api/v1/admin/catalog/movies/:id/audit', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog movie')
+    await proxyCatalogStaffRequest(request, response, config, {
+      path: `/internal/v1/catalog/staff/movies/${id}/audit`,
+      responseKind: 'audit',
+    })
+  })
+
+  app.post('/api/v1/admin/catalog/movies', async (request, response) => {
+    const body = parseBody(adminCatalogMovieDraftCreateSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'POST',
+      path: '/internal/v1/catalog/staff/movies',
+      body,
+      idempotency: true,
+      responseKind: 'movie-detail',
+    })
+  })
+
+  app.patch('/api/v1/admin/catalog/movies/:id', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog movie')
+    const body = parseBody(adminCatalogMovieDraftUpdateSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'PATCH',
+      path: `/internal/v1/catalog/staff/movies/${id}`,
+      body,
+      idempotency: true,
+      responseKind: 'movie-detail',
+    })
+  })
+
+  app.post('/api/v1/admin/catalog/movies/:id/commands', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog movie')
+    const body = parseBody(adminCatalogWorkflowCommandSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'POST',
+      path: `/internal/v1/catalog/staff/movies/${id}/commands`,
+      body,
+      idempotency: true,
+      responseKind: 'movie-detail',
+    })
+  })
+
+  app.post('/api/v1/admin/catalog/movies/:id/versions', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog movie')
+    const body = parseBody(adminCatalogVersionCommandSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'POST',
+      path: `/internal/v1/catalog/staff/movies/${id}/versions`,
+      body,
+      idempotency: true,
+      responseKind: 'movie-detail',
+    })
+  })
+
   app.get('/api/v1/admin/catalog/content', async (request, response) => {
     const query = parseQuery(adminCatalogContentQuerySchema, request)
     await proxyCatalogStaffRequest(request, response, config, {
@@ -286,6 +348,61 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     const id = parseUuid(request.params.id, 'catalog content')
     await proxyCatalogStaffRequest(request, response, config, {
       path: `/internal/v1/catalog/staff/content/${id}`,
+      responseKind: 'content-detail',
+    })
+  })
+
+  app.get('/api/v1/admin/catalog/content/:id/audit', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog content')
+    await proxyCatalogStaffRequest(request, response, config, {
+      path: `/internal/v1/catalog/staff/content/${id}/audit`,
+      responseKind: 'audit',
+    })
+  })
+
+  app.post('/api/v1/admin/catalog/content', async (request, response) => {
+    const body = parseBody(adminCatalogContentDraftCreateSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'POST',
+      path: '/internal/v1/catalog/staff/content',
+      body,
+      idempotency: true,
+      responseKind: 'content-detail',
+    })
+  })
+
+  app.patch('/api/v1/admin/catalog/content/:id', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog content')
+    const body = parseBody(adminCatalogContentDraftUpdateSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'PATCH',
+      path: `/internal/v1/catalog/staff/content/${id}`,
+      body,
+      idempotency: true,
+      responseKind: 'content-detail',
+    })
+  })
+
+  app.post('/api/v1/admin/catalog/content/:id/commands', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog content')
+    const body = parseBody(adminCatalogWorkflowCommandSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'POST',
+      path: `/internal/v1/catalog/staff/content/${id}/commands`,
+      body,
+      idempotency: true,
+      responseKind: 'content-detail',
+    })
+  })
+
+  app.post('/api/v1/admin/catalog/content/:id/versions', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog content')
+    const body = parseBody(adminCatalogVersionCommandSchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      method: 'POST',
+      path: `/internal/v1/catalog/staff/content/${id}/versions`,
+      body,
+      idempotency: true,
       responseKind: 'content-detail',
     })
   })
@@ -963,23 +1080,39 @@ async function proxyCatalogStaffRequest(
   response: Response,
   config: GatewayConfig,
   options: {
+    method?: 'GET' | 'POST' | 'PATCH'
     path: string
-    responseKind: 'movie-list' | 'movie-detail' | 'content-list' | 'content-detail'
+    body?: unknown
+    idempotency?: boolean
+    responseKind: 'movie-list' | 'movie-detail' | 'content-list' | 'content-detail' | 'audit'
   },
 ): Promise<void> {
   try {
+    const method = options.method ?? 'GET'
+    if (method !== 'GET') assertBrowserMutation(request, config)
     const actorId = await resolveActor(request, response, config)
     const target = config.services.catalog
+    const headers = new Headers({
+      Accept: 'application/json',
+      'X-CineVerse-Service-Token': target.token,
+      'X-CineVerse-Staff-Id': actorId,
+      'X-Request-Id': String(response.locals.requestId ?? ''),
+      Cookie: request.headers.cookie ?? '',
+    })
+    if (options.body !== undefined) headers.set('Content-Type', 'application/json')
+    if (options.idempotency) {
+      const key = request.header('idempotency-key')
+      if (!key || key.length < 16 || key.length > 128 || !/^[-A-Za-z0-9_.:]+$/.test(key)) {
+        throw new HttpError(400, 'IDEMPOTENCY_KEY_REQUIRED', 'A valid Idempotency-Key is required.')
+      }
+      headers.set('Idempotency-Key', key)
+    }
     let upstream: globalThis.Response
     try {
       upstream = await fetch(target.url + options.path, {
-        headers: {
-          Accept: 'application/json',
-          'X-CineVerse-Service-Token': target.token,
-          'X-CineVerse-Staff-Id': actorId,
-          'X-Request-Id': String(response.locals.requestId ?? ''),
-          Cookie: request.headers.cookie ?? '',
-        },
+        method,
+        headers,
+        ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
         cache: 'no-store',
         redirect: 'manual',
         signal: AbortSignal.timeout(5_000),
@@ -994,6 +1127,9 @@ async function proxyCatalogStaffRequest(
     }
 
     response.setHeader('Cache-Control', 'no-store')
+    if (upstream.headers.get('idempotent-replay') === 'true') {
+      response.setHeader('Idempotent-Replay', 'true')
+    }
     for (const cookie of upstream.headers.getSetCookie()) response.append('Set-Cookie', cookie)
     let payload: unknown
     try {
@@ -1051,6 +1187,18 @@ async function proxyCatalogStaffRequest(
           502,
           'CATALOG_RESPONSE_INVALID',
           'Catalog returned an invalid response.',
+        )
+      }
+      response.status(upstream.status).json(result.data)
+      return
+    }
+    if (options.responseKind === 'audit') {
+      const result = adminCatalogAuditResponseSchema.safeParse(payload)
+      if (!result.success) {
+        throw new HttpError(
+          502,
+          'CATALOG_RESPONSE_INVALID',
+          'Catalog returned an invalid audit response.',
         )
       }
       response.status(upstream.status).json(result.data)

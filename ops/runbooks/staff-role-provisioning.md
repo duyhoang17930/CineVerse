@@ -7,12 +7,12 @@ Staff access is not self-service. No browser or public Gateway route can add rol
 | Role               | Permissions                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------ |
 | `support_agent`    | `support.cases.read`, `support.cases.manage`, `support.cases.notes`                        |
-| `content_editor`   | `catalog.content.edit`                                                                     |
+| `content_editor`   | `catalog.content.read`, `catalog.content.edit`                                             |
 | `venue_operator`   | `cinema.venues.manage`, `booking.inventory.manage`                                         |
 | `finance_operator` | `cinema.pricing.manage`, `booking.offers.manage`                                           |
 | `platform_admin`   | Explicit allow-list of currently supported permissions; reserve for a named platform owner |
 
-Only the Support service currently consumes these checks. Other domain-specific administration APIs and staff screens are not implemented.
+Support workflows and Catalog draft authoring consume these checks. Catalog review, publication, archive, and media-rights operations remain unavailable until their owners approve them; other domain workflows are still read-only.
 
 New CRUD permissions are registered with no role mapping by default. They are not inherited by
 `platform_admin`; add an explicit role binding and platform-admin allow-list entry only after the
