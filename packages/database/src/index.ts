@@ -1,4 +1,5 @@
 import { Pool } from 'pg'
+export { withStaffCommand, type StaffCommandContext } from './staff-command.js'
 export type { Pool } from 'pg'
 export type { PoolClient } from 'pg'
 

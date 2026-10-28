@@ -4,15 +4,20 @@ Staff access is not self-service. No browser or public Gateway route can add rol
 
 ## Supported role-to-permission map
 
-| Role               | Permissions                                                         |
-| ------------------ | ------------------------------------------------------------------- |
-| `support_agent`    | `support.cases.read`, `support.cases.manage`, `support.cases.notes` |
-| `content_editor`   | `catalog.content.edit`                                              |
-| `venue_operator`   | `cinema.venues.manage`, `booking.inventory.manage`                  |
-| `finance_operator` | `cinema.pricing.manage`, `booking.offers.manage`                    |
-| `platform_admin`   | All listed permissions; reserve for a named platform owner          |
+| Role               | Permissions                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `support_agent`    | `support.cases.read`, `support.cases.manage`, `support.cases.notes`                        |
+| `content_editor`   | `catalog.content.edit`                                                                     |
+| `venue_operator`   | `cinema.venues.manage`, `booking.inventory.manage`                                         |
+| `finance_operator` | `cinema.pricing.manage`, `booking.offers.manage`                                           |
+| `platform_admin`   | Explicit allow-list of currently supported permissions; reserve for a named platform owner |
 
 Only the Support service currently consumes these checks. Other domain-specific administration APIs and staff screens are not implemented.
+
+New CRUD permissions are registered with no role mapping by default. They are not inherited by
+`platform_admin`; add an explicit role binding and platform-admin allow-list entry only after the
+owning team approves the action and its service-side state and audit rules. A permission shown in
+the admin session alone does not enable a write route.
 
 ## Assign a role
 

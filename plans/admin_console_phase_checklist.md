@@ -2,6 +2,14 @@
 
 Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.md). Implementation is underway. Completed checklist items describe only the current committed slices; they do not indicate that a phase is fully accepted.
 
+Tracks [admin_console_full_crud_plan.md](admin_console_full_crud_plan.md) for the full-management work:
+
+| Phase | Status | Current evidence |
+| --- | --- | --- |
+| F0 | Pending owner decisions | Write owners, publish separation, PII visibility, audit retention, media rights, and operational command policies remain open. |
+| F1 | Foundation complete | Gateway-only mutation client, shared form/error/conflict states, transaction-local actor/request context, audit timeline presentation, and default-deny CRUD permissions. No new domain write route is enabled. |
+| F2–F10 | Not started | Awaiting domain implementation and relevant owner gates. |
+
 ## Phase gates
 
 | Phase | Scope | Status | Evidence / commit |

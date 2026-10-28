@@ -5,17 +5,31 @@ export const adminPermissions = [
   'support.cases.read',
   'support.cases.manage',
   'support.cases.notes',
+  'support.cases.contact_reveal',
   'catalog.content.read',
   'catalog.content.edit',
+  'catalog.content.review',
+  'catalog.content.publish',
+  'catalog.media.upload',
+  'catalog.media.rights',
   'cinema.venues.read',
   'cinema.venues.manage',
+  'cinema.layouts.manage',
   'cinema.sessions.read',
+  'cinema.sessions.manage',
   'cinema.pricing.read',
   'cinema.pricing.manage',
+  'cinema.pricing.publish',
   'booking.inventory.manage',
   'booking.offers.read',
   'booking.offers.manage',
+  'booking.offers.publish',
+  'booking.orders.cancel',
   'retail.catalog.read',
+  'retail.products.edit',
+  'retail.products.publish',
+  'retail.inventory.adjust',
+  'retail.orders.fulfill',
   'payments.reconciliation.read',
 ] as const
 
@@ -360,6 +374,31 @@ async function adminApiRequest<T>(route: string, init?: RequestInit): Promise<T>
   }
 }
 
+export type AdminMutationMethod = 'POST' | 'PATCH' | 'DELETE'
+
+/** Sends an admin command through the public Gateway with a retry-safe command key. */
+export async function sendAdminMutation<T>(
+  route: string,
+  input: {
+    method: AdminMutationMethod
+    body?: unknown
+    idempotencyKey?: string
+  },
+): Promise<T> {
+  if (!route.startsWith('/api/v1/admin/')) {
+    throw new PublicApiError('Admin commands must use a Gateway admin route.', 0, 'INVALID_ROUTE')
+  }
+
+  const headers = new Headers()
+  headers.set('Idempotency-Key', input.idempotencyKey ?? createIdempotencyKey())
+  return adminApiRequest<T>(route, {
+    method: input.method,
+    headers,
+    ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
+    cache: 'no-store',
+  })
+}
+
 export async function listAdminSupportCases(
   input: { status?: SupportCaseStatus; cursor?: string; reference?: string; limit?: number } = {},
 ): Promise<{ data: SupportCaseSummary[]; page: { limit: number; nextCursor: string | null } }> {
@@ -381,9 +420,9 @@ export async function updateAdminSupportCaseStatus(
   id: string,
   status: SupportCaseStatus,
 ): Promise<{ data: SupportCaseSummary }> {
-  return adminApiRequest(`/api/v1/admin/support/cases/${encodeURIComponent(id)}/status`, {
+  return sendAdminMutation(`/api/v1/admin/support/cases/${encodeURIComponent(id)}/status`, {
     method: 'PATCH',
-    body: JSON.stringify({ status }),
+    body: { status },
   })
 }
 
@@ -392,10 +431,10 @@ export async function addAdminSupportCaseNote(
   note: string,
   idempotencyKey = createIdempotencyKey(),
 ): Promise<void> {
-  await adminApiRequest(`/api/v1/admin/support/cases/${encodeURIComponent(id)}/notes`, {
+  await sendAdminMutation(`/api/v1/admin/support/cases/${encodeURIComponent(id)}/notes`, {
     method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey },
-    body: JSON.stringify({ note }),
+    body: { note },
+    idempotencyKey,
   })
 }
 

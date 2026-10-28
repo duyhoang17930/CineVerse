@@ -12,6 +12,7 @@ import {
 } from '@cineverse/contracts'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { HttpError, writeLog } from '@cineverse/http'
+import { z } from 'zod'
 import type { Express, Request, Response } from 'express'
 import { requireCinemaServiceToken, requireCinemaStaff } from './auth.js'
 import type { CinemaConfig } from './config.js'

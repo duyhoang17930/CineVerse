@@ -35,21 +35,54 @@ const staffPermissionRoles = {
   'support.cases.read': ['support_agent'],
   'support.cases.manage': ['support_agent'],
   'support.cases.notes': ['support_agent'],
+  'support.cases.contact_reveal': [],
   'catalog.content.read': ['content_editor'],
   'catalog.content.edit': ['content_editor'],
+  'catalog.content.review': [],
+  'catalog.content.publish': [],
+  'catalog.media.upload': [],
+  'catalog.media.rights': [],
   'cinema.venues.read': ['venue_operator'],
   'cinema.venues.manage': ['venue_operator'],
+  'cinema.layouts.manage': [],
   'cinema.sessions.read': ['venue_operator'],
+  'cinema.sessions.manage': [],
   'cinema.pricing.read': ['finance_operator'],
   'cinema.pricing.manage': ['finance_operator'],
+  'cinema.pricing.publish': [],
   'booking.inventory.manage': ['venue_operator'],
   'booking.offers.read': ['finance_operator'],
   'booking.offers.manage': ['finance_operator'],
+  'booking.offers.publish': [],
+  'booking.orders.cancel': [],
   'retail.catalog.read': [],
+  'retail.products.edit': [],
+  'retail.products.publish': [],
+  'retail.inventory.adjust': [],
+  'retail.orders.fulfill': [],
   'payments.reconciliation.read': [],
 } as const
 type StaffPermission = keyof typeof staffPermissionRoles
 const staffPermissions = Object.keys(staffPermissionRoles) as StaffPermission[]
+// Keep platform_admin's current allow-list explicit. New commands stay denied unless
+// an owner adds them here after approving the corresponding write policy.
+const platformAdminPermissions: readonly StaffPermission[] = [
+  'support.cases.read',
+  'support.cases.manage',
+  'support.cases.notes',
+  'catalog.content.read',
+  'catalog.content.edit',
+  'cinema.venues.read',
+  'cinema.venues.manage',
+  'cinema.sessions.read',
+  'cinema.pricing.read',
+  'cinema.pricing.manage',
+  'booking.inventory.manage',
+  'booking.offers.read',
+  'booking.offers.manage',
+  'retail.catalog.read',
+  'payments.reconciliation.read',
+]
 
 export function registerIdentityRoutes(router: Router, config: IdentityConfig, pool: Pool): void {
   const claimsVerifier = createAuthClient(config)
@@ -102,10 +135,8 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
       [actor.id],
     )
     const roles = new Set(result.rows.map((row) => row.role_name))
-    const permissions = staffPermissions.filter(
-      (permission) =>
-        roles.has('platform_admin') ||
-        staffPermissionRoles[permission].some((role) => roles.has(role)),
+    const permissions = staffPermissions.filter((permission) =>
+      hasStaffPermission(roles, permission),
     )
     response.setHeader('Cache-Control', 'no-store')
     response.json({ staff: { displayName: actor.displayName }, permissions })
@@ -125,11 +156,15 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
     if (actor.id !== input.userId) {
       throw new HttpError(403, 'STAFF_FORBIDDEN', 'This staff account cannot perform this action.')
     }
-    const roles = staffPermissionRoles[input.permission as StaffPermission]
+    const permission = input.permission as StaffPermission
+    const roles = staffPermissionRoles[permission]
     const result = await pool.query<{ authorized: boolean }>(
       'select exists (select 1 from identity.user_roles ' +
         'where user_id = $1 and role_name = any($2::text[])) as authorized',
-      [input.userId, [...roles, 'platform_admin']],
+      [
+        input.userId,
+        [...roles, ...(platformAdminPermissions.includes(permission) ? ['platform_admin'] : [])],
+      ],
     )
     if (!result.rows[0]?.authorized) {
       throw new HttpError(403, 'STAFF_FORBIDDEN', 'This staff account cannot perform this action.')
@@ -480,6 +515,13 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
       },
     })
   })
+}
+
+function hasStaffPermission(roles: Set<string>, permission: StaffPermission): boolean {
+  return (
+    (roles.has('platform_admin') && platformAdminPermissions.includes(permission)) ||
+    staffPermissionRoles[permission].some((role) => roles.has(role))
+  )
 }
 
 async function requireCurrentSession(
