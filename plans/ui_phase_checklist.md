@@ -172,3 +172,9 @@ Commit: `feat(ui): rebuild cinema editorial library and people pages`.
 References 1/7/10-13/19/20/22/26/36/37/39/43 use authored membership, policies, FAQs, services and promotion content. Nine promotion cards, five service sections, ten complete FAQ answers; captured search uses an explicit empty scenario while normal catalog search works. Feedback validates locally and explicitly reports that nothing was sent. Sixteen targeted browser checks pass including mobile overflow; screenshots artifacts/ui/p13. Membership comparison corrected sidebar width, source benefit icons and 600px infographic sizing. Build and formatting checked. External account/payment submission remains outside this UI phase.
 
 Commit: `feat(ui): complete cinema membership support offers and policy pages`.
+
+## P14 evidence
+
+Reference 42: isolated Galaxy Studio masthead, recovered source canvas cinema-interior banner, horizontal gray search bar with green action, six featured jobs and pagination. Removed invented navy hero and CV collection. Filtering, unavailable page/detail, keyboard-dismissed application notice, mobile width and return to cinema home pass the targeted browser test. Build passes; screenshot artifacts/ui/p14/careers.png. Banner mismatch found during visual inspection and corrected before commit. No recruitment state enters booking.
+
+Commit: `fix(ui): isolate ancillary recruitment from cinema UX`.

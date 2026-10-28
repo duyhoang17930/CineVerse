@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, Link } from '../components'
-import { Dialog, Pagination } from './reference'
+import { Dialog } from '../components/Dialog'
 const jobs = [
   {
     title: 'Cộng tác viên phục vụ bán thời gian (Guest Service Part-time)',
@@ -9,13 +9,14 @@ const jobs = [
     category: 'Dịch vụ khách hàng',
   },
   {
-    title: 'Giám Sát Hoạt Động Rạp Chiếu Phim – Rạp Galaxy Yên Hoà',
+    title: 'Giám Sát Hoạt Động Rạp Chiếu Phim (Cinema Operation Supervisor) – Rạp Galaxy Yên Hoà',
     city: 'Hà Nội',
     type: 'Full-Time',
     category: 'Quản lý hoạt động Rạp',
   },
   {
-    title: 'Mystery Shopper Part Time – Khách Hàng Ẩn Danh Bán Thời Gian (Bến Tre)',
+    title:
+      'Mystery Shopper Part Time – Khách Hàng Ẩn Danh Bán Thời Gian Tạm Thời (Khu Vực Bến Tre)',
     city: 'Bến Tre',
     type: 'Part-time',
     category: 'Dịch vụ khách hàng',
@@ -43,216 +44,228 @@ export function CareersPage() {
   const [query, setQuery] = useState('')
   const [city, setCity] = useState('')
   const [category, setCategory] = useState('')
-  const [type, setType] = useState('')
-  const [sort, setSort] = useState('default')
+  const [filters, setFilters] = useState({ query: '', city: '', category: '' })
   const [page, setPage] = useState(1)
-  const [job, setJob] = useState<(typeof jobs)[number] | null>(null)
-  const [applying, setApplying] = useState(false)
-  const [saved, setSaved] = useState(false)
-  let visible = jobs.filter(
+  const [slide, setSlide] = useState(0)
+  const [notice, setNotice] = useState('')
+  const [advanced, setAdvanced] = useState(false)
+  const [type, setType] = useState('')
+  const visible = jobs.filter(
     (j) =>
-      j.title.toLowerCase().includes(query.toLowerCase()) &&
-      (!city || j.city === city) &&
-      (!category || j.category === category) &&
+      j.title.toLocaleLowerCase().includes(filters.query.toLocaleLowerCase()) &&
+      (!filters.city || j.city === filters.city) &&
+      (!filters.category || j.category === filters.category) &&
       (!type || j.type === type),
   )
-  if (sort === 'name') visible = [...visible].sort((a, b) => a.title.localeCompare(b.title, 'vi'))
-  const apply = () => {
-    setApplying(true)
-    setSaved(false)
-  }
   return (
-    <div className="min-h-screen bg-[#f7f8fa]">
-      <header className="border-b bg-white">
-        <div className="container-page flex flex-wrap items-center justify-between gap-5 py-6">
-          <Link to="/" className="text-xl font-bold text-[#202c54]">
-            CineVerse Careers
+    <div className="min-h-screen bg-[#f1f1f1] text-[#444]">
+      <header className="bg-white">
+        <div className="mx-auto flex max-w-[1170px] flex-wrap items-center justify-between gap-5 px-4 py-3">
+          <Link to="/" aria-label="Về Galaxy Cinema">
+            <img
+              src="/assets/reference/tuyendung-daotao-galaxystudio-vn-647280f7.png"
+              alt="Galaxy Studio"
+              className="h-[66px] w-auto"
+            />
           </Link>
-          <nav className="flex gap-5 text-sm">
-            <a href="#about">About us</a>
+          <nav className="flex flex-wrap gap-6 text-sm font-semibold sm:gap-12">
+            <button
+              onClick={() => setNotice('Thông tin giới thiệu tuyển dụng chưa có trong bản demo.')}
+            >
+              About us
+            </button>
             <a href="#jobs">Jobs</a>
             <Link to="/feedback">Feedback</Link>
+            <Link to="/feedback">Contact Us</Link>
+            <button
+              onClick={() =>
+                setNotice(
+                  'Chức năng nộp hồ sơ chưa được kết nối. Bản demo không thu thập hồ sơ ứng viên.',
+                )
+              }
+            >
+              Nộp hồ sơ
+            </button>
           </nav>
-          <Button onClick={apply}>Nộp hồ sơ</Button>
         </div>
       </header>
       <main>
-        <section id="about" className="bg-[#202c54] px-5 py-16 text-center text-white">
-          <h1 className="text-3xl font-bold sm:text-5xl">Cơ hội nghề nghiệp</h1>
-          <p className="mt-4">Cùng tạo nên trải nghiệm điện ảnh đáng nhớ</p>
-        </section>
-        <div className="container-page py-10">
-          <div className="mb-8 flex gap-3">
-            {['', 'Part-time', 'Full-Time'].map((t) => (
-              <button
-                key={t}
-                onClick={() => {
-                  setType(t)
-                  setPage(1)
-                }}
-                className={
-                  'rounded-full border px-5 py-2 ' +
-                  (t === type ? 'bg-[#202c54] text-white' : 'bg-white')
-                }
+        <div className="relative">
+          <img
+            src={'/assets/reference/' + ['careers-cinema-interior.png', 'test-3-8f664018.png'][slide]}
+            alt="Không gian Galaxy CineX"
+            className="aspect-[1440/630] w-full object-cover"
+          />
+          <button
+            aria-label="Ảnh trước"
+            onClick={() => setSlide(1 - slide)}
+            className="absolute left-5 top-1/2 bg-black/40 px-3 py-2 text-white"
+          >
+            ❮
+          </button>
+          <button
+            aria-label="Ảnh tiếp theo"
+            onClick={() => setSlide(1 - slide)}
+            className="absolute right-5 top-1/2 bg-black/40 px-3 py-2 text-white"
+          >
+            ❯
+          </button>
+        </div>
+        <section
+          id="jobs"
+          className="mx-auto my-12 max-w-[1170px] rounded bg-white p-4 sm:p-[35px] sm:pt-4"
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              setFilters({ query, city, category })
+              setPage(1)
+            }}
+            className="bg-[#999] p-4"
+          >
+            <div className="grid gap-3 md:grid-cols-[1fr_1fr_1fr_164px]">
+              <input
+                aria-label="Từ khóa công việc"
+                placeholder="Nhập từ khóa"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="ui-input !rounded !py-4"
+              />
+              <select
+                aria-label="Vị trí"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="ui-input"
               >
-                {t || 'Tất cả'}
+                <option value="">Vị trí</option>
+                {['Toàn Quốc', 'Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Bến Tre'].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Ngành nghề"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="ui-input"
+              >
+                <option value="">Ngành nghề</option>
+                {[...new Set(jobs.map((j) => j.category))].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <button className="rounded bg-[#2ba656] px-5 py-4 text-sm font-bold uppercase tracking-wider text-white">
+                ⌕ Tìm kiếm
+              </button>
+            </div>
+            <div className="mt-4 flex flex-wrap justify-between gap-3 text-xs text-white">
+              <strong>Từ Khóa Thịnh Hành:</strong>
+              {[
+                'Guest Service Part-time',
+                'Giám sát hoạt động rạp chiếu phim',
+                'Kỹ thuật Rạp – Technical on-site',
+              ].map((q) => (
+                <button
+                  type="button"
+                  key={q}
+                  onClick={() => {
+                    setQuery(q)
+                    setFilters({ query: q, city: '', category: '' })
+                    setPage(1)
+                  }}
+                  className="italic uppercase"
+                >
+                  {q}
+                </button>
+              ))}
+              <button type="button" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}>
+                Tìm kiếm nâng cao
+              </button>
+            </div>
+            {advanced && (
+              <select
+                aria-label="Loại công việc"
+                value={type}
+                onChange={(e) => setType(e.target.value)}
+                className="ui-input mt-4"
+              >
+                <option value="">Tất cả</option>
+                <option>Part-time</option>
+                <option>Full-Time</option>
+              </select>
+            )}
+          </form>
+          <h1 className="mt-8 border-b py-4 text-center text-sm font-semibold uppercase tracking-wider text-[#2585ce]">
+            Featured jobs
+          </h1>
+          {page === 1 ? (
+            visible.map((j, i) => (
+              <article
+                data-testid="career-job"
+                key={j.title}
+                className="flex flex-wrap items-center justify-between gap-4 border-b px-3 py-7"
+              >
+                <div>
+                  <button
+                    className="text-left font-semibold hover:text-blue-600"
+                    onClick={() =>
+                      setNotice(j.title + ' — Chi tiết vị trí và ứng tuyển chưa có trong bản demo.')
+                    }
+                  >
+                    {j.title}
+                  </button>
+                  <p className="mt-3 text-sm text-gray-500">
+                    {j.city}　 ·　
+                    {['3 năm', '59 giây', '3 tuần', '3 tuần', '2 tháng', '2 tháng'][i]} cách đây
+                  </p>
+                </div>
+                <span className="rounded border border-[#2ba656] px-4 py-2 text-xs text-[#2ba656]">
+                  {j.type}
+                </span>
+              </article>
+            ))
+          ) : (
+            <p role="status" className="py-12 text-center">
+              Trang này chưa có dữ liệu tuyển dụng.
+            </p>
+          )}
+          {page === 1 && !visible.length && (
+            <p role="status" className="py-12 text-center">
+              Không có công việc phù hợp.
+            </p>
+          )}
+          <div className="my-7 text-center">
+            <button
+              onClick={() => {
+                setFilters({ query: '', city: '', category: '' })
+                setQuery('')
+                setCity('')
+                setCategory('')
+                setType('')
+                setPage(1)
+              }}
+              className="text-sm text-blue-600"
+            >
+              Tất cả các công việc
+            </button>
+          </div>
+          <nav aria-label="Phân trang tuyển dụng" className="flex justify-center gap-3">
+            {[1, 2].map((n) => (
+              <button
+                key={n}
+                onClick={() => setPage(n)}
+                aria-current={page === n ? 'page' : undefined}
+                className={'border px-4 py-2 ' + (page === n ? 'bg-[#2ba656] text-white' : '')}
+              >
+                {n}
               </button>
             ))}
-          </div>
-          <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
-            <aside className="h-fit space-y-5 rounded border border-line bg-white p-5">
-              <h2 className="font-bold">Tìm kiếm nâng cao</h2>
-              <label className="ui-label">
-                Từ khóa
-                <input
-                  className="ui-input"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value)
-                    setPage(1)
-                  }}
-                />
-              </label>
-              <label className="ui-label">
-                Vị trí
-                <select
-                  className="ui-input"
-                  value={city}
-                  onChange={(e) => {
-                    setCity(e.target.value)
-                    setPage(1)
-                  }}
-                >
-                  <option value="">Tất cả địa điểm</option>
-                  {[...new Set(jobs.map((j) => j.city))].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="ui-label">
-                Ngành nghề
-                <select
-                  className="ui-input"
-                  value={category}
-                  onChange={(e) => {
-                    setCategory(e.target.value)
-                    setPage(1)
-                  }}
-                >
-                  <option value="">Tất cả ngành nghề</option>
-                  {[...new Set(jobs.map((j) => j.category))].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-              <button
-                className="text-sm text-brand"
-                onClick={() => {
-                  setQuery('')
-                  setCity('')
-                  setCategory('')
-                  setType('')
-                  setPage(1)
-                }}
-              >
-                Xóa bộ lọc
-              </button>
-            </aside>
-            <section id="jobs">
-              <div className="mb-5 flex flex-wrap justify-between gap-3">
-                <h2 className="text-xl font-bold">Featured jobs ({visible.length})</h2>
-                <select
-                  aria-label="Sắp xếp công việc"
-                  className="ui-input !w-auto"
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                >
-                  <option value="default">Thứ tự nổi bật</option>
-                  <option value="name">Tên A–Z</option>
-                </select>
-              </div>
-              <div className="space-y-4">
-                {visible.slice((page - 1) * 4, page * 4).map((j) => (
-                  <article key={j.title} className="rounded border border-line bg-white p-6">
-                    <span className="text-xs text-green-700">{j.type}</span>
-                    <h3 className="my-3 font-bold">{j.title}</h3>
-                    <p className="text-sm text-muted">
-                      {j.city} · {j.category}
-                    </p>
-                    <button
-                      className="mt-4 text-sm font-bold text-[#202c54]"
-                      onClick={() => setJob(j)}
-                    >
-                      Xem chi tiết →
-                    </button>
-                  </article>
-                ))}
-              </div>
-              {!visible.length && <p className="py-10">Không có công việc phù hợp.</p>}
-              <Pagination page={page} total={Math.ceil(visible.length / 4)} onChange={setPage} />
-            </section>
-          </div>
-        </div>
+          </nav>
+        </section>
       </main>
-      <footer className="bg-[#202c54] p-8 text-center text-sm text-white">
-        CineVerse Careers · Cơ hội nghề nghiệp trong ngành điện ảnh
-      </footer>
-      {job && !applying && (
-        <Dialog title={job.title} onClose={() => setJob(null)}>
-          <p>
-            {job.city} · {job.type}
-          </p>
-          <p className="my-5 text-sm leading-7">
-            Ngành nghề: {job.category}. Mô tả công việc đầy đủ sẽ được cung cấp bởi dịch vụ tuyển
-            dụng.
-          </p>
-          <Button onClick={apply}>Chuẩn bị hồ sơ</Button>
-        </Dialog>
-      )}
-      {applying && (
-        <Dialog title="Hồ sơ ứng tuyển" onClose={() => setApplying(false)}>
-          {saved ? (
-            <div role="status">
-              <h2 className="font-bold">Đã tạo bản xem trước hồ sơ</h2>
-              <p className="mt-3 text-sm">
-                Hồ sơ chưa được gửi. Thông tin chỉ tồn tại trong phiên giao diện này.
-              </p>
-              <Button className="mt-5" onClick={() => setApplying(false)}>
-                Đóng
-              </Button>
-            </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                setSaved(true)
-              }}
-              className="space-y-4"
-            >
-              <p className="text-sm">{job?.title || 'Ứng tuyển vị trí phù hợp'}</p>
-              <label className="ui-label">
-                Họ tên
-                <input required autoComplete="name" className="ui-input" />
-              </label>
-              <label className="ui-label">
-                Email
-                <input required type="email" autoComplete="email" className="ui-input" />
-              </label>
-              <label className="ui-label">
-                Điện thoại
-                <input required type="tel" autoComplete="tel" className="ui-input" />
-              </label>
-              <label className="ui-label">
-                CV (PDF)
-                <input required type="file" accept="application/pdf" className="ui-input" />
-              </label>
-              <label className="ui-label">
-                Giới thiệu
-                <textarea rows={3} className="ui-input" />
-              </label>
-              <Button type="submit">Xem trước hồ sơ</Button>
-            </form>
-          )}
+      {notice && (
+        <Dialog title="Tuyển dụng" onClose={() => setNotice('')}>
+          <p className="my-5 leading-7">{notice}</p>
+          <Button onClick={() => setNotice('')}>Đóng</Button>
         </Dialog>
       )}
     </div>
