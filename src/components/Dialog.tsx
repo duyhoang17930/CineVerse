@@ -6,11 +6,13 @@ export function Dialog({
   onClose,
   children,
   wide = false,
+  className = '',
 }: {
   title: string
   onClose: () => void
   children: ReactNode
   wide?: boolean
+  className?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -37,7 +39,7 @@ export function Dialog({
       onClick={(event) => {
         if (event.target === ref.current) onClose()
       }}
-      className={'ui-dialog ' + (wide ? 'max-w-4xl' : 'max-w-lg')}
+      className={'ui-dialog ' + (wide ? 'max-w-4xl ' : 'max-w-lg ') + className}
     >
       <div className="p-5 sm:p-7">
         <div className="mb-5 flex items-center justify-between gap-5">

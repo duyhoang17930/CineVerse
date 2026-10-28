@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P7 are complete; P8-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P8 are complete; P9-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -14,7 +14,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P5    | Booking selection states                                | Complete                 | See P5 evidence                        |
 | P6    | Accurate auditorium and seat-hold UI                    | Complete                 | See P6 evidence                        |
 | P7    | Concessions and checkout layout                         | Complete                 | See P7 evidence                        |
-| P8    | Payment, ticket confirmation, and MoMo                  | Pending                 | Not yet recorded                        |
+| P8    | Payment, ticket confirmation, and MoMo                  | Complete                 | See P8 evidence                        |
 | P9    | Cinema galleries, schedules, and price sections         | Pending                 | Not yet recorded                        |
 | P10   | Premium experiences and U22                             | Pending                 | Not yet recorded                        |
 | P11   | Correct CineTag merchandise categories                  | Pending                 | Not yet recorded                        |
@@ -33,7 +33,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P5: Booking selection states; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P6: Accurate auditorium and seat-hold UI; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P7: Concessions and checkout layout; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P8: Payment, ticket confirmation, and MoMo; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P8: Payment, ticket confirmation, and MoMo; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P9: Cinema galleries, schedules, and price sections; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P10: Premium experiences and U22; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P11: Correct CineTag merchandise categories; complete its tasks and acceptance gate in the main plan before committing.
@@ -136,3 +136,9 @@ Commit: `feat(ui): implement accurate auditorium seating and hold states`.
 Seven rounded concession cards use source order, full visible descriptions, exact prices, first-card recommendation/one-ticket badges, explicit imagery and compact minus/count/plus controls. Checkout header is compact, timer and summary sit in the right column, and actions preserve valid seat choices. Source 52 compared; screenshot `artifacts/ui/p7/concessions.png`. Concession test passes for seven cards, 140,000 checkpoint, decrement-to-zero, Combo 3/4/Ovaltine total, reload, back and mobile overflow. Build/format pass. Supplied product images are shown even where source lazy-loading left blank slots. Later order alias iCombo 1 Big STD is handled in the P8 confirmation ticket.
 
 Commit: `feat(ui): match concession cards quantities and order totals`.
+
+## P8 evidence
+
+References 53, 54, 2: authored provider fixtures, promotion and Stars panels, ticket-shaped consent dialog, and standalone MoMo order/expiry composition. Five provider logos/order and 140,000 total verified. Payment is a local preview; QR is deliberately non-payable, no captured transaction data or fabricated success. Six targeted browser checks passed (coverage plus payment), including return, refresh, consent, cancellation, expired hold and mobile overflow. Build and formatting pass. Screenshots: artifacts/ui/p8. Final P15 review will refine decorative background and compare full-page spacing.
+
+Commit: `feat(ui): reproduce checkout confirmation and MoMo payment UI`.

@@ -40,4 +40,5 @@ export async function openReference(page: Page, id: number) {
     )
   }
   await page.goto(reference.route)
+  if (id === 54) await page.getByRole('checkbox').check()
 }

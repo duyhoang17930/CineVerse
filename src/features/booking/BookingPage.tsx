@@ -1,7 +1,8 @@
+import { BookingConfirmationTicket } from './BookingConfirmationTicket'
 import { auditoriumSeats } from '../../fixtures/auditorium'
 import { toggleSeatGroup } from '../../domain/seating'
 import { useEffect, useReducer, useState } from 'react'
-import { Button, Link, useNavigate } from '../../components'
+import { Button, useNavigate } from '../../components'
 import { Dialog } from '../../components/Dialog'
 import { Concessions } from './Concessions'
 import { OrderSummary } from './OrderSummary'
@@ -201,33 +202,13 @@ export function BookingPage({ search }: { search: string }) {
         </aside>
       </div>
       {confirmed && !expired && (
-        <Dialog title="Xác nhận thông tin đặt vé" onClose={() => setConfirmed(false)}>
-          <OrderSummary draft={draft} />
-          <p className="my-4 text-sm">
-            Phương thức: <strong>{draft.payment}</strong>
-          </p>
-          <p className="my-4 text-sm text-muted">
-            Vui lòng kiểm tra phim, ngày chiếu, rạp và ghế trước khi tiếp tục.
-          </p>
-          <label className="flex items-start gap-3 text-sm">
-            <input
-              type="checkbox"
-              className="mt-1"
-              checked={terms}
-              onChange={(e) => setTerms(e.target.checked)}
-            />
-            <span>
-              Tôi đồng ý với{' '}
-              <Link to="/legal/terms" className="text-brand">
-                điều khoản sử dụng
-              </Link>{' '}
-              và xác nhận thông tin đặt vé.
-            </span>
-          </label>
-          <Button className="mt-6 w-full" disabled={!terms} onClick={pay}>
-            Xác nhận thanh toán
-          </Button>
-        </Dialog>
+        <BookingConfirmationTicket
+          draft={draft}
+          terms={terms}
+          onTerms={setTerms}
+          onClose={() => setConfirmed(false)}
+          onPay={pay}
+        />
       )}
       {expired && (
         <Dialog title="Hết thời gian giữ ghế" onClose={expire}>

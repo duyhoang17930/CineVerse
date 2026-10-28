@@ -1,6 +1,48 @@
 @import 'tailwindcss';
 @import './fonts.css';
 
+.ui-dialog.ticket-dialog {
+  width: min(390px, calc(100% - 32px));
+  overflow: visible;
+}
+.ticket-dialog > div {
+  padding: 24px 24px 0;
+}
+.ticket-dialog > div > div:first-child {
+  justify-content: center;
+}
+.ticket-dialog h2 {
+  font-size: 16px;
+  text-align: center;
+}
+.ticket-dialog > div > div:first-child > button {
+  position: absolute;
+  top: -44px;
+  left: calc(50% - 18px);
+  color: white;
+}
+.ticket-tear {
+  position: relative;
+  margin-inline: -24px;
+}
+.ticket-tear::before,
+.ticket-tear::after {
+  content: '';
+  position: absolute;
+  top: -16px;
+  width: 16px;
+  height: 32px;
+  background: #777;
+}
+.ticket-tear::before {
+  left: 0;
+  border-radius: 0 20px 20px 0;
+}
+.ticket-tear::after {
+  right: 0;
+  border-radius: 20px 0 0 20px;
+}
+
 .hero-carousel {
   position: relative;
   overflow: hidden;
