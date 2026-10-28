@@ -77,13 +77,13 @@ export function QuantityStepper({
   max?: number
 }) {
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-1 rounded-lg border border-line px-1">
       <button
         type="button"
         aria-label={'Giảm ' + name}
         disabled={value <= 0}
         onClick={() => onChange(value - 1)}
-        className="size-9 rounded border disabled:opacity-30"
+        className="size-7 rounded disabled:opacity-30"
       >
         −
       </button>
@@ -95,7 +95,7 @@ export function QuantityStepper({
         aria-label={'Tăng ' + name}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
-        className="size-9 rounded border disabled:opacity-30"
+        className="size-7 rounded disabled:opacity-30"
       >
         +
       </button>

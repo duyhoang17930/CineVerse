@@ -66,7 +66,7 @@ export const concessions: readonly Concession[] = [
   {
     id: 'combo-1-big',
     name: 'Combo 1 Big',
-    description: '1 phần bắp rang bơ + 1 Pepsi',
+    description: '“Thỏa mãn cơn thèm” với 1 phần bắp rang bơ thơm ngon và 1 Pepsi mát lạnh!',
     price: 90000,
     image: a.combo1,
     recommendedTickets: 1,
@@ -74,35 +74,40 @@ export const concessions: readonly Concession[] = [
   {
     id: 'combo-1-big-extra',
     name: 'Combo 1 Big Extra',
-    description: '1 phần bắp rang bơ + 1 Pepsi + 1 gói snack tuỳ chọn',
+    description:
+      '“Thỏa mãn cơn thèm” với 1 phần bắp rang bơ thơm ngon, 1 Pepsi mát lạnh và 1 gói snack tuỳ chọn!',
     price: 110000,
     image: a.combo1Extra,
   },
   {
     id: 'combo-2-big-extra',
     name: 'Combo 2 Big Extra',
-    description: '1 bắp rang bơ lớn + 2 Pepsi cỡ lớn + 1 snack tuỳ chọn',
+    description:
+      'Nhân đôi sự sảng khoái! Combo gồm 1 bắp rang bơ lớn, 2 Pepsi cỡ lớn + 1 snack tuỳ chọn – tiết kiệm hơn 33,000!',
     price: 129000,
     image: a.combo2Extra,
   },
   {
     id: 'combo-2-big',
     name: 'Combo 2 Big',
-    description: '1 bắp rang bơ lớn + 2 Pepsi cỡ lớn',
+    description:
+      'Nhân đôi sự sảng khoái! Combo gồm 1 bắp rang bơ lớn, 2 Pepsi cỡ lớn – tiết kiệm hơn 28,000!',
     price: 109000,
     image: a.combo2,
   },
   {
     id: 'combo-3',
     name: 'Combo 3',
-    description: '2 bắp rang bơ + 3 Pepsi',
+    description:
+      'Chia sẻ niềm vui với bạn bè! Combo 3 gồm 2 bắp rang bơ, 3 Pepsi mát lạnh – tiết kiệm hơn 52,000!',
     price: 149000,
     image: a.combo3,
   },
   {
     id: 'combo-4',
     name: 'Combo 4',
-    description: '3 bắp rang bơ + 4 Pepsi',
+    description:
+      'Thêm bạn, thêm vui! Combo 4 mang đến 3 bắp rang bơ, 4 Pepsi mát lạnh – tiết kiệm hơn 95,000!',
     price: 229000,
     image: a.combo4,
   },

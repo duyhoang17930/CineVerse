@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P6 are complete; P7-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P7 are complete; P8-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -13,7 +13,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P4    | Distinct active and archive movie details               | Complete                 | See P4 evidence                        |
 | P5    | Booking selection states                                | Complete                 | See P5 evidence                        |
 | P6    | Accurate auditorium and seat-hold UI                    | Complete                 | See P6 evidence                        |
-| P7    | Concessions and checkout layout                         | Pending                 | Not yet recorded                        |
+| P7    | Concessions and checkout layout                         | Complete                 | See P7 evidence                        |
 | P8    | Payment, ticket confirmation, and MoMo                  | Pending                 | Not yet recorded                        |
 | P9    | Cinema galleries, schedules, and price sections         | Pending                 | Not yet recorded                        |
 | P10   | Premium experiences and U22                             | Pending                 | Not yet recorded                        |
@@ -32,7 +32,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P4: Distinct active and archive movie details; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P5: Booking selection states; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P6: Accurate auditorium and seat-hold UI; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P7: Concessions and checkout layout; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P7: Concessions and checkout layout; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P8: Payment, ticket confirmation, and MoMo; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P9: Cinema galleries, schedules, and price sections; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P10: Premium experiences and U22; complete its tasks and acceptance gate in the main plan before committing.
@@ -130,3 +130,9 @@ Commit: `feat(ui): reproduce cinema booking selection states`.
 RAP 7 now has explicit coordinates for 141 single seats in K–A order, reverse numbering, two-column aisle gap and 26 captured sold seats. H7 uses the captured late single-ticket quote (50,000 VND); removed row-letter surcharges and fabricated VIP/couple rows. Geometry, screen line, both row labels and multi-width legend reviewed against source 51. Group-selection utility handles atomic double/triple groups and eight occupied places; no such groups occur in this capture. Two seating tests pass (coordinates, sold seats, atomic groups, capacity, H7, refresh, session reset, mobile local scrolling). Build/format pass; screenshot in `artifacts/ui/p6/`. Wider seat-layout container matches this source family. Unprovided auditorium maps at other cinemas display unavailable instead of borrowing RAP 7. Hold expiry continues to require reselection.
 
 Commit: `feat(ui): implement accurate auditorium seating and hold states`.
+
+## P7 evidence — 2026-10-28
+
+Seven rounded concession cards use source order, full visible descriptions, exact prices, first-card recommendation/one-ticket badges, explicit imagery and compact minus/count/plus controls. Checkout header is compact, timer and summary sit in the right column, and actions preserve valid seat choices. Source 52 compared; screenshot `artifacts/ui/p7/concessions.png`. Concession test passes for seven cards, 140,000 checkpoint, decrement-to-zero, Combo 3/4/Ovaltine total, reload, back and mobile overflow. Build/format pass. Supplied product images are shown even where source lazy-loading left blank slots. Later order alias iCombo 1 Big STD is handled in the P8 confirmation ticket.
+
+Commit: `feat(ui): match concession cards quantities and order totals`.

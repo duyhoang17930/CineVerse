@@ -131,7 +131,7 @@ export function BookingPage({ search }: { search: string }) {
       </nav>
       <div
         style={{
-          width: step === 1 ? 'min(1390px, calc(100% - 40px))' : 'min(1248px, calc(100% - 40px))',
+          width: step >= 1 ? 'min(1390px, calc(100% - 40px))' : 'min(1248px, calc(100% - 40px))',
         }}
         className="mx-auto grid items-start gap-4 py-8 pb-20 lg:grid-cols-[minmax(0,2.1fr)_minmax(340px,1fr)]"
       >

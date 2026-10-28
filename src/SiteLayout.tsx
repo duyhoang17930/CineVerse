@@ -96,7 +96,7 @@ export function BookingHeader() {
   return (
     <>
       <header className="border-b border-line bg-white">
-        <div className="container-page flex min-h-24 items-center justify-between">
+        <div className="container-page flex min-h-20 items-center justify-between">
           <Brand />
           <button className="text-sm text-muted" onClick={() => setCancel(true)}>
             Huỷ giao dịch <span className="ml-4 text-xl">×</span>

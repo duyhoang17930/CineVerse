@@ -1,4 +1,5 @@
-import { combos, money } from './model'
+﻿import { combos, money } from './model'
+import { QuantityStepper } from '../../components/CinemaControls'
 export function Concessions({
   quantities,
   onChange,
@@ -7,36 +8,45 @@ export function Concessions({
   onChange: (id: string, quantity: number) => void
 }) {
   return (
-    <section>
-      <h1 className="section-title">Chọn thức ăn</h1>
-      <p className="my-4 text-sm text-muted">Bạn có thể bỏ qua bước này.</p>
-      <div className="space-y-5">
-        {combos.map((c) => (
-          <article key={c.id} className="flex items-center gap-4 border-b border-line pb-5">
-            <img src={c.image} alt={c.name} className="size-20 object-contain sm:size-28" />
-            <div className="min-w-0 flex-1">
-              <h2 className="font-bold">{c.name}</h2>
-              <p className="my-2 text-xs text-muted">{c.description}</p>
-              <p className="font-bold">{money(c.price)}</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                aria-label={'Giảm ' + c.name}
-                disabled={!quantities[c.id]}
-                onClick={() => onChange(c.id, Math.max(0, (quantities[c.id] || 0) - 1))}
-                className="size-8 rounded border disabled:opacity-30"
-              >
-                −
-              </button>
-              <span className="w-4 text-center">{quantities[c.id] || 0}</span>
-              <button
-                aria-label={'Tăng ' + c.name}
-                disabled={quantities[c.id] >= 10}
-                onClick={() => onChange(c.id, Math.min(10, (quantities[c.id] || 0) + 1))}
-                className="size-8 rounded border disabled:opacity-30"
-              >
-                +
-              </button>
+    <section className="bg-white p-4">
+      <h1 className="mb-6 text-lg">Chọn Combo / Sản phẩm</h1>
+      <div className="space-y-3">
+        {combos.map((c, i) => (
+          <article
+            key={c.id}
+            className={
+              'rounded-2xl border bg-white p-3 shadow-sm ' +
+              (i === 0 ? 'border-brand shadow-orange-100' : 'border-line')
+            }
+          >
+            {i === 0 && (
+              <div className="mb-3 flex gap-2 text-[10px]">
+                <span className="rounded-full border border-orange-200 bg-orange-50 px-2 py-1 text-orange-600">
+                  ★ Gợi ý cho bạn
+                </span>
+                <span className="rounded-full border border-green-200 bg-green-50 px-2 py-1 text-green-700">
+                  Phù hợp 1 vé
+                </span>
+              </div>
+            )}
+            <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
+              <img
+                src={c.image}
+                alt={c.name}
+                className="size-24 shrink-0 rounded-xl bg-orange-50 object-contain sm:size-[120px]"
+              />
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-semibold">{c.name}</h2>
+                <p className="my-2 text-sm leading-5 text-slate-600">{c.description}</p>
+                <p className="text-sm">
+                  Giá: <strong className="text-lg">{money(c.price)}</strong>
+                </p>
+              </div>
+              <QuantityStepper
+                name={c.name}
+                value={quantities[c.id] || 0}
+                onChange={(value) => onChange(c.id, value)}
+              />
             </div>
           </article>
         ))}
