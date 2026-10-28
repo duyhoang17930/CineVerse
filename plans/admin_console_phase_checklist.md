@@ -11,7 +11,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 | A2 | Admin shell, session UX, reusable data screens | In progress | API-only /admin shell and session states |
 | A3 | Catalog, editorial, media administration | In progress | Permissioned read-only movie and editorial list/detail; Catalog authoring and media operations remain owner-gated |
 | A4 | Cinema and auditorium administration | In progress | Permissioned read-only venue detail includes city, contacts, facilities, auditoriums, and layout history |
-| A5 | Scheduling and ticket pricing | Planned | Not started |
+| A5 | Scheduling and ticket pricing | In progress | Permissioned read-only schedule and pricing rule browsers; authoring and publication remain owner-gated |
 | A6 | Concessions, promotions, booking operations | Planned | Not started |
 | A7 | CineTag products, inventory, fulfillment | Planned | Not started |
 | A8 | Support case operations | Complete | Gateway BFF, queue/detail/status, idempotent notes, contact masking and retention display; commit 5e834db |
@@ -33,6 +33,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 - [x] A3: Add bounded, permission-checked movie list/detail reads without signing private media or exposing Catalog writes.
 - [x] A3: Add bounded, permission-checked editorial content list/detail reads for articles, policies, FAQs, and services.
 - [x] A4: Add bounded, permission-checked venue list/detail reads for city, contact, facility, auditorium, and layout history.
+- [x] A5: Add bounded, permission-checked schedule/detail and versioned pricing rule reads without exposing write commands.
 - [ ] A4: Add city/venue/auditorium/layout management and validation.
 - [ ] A5: Add schedule, ticket class, pricing rule and server-side preview workflows.
 - [ ] A6: Add concession/promotion editing and safe, read-only-default order support.

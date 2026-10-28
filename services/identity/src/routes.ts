@@ -39,6 +39,8 @@ const staffPermissionRoles = {
   'catalog.content.edit': ['content_editor'],
   'cinema.venues.read': ['venue_operator'],
   'cinema.venues.manage': ['venue_operator'],
+  'cinema.sessions.read': ['venue_operator'],
+  'cinema.pricing.read': ['finance_operator'],
   'cinema.pricing.manage': ['finance_operator'],
   'booking.inventory.manage': ['venue_operator'],
   'booking.offers.manage': ['finance_operator'],

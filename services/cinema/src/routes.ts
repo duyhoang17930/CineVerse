@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
 import {
   adminCinemaVenuesQuerySchema,
+  adminCinemaScheduleQuerySchema,
+  adminCinemaPricingQuerySchema,
   cinemaQuoteRequestSchema,
   cinemaScheduleQuerySchema,
   cinemaVenueListQuerySchema,
@@ -16,6 +18,7 @@ import type { CinemaConfig } from './config.js'
 import {
   createTicketQuote,
   getStaffVenueById,
+  getStaffScheduleById,
   getQuoteById,
   getSessionById,
   getSessionLayout,
@@ -23,6 +26,8 @@ import {
   listCities,
   listSchedules,
   listStaffVenues,
+  listStaffSchedules,
+  listStaffPricingRules,
   listVenues,
   readCinemaRevision,
   toSchedule,
@@ -61,6 +66,48 @@ export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaCon
     const venue = await getStaffVenueById(pool, id.data)
     if (!venue) throw new HttpError(404, 'VENUE_NOT_FOUND', 'The requested venue was not found.')
     response.json({ data: venue })
+  })
+
+  app.get('/internal/v1/cinema/staff/schedules', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = parseQuery(adminCinemaScheduleQuerySchema, request)
+    assertCalendarDate(query.date)
+    await requireCinemaStaff(request, response, config, 'cinema.sessions.read')
+    const after = parseStaffScheduleCursor(query.cursor)
+    const rows = await listStaffSchedules(pool, query, after)
+    const hasMore = rows.length > query.limit
+    const data = rows.slice(0, query.limit)
+    response.json({
+      data,
+      page: {
+        limit: query.limit,
+        nextCursor: hasMore && data.length ? encodeStaffScheduleCursor(data.at(-1)!) : null,
+      },
+    })
+  })
+
+  app.get('/internal/v1/cinema/staff/schedules/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid session ID is required.')
+    await requireCinemaStaff(request, response, config, 'cinema.sessions.read')
+    const schedule = await getStaffScheduleById(pool, id.data)
+    if (!schedule)
+      throw new HttpError(404, 'SESSION_NOT_FOUND', 'The requested session was not found.')
+    response.json({ data: schedule })
+  })
+
+  app.get('/internal/v1/cinema/staff/pricing-rules', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = parseQuery(adminCinemaPricingQuerySchema, request)
+    await requireCinemaStaff(request, response, config, 'cinema.pricing.read')
+    const rows = await listStaffPricingRules(pool, query)
+    const hasMore = rows.length > query.limit
+    const data = rows.slice(0, query.limit)
+    response.json({
+      data,
+      page: { limit: query.limit, nextCursor: hasMore ? (data.at(-1)?.id ?? null) : null },
+    })
   })
 
   app.get('/internal/v1/cinema/cities', async (request, response) => {
@@ -319,6 +366,37 @@ function parseScheduleKey(value: string): { startsAt: string; id: string } {
 
 function encodeCursor(cursor: Cursor): string {
   return Buffer.from(JSON.stringify(cursor)).toString('base64url')
+}
+
+function parseStaffScheduleCursor(value?: string): { startsAt: string; id: string } | undefined {
+  if (!value) return undefined
+  if (!/^[A-Za-z0-9_-]+$/.test(value)) {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  let decoded: unknown
+  try {
+    decoded = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'))
+  } catch {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  if (
+    !Array.isArray(decoded) ||
+    decoded.length !== 2 ||
+    typeof decoded[0] !== 'string' ||
+    typeof decoded[1] !== 'string'
+  ) {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  const startsAt = new Date(decoded[0])
+  const id = z.string().uuid().safeParse(decoded[1])
+  if (Number.isNaN(startsAt.getTime()) || startsAt.toISOString() !== decoded[0] || !id.success) {
+    throw new HttpError(400, 'CURSOR_INVALID', 'The page cursor is invalid.')
+  }
+  return { startsAt: startsAt.toISOString(), id: id.data }
+}
+
+function encodeStaffScheduleCursor(schedule: { startsAt: string; id: string }): string {
+  return Buffer.from(JSON.stringify([schedule.startsAt, schedule.id])).toString('base64url')
 }
 
 function sendCached(

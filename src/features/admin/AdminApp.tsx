@@ -12,6 +12,7 @@ import { SupportWorkspace } from './SupportWorkspace'
 import { CatalogWorkspace } from './CatalogWorkspace'
 import { CatalogContentWorkspace } from './CatalogContentWorkspace'
 import { CinemaVenueWorkspace } from './CinemaVenueWorkspace'
+import { CinemaPlanningWorkspace } from './CinemaPlanningWorkspace'
 
 type AccessState = 'loading' | 'anonymous' | 'denied' | 'ready' | 'error'
 
@@ -32,8 +33,8 @@ const adminSections: Array<{
   },
   {
     label: 'Schedules and pricing',
-    description: 'Session operations, ticket classes, and price rules.',
-    permissions: ['cinema.pricing.manage'],
+    description: 'Session schedules, ticket classes, and versioned price rules.',
+    permissions: ['cinema.sessions.read', 'cinema.pricing.read', 'cinema.pricing.manage'],
   },
   {
     label: 'Booking offers',
@@ -156,7 +157,17 @@ export function AdminApp({ pathname }: { pathname: string }) {
   const canReadCatalog = session.permissions.includes('catalog.content.read')
   const cinemaVenueId = pathname.match(/^\/admin\/cinema\/venues\/([0-9a-f-]+)$/i)?.[1]
   const isCinemaArea = pathname === '/admin/cinema/venues' || Boolean(cinemaVenueId)
-  const canReadCinema = session.permissions.includes('cinema.venues.read') || session.permissions.includes('cinema.venues.manage')
+  const canReadCinema =
+    session.permissions.includes('cinema.venues.read') ||
+    session.permissions.includes('cinema.venues.manage')
+  const cinemaScheduleId = pathname.match(/^\/admin\/cinema\/schedules\/([0-9a-f-]+)$/i)?.[1]
+  const isScheduleArea = pathname === '/admin/cinema/schedules' || Boolean(cinemaScheduleId)
+  const isPricingArea = pathname === '/admin/cinema/pricing'
+  const isCinemaPlanningArea = isScheduleArea || isPricingArea
+  const canReadSchedules = session.permissions.includes('cinema.sessions.read')
+  const canReadPricing =
+    session.permissions.includes('cinema.pricing.read') ||
+    session.permissions.includes('cinema.pricing.manage')
 
   if (isSupportArea && !canReadSupport) {
     return (
@@ -194,7 +205,41 @@ export function AdminApp({ pathname }: { pathname: string }) {
         eyebrow="Access restricted"
         title="You cannot view cinema records"
         body="Your current staff permissions do not include venue access."
-        action={<a className="admin-button admin-button-secondary" href="/admin">Return to overview</a>}
+        action={
+          <a className="admin-button admin-button-secondary" href="/admin">
+            Return to overview
+          </a>
+        }
+      />
+    )
+  }
+
+  if (isScheduleArea && !canReadSchedules) {
+    return (
+      <AdminMessage
+        eyebrow="Access restricted"
+        title="You cannot view schedules"
+        body="Your current staff permissions do not include session access."
+        action={
+          <a className="admin-button admin-button-secondary" href="/admin">
+            Return to overview
+          </a>
+        }
+      />
+    )
+  }
+
+  if (isPricingArea && !canReadPricing) {
+    return (
+      <AdminMessage
+        eyebrow="Access restricted"
+        title="You cannot view ticket pricing"
+        body="Your current staff permissions do not include pricing access."
+        action={
+          <a className="admin-button admin-button-secondary" href="/admin">
+            Return to overview
+          </a>
+        }
       />
     )
   }
@@ -260,8 +305,12 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <nav aria-label="Admin navigation" className="space-y-1">
             <a
               href="/admin"
-              aria-current={isSupportArea || isCatalogArea || isCinemaArea ? undefined : 'page'}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isSupportArea || isCatalogArea || isCinemaArea ? 'text-[#5e5e68] hover:bg-[#f7f7f8]' : 'bg-[#fff0e3] text-[#c85d08]'}`}
+              aria-current={
+                isSupportArea || isCatalogArea || isCinemaArea || isCinemaPlanningArea
+                  ? undefined
+                  : 'page'
+              }
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isSupportArea || isCatalogArea || isCinemaArea || isCinemaPlanningArea ? 'text-[#5e5e68] hover:bg-[#f7f7f8]' : 'bg-[#fff0e3] text-[#c85d08]'}`}
             >
               <span aria-hidden="true">⌂</span>
               Overview
@@ -284,6 +333,26 @@ export function AdminApp({ pathname }: { pathname: string }) {
               >
                 <span aria-hidden="true">⌂</span>
                 Cinema venues
+              </a>
+            )}
+            {canReadSchedules && (
+              <a
+                href="/admin/cinema/schedules"
+                aria-current={isScheduleArea ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isScheduleArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
+              >
+                <span aria-hidden="true">◷</span>
+                Schedules
+              </a>
+            )}
+            {canReadPricing && (
+              <a
+                href="/admin/cinema/pricing"
+                aria-current={isPricingArea ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isPricingArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
+              >
+                <span aria-hidden="true">₫</span>
+                Ticket pricing
               </a>
             )}
             {canReadCatalog && (
@@ -310,7 +379,8 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <div className="mt-8 rounded-2xl bg-[#f7f7f8] p-4">
             <p className="text-xs font-extrabold">Access is permission-based</p>
             <p className="mt-1.5 text-xs leading-5 text-[#70707a]">
-              Catalog and Cinema records are read-only. Support actions are available to authorized staff.
+              Catalog and Cinema records are read-only. Support actions are available to authorized
+              staff.
             </p>
           </div>
         </aside>
@@ -321,33 +391,39 @@ export function AdminApp({ pathname }: { pathname: string }) {
               {message}
             </p>
           )}
-          {!isSupportArea && !isCatalogArea && !isCinemaArea && (
-          <div className="flex flex-wrap items-start justify-between gap-5">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-                CineVerse operations
-              </p>
-              <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-                {isSupportArea
-                  ? supportCaseId ? 'Case detail' : 'Support cases'
-                  : isCatalogArea ? catalogMovieId ? 'Movie record' : 'Movie records' : 'Overview'}
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-                {isSupportArea
-                  ? supportCaseId
-                    ? 'Review the request, audited activity, and permitted staff actions.'
-                    : 'Review incoming requests and filter by their current status.'
-                  : isCatalogArea
-                    ? catalogMovieId
-                      ? 'Inspect publication details, relationships, and media rights metadata.'
-                      : 'Search across permissioned movie records and their publication states.'
-                    : 'Your staff workspace is connected. Management modules will be enabled as their audited service workflows are implemented.'}
-              </p>
+          {!isSupportArea && !isCatalogArea && !isCinemaArea && !isCinemaPlanningArea && (
+            <div className="flex flex-wrap items-start justify-between gap-5">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
+                  CineVerse operations
+                </p>
+                <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
+                  {isSupportArea
+                    ? supportCaseId
+                      ? 'Case detail'
+                      : 'Support cases'
+                    : isCatalogArea
+                      ? catalogMovieId
+                        ? 'Movie record'
+                        : 'Movie records'
+                      : 'Overview'}
+                </h1>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6d6d77]">
+                  {isSupportArea
+                    ? supportCaseId
+                      ? 'Review the request, audited activity, and permitted staff actions.'
+                      : 'Review incoming requests and filter by their current status.'
+                    : isCatalogArea
+                      ? catalogMovieId
+                        ? 'Inspect publication details, relationships, and media rights metadata.'
+                        : 'Search across permissioned movie records and their publication states.'
+                      : 'Your staff workspace is connected. Management modules will be enabled as their audited service workflows are implemented.'}
+                </p>
+              </div>
+              <span className="rounded-full border border-[#d8d8dd] bg-white px-3 py-1.5 text-xs font-bold text-[#666671]">
+                {session.permissions.length} active permissions
+              </span>
             </div>
-            <span className="rounded-full border border-[#d8d8dd] bg-white px-3 py-1.5 text-xs font-bold text-[#666671]">
-              {session.permissions.length} active permissions
-            </span>
-          </div>
           )}
 
           {isSupportArea ? (
@@ -366,97 +442,146 @@ export function AdminApp({ pathname }: { pathname: string }) {
             <div className="mt-8">
               <CinemaVenueWorkspace venueId={cinemaVenueId} />
             </div>
+          ) : isCinemaPlanningArea ? (
+            <div className="mt-8">
+              <CinemaPlanningWorkspace
+                area={isPricingArea ? 'pricing' : 'schedules'}
+                scheduleId={cinemaScheduleId}
+              />
+            </div>
           ) : (
             <>
-          <section className="mt-8 rounded-2xl border border-[#ead9c8] bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <h2 className="text-sm font-extrabold">Workflows follow service permissions</h2>
-                <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-                  The console uses the public Gateway and owner-service APIs. Support changes are audited; Catalog and Cinema records are read-only. Authoring, pricing, inventory, member, and payment workflows remain disabled until their owner policies are ready.
-                </p>
-              </div>
-              <span className="rounded-full bg-[#fff0e3] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#c85d08]">
-                In progress
-              </span>
-            </div>
-          </section>
+              <section className="mt-8 rounded-2xl border border-[#ead9c8] bg-white p-5 shadow-sm sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <h2 className="text-sm font-extrabold">Workflows follow service permissions</h2>
+                    <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#6d6d77]">
+                      The console uses the public Gateway and owner-service APIs. Support changes
+                      are audited; Catalog and Cinema records are read-only. Authoring, pricing,
+                      inventory, member, and payment workflows remain disabled until their owner
+                      policies are ready.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#fff0e3] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#c85d08]">
+                    In progress
+                  </span>
+                </div>
+              </section>
 
-          <section className="mt-8" aria-labelledby="available-sections-heading">
-            <div className="mb-4 flex items-end justify-between gap-4">
-              <div>
-                <h2 id="available-sections-heading" className="text-base font-black">
-                  Your work areas
+              <section className="mt-8" aria-labelledby="available-sections-heading">
+                <div className="mb-4 flex items-end justify-between gap-4">
+                  <div>
+                    <h2 id="available-sections-heading" className="text-base font-black">
+                      Your work areas
+                    </h2>
+                    <p className="mt-1 text-xs text-[#777781]">
+                      Areas are shown only when your account has a matching staff permission.
+                    </p>
+                  </div>
+                </div>
+                {visibleSections.length ? (
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    {visibleSections.map((section) => {
+                      const supportReady = section.label === 'Support cases' && canReadSupport
+                      const catalogReady = section.label === 'Catalog and content' && canReadCatalog
+                      const cinemaReady = section.label === 'Cinema operations' && canReadCinema
+                      const planningReady =
+                        section.label === 'Schedules and pricing' &&
+                        (canReadSchedules || canReadPricing)
+                      return (
+                        <article
+                          key={section.label}
+                          className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm"
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <h3 className="text-sm font-extrabold">{section.label}</h3>
+                            <span className="shrink-0 rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-bold text-[#777781]">
+                              {supportReady || catalogReady || cinemaReady || planningReady
+                                ? 'Available'
+                                : 'Coming soon'}
+                            </span>
+                          </div>
+                          <p className="mt-2 text-sm leading-6 text-[#6d6d77]">
+                            {section.description}
+                          </p>
+                          {supportReady && (
+                            <a
+                              className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+                              href="/admin/support"
+                            >
+                              Open support queue
+                            </a>
+                          )}
+                          {catalogReady && (
+                            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                              <a
+                                className="inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+                                href="/admin/catalog/movies"
+                              >
+                                Open movie records
+                              </a>
+                              <a
+                                className="inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+                                href="/admin/catalog/content"
+                              >
+                                Open editorial content
+                              </a>
+                            </div>
+                          )}
+                          {cinemaReady && (
+                            <a
+                              className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+                              href="/admin/cinema/venues"
+                            >
+                              Open venue records
+                            </a>
+                          )}
+                          {planningReady && (
+                            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                              {canReadSchedules && (
+                                <a
+                                  className="inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+                                  href="/admin/cinema/schedules"
+                                >
+                                  Open schedules
+                                </a>
+                              )}
+                              {canReadPricing && (
+                                <a
+                                  className="inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+                                  href="/admin/cinema/pricing"
+                                >
+                                  Open ticket pricing
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </article>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-[#d7d7dc] bg-white p-8 text-center text-sm text-[#6d6d77]">
+                    No work areas are assigned to this account.
+                  </div>
+                )}
+              </section>
+
+              <section className="mt-8" aria-labelledby="admin-access-heading">
+                <h2 id="admin-access-heading" className="text-base font-black">
+                  Access overview
                 </h2>
-                <p className="mt-1 text-xs text-[#777781]">
-                  Areas are shown only when your account has a matching staff permission.
-                </p>
-              </div>
-            </div>
-            {visibleSections.length ? (
-              <div className="grid gap-4 lg:grid-cols-2">
-                {visibleSections.map((section) => {
-                  const supportReady = section.label === 'Support cases' && canReadSupport
-                  const catalogReady = section.label === 'Catalog and content' && canReadCatalog
-                  const cinemaReady = section.label === 'Cinema operations' && canReadCinema
-                  return (
-                    <article
-                      key={section.label}
-                      className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm"
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {session.permissions.map((permission) => (
+                    <span
+                      key={permission}
+                      className="rounded-lg border border-[#e1e1e5] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#565660]"
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <h3 className="text-sm font-extrabold">{section.label}</h3>
-                        <span className="shrink-0 rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-bold text-[#777781]">
-                          {supportReady || catalogReady || cinemaReady ? 'Available' : 'Coming soon'}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-sm leading-6 text-[#6d6d77]">{section.description}</p>
-                      {supportReady && (
-                        <a className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/support">
-                          Open support queue
-                        </a>
-                      )}
-                      {catalogReady && (
-                        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                          <a className="inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/catalog/movies">
-                            Open movie records
-                          </a>
-                          <a className="inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/catalog/content">
-                            Open editorial content
-                          </a>
-                        </div>
-                      )}
-                      {cinemaReady && (
-                        <a className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/cinema/venues">
-                          Open venue records
-                        </a>
-                      )}
-                    </article>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-dashed border-[#d7d7dc] bg-white p-8 text-center text-sm text-[#6d6d77]">
-                No work areas are assigned to this account.
-              </div>
-            )}
-          </section>
-
-          <section className="mt-8" aria-labelledby="admin-access-heading">
-            <h2 id="admin-access-heading" className="text-base font-black">
-              Access overview
-            </h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {session.permissions.map((permission) => (
-                <span
-                  key={permission}
-                  className="rounded-lg border border-[#e1e1e5] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#565660]"
-                >
-                  {permission}
-                </span>
-              ))}
-            </div>
-          </section>
+                      {permission}
+                    </span>
+                  ))}
+                </div>
+              </section>
             </>
           )}
         </main>
@@ -512,7 +637,10 @@ function AdminLogin({ onSignedIn, notice }: { onSignedIn: () => Promise<void>; n
           in.
         </p>
         {notice && (
-          <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-800" role="status">
+          <p
+            className="mt-4 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-800"
+            role="status"
+          >
             {notice}
           </p>
         )}
@@ -595,7 +723,10 @@ function AdminMessage({
           {body}
         </p>
         {notice && (
-          <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-left text-sm text-red-700" role="alert">
+          <p
+            className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-left text-sm text-red-700"
+            role="alert"
+          >
             {notice}
           </p>
         )}

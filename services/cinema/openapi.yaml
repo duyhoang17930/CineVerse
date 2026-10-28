@@ -43,6 +43,72 @@ paths:
         '401': { $ref: '#/components/responses/ServiceAuthRequired' }
         '403': { description: Staff session lacks cinema.venues.read. }
         '404': { description: Venue does not exist. }
+  /internal/v1/cinema/staff/schedules:
+    get:
+      operationId: listStaffSchedules
+      description: No-store session reads requiring cinema.sessions.read and a verified Identity session.
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: citySlug
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: venueSlug
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: movieSlug
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: status
+          in: query
+          schema: { type: string, enum: [draft, in_review, changes_requested, published, archived] }
+        - name: salesState
+          in: query
+          schema: { type: string, enum: [open, closed, cancelled] }
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 512 }
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { description: Bounded sessions across workflow and sales states. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '403': { description: Staff session lacks cinema.sessions.read. }
+  /internal/v1/cinema/staff/schedules/{id}:
+    get:
+      operationId: getStaffSchedule
+      parameters:
+        - $ref: '#/components/parameters/UuidPath'
+      responses:
+        '200': { description: Permission-checked session and its immutable layout version reference. }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '403': { description: Staff session lacks cinema.sessions.read. }
+        '404': { description: Session does not exist. }
+  /internal/v1/cinema/staff/pricing-rules:
+    get:
+      operationId: listStaffPricingRules
+      description: No-store pricing reads requiring cinema.pricing.read and a verified Identity session.
+      parameters:
+        - name: venueSlug
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: status
+          in: query
+          schema: { type: string, enum: [draft, in_review, changes_requested, published, archived] }
+        - name: q
+          in: query
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - name: cursor
+          in: query
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { description: Bounded, versioned price rules. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '403': { description: Staff session lacks cinema.pricing.read. }
   /internal/v1/cinema/cities:
     get:
       operationId: listCities

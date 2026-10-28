@@ -9,6 +9,8 @@ export const adminPermissions = [
   'catalog.content.edit',
   'cinema.venues.read',
   'cinema.venues.manage',
+  'cinema.sessions.read',
+  'cinema.pricing.read',
   'cinema.pricing.manage',
   'booking.inventory.manage',
   'booking.offers.manage',
@@ -16,7 +18,8 @@ export const adminPermissions = [
 
 export type AdminPermission = (typeof adminPermissions)[number]
 export type SupportCaseStatus = 'new' | 'in_progress' | 'resolved' | 'spam'
-export type CatalogMovieStatus = 'draft' | 'in_review' | 'changes_requested' | 'published' | 'archived'
+export type CatalogMovieStatus =
+  'draft' | 'in_review' | 'changes_requested' | 'published' | 'archived'
 
 export interface AdminCatalogMovieSummary {
   id: string
@@ -121,6 +124,54 @@ export interface AdminCinemaVenueDetail extends AdminCinemaVenueSummary {
       createdAt: string
     }>
   }>
+}
+
+export interface AdminCinemaScheduleSummary {
+  id: string
+  version: number
+  movieSlug: string
+  venueSlug: string
+  venueName: string
+  citySlug: string
+  cityName: string
+  timezone: string
+  auditoriumId: string
+  auditoriumCode: string
+  formatSlug: string
+  layoutVersion: number
+  startsAt: string
+  endsAt: string
+  status: CatalogMovieStatus
+  salesState: 'open' | 'closed' | 'cancelled'
+  sourceOwner: string | null
+  sourceReference: string | null
+  publishedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdminCinemaPricingSummary {
+  id: string
+  version: number
+  venueSlug: string
+  venueName: string
+  ticketClassSlug: string
+  ticketClassLabel: string
+  formatSlug: string | null
+  dayOfWeek: number
+  startsLocalTime: string
+  endsLocalTime: string
+  validFrom: string
+  validUntil: string | null
+  priority: number
+  amount: string
+  feeAmount: string
+  currency: string
+  status: CatalogMovieStatus
+  sourceOwner: string | null
+  sourceReference: string | null
+  publishedAt: string | null
+  createdAt: string
 }
 
 export interface SupportCaseSummary {
@@ -245,15 +296,16 @@ export async function addAdminSupportCaseNote(
   })
 }
 
-export async function listAdminCatalogMovies(
-  input: {
-    locale: string
-    limit: number
-    status?: CatalogMovieStatus
-    q?: string
-    cursor?: string
-  },
-): Promise<{ data: AdminCatalogMovieSummary[]; page: { limit: number; nextCursor: string | null } }> {
+export async function listAdminCatalogMovies(input: {
+  locale: string
+  limit: number
+  status?: CatalogMovieStatus
+  q?: string
+  cursor?: string
+}): Promise<{
+  data: AdminCatalogMovieSummary[]
+  page: { limit: number; nextCursor: string | null }
+}> {
   const query = new URLSearchParams({ locale: input.locale, limit: String(input.limit) })
   if (input.status) query.set('status', input.status)
   if (input.q) query.set('q', input.q)
@@ -261,20 +313,23 @@ export async function listAdminCatalogMovies(
   return adminApiRequest(`/api/v1/admin/catalog/movies?${query.toString()}`)
 }
 
-export async function readAdminCatalogMovie(id: string): Promise<{ data: AdminCatalogMovieDetail }> {
+export async function readAdminCatalogMovie(
+  id: string,
+): Promise<{ data: AdminCatalogMovieDetail }> {
   return adminApiRequest(`/api/v1/admin/catalog/movies/${encodeURIComponent(id)}`)
 }
 
-export async function listAdminCatalogContent(
-  input: {
-    kind: CatalogContentKind
-    locale: string
-    limit: number
-    status?: CatalogMovieStatus
-    q?: string
-    cursor?: string
-  },
-): Promise<{ data: AdminCatalogContentSummary[]; page: { limit: number; nextCursor: string | null } }> {
+export async function listAdminCatalogContent(input: {
+  kind: CatalogContentKind
+  locale: string
+  limit: number
+  status?: CatalogMovieStatus
+  q?: string
+  cursor?: string
+}): Promise<{
+  data: AdminCatalogContentSummary[]
+  page: { limit: number; nextCursor: string | null }
+}> {
   const query = new URLSearchParams({
     kind: input.kind,
     locale: input.locale,
@@ -286,13 +341,22 @@ export async function listAdminCatalogContent(
   return adminApiRequest(`/api/v1/admin/catalog/content?${query.toString()}`)
 }
 
-export async function readAdminCatalogContent(id: string): Promise<{ data: AdminCatalogContentDetail }> {
+export async function readAdminCatalogContent(
+  id: string,
+): Promise<{ data: AdminCatalogContentDetail }> {
   return adminApiRequest(`/api/v1/admin/catalog/content/${encodeURIComponent(id)}`)
 }
 
-export async function listAdminCinemaVenues(
-  input: { limit: number; citySlug?: string; status?: CatalogMovieStatus; q?: string; cursor?: string },
-): Promise<{ data: AdminCinemaVenueSummary[]; page: { limit: number; nextCursor: string | null } }> {
+export async function listAdminCinemaVenues(input: {
+  limit: number
+  citySlug?: string
+  status?: CatalogMovieStatus
+  q?: string
+  cursor?: string
+}): Promise<{
+  data: AdminCinemaVenueSummary[]
+  page: { limit: number; nextCursor: string | null }
+}> {
   const query = new URLSearchParams({ limit: String(input.limit) })
   if (input.citySlug) query.set('citySlug', input.citySlug)
   if (input.status) query.set('status', input.status)
@@ -303,6 +367,53 @@ export async function listAdminCinemaVenues(
 
 export async function readAdminCinemaVenue(id: string): Promise<{ data: AdminCinemaVenueDetail }> {
   return adminApiRequest(`/api/v1/admin/cinema/venues/${encodeURIComponent(id)}`)
+}
+
+export async function listAdminCinemaSchedules(input: {
+  date: string
+  limit: number
+  citySlug?: string
+  venueSlug?: string
+  movieSlug?: string
+  status?: CatalogMovieStatus
+  salesState?: 'open' | 'closed' | 'cancelled'
+  cursor?: string
+}): Promise<{
+  data: AdminCinemaScheduleSummary[]
+  page: { limit: number; nextCursor: string | null }
+}> {
+  const query = new URLSearchParams({ date: input.date, limit: String(input.limit) })
+  if (input.citySlug) query.set('citySlug', input.citySlug)
+  if (input.venueSlug) query.set('venueSlug', input.venueSlug)
+  if (input.movieSlug) query.set('movieSlug', input.movieSlug)
+  if (input.status) query.set('status', input.status)
+  if (input.salesState) query.set('salesState', input.salesState)
+  if (input.cursor) query.set('cursor', input.cursor)
+  return adminApiRequest(`/api/v1/admin/cinema/schedules?${query.toString()}`)
+}
+
+export async function readAdminCinemaSchedule(
+  id: string,
+): Promise<{ data: AdminCinemaScheduleSummary }> {
+  return adminApiRequest(`/api/v1/admin/cinema/schedules/${encodeURIComponent(id)}`)
+}
+
+export async function listAdminCinemaPricingRules(input: {
+  limit: number
+  venueSlug?: string
+  status?: CatalogMovieStatus
+  q?: string
+  cursor?: string
+}): Promise<{
+  data: AdminCinemaPricingSummary[]
+  page: { limit: number; nextCursor: string | null }
+}> {
+  const query = new URLSearchParams({ limit: String(input.limit) })
+  if (input.venueSlug) query.set('venueSlug', input.venueSlug)
+  if (input.status) query.set('status', input.status)
+  if (input.q) query.set('q', input.q)
+  if (input.cursor) query.set('cursor', input.cursor)
+  return adminApiRequest(`/api/v1/admin/cinema/pricing-rules?${query.toString()}`)
 }
 
 function isAdminPermission(value: unknown): value is AdminPermission {

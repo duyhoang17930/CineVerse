@@ -49,6 +49,8 @@ export const adminPermissionSchema = z.enum([
   'catalog.content.edit',
   'cinema.venues.read',
   'cinema.venues.manage',
+  'cinema.sessions.read',
+  'cinema.pricing.read',
   'cinema.pricing.manage',
   'booking.inventory.manage',
   'booking.offers.manage',
@@ -135,38 +137,135 @@ export const adminCinemaVenueDetailSchema = adminCinemaVenueSummarySchema
     sourceReference: z.string().max(1_000).nullable(),
     publishedAt: z.string().nullable(),
     createdAt: z.string(),
-    city: z.object({
-      timezone: z.string().min(1).max(80),
-      countryCode: z.string().length(2),
-      status: adminCatalogMovieStatusSchema,
-    }).strict(),
-    contacts: z.array(z.object({
-      kind: z.enum(['phone', 'website', 'map']),
-      label: z.string().min(1).max(100),
-      value: z.string().min(1).max(1000),
-    }).strict()).max(100),
-    facilities: z.array(z.object({ slug: catalogSlugSchema, name: z.string().min(1).max(120) }).strict()).max(200),
-    auditoriums: z.array(z.object({
-      id: z.string().uuid(),
-      code: z.string().min(1).max(50),
-      name: z.string().min(1).max(120),
-      status: adminCatalogMovieStatusSchema,
-      sourceOwner: z.string().max(160).nullable(),
-      sourceReference: z.string().max(1_000).nullable(),
-      publishedAt: z.string().nullable(),
-      layouts: z.array(z.object({
-        version: z.number().int().positive(),
+    city: z
+      .object({
+        timezone: z.string().min(1).max(80),
+        countryCode: z.string().length(2),
         status: adminCatalogMovieStatusSchema,
-        seatCount: z.number().int().min(1).max(5000),
-        sourceOwner: z.string().max(160).nullable(),
-        sourceReference: z.string().max(1_000).nullable(),
-        publishedAt: z.string().nullable(),
-        createdAt: z.string(),
-      }).strict()).max(100),
-    }).strict()).max(200),
+      })
+      .strict(),
+    contacts: z
+      .array(
+        z
+          .object({
+            kind: z.enum(['phone', 'website', 'map']),
+            label: z.string().min(1).max(100),
+            value: z.string().min(1).max(1000),
+          })
+          .strict(),
+      )
+      .max(100),
+    facilities: z
+      .array(z.object({ slug: catalogSlugSchema, name: z.string().min(1).max(120) }).strict())
+      .max(200),
+    auditoriums: z
+      .array(
+        z
+          .object({
+            id: z.string().uuid(),
+            code: z.string().min(1).max(50),
+            name: z.string().min(1).max(120),
+            status: adminCatalogMovieStatusSchema,
+            sourceOwner: z.string().max(160).nullable(),
+            sourceReference: z.string().max(1_000).nullable(),
+            publishedAt: z.string().nullable(),
+            layouts: z
+              .array(
+                z
+                  .object({
+                    version: z.number().int().positive(),
+                    status: adminCatalogMovieStatusSchema,
+                    seatCount: z.number().int().min(1).max(5000),
+                    sourceOwner: z.string().max(160).nullable(),
+                    sourceReference: z.string().max(1_000).nullable(),
+                    publishedAt: z.string().nullable(),
+                    createdAt: z.string(),
+                  })
+                  .strict(),
+              )
+              .max(100),
+          })
+          .strict(),
+      )
+      .max(200),
   })
   .strict()
 export type AdminCinemaVenueDetail = z.infer<typeof adminCinemaVenueDetailSchema>
+export const adminCinemaScheduleQuerySchema = z
+  .object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    citySlug: catalogSlugSchema.optional(),
+    venueSlug: catalogSlugSchema.optional(),
+    movieSlug: catalogSlugSchema.optional(),
+    status: adminCatalogMovieStatusSchema.optional(),
+    salesState: z.enum(['open', 'closed', 'cancelled']).optional(),
+    cursor: z.string().max(512).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
+export type AdminCinemaScheduleQuery = z.infer<typeof adminCinemaScheduleQuerySchema>
+export const adminCinemaScheduleSummarySchema = z
+  .object({
+    id: z.string().uuid(),
+    version: z.number().int().positive(),
+    movieSlug: catalogSlugSchema,
+    venueSlug: catalogSlugSchema,
+    venueName: z.string().min(1).max(180),
+    citySlug: catalogSlugSchema,
+    cityName: z.string().min(1).max(120),
+    timezone: z.string().min(1).max(80),
+    auditoriumId: z.string().uuid(),
+    auditoriumCode: z.string().min(1).max(50),
+    formatSlug: catalogSlugSchema,
+    layoutVersion: z.number().int().positive(),
+    startsAt: z.string(),
+    endsAt: z.string(),
+    status: adminCatalogMovieStatusSchema,
+    salesState: z.enum(['open', 'closed', 'cancelled']),
+    sourceOwner: z.string().max(160).nullable(),
+    sourceReference: z.string().max(1_000).nullable(),
+    publishedAt: z.string().nullable(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .strict()
+export type AdminCinemaScheduleSummary = z.infer<typeof adminCinemaScheduleSummarySchema>
+export const adminCinemaPricingQuerySchema = z
+  .object({
+    venueSlug: catalogSlugSchema.optional(),
+    status: adminCatalogMovieStatusSchema.optional(),
+    q: z.string().trim().min(1).max(100).optional(),
+    cursor: z.string().uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
+export type AdminCinemaPricingQuery = z.infer<typeof adminCinemaPricingQuerySchema>
+export const adminCinemaPricingSummarySchema = z
+  .object({
+    id: z.string().uuid(),
+    version: z.number().int().positive(),
+    venueSlug: catalogSlugSchema,
+    venueName: z.string().min(1).max(180),
+    ticketClassSlug: catalogSlugSchema,
+    ticketClassLabel: z.string().min(1).max(120),
+    formatSlug: catalogSlugSchema.nullable(),
+    dayOfWeek: z.number().int().min(0).max(6),
+    startsLocalTime: z.string(),
+    endsLocalTime: z.string(),
+    validFrom: z.string(),
+    validUntil: z.string().nullable(),
+    priority: z.number().int(),
+    amount: z.string(),
+    feeAmount: z.string(),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    status: adminCatalogMovieStatusSchema,
+    sourceOwner: z.string().max(160).nullable(),
+    sourceReference: z.string().max(1_000).nullable(),
+    publishedAt: z.string().nullable(),
+    createdAt: z.string(),
+  })
+  .strict()
+export type AdminCinemaPricingSummary = z.infer<typeof adminCinemaPricingSummarySchema>
 export const adminCatalogMoviesQuerySchema = z
   .object({
     locale: catalogLocaleSchema,
@@ -243,25 +342,35 @@ export const adminCatalogMovieDetailSchema = adminCatalogMovieSummarySchema
     publishedAt: z.string().nullable(),
     createdAt: z.string(),
     genres: z.array(
-      z.object({ slug: catalogSlugSchema, name: z.string(), status: z.enum(['draft', 'published', 'archived']) }).strict(),
+      z
+        .object({
+          slug: catalogSlugSchema,
+          name: z.string(),
+          status: z.enum(['draft', 'published', 'archived']),
+        })
+        .strict(),
     ),
     credits: z.array(
-      z.object({
-        displayName: z.string(),
-        role: z.enum(['cast', 'director', 'writer', 'producer', 'composer']),
-        characterName: z.string().nullable(),
-      }).strict(),
+      z
+        .object({
+          displayName: z.string(),
+          role: z.enum(['cast', 'director', 'writer', 'producer', 'composer']),
+          characterName: z.string().nullable(),
+        })
+        .strict(),
     ),
     artworks: z.array(
-      z.object({
-        variant: z.enum(['poster', 'landscape', 'hero']),
-        altText: z.string(),
-        rightsStatus: z.enum(['unverified', 'approved', 'rejected', 'expired']),
-        rightsOwner: z.string().nullable(),
-        licenseReference: z.string().nullable(),
-        rightsStart: z.string().nullable(),
-        rightsEnd: z.string().nullable(),
-      }).strict(),
+      z
+        .object({
+          variant: z.enum(['poster', 'landscape', 'hero']),
+          altText: z.string(),
+          rightsStatus: z.enum(['unverified', 'approved', 'rejected', 'expired']),
+          rightsOwner: z.string().nullable(),
+          licenseReference: z.string().nullable(),
+          rightsStart: z.string().nullable(),
+          rightsEnd: z.string().nullable(),
+        })
+        .strict(),
     ),
   })
   .strict()

@@ -21,7 +21,7 @@ export async function requireCinemaStaff(
   request: Request,
   response: Response,
   config: CinemaConfig,
-  permission: 'cinema.venues.read',
+  permission: 'cinema.venues.read' | 'cinema.sessions.read' | 'cinema.pricing.read',
 ): Promise<string> {
   const staffId = z.string().uuid().safeParse(request.header('x-cineverse-staff-id'))
   if (!staffId.success || !request.headers.cookie) {
@@ -44,7 +44,11 @@ export async function requireCinemaStaff(
       signal: AbortSignal.timeout(2_000),
     })
   } catch {
-    throw new HttpError(503, 'STAFF_AUTHORIZATION_UNAVAILABLE', 'Staff authorization is temporarily unavailable.')
+    throw new HttpError(
+      503,
+      'STAFF_AUTHORIZATION_UNAVAILABLE',
+      'Staff authorization is temporarily unavailable.',
+    )
   }
   for (const cookie of upstream.headers.getSetCookie()) response.append('Set-Cookie', cookie)
   if (upstream.status === 403) {
@@ -54,16 +58,29 @@ export async function requireCinemaStaff(
     throw new HttpError(401, 'STAFF_SESSION_INVALID', 'A verified staff session is required.')
   }
   if (!upstream.ok) {
-    throw new HttpError(503, 'STAFF_AUTHORIZATION_UNAVAILABLE', 'Staff authorization is temporarily unavailable.')
+    throw new HttpError(
+      503,
+      'STAFF_AUTHORIZATION_UNAVAILABLE',
+      'Staff authorization is temporarily unavailable.',
+    )
   }
 
   let payload: unknown
   try {
     payload = await upstream.json()
   } catch {
-    throw new HttpError(503, 'STAFF_AUTHORIZATION_INVALID', 'Staff authorization is temporarily unavailable.')
+    throw new HttpError(
+      503,
+      'STAFF_AUTHORIZATION_INVALID',
+      'Staff authorization is temporarily unavailable.',
+    )
   }
-  if (!z.object({ authorized: z.literal(true) }).strict().safeParse(payload).success) {
+  if (
+    !z
+      .object({ authorized: z.literal(true) })
+      .strict()
+      .safeParse(payload).success
+  ) {
     throw new HttpError(403, 'STAFF_FORBIDDEN', 'This staff account cannot perform this action.')
   }
   return staffId.data

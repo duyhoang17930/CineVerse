@@ -8,6 +8,10 @@ import {
   adminCinemaVenueDetailSchema,
   adminCinemaVenueSummarySchema,
   adminCinemaVenuesQuerySchema,
+  adminCinemaScheduleQuerySchema,
+  adminCinemaScheduleSummarySchema,
+  adminCinemaPricingQuerySchema,
+  adminCinemaPricingSummarySchema,
   adminCatalogMovieDetailSchema,
   adminCatalogMovieSummarySchema,
   adminCatalogMoviesQuerySchema,
@@ -48,7 +52,9 @@ const supportCaseSchema = z
   .strict()
 const supportDetailSchema = supportCaseSchema.extend({
   notes: z.array(
-    z.object({ staffId: z.string().uuid(), note: z.string().max(2000), createdAt: z.string() }).strict(),
+    z
+      .object({ staffId: z.string().uuid(), note: z.string().max(2000), createdAt: z.string() })
+      .strict(),
   ),
   audit: z.array(
     z
@@ -82,6 +88,25 @@ const adminCatalogContentListResponseSchema = z
 const adminCinemaVenueListResponseSchema = z
   .object({
     data: z.array(adminCinemaVenueSummarySchema),
+    page: z
+      .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
+      .strict(),
+  })
+  .strict()
+const adminCinemaScheduleListResponseSchema = z
+  .object({
+    data: z.array(adminCinemaScheduleSummarySchema),
+    page: z
+      .object({
+        limit: z.number().int().min(1).max(50),
+        nextCursor: z.string().max(512).nullable(),
+      })
+      .strict(),
+  })
+  .strict()
+const adminCinemaPricingListResponseSchema = z
+  .object({
+    data: z.array(adminCinemaPricingSummarySchema),
     page: z
       .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
       .strict(),
@@ -229,6 +254,30 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     await proxyCinemaStaffRequest(request, response, config, {
       path: `/internal/v1/cinema/staff/venues/${id}`,
       responseKind: 'detail',
+    })
+  })
+
+  app.get('/api/v1/admin/cinema/schedules', async (request, response) => {
+    const query = parseQuery(adminCinemaScheduleQuerySchema, request)
+    await proxyCinemaStaffRequest(request, response, config, {
+      path: '/internal/v1/cinema/staff/schedules' + encodeQuery(query),
+      responseKind: 'schedules',
+    })
+  })
+
+  app.get('/api/v1/admin/cinema/schedules/:id', async (request, response) => {
+    const id = parseUuid(request.params.id, 'cinema session')
+    await proxyCinemaStaffRequest(request, response, config, {
+      path: `/internal/v1/cinema/staff/schedules/${id}`,
+      responseKind: 'schedule',
+    })
+  })
+
+  app.get('/api/v1/admin/cinema/pricing-rules', async (request, response) => {
+    const query = parseQuery(adminCinemaPricingQuerySchema, request)
+    await proxyCinemaStaffRequest(request, response, config, {
+      path: '/internal/v1/cinema/staff/pricing-rules' + encodeQuery(query),
+      responseKind: 'pricing',
     })
   })
 
@@ -865,7 +914,11 @@ async function proxyCatalogStaffRequest(
         .passthrough()
         .safeParse(payload)
       if (!error.success) {
-        throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
+        throw new HttpError(
+          502,
+          'CATALOG_RESPONSE_INVALID',
+          'Catalog returned an invalid response.',
+        )
       }
       response.status(upstream.status).json({
         error: {
@@ -880,7 +933,11 @@ async function proxyCatalogStaffRequest(
     if (options.responseKind === 'movie-list') {
       const result = adminCatalogMovieListResponseSchema.safeParse(payload)
       if (!result.success) {
-        throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
+        throw new HttpError(
+          502,
+          'CATALOG_RESPONSE_INVALID',
+          'Catalog returned an invalid response.',
+        )
       }
       response.status(upstream.status).json(result.data)
       return
@@ -888,18 +945,20 @@ async function proxyCatalogStaffRequest(
     if (options.responseKind === 'content-list') {
       const result = adminCatalogContentListResponseSchema.safeParse(payload)
       if (!result.success) {
-        throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
+        throw new HttpError(
+          502,
+          'CATALOG_RESPONSE_INVALID',
+          'Catalog returned an invalid response.',
+        )
       }
       response.status(upstream.status).json(result.data)
       return
     }
-    const detailSchema = options.responseKind === 'movie-detail'
-      ? adminCatalogMovieDetailSchema
-      : adminCatalogContentDetailSchema
-    const result = z
-      .object({ data: detailSchema })
-      .strict()
-      .safeParse(payload)
+    const detailSchema =
+      options.responseKind === 'movie-detail'
+        ? adminCatalogMovieDetailSchema
+        : adminCatalogContentDetailSchema
+    const result = z.object({ data: detailSchema }).strict().safeParse(payload)
     if (!result.success) {
       throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
     }
@@ -931,7 +990,7 @@ async function proxyCinemaStaffRequest(
   request: Request,
   response: Response,
   config: GatewayConfig,
-  options: { path: string; responseKind: 'list' | 'detail' },
+  options: { path: string; responseKind: 'list' | 'detail' | 'schedules' | 'schedule' | 'pricing' },
 ): Promise<void> {
   try {
     const actorId = await resolveActor(request, response, config)
@@ -994,9 +1053,14 @@ async function proxyCinemaStaffRequest(
       return
     }
 
-    const schema = options.responseKind === 'list'
-      ? adminCinemaVenueListResponseSchema
-      : z.object({ data: adminCinemaVenueDetailSchema }).strict()
+    const schemas = {
+      list: adminCinemaVenueListResponseSchema,
+      detail: z.object({ data: adminCinemaVenueDetailSchema }).strict(),
+      schedules: adminCinemaScheduleListResponseSchema,
+      schedule: z.object({ data: adminCinemaScheduleSummarySchema }).strict(),
+      pricing: adminCinemaPricingListResponseSchema,
+    }
+    const schema = schemas[options.responseKind]
     const result = schema.safeParse(payload)
     if (!result.success) {
       throw new HttpError(502, 'CINEMA_RESPONSE_INVALID', 'Cinema returned an invalid response.')
@@ -1099,7 +1163,11 @@ async function proxySupportStaffRequest(
         .passthrough()
         .safeParse(payload)
       if (!error.success) {
-        throw new HttpError(502, 'SUPPORT_RESPONSE_INVALID', 'Support returned an invalid response.')
+        throw new HttpError(
+          502,
+          'SUPPORT_RESPONSE_INVALID',
+          'Support returned an invalid response.',
+        )
       }
       response.status(upstream.status).json({
         error: {
@@ -1111,7 +1179,9 @@ async function proxySupportStaffRequest(
       return
     }
 
-    response.status(upstream.status).json(sanitizeSupportStaffPayload(payload, options.responseKind))
+    response
+      .status(upstream.status)
+      .json(sanitizeSupportStaffPayload(payload, options.responseKind))
   } catch (error) {
     response.setHeader('Cache-Control', 'no-store')
     if (error instanceof HttpError) {
@@ -1155,7 +1225,10 @@ function sanitizeSupportStaffPayload(
       .object({
         data: z.array(supportCaseSchema),
         page: z
-          .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
+          .object({
+            limit: z.number().int().min(1).max(50),
+            nextCursor: z.string().uuid().nullable(),
+          })
           .strict(),
       })
       .strict()
@@ -1170,10 +1243,7 @@ function sanitizeSupportStaffPayload(
   }
 
   if (kind === 'detail') {
-    const parsed = z
-      .object({ data: supportDetailSchema })
-      .strict()
-      .safeParse(payload)
+    const parsed = z.object({ data: supportDetailSchema }).strict().safeParse(payload)
     if (!parsed.success) {
       throw new HttpError(502, 'SUPPORT_RESPONSE_INVALID', 'Support returned an invalid response.')
     }

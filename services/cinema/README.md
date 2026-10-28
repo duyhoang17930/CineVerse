@@ -18,6 +18,10 @@ OpenAPI contract: [openapi.yaml](openapi.yaml).
 - `GET /internal/v1/cinema/staff/venues` and `/staff/venues/{id}`: permission-checked, no-store venue records across
   workflow states, including contact, facility, auditorium, and layout history metadata. These routes do not sign
   media or permit writes.
+- `GET /internal/v1/cinema/staff/schedules` and `/staff/schedules/{id}`: permission-checked session schedules across
+  workflow states for a local date.
+- `GET /internal/v1/cinema/staff/pricing-rules`: permission-checked, versioned pricing rule summaries. All staff reads
+  are bounded and no-store; schedule and price authoring remains disabled pending owner workflow approval.
 - `GET /internal/v1/cinema/schedules`: sessions for a local `YYYY-MM-DD`, optionally filtered by city and movie slug.
   Only future, published, open sessions are listed.
 - `GET /internal/v1/cinema/sessions/{id}`: one open future session.

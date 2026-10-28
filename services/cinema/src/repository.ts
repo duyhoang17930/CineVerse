@@ -1,6 +1,14 @@
 import { createHash } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
-import type { AdminCinemaVenueDetail, AdminCinemaVenueSummary, AdminCinemaVenuesQuery } from '@cineverse/contracts'
+import type {
+  AdminCinemaPricingQuery,
+  AdminCinemaPricingSummary,
+  AdminCinemaScheduleQuery,
+  AdminCinemaScheduleSummary,
+  AdminCinemaVenueDetail,
+  AdminCinemaVenueSummary,
+  AdminCinemaVenuesQuery,
+} from '@cineverse/contracts'
 import { HttpError } from '@cineverse/http'
 
 export interface VenueFilters {
@@ -25,6 +33,17 @@ export interface QuoteInput {
   tickets: Array<{ ticketClass: string; quantity: number }>
 }
 
+type StaffScheduleRow = Omit<
+  AdminCinemaScheduleSummary,
+  'startsAt' | 'endsAt' | 'publishedAt' | 'createdAt' | 'updatedAt'
+> & {
+  startsAt: Date
+  endsAt: Date
+  publishedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
+
 export async function listStaffVenues(
   pool: Pool,
   filters: AdminCinemaVenuesQuery,
@@ -40,7 +59,13 @@ export async function listStaffVenues(
          or strpos(lower(venue.slug), lower($3)) > 0 or strpos(lower(city.name), lower($3)) > 0)
        and ($4::uuid is null or venue.id < $4)
      order by venue.id desc limit $5`,
-    [filters.citySlug ?? null, filters.status ?? null, filters.q ?? null, filters.cursor ?? null, filters.limit + 1],
+    [
+      filters.citySlug ?? null,
+      filters.status ?? null,
+      filters.q ?? null,
+      filters.cursor ?? null,
+      filters.limit + 1,
+    ],
   )
   return result.rows
 }
@@ -152,6 +177,121 @@ export async function getStaffVenueById(
     facilities: facilities.rows,
     auditoriums: auditoriums.rows,
   }
+}
+
+export async function listStaffSchedules(
+  pool: Pool,
+  filters: AdminCinemaScheduleQuery,
+  after?: { startsAt: string; id: string },
+): Promise<AdminCinemaScheduleSummary[]> {
+  const result = await pool.query<StaffScheduleRow>(
+    `select session.id, session.version, session.movie_slug as "movieSlug",
+       venue.slug as "venueSlug", venue.name as "venueName", city.slug as "citySlug",
+       city.name as "cityName", city.timezone, session.auditorium_id as "auditoriumId",
+       auditorium.code as "auditoriumCode", session.format_slug as "formatSlug",
+       session.layout_version as "layoutVersion", session.starts_at as "startsAt",
+       session.ends_at as "endsAt", session.status, session.sales_state as "salesState",
+       session.source_owner as "sourceOwner", session.source_reference as "sourceReference",
+       session.published_at as "publishedAt", session.created_at as "createdAt",
+       session.updated_at as "updatedAt"
+     from cinema.sessions session
+     join cinema.venues venue on venue.id = session.venue_id
+     join cinema.cities city on city.id = venue.city_id
+     join cinema.auditoriums auditorium on auditorium.id = session.auditorium_id
+       and auditorium.venue_id = venue.id
+     where (session.starts_at at time zone city.timezone)::date = $1::date
+       and ($2::text is null or city.slug = $2)
+       and ($3::text is null or venue.slug = $3)
+       and ($4::text is null or session.movie_slug = $4)
+       and ($5::text is null or session.status = $5)
+       and ($6::text is null or session.sales_state = $6)
+       and ($7::timestamptz is null or (session.starts_at, session.id) > ($7, $8::uuid))
+     order by session.starts_at, session.id limit $9`,
+    [
+      filters.date,
+      filters.citySlug ?? null,
+      filters.venueSlug ?? null,
+      filters.movieSlug ?? null,
+      filters.status ?? null,
+      filters.salesState ?? null,
+      after?.startsAt ?? null,
+      after?.id ?? null,
+      filters.limit + 1,
+    ],
+  )
+  return result.rows.map(toStaffScheduleSummary)
+}
+
+export async function getStaffScheduleById(
+  pool: Pool,
+  scheduleId: string,
+): Promise<AdminCinemaScheduleSummary | null> {
+  const result = await pool.query<StaffScheduleRow>(
+    `select session.id, session.version, session.movie_slug as "movieSlug",
+       venue.slug as "venueSlug", venue.name as "venueName", city.slug as "citySlug",
+       city.name as "cityName", city.timezone, session.auditorium_id as "auditoriumId",
+       auditorium.code as "auditoriumCode", session.format_slug as "formatSlug",
+       session.layout_version as "layoutVersion", session.starts_at as "startsAt",
+       session.ends_at as "endsAt", session.status, session.sales_state as "salesState",
+       session.source_owner as "sourceOwner", session.source_reference as "sourceReference",
+       session.published_at as "publishedAt", session.created_at as "createdAt",
+       session.updated_at as "updatedAt"
+     from cinema.sessions session
+     join cinema.venues venue on venue.id = session.venue_id
+     join cinema.cities city on city.id = venue.city_id
+     join cinema.auditoriums auditorium on auditorium.id = session.auditorium_id
+       and auditorium.venue_id = venue.id
+     where session.id = $1 limit 1`,
+    [scheduleId],
+  )
+  const schedule = result.rows[0]
+  return schedule ? toStaffScheduleSummary(schedule) : null
+}
+
+function toStaffScheduleSummary(row: StaffScheduleRow): AdminCinemaScheduleSummary {
+  return {
+    ...row,
+    startsAt: row.startsAt.toISOString(),
+    endsAt: row.endsAt.toISOString(),
+    publishedAt: row.publishedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  }
+}
+
+export async function listStaffPricingRules(
+  pool: Pool,
+  filters: AdminCinemaPricingQuery,
+): Promise<AdminCinemaPricingSummary[]> {
+  const result = await pool.query<AdminCinemaPricingSummary>(
+    `select rule.id, rule.version, venue.slug as "venueSlug", venue.name as "venueName",
+       ticket.slug as "ticketClassSlug", ticket.label as "ticketClassLabel",
+       rule.format_slug as "formatSlug", rule.day_of_week as "dayOfWeek",
+       to_char(rule.starts_local_time, 'HH24:MI:SS') as "startsLocalTime",
+       to_char(rule.ends_local_time, 'HH24:MI:SS') as "endsLocalTime",
+       rule.valid_from::text as "validFrom", rule.valid_until::text as "validUntil",
+       rule.priority, rule.amount::text as amount, rule.fee_amount::text as "feeAmount",
+       rule.currency, rule.status, rule.source_owner as "sourceOwner",
+       rule.source_reference as "sourceReference", rule.published_at::text as "publishedAt",
+       rule.created_at::text as "createdAt"
+     from cinema.pricing_rules rule
+     join cinema.venues venue on venue.id = rule.venue_id
+     join cinema.ticket_classes ticket on ticket.id = rule.ticket_class_id
+     where ($1::text is null or venue.slug = $1)
+       and ($2::text is null or rule.status = $2)
+       and ($3::text is null or strpos(lower(ticket.label), lower($3)) > 0
+         or strpos(lower(ticket.slug), lower($3)) > 0 or strpos(lower(venue.name), lower($3)) > 0)
+       and ($4::uuid is null or rule.id < $4)
+     order by rule.id desc limit $5`,
+    [
+      filters.venueSlug ?? null,
+      filters.status ?? null,
+      filters.q ?? null,
+      filters.cursor ?? null,
+      filters.limit + 1,
+    ],
+  )
+  return result.rows
 }
 
 interface VenueRow {

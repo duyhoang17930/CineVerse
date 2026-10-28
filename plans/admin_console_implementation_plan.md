@@ -157,7 +157,7 @@ Use permissions for every list, detail, and mutation. Suggested permission keys:
 | catalog.content.read / catalog.content.edit / catalog.content.publish | View, draft/edit, and publish catalog/editorial versions |
 | catalog.media.manage / catalog.media.rights | Upload or link private files; verify or expire rights records |
 | cinema.venues.read / cinema.venues.manage / cinema.layouts.manage | Inspect venue facts, contacts, facilities, auditorium/layout history; edit only after owner workflow approval |
-| cinema.sessions.manage / cinema.pricing.manage | Schedule changes and versioned ticket price rules |
+| cinema.sessions.read / cinema.sessions.manage / cinema.pricing.read / cinema.pricing.manage | Inspect schedule and published price state; change schedules and versioned ticket price rules only after owner workflow approval |
 | booking.concessions.manage / booking.offers.manage / booking.orders.read | Edit concession prices or campaigns; inspect booking orders |
 | booking.orders.manage | Invoke only the separately approved cancellation/recovery commands |
 | retail.products.manage / retail.inventory.adjust / retail.orders.read / retail.orders.fulfill | Product and price changes, stock ledger operations, order reads and fulfillment |
