@@ -1,0 +1,125 @@
+openapi: 3.1.0
+info:
+  title: CineVerse Retail Service
+  version: 1.0.0
+  description: Private CineTag product, cart, stock-reservation and order API.
+servers:
+  - url: http://retail:3000
+    description: Private development network; not a browser endpoint
+security:
+  - serviceToken: []
+paths:
+  /internal/v1/retail/products:
+    get:
+      operationId: listRetailProducts
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: cursor, in: query, schema: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+      responses:
+        '200':
+          {
+            description: Published products,
+            five-minute rights-gated image URLs,
+            current prices and availability.,
+          }
+        '400': { description: Invalid query. }
+        '401': { description: Missing service authentication. }
+  /internal/v1/retail/products/{slug}:
+    get:
+      operationId: getRetailProduct
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Published product detail. }
+        '404': { description: Product is not published or does not exist. }
+  /internal/v1/retail/cart:
+    get:
+      operationId: getRetailCart
+      parameters: [{ $ref: '#/components/parameters/ActorId' }]
+      responses:
+        '200': { description: Current actor's cart and current sellability. }
+        '401': { description: Missing service authentication or verified actor. }
+  /internal/v1/retail/cart/items/{variantId}:
+    put:
+      operationId: setRetailCartItem
+      parameters:
+        - { $ref: '#/components/parameters/ActorId' }
+        - { name: variantId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 8 }
+      responses:
+        '200': { description: Cart with the absolute quantity applied. }
+        '409': { description: Variant, price or requested stock is unavailable. }
+    delete:
+      operationId: removeRetailCartItem
+      parameters:
+        - { $ref: '#/components/parameters/ActorId' }
+        - { name: variantId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Updated owner-scoped cart. }
+  /internal/v1/retail/orders:
+    post:
+      operationId: createRetailOrder
+      parameters:
+        - { $ref: '#/components/parameters/ActorId' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, maxProperties: 0, additionalProperties: false }
+      responses:
+        '201': { description: Server-priced order with inventory reserved until expiry. }
+        '200': { description: Idempotent replay of the original order. }
+        '409': { description: Cart empty, price changed, currency mismatch or stock unavailable. }
+  /internal/v1/retail/orders/{id}:
+    get:
+      operationId: getRetailOrder
+      parameters:
+        - { $ref: '#/components/parameters/ActorId' }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Owner-scoped order and immutable lines. }
+        '404': { description: Order does not exist or belongs to another actor. }
+  /internal/v1/retail/orders/{id}/cancel:
+    post:
+      operationId: cancelRetailOrder
+      parameters:
+        - { $ref: '#/components/parameters/ActorId' }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Cancelled order with its inventory reservation released. }
+        '409': { description: Order can no longer be cancelled. }
+components:
+  securitySchemes:
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Service-Token
+  parameters:
+    ActorId:
+      {
+        name: X-CineVerse-Actor-Id,
+        in: header,
+        required: true,
+        schema: { type: string, format: uuid },
+      }
+    IdempotencyKey:
+      {
+        name: Idempotency-Key,
+        in: header,
+        required: true,
+        schema: { type: string, minLength: 16, maxLength: 128 },
+      }

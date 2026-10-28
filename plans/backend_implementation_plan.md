@@ -375,6 +375,11 @@ settlement decisions.
 
 **Gate:** invalid/out-of-stock product fails safely; no oversell; customers cannot read another cart/order.
 
+The source implementation uses empty, source-attributed product/price tables, owner-scoped carts, immutable order
+snapshots, atomic stock reservations, cancellation and expiry release. Product images are exposed only with current
+rights attribution. No products, inventory, addresses or fulfilment terms are seeded. Retail checkout remains
+separate and cannot start a payment until the provider contract supports retail orders.
+
 **Commit:** feat(retail): implement CineTag catalog and cart orders.
 
 ### P11 — Support and feedback

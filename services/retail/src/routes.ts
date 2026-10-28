@@ -1,0 +1,230 @@
+import { timingSafeEqual } from 'node:crypto'
+import type { Pool } from '@cineverse/database'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { HttpError, writeLog } from '@cineverse/http'
+import type { Express, NextFunction, Request, Response } from 'express'
+import { z } from 'zod'
+import type { RetailConfig } from './config.js'
+import {
+  cancelRetailOrder,
+  createRetailOrder,
+  listRetailProducts,
+  readRetailCart,
+  readRetailOrder,
+  readRetailProduct,
+  removeRetailCartItem,
+  setRetailCartItem,
+} from './repository.js'
+
+export function registerRetailRoutes(app: Express, pool: Pool, config: RetailConfig): void {
+  const supabase = createClient(config.supabaseUrl, config.supabasePublishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
+  app.use('/internal/v1/retail', requireServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/retail/products', async (request, response) => {
+    const query = z
+      .object({
+        search: z.string().trim().min(1).max(120).optional(),
+        cursor: z
+          .string()
+          .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+          .optional(),
+        limit: z.coerce.number().int().min(1).max(50).default(20),
+      })
+      .strict()
+      .safeParse(request.query)
+    if (!query.success) throw new HttpError(400, 'QUERY_INVALID', 'Check the product filters.')
+    const rows = await listRetailProducts(pool, {
+      search: query.data.search,
+      cursor: query.data.cursor,
+      limit: query.data.limit + 1,
+    })
+    const items = rows.slice(0, query.data.limit)
+    const signedImages = await signProductImages(supabase, items)
+    response.setHeader('Cache-Control', 'private, max-age=30')
+    response.json({
+      data: items.map((product) => toPublicProduct(product, signedImages)),
+      page: {
+        limit: query.data.limit,
+        nextCursor: rows.length > query.data.limit ? (items.at(-1)?.slug ?? null) : null,
+      },
+    })
+  })
+
+  app.get('/internal/v1/retail/products/:slug', async (request, response) => {
+    const slug = parseSlug(request.params.slug)
+    const product = await readRetailProduct(pool, slug)
+    if (!product) throw new HttpError(404, 'PRODUCT_NOT_FOUND', 'The product was not found.')
+    const signedImages = await signProductImages(supabase, [product])
+    response.setHeader('Cache-Control', 'private, max-age=30')
+    response.json({ data: toPublicProduct(product, signedImages) })
+  })
+
+  app.get('/internal/v1/retail/cart', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: await readRetailCart(pool, actorId(request)) })
+  })
+
+  app.put('/internal/v1/retail/cart/items/:variantId', async (request, response) => {
+    const variantId = parseUuid(request.params.variantId)
+    const input = z
+      .object({ quantity: z.number().int().min(1).max(8) })
+      .strict()
+      .safeParse(request.body)
+    if (!input.success)
+      throw new HttpError(400, 'CART_ITEM_INVALID', 'Check the requested quantity.')
+    const cart = await setRetailCartItem(pool, actorId(request), variantId, input.data.quantity)
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: cart })
+  })
+
+  app.delete('/internal/v1/retail/cart/items/:variantId', async (request, response) => {
+    const variantId = parseUuid(request.params.variantId)
+    const cart = await removeRetailCartItem(pool, actorId(request), variantId)
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: cart })
+  })
+
+  app.post('/internal/v1/retail/orders', async (request, response) => {
+    if (
+      request.body !== undefined &&
+      (!request.body || typeof request.body !== 'object' || Object.keys(request.body).length > 0)
+    ) {
+      throw new HttpError(
+        400,
+        'ORDER_REQUEST_INVALID',
+        'Retail order creation takes no request fields.',
+      )
+    }
+    const ownerId = actorId(request)
+    const result = await createRetailOrder(
+      pool,
+      ownerId,
+      idempotencyKey(request),
+      config.orderTtlSeconds,
+    )
+    response.setHeader('Cache-Control', 'no-store')
+    if (result.replay) {
+      response.setHeader('Idempotent-Replay', 'true')
+      response.json({ data: result.order })
+      return
+    }
+    response.status(201).json({ data: result.order })
+  })
+
+  app.get('/internal/v1/retail/orders/:id', async (request, response) => {
+    const order = await readRetailOrder(pool, parseUuid(request.params.id), actorId(request))
+    if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The order was not found.')
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: order })
+  })
+
+  app.post('/internal/v1/retail/orders/:id/cancel', async (request, response) => {
+    if (
+      request.body !== undefined &&
+      (!request.body || typeof request.body !== 'object' || Object.keys(request.body).length > 0)
+    ) {
+      throw new HttpError(400, 'CANCEL_REQUEST_INVALID', 'Cancellation takes no request fields.')
+    }
+    const order = await cancelRetailOrder(pool, parseUuid(request.params.id), actorId(request))
+    if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The order was not found.')
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: order })
+  })
+}
+
+async function signProductImages(
+  supabase: SupabaseClient<any>,
+  products: Array<{ imagePath: string | null }>,
+): Promise<Map<string, string>> {
+  const paths = [
+    ...new Set(products.flatMap((product) => (product.imagePath ? [product.imagePath] : []))),
+  ]
+  if (!paths.length) return new Map()
+  const { data, error } = await supabase.storage.from('retail-private').createSignedUrls(paths, 300)
+  if (error || !data) {
+    writeLog({
+      level: 'warn',
+      event: 'retail.media_signing_failed',
+      errorType: error instanceof Error ? error.name : 'StorageError',
+    })
+    return new Map()
+  }
+  return new Map(
+    data.flatMap((item) =>
+      item.path && item.signedUrl && !item.error ? [[item.path, item.signedUrl] as const] : [],
+    ),
+  )
+}
+
+function toPublicProduct(
+  product: {
+    id: string
+    slug: string
+    title: string
+    description: string
+    category: string
+    imagePath: string | null
+    variants: Array<{
+      id: string
+      sku: string
+      label: string
+      price: number
+      currency: string
+      availableQuantity: number
+      priceVersion: number
+    }>
+  },
+  signedImages: Map<string, string>,
+) {
+  const { imagePath, ...rest } = product
+  return { ...rest, imageUrl: imagePath ? (signedImages.get(imagePath) ?? null) : null }
+}
+
+function requireServiceToken(expectedToken: string) {
+  const expected = Buffer.from(expectedToken)
+  return (request: Request, _response: Response, next: NextFunction) => {
+    const supplied = request.header('x-cineverse-service-token')
+    const actual = supplied ? Buffer.from(supplied) : Buffer.alloc(0)
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+      next(new HttpError(401, 'SERVICE_AUTH_REQUIRED', 'Service authentication is required.'))
+      return
+    }
+    next()
+  }
+}
+
+function actorId(request: Request): string {
+  const parsed = z.string().uuid().safeParse(request.header('x-cineverse-actor-id'))
+  if (!parsed.success) throw new HttpError(401, 'ACTOR_REQUIRED', 'A verified actor is required.')
+  return parsed.data
+}
+
+function idempotencyKey(request: Request): string {
+  const parsed = z
+    .string()
+    .min(16)
+    .max(128)
+    .regex(/^[-A-Za-z0-9_.:]+$/)
+    .safeParse(request.header('idempotency-key'))
+  if (!parsed.success) {
+    throw new HttpError(400, 'IDEMPOTENCY_KEY_REQUIRED', 'A valid Idempotency-Key is required.')
+  }
+  return parsed.data
+}
+
+function parseUuid(value: string): string {
+  const parsed = z.string().uuid().safeParse(value)
+  if (!parsed.success) throw new HttpError(400, 'INVALID_ID', 'A valid resource ID is required.')
+  return parsed.data
+}
+
+function parseSlug(value: string): string {
+  const parsed = z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .safeParse(value)
+  if (!parsed.success) throw new HttpError(400, 'INVALID_SLUG', 'A valid product slug is required.')
+  return parsed.data
+}

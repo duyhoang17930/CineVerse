@@ -112,7 +112,13 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/retail'
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      RETAIL_DATABASE_URL: ${RETAIL_DATABASE_URL:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      RETAIL_SERVICE_TOKEN: ${RETAIL_SERVICE_TOKEN:-}
+      RETAIL_ORDER_TTL_SECONDS: ${RETAIL_ORDER_TTL_SECONDS:-900}
     networks: [backend]
     restart: unless-stopped
 

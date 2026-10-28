@@ -4,24 +4,24 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 
 ## Phase gates
 
-| Phase | Scope                                          | Status                                                                  | Evidence / commit                     |
-| ----- | ---------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------- |
-| P0    | Decisions, data authority and inventory        | Complete: technical defaults recorded; owner approvals remain open      | 589b5bd / backend_decisions.md        |
-| P1    | Express workspace and service foundation       | Complete; Docker daemon unavailable for image build                     | See P1 evidence / phase commit        |
-| P2    | Supabase topology, migrations and access       | Source implementation complete; hosted project validation pending       | P2 source implementation commit       |
-| P3    | Identity, sessions and membership              | Source implementation complete; hosted Auth lifecycle pending           | P3 identity commit                    |
-| P4    | Catalog, editorial and media APIs              | Source implementation complete; hosted/data-owner acceptance pending    | P4 source commit                      |
-| P5    | Cinema, schedules, auditorium and pricing      | Source implementation complete; hosted/data-owner acceptance pending    | P5 source commit                      |
-| P6    | Atomic seat inventory and holds                | Source implementation complete; hosted concurrency gate pending         | [P6 evidence](backend_p6_evidence.md) |
-| P7    | Booking orders, concessions and quotes         | Source implementation complete; approved price and hosted gates pending | [P7 evidence](backend_p7_evidence.md) |
-| P8    | Promotion claims and Stars accounting          | Source implementation complete; business and hosted checks pending      | [P8 evidence](backend_p8_evidence.md) |
-| P9    | Payment attempts, callbacks and reconciliation | Attempt source scaffold complete; provider and sandbox gates pending    | [P9 evidence](backend_p9_evidence.md) |
-| P10   | CineTag commerce                               | Planned                                                                 | Pending                               |
-| P11   | Support submissions                            | Planned                                                                 | Pending                               |
-| P12   | Public gateway and frontend cutover            | Planned                                                                 | Pending                               |
-| P13   | Outbox, broker and saga                        | Planned                                                                 | Pending                               |
-| P14   | Security, operations and deployment readiness  | Planned                                                                 | Pending                               |
-| P15   | End-to-end acceptance and launch readiness     | Planned                                                                 | Pending                               |
+| Phase | Scope                                          | Status                                                                  | Evidence / commit                       |
+| ----- | ---------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------- |
+| P0    | Decisions, data authority and inventory        | Complete: technical defaults recorded; owner approvals remain open      | 589b5bd / backend_decisions.md          |
+| P1    | Express workspace and service foundation       | Complete; Docker daemon unavailable for image build                     | See P1 evidence / phase commit          |
+| P2    | Supabase topology, migrations and access       | Source implementation complete; hosted project validation pending       | P2 source implementation commit         |
+| P3    | Identity, sessions and membership              | Source implementation complete; hosted Auth lifecycle pending           | P3 identity commit                      |
+| P4    | Catalog, editorial and media APIs              | Source implementation complete; hosted/data-owner acceptance pending    | P4 source commit                        |
+| P5    | Cinema, schedules, auditorium and pricing      | Source implementation complete; hosted/data-owner acceptance pending    | P5 source commit                        |
+| P6    | Atomic seat inventory and holds                | Source implementation complete; hosted concurrency gate pending         | [P6 evidence](backend_p6_evidence.md)   |
+| P7    | Booking orders, concessions and quotes         | Source implementation complete; approved price and hosted gates pending | [P7 evidence](backend_p7_evidence.md)   |
+| P8    | Promotion claims and Stars accounting          | Source implementation complete; business and hosted checks pending      | [P8 evidence](backend_p8_evidence.md)   |
+| P9    | Payment attempts, callbacks and reconciliation | Attempt source scaffold complete; provider and sandbox gates pending    | [P9 evidence](backend_p9_evidence.md)   |
+| P10   | CineTag commerce                               | Source implementation complete; catalog and hosted stock gates pending  | [P10 evidence](backend_p10_evidence.md) |
+| P11   | Support submissions                            | Planned                                                                 | Pending                                 |
+| P12   | Public gateway and frontend cutover            | Planned                                                                 | Pending                                 |
+| P13   | Outbox, broker and saga                        | Planned                                                                 | Pending                                 |
+| P14   | Security, operations and deployment readiness  | Planned                                                                 | Pending                                 |
+| P15   | End-to-end acceptance and launch readiness     | Planned                                                                 | Pending                                 |
 
 ## Delivery checklist
 
@@ -46,6 +46,8 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [ ] P8: Prove voucher caps and Stars reserve/capture/release.
 - [x] P9: Persist idempotent attempts from authoritative Booking amounts; keep initiation unavailable without a contracted provider.
 - [ ] P9: Certify sandbox callback, late payment, retry, refund and reconciliation.
+- [x] P10: Add source-attributed products, owner carts, immutable orders, atomic stock reserve, cancel and expiry.
+- [ ] P10: Verify approved products/prices, inventory contention and fulfillment acceptance.
 - [ ] P10: Add verified products, cart ownership, stock and separate order.
 - [ ] P11: Add durable feedback, staff access, anti-abuse and retention.
 - [ ] P12: Connect UI only through BFF; no browser access to internal hosts/business tables.
