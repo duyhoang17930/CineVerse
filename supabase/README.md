@@ -14,6 +14,7 @@ The repository uses one hosted Supabase project named `cineverse-dev` for develo
    ```
 
    The CLI prompts for the database password. Do not commit it or paste it into chat. The link state is ignored by Git under `supabase/.temp`.
+
 4. Review pending migrations against the linked project:
 
    ```powershell
@@ -36,7 +37,7 @@ The migration creates `cineverse_<service>_owner` and `cineverse_<service>_runti
 
 New functions created by a service owner role are not executable by `PUBLIC` by default. New tables and sequences created by the matching owner role receive grants for that service's runtime role. User-scoped tables still require explicit RLS policies in their service migration. Do not add cross-schema foreign keys or joins.
 
-The `catalog-public`, `cinema-public` and `retail-public` buckets serve published artwork publicly. They accept no browser uploads. Upload and replacement must go through a trusted backend/admin flow. Private buckets are deferred until data classification and retention rules are approved.
+The foundation creates the `catalog-public`, `cinema-public` and `retail-public` buckets, but P4 stores catalog source artwork in the private `catalog-private` bucket and signs short-lived URLs only while its rights record is active. Cinema and retail uploads remain gated on their respective data owners. No bucket accepts browser uploads; upload and replacement must go through a trusted backend/admin flow.
 
 ## Local Supabase
 

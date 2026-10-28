@@ -40,3 +40,46 @@ export const consentSchema = z
     accepted: z.boolean(),
   })
   .strict()
+
+const catalogSlugSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(120)
+const catalogLocaleSchema = z
+  .string()
+  .regex(/^[a-z]{2}(?:-[A-Z]{2})?$/)
+  .default('vi')
+const catalogCursorSchema = z.string().min(1).max(512).optional()
+
+export const catalogListQuerySchema = z
+  .object({
+    locale: catalogLocaleSchema,
+    genre: catalogSlugSchema.optional(),
+    ageRating: z.enum(['P', 'K', 'T13', 'T16', 'T18']).optional(),
+    releaseStatus: z.enum(['now_showing', 'coming_soon', 'ended']).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+    cursor: catalogCursorSchema,
+  })
+  .strict()
+
+export const catalogSearchQuerySchema = z
+  .object({
+    locale: catalogLocaleSchema,
+    q: z.string().trim().min(2).max(100),
+    genre: catalogSlugSchema.optional(),
+    ageRating: z.enum(['P', 'K', 'T13', 'T16', 'T18']).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+    cursor: catalogCursorSchema,
+  })
+  .strict()
+
+export const catalogContentListQuerySchema = z
+  .object({
+    kind: z.enum(['article', 'policy', 'faq', 'service']),
+    locale: catalogLocaleSchema,
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+    cursor: catalogCursorSchema,
+  })
+  .strict()
+
+export const catalogSlugParamsSchema = z.object({ slug: catalogSlugSchema }).strict()

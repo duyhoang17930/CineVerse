@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  title: CineVerse Catalog Service
+  version: 1.0.0
+  description: Private, read-only API for published catalog and editorial records.
+servers:
+  - url: http://catalog:3000
+    description: Private development network; not a browser endpoint
+security:
+  - serviceToken: []
+paths:
+  /internal/v1/catalog/movies:
+    get:
+      operationId: listMovies
+      summary: List published movies
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - name: genre
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: ageRating
+          in: query
+          schema: { $ref: '#/components/schemas/AgeRating' }
+        - name: releaseStatus
+          in: query
+          schema: { type: string, enum: [now_showing, coming_soon, ended] }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Published movie summaries in stable slug order.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Page' }
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+  /internal/v1/catalog/search:
+    get:
+      operationId: searchMovies
+      summary: Search published movies
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 100 }
+        - $ref: '#/components/parameters/Locale'
+        - name: genre
+          in: query
+          schema: { $ref: '#/components/schemas/Slug' }
+        - name: ageRating
+          in: query
+          schema: { $ref: '#/components/schemas/AgeRating' }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Full-text search results in stable slug order.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Page' }
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+  /internal/v1/catalog/movies/{slug}:
+    get:
+      operationId: getMovie
+      summary: Read one published movie
+      parameters:
+        - $ref: '#/components/parameters/SlugPath'
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200': { description: Movie detail with credits and approved artwork. }
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '404': { description: Movie does not exist or is not published. }
+  /internal/v1/catalog/shelves/{slug}:
+    get:
+      operationId: getShelf
+      summary: Read one published, ordered shelf
+      parameters:
+        - $ref: '#/components/parameters/SlugPath'
+        - $ref: '#/components/parameters/Locale'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { description: Published shelf and a bounded page of movie summaries. }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '404': { description: Shelf does not exist or is not published. }
+  /internal/v1/catalog/content:
+    get:
+      operationId: listContent
+      summary: List published editorial content
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema: { type: string, enum: [article, policy, faq, service] }
+        - $ref: '#/components/parameters/Locale'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200': { description: Published content summaries in stable slug order. }
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+  /internal/v1/catalog/content/{kind}/{slug}:
+    get:
+      operationId: getContent
+      summary: Read one published editorial record
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema: { type: string, enum: [article, policy, faq, service] }
+        - $ref: '#/components/parameters/SlugPath'
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200': { description: Published content and Markdown body text. }
+        '400': { $ref: '#/components/responses/InvalidQuery' }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+        '404': { description: Content does not exist or is not published. }
+components:
+  securitySchemes:
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Service-Token
+  parameters:
+    Locale:
+      name: locale
+      in: query
+      schema: { type: string, pattern: '^[a-z]{2}(-[A-Z]{2})?$', default: vi }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string, maxLength: 512 }
+    SlugPath:
+      name: slug
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Slug' }
+  schemas:
+    Slug:
+      type: string
+      maxLength: 120
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+    AgeRating:
+      type: string
+      enum: [P, K, T13, T16, T18]
+    Page:
+      type: object
+      required: [data, page]
+      properties:
+        data:
+          type: array
+          items: { type: object }
+        page:
+          type: object
+          required: [limit, nextCursor]
+          properties:
+            limit: { type: integer }
+            nextCursor: { type: [string, 'null'] }
+  responses:
+    InvalidQuery:
+      description: The query or slug is invalid.
+    ServiceAuthRequired:
+      description: The caller did not provide the service token.

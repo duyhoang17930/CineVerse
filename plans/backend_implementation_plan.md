@@ -258,6 +258,11 @@ Every phase ends with its gate, reviewed migrations/contracts, relevant checks, 
 6. Import only owner-approved content; historical text is not current legal/commercial advice.
 7. Normal search uses catalog; captured empty result is a test state.
 
+The Catalog service contract remains private to the service network until P12 adds explicit gateway routes. Without
+approved content owners and staff role assignment, authoring is owner-controlled through migration/import operations;
+the Catalog runtime is read-only. Published records are versioned, source-attributed and immutable, while unapproved or
+expired media rights never produce public asset URLs.
+
 **Gate:** stable pagination, correct visibility, explicit unknown slugs and no public drafts/private media.
 
 **Commit:** feat(catalog): implement movie and editorial APIs.

@@ -46,7 +46,12 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/catalog'
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      CATALOG_DATABASE_URL: ${CATALOG_DATABASE_URL:-}
+      CATALOG_SERVICE_TOKEN: ${CATALOG_SERVICE_TOKEN:-}
     networks: [backend]
     restart: unless-stopped
 

@@ -17,7 +17,7 @@ Dev/preview accept request headers up to 64 KiB for localhost cookies. If HTTP 4
 
 Express workspaces are under services/; shared HTTP bootstrap code is in packages/http/. Start the local service set with docker compose -f compose.backend.yml up --build. The public gateway is exposed at http://localhost:3001; domain services have no host-published ports. To run only the gateway from the host, set CORS_ORIGINS=http://localhost:5173 and run npm run dev:gateway.
 
-npm run build:backend compiles the shared package and service workspaces. The initial service apps expose health/readiness only; business APIs are added in their planned phases. Supabase project credentials are not present yet. See [backend decisions](plans/backend_decisions.md), [implementation plan](plans/backend_implementation_plan.md), and [phase checklist](plans/backend_phase_checklist.md).
+npm run build:backend compiles the shared packages and service workspaces. Identity provides the gateway-proxied Supabase Auth and member profile API. Catalog serves published movie and editorial data to internal callers; the gateway adapter remains scheduled for P12. Other domain APIs are implemented in their planned phases. Supabase project credentials are not present yet. See the [catalog service contract](services/catalog/openapi.yaml), [backend decisions](plans/backend_decisions.md), [implementation plan](plans/backend_implementation_plan.md), and [phase checklist](plans/backend_phase_checklist.md).
 
 The pinned Supabase CLI and initial hosted development migration are under `supabase/`. See [hosted Supabase setup](supabase/README.md). Hosted migrations do not require local Docker. The dev migration scripts verify the linked project name and reference before applying changes.
 
@@ -39,7 +39,7 @@ Booking inventory, holds, prices, vouchers, loyalty, accounts and provider hando
 
 Missing sessions, prices, detail pages, pagination data, trailers and one unverified profile credit image have explicit unavailable states. Cinema map images are static source previews linked to Maps. Source offer dates and policy text are preserved as reference content. Desktop structure and assets follow the HTML; mobile/tablet are authored responsive adaptations because matching mobile captures were not supplied. Captured private account names are replaced with logged-out or anonymous local state. See the final evidence document for these deliberate differences.
 
-No backend services were changed. Future integration must use published gateway contracts through adapters. Setting `VITE_PUBLIC_API_BASE_URL` alone does not activate backend integration.
+The UI remains fixture-backed; the services are not connected to its adapters yet. Future integration must use published gateway contracts through adapters. Setting `VITE_PUBLIC_API_BASE_URL` alone does not activate backend integration.
 
 ## Validation
 
