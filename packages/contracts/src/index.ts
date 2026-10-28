@@ -325,6 +325,14 @@ export const checkoutQuoteRequestSchema = z
     locale: catalogLocaleSchema,
     tickets: z.array(checkoutTicketSelectionSchema).min(1).max(8),
     concessions: z.array(checkoutConcessionSelectionSchema).max(7).default([]),
+    promotionCode: z
+      .string()
+      .trim()
+      .min(4)
+      .max(32)
+      .regex(/^[A-Za-z0-9-]+$/)
+      .optional(),
+    starsToRedeem: z.number().int().min(1).max(1_000_000).optional(),
   })
   .strict()
   .superRefine((request, context) => {

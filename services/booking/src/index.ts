@@ -6,6 +6,7 @@ import { createServiceApp, listen, writeLog } from '@cineverse/http'
 import { readBookingConfig } from './config.js'
 import { registerBookingRoutes } from './routes.js'
 import { startHoldExpiryWorker } from './worker.js'
+import { startStarsOutboxWorker } from './stars-worker.js'
 
 loadDotEnv({ path: resolve(fileURLToPath(new URL('../../../.env', import.meta.url))) })
 
@@ -16,6 +17,7 @@ try {
     environment: config.runtime.environment,
   })
   const stopExpiryWorker = startHoldExpiryWorker(pool)
+  const stopStarsWorker = startStarsOutboxWorker(pool, config)
   const app = createServiceApp({
     config: config.runtime,
     readinessCheck: async () => {
@@ -26,6 +28,7 @@ try {
 
   listen(app, config.runtime, async () => {
     await stopExpiryWorker()
+    await stopStarsWorker()
     await pool.end()
   })
 } catch (error) {

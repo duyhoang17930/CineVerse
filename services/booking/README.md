@@ -15,8 +15,9 @@ HOLD_TTL_SECONDS defaults to 300 seconds in development and must be explicitly s
 commit together. Creation retries use the same owner-scoped Idempotency-Key; a different payload with the same
 key returns a conflict. Couple and triple seat groups must be selected in full.
 
-The outbox is durable, but delivery is not configured until P13. Realtime or cached seat maps never authorize a
-hold; every write checks the current Cinema layout and locks inventory in Postgres. Cinema may close a session
+The outbox is durable. P8 delivers Stars reserve/capture/release operations through an idempotent worker; general
+business-event delivery and saga handling remain in P13. Realtime or cached seat maps never authorize a hold;
+every write checks the current Cinema layout and locks inventory in Postgres. Cinema may close a session
 after the layout read and before Booking commits. A cross-service reservation protocol is not available yet, so
 that race remains an acceptance item before public cutover.
 
@@ -26,9 +27,17 @@ expiry, and enter awaiting-payment state. Cancelling an awaiting-payment order r
 transaction; the expiry worker marks both expired together. Provider confirmation remains in P9.
 
 The concession price table starts empty. No captured prices or seven-item menu have been imported. A concession
-selection fails closed until its owner provides a published, source-attributed, currently valid price. Discounts
-and Stars are handled in P8. Order lines include a discount type for that later phase, but P7 applies no discount.
+selection fails closed until its owner provides a published, source-attributed, currently valid price.
 
-Set BOOKING_DATABASE_URL, BOOKING_SERVICE_TOKEN, CINEMA_SERVICE_URL, and CINEMA_SERVICE_TOKEN in the
-backend environment. The Booking database login must use the cineverse_booking_runtime role and must not use the
-Supabase service-role key.
+P8 supports exclusive voucher or Stars benefits. Campaign codes are stored as hashes; published campaigns require
+an approved funding owner and source, and no campaign is seeded. A claim reserves caps atomically with the order,
+then releases on cancel/expiry or captures on payment confirmation. Stars balances are read and reserved by
+Identity, with Booking recording the request in its outbox and returning a pending benefits status until the
+Identity operation completes. The conversion rate and currency remain unset, so Stars redemption is disabled by
+default. Payment must wait for `benefitsStatus: reserved`; P9 owns payment confirmation and calls the benefits
+capture hook.
+
+Set BOOKING_DATABASE_URL, BOOKING_SERVICE_TOKEN, CINEMA_SERVICE_URL, CINEMA_SERVICE_TOKEN,
+IDENTITY_SERVICE_URL, and IDENTITY_STARS_SERVICE_TOKEN in the backend environment. Only set
+BOOKING_STARS_MINOR_PER_POINT and BOOKING_STARS_CURRENCY together after the exchange terms are approved. The
+Booking database login must use the cineverse_booking_runtime role and must not use the Supabase service-role key.

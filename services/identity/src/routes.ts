@@ -22,6 +22,7 @@ import {
   type SealedSession,
 } from './sessions.js'
 import { createAuthClient } from './supabase.js'
+import { captureStars, readAvailableStars, releaseStars, reserveStars } from './stars.js'
 
 interface CurrentUser {
   id: string
@@ -52,6 +53,66 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
     }
     next()
   })
+
+  router.use('/internal/v1/identity/stars', (request, response, next) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const supplied = request.header('x-cineverse-service-token')
+    if (!supplied || !constantTimeEqual(supplied, config.starsServiceToken)) {
+      next(new HttpError(401, 'SERVICE_AUTH_REQUIRED', 'The request could not be authenticated.'))
+      return
+    }
+    next()
+  })
+
+  router.get('/internal/v1/identity/stars/:userId', async (request, response) => {
+    const userId = parseBody(z.string().uuid(), request.params.userId)
+    const availableStars = await readAvailableStars(pool, userId)
+    response.json({ data: { userId, availableStars } })
+  })
+
+  router.post('/internal/v1/identity/stars/reservations', async (request, response) => {
+    const input = parseBody(
+      z
+        .object({
+          userId: z.string().uuid(),
+          orderId: z.string().uuid(),
+          points: z.number().int().min(1).max(1_000_000),
+        })
+        .strict(),
+      request.body,
+    )
+    const idempotencyKey = starsIdempotencyKey(request)
+    const reservation = await reserveStars(pool, { ...input, idempotencyKey })
+    response.status(reservation.replay ? 200 : 201).json({ data: reservation })
+  })
+
+  router.post(
+    '/internal/v1/identity/stars/reservations/:orderId/capture',
+    async (request, response) => {
+      const orderId = parseBody(z.string().uuid(), request.params.orderId)
+      const input = parseBody(z.object({ userId: z.string().uuid() }).strict(), request.body)
+      const reservation = await captureStars(pool, {
+        userId: input.userId,
+        orderId,
+        idempotencyKey: starsIdempotencyKey(request),
+      })
+      response.status(200).json({ data: reservation })
+    },
+  )
+
+  router.post(
+    '/internal/v1/identity/stars/reservations/:orderId/release',
+    async (request, response) => {
+      const orderId = parseBody(z.string().uuid(), request.params.orderId)
+      const input = parseBody(z.object({ userId: z.string().uuid() }).strict(), request.body)
+      const reservation = await releaseStars(pool, {
+        userId: input.userId,
+        orderId,
+        idempotencyKey: starsIdempotencyKey(request),
+      })
+      response.status(200).json({ data: reservation })
+    },
+  )
 
   router.post('/internal/identity/register', async (request, response) => {
     const input = parseBody(registerSchema, request.body)
@@ -478,6 +539,19 @@ async function ensureUserRecords(
   if (!profile)
     throw new HttpError(500, 'PROFILE_CREATE_FAILED', 'The profile could not be created.')
   return { id: profile.id, email, displayName: profile.display_name }
+}
+
+function starsIdempotencyKey(request: Request): string {
+  const parsed = z
+    .string()
+    .min(16)
+    .max(128)
+    .regex(/^[-A-Za-z0-9_.:]+$/)
+    .safeParse(request.header('idempotency-key'))
+  if (!parsed.success) {
+    throw new HttpError(400, 'IDEMPOTENCY_KEY_REQUIRED', 'A valid Idempotency-Key is required.')
+  }
+  return parsed.data
 }
 
 function parseBody<T extends z.ZodType>(schema: T, value: unknown): z.infer<T> {

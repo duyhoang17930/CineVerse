@@ -6,6 +6,7 @@ export interface IdentityConfig {
   supabasePublishableKey: string
   sessionCookieKey: Uint8Array
   internalServiceToken: string
+  starsServiceToken: string
   siteUrl: string
   identityDatabaseUrl: string
   consentPolicyVersions: Record<'terms' | 'privacy' | 'marketing', string | undefined>
@@ -19,6 +20,7 @@ export function readIdentityConfig(): IdentityConfig {
   const supabasePublishableKey = required('SUPABASE_PUBLISHABLE_KEY')
   const sessionCookieSecret = required('SESSION_COOKIE_SECRET')
   const internalServiceToken = required('INTERNAL_SERVICE_TOKEN')
+  const starsServiceToken = required('IDENTITY_STARS_SERVICE_TOKEN')
   const identityDatabaseUrl = required('IDENTITY_DATABASE_URL')
   const siteUrl = readSiteUrl()
 
@@ -27,6 +29,9 @@ export function readIdentityConfig(): IdentityConfig {
 
   if (internalServiceToken.length < 32) {
     throw new Error('INTERNAL_SERVICE_TOKEN must be at least 32 characters')
+  }
+  if (starsServiceToken.length < 32) {
+    throw new Error('IDENTITY_STARS_SERVICE_TOKEN must be at least 32 characters')
   }
   if (!runtime.corsOrigins.includes(siteUrl)) {
     throw new Error('SITE_URL must also appear in CORS_ORIGINS')
@@ -47,6 +52,7 @@ export function readIdentityConfig(): IdentityConfig {
     supabasePublishableKey,
     sessionCookieKey,
     internalServiceToken,
+    starsServiceToken,
     siteUrl,
     identityDatabaseUrl,
     consentPolicyVersions: {

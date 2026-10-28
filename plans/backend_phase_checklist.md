@@ -14,7 +14,7 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 | P5    | Cinema, schedules, auditorium and pricing      | Source implementation complete; hosted/data-owner acceptance pending    | P5 source commit                      |
 | P6    | Atomic seat inventory and holds                | Source implementation complete; hosted concurrency gate pending         | [P6 evidence](backend_p6_evidence.md) |
 | P7    | Booking orders, concessions and quotes         | Source implementation complete; approved price and hosted gates pending | [P7 evidence](backend_p7_evidence.md) |
-| P8    | Promotion claims and Stars accounting          | Planned                                                                 | Pending                               |
+| P8    | Promotion claims and Stars accounting          | Source implementation complete; business and hosted checks pending      | [P8 evidence](backend_p8_evidence.md) |
 | P9    | Payment attempts, callbacks and reconciliation | Planned                                                                 | Pending                               |
 | P10   | CineTag commerce                               | Planned                                                                 | Pending                               |
 | P11   | Support submissions                            | Planned                                                                 | Pending                               |
@@ -42,6 +42,7 @@ Tracks [backend_implementation_plan.md](backend_implementation_plan.md). The UI 
 - [ ] P6: Prove atomic holds, expiry, release, idempotency and contention.
 - [x] P7: Create server-priced order snapshots, owner-scoped checkout quotes and safe retries.
 - [ ] P7: Verify approved concession sources and hosted quote/order expiry, cancellation and isolation.
+- [x] P8: Add versioned hashed voucher campaigns, atomic caps, Stars reserve/capture/release APIs and retryable Booking outbox handling.
 - [ ] P8: Prove voucher caps and Stars reserve/capture/release.
 - [ ] P9: Certify sandbox callback, late payment, retry, refund and reconciliation.
 - [ ] P10: Add verified products, cart ownership, stock and separate order.

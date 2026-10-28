@@ -331,6 +331,14 @@ idempotency key, and fails when the session is closed or no single approved rule
 
 **Gate:** no concurrent overspend; failed orders release value; totals match ledger/quote.
 
+The source implementation uses exclusive benefits: one voucher or Stars redemption per order. Voucher codes are
+stored as hashes; campaign records require a funding owner and source attribution, and no campaign is seeded.
+Booking reserves campaign caps in the order transaction and releases them on cancellation or expiry. Stars points
+are owned by Identity and reserve/capture/release through an idempotent private API and Booking outbox. The
+conversion rate and currency are unset by default, so Stars redemption stays unavailable until finance approves
+both values. The gateway and payment service must not treat an order with a pending or failed Stars reservation as
+payable.
+
 **Commit:** feat(offers): implement voucher eligibility and Stars ledger.
 
 ### P9 — Payment provider orchestration

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import type { Pool, PoolClient } from '@cineverse/database'
 import { HttpError } from '@cineverse/http'
 import type { CinemaSessionLayout } from './cinema-client.js'
+import { releaseOrderStars, releasePromotionClaim } from './benefits.js'
 
 interface HoldRow {
   id: string
@@ -255,6 +256,8 @@ export async function releaseOwnedHold(
             'where id = $1 returning id, hold_id',
           [linkedOrder.rows[0].id],
         )
+        await releasePromotionClaim(client, linkedOrder.rows[0].id)
+        await releaseOrderStars(client, linkedOrder.rows[0].id)
         await insertOrderOutboxEvents(client, cancelled.rows, 'order.cancelled')
       }
       const released = await client.query(
@@ -359,6 +362,10 @@ async function expirePendingOrders(client: PoolClient, holdIds: string[]): Promi
       'returning id, hold_id',
     [holdIds],
   )
+  for (const order of expired.rows) {
+    await releasePromotionClaim(client, order.id)
+    await releaseOrderStars(client, order.id)
+  }
   await insertOrderOutboxEvents(client, expired.rows, 'order.expired')
 }
 

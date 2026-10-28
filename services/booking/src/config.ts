@@ -6,6 +6,10 @@ export interface BookingConfig {
   serviceToken: string
   cinemaServiceUrl: string
   cinemaServiceToken: string
+  identityServiceUrl: string
+  identityStarsServiceToken: string
+  starsMinorPerPoint?: number
+  starsCurrency?: string
   holdTtlSeconds: number
 }
 
@@ -15,6 +19,10 @@ export function readBookingConfig(): BookingConfig {
   const serviceToken = required('BOOKING_SERVICE_TOKEN')
   const cinemaServiceUrl = required('CINEMA_SERVICE_URL')
   const cinemaServiceToken = required('CINEMA_SERVICE_TOKEN')
+  const identityServiceUrl = required('IDENTITY_SERVICE_URL')
+  const identityStarsServiceToken = required('IDENTITY_STARS_SERVICE_TOKEN')
+  const configuredStarsRate = process.env.BOOKING_STARS_MINOR_PER_POINT?.trim()
+  const configuredStarsCurrency = process.env.BOOKING_STARS_CURRENCY?.trim() || undefined
   const configuredTtl = process.env.HOLD_TTL_SECONDS?.trim()
 
   validateUrl(databaseUrl, 'BOOKING_DATABASE_URL', ['postgres:', 'postgresql:'], {
@@ -28,11 +36,34 @@ export function readBookingConfig(): BookingConfig {
     runtime.environment === 'production' ? ['https:'] : ['http:', 'https:'],
     {},
   )
+  validateUrl(
+    identityServiceUrl,
+    'IDENTITY_SERVICE_URL',
+    runtime.environment === 'production' ? ['https:'] : ['http:', 'https:'],
+    {},
+  )
   for (const [name, value] of [
     ['BOOKING_SERVICE_TOKEN', serviceToken],
     ['CINEMA_SERVICE_TOKEN', cinemaServiceToken],
+    ['IDENTITY_STARS_SERVICE_TOKEN', identityStarsServiceToken],
   ]) {
     if (value.length < 32) throw new Error(name + ' must be at least 32 characters')
+  }
+
+  const starsMinorPerPoint = configuredStarsRate ? Number(configuredStarsRate) : undefined
+  if (
+    starsMinorPerPoint !== undefined &&
+    (!Number.isSafeInteger(starsMinorPerPoint) || starsMinorPerPoint < 1)
+  ) {
+    throw new Error('BOOKING_STARS_MINOR_PER_POINT must be a positive safe integer')
+  }
+  if (
+    (starsMinorPerPoint === undefined) !== (configuredStarsCurrency === undefined) ||
+    (configuredStarsCurrency !== undefined && !/^[A-Z]{3}$/.test(configuredStarsCurrency))
+  ) {
+    throw new Error(
+      'BOOKING_STARS_CURRENCY must be an ISO currency code when a Stars rate is configured',
+    )
   }
 
   const holdTtlSeconds = configuredTtl ? Number(configuredTtl) : 300
@@ -49,6 +80,10 @@ export function readBookingConfig(): BookingConfig {
     serviceToken,
     cinemaServiceUrl: cinemaServiceUrl.replace(/\/+$/, ''),
     cinemaServiceToken,
+    identityServiceUrl: identityServiceUrl.replace(/\/+$/, ''),
+    identityStarsServiceToken,
+    ...(starsMinorPerPoint === undefined ? {} : { starsMinorPerPoint }),
+    ...(configuredStarsCurrency === undefined ? {} : { starsCurrency: configuredStarsCurrency }),
     holdTtlSeconds,
   }
 }

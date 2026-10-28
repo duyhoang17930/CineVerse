@@ -2,6 +2,13 @@ import { createHash } from 'node:crypto'
 import type { Pool, PoolClient } from '@cineverse/database'
 import { HttpError } from '@cineverse/http'
 import type { CinemaPriceQuote } from './cinema-client.js'
+import {
+  promotionDiscountAmount,
+  releaseOrderStars,
+  releasePromotionClaim,
+  reservePromotionClaim,
+  type PromotionPrice,
+} from './benefits.js'
 import { readOwnedHold } from './repository.js'
 
 export interface CheckoutQuoteInput {
@@ -9,6 +16,8 @@ export interface CheckoutQuoteInput {
   locale: string
   tickets: Array<{ ticketClass: string; quantity: number }>
   concessions: Array<{ code: string; quantity: number }>
+  promotionCode?: string
+  starsToRedeem?: number
 }
 
 interface HoldSnapshot {
@@ -105,6 +114,7 @@ export interface PersistedOrder {
   currency: string
   seatIds: string[]
   lines: PersistedQuote['lines']
+  benefitsStatus: string
 }
 
 export function checkoutQuoteFingerprint(input: CheckoutQuoteInput): string {
@@ -115,6 +125,8 @@ export function checkoutQuoteFingerprint(input: CheckoutQuoteInput): string {
       left.ticketClass.localeCompare(right.ticketClass),
     ),
     concessions: [...input.concessions].sort((left, right) => left.code.localeCompare(right.code)),
+    promotionCode: input.promotionCode?.trim().toUpperCase(),
+    starsToRedeem: input.starsToRedeem,
   }
   return createHash('sha256').update(JSON.stringify(normalized)).digest('hex')
 }
@@ -222,6 +234,12 @@ export function buildCheckoutLines(
   input: CheckoutQuoteInput,
   cinemaQuote: CinemaPriceQuote,
   prices: Awaited<ReturnType<typeof publishedConcessionPrices>>,
+  benefits: {
+    promotion?: PromotionPrice
+    starsMinorPerPoint?: number
+    starsCurrency?: string
+    availableStars?: bigint
+  } = {},
 ): { lines: SnapshotLine[]; totalAmount: bigint; currency: string; expiresAt: number | null } {
   const selectionByClass = new Map(input.tickets.map((item) => [item.ticketClass, item.quantity]))
   if (cinemaQuote.lines.length !== input.tickets.length) {
@@ -331,6 +349,74 @@ export function buildCheckoutLines(
         validUntil: price.valid_until?.toISOString() ?? null,
         sourceOwner: price.source_owner,
         sourceReference: price.source_reference,
+      },
+    })
+  }
+
+  const ticketSubtotal = lines
+    .filter((line) => line.kind === 'ticket')
+    .reduce((total, line) => total + line.totalAmount, 0n)
+  if (benefits.promotion && input.promotionCode) {
+    if (benefits.promotion.currency.trim() !== cinemaQuote.currency) {
+      throw new HttpError(409, 'CURRENCY_MISMATCH', 'The promotion uses a different currency.')
+    }
+    const amount = promotionDiscountAmount(benefits.promotion, ticketSubtotal)
+    lines.push({
+      kind: 'discount',
+      itemCode: 'promotion:' + benefits.promotion.id,
+      label: benefits.promotion.label,
+      quantity: 1,
+      unitAmount: amount,
+      totalAmount: -amount,
+      currency: cinemaQuote.currency,
+      sourceSnapshot: {
+        benefitType: 'promotion',
+        campaignId: benefits.promotion.id,
+        version: benefits.promotion.version,
+        discountType: benefits.promotion.discount_type,
+        discountValue: benefits.promotion.discount_value,
+        maximumDiscount: benefits.promotion.maximum_discount,
+        appliedAmount: amount.toString(),
+      },
+    })
+  }
+  if (input.starsToRedeem !== undefined) {
+    if (input.promotionCode) {
+      throw new HttpError(
+        409,
+        'BENEFIT_COMBINATION_UNAVAILABLE',
+        'Choose one benefit for this checkout.',
+      )
+    }
+    if (
+      benefits.starsMinorPerPoint === undefined ||
+      benefits.starsCurrency !== cinemaQuote.currency ||
+      benefits.availableStars === undefined ||
+      BigInt(input.starsToRedeem) > benefits.availableStars
+    ) {
+      throw new HttpError(409, 'STARS_UNAVAILABLE', 'Stars are not available for this checkout.')
+    }
+    const amount = BigInt(input.starsToRedeem) * BigInt(benefits.starsMinorPerPoint)
+    if (amount <= 0n || amount > ticketSubtotal || !Number.isSafeInteger(Number(amount))) {
+      throw new HttpError(
+        409,
+        'STARS_REDEMPTION_INVALID',
+        'The requested Stars amount is unavailable.',
+      )
+    }
+    lines.push({
+      kind: 'discount',
+      itemCode: 'stars-redemption',
+      label: 'Stars redemption',
+      quantity: 1,
+      unitAmount: amount,
+      totalAmount: -amount,
+      currency: cinemaQuote.currency,
+      sourceSnapshot: {
+        benefitType: 'stars',
+        points: input.starsToRedeem,
+        minorPerPoint: benefits.starsMinorPerPoint,
+        appliedAmount: amount.toString(),
       },
     })
   }
@@ -667,6 +753,44 @@ export async function createBookingOrder(
         'from booking.checkout_quote_lines where quote_id = $2',
       [orderId, quote.id],
     )
+    const promotionLine = lines.find(
+      (line) => line.kind === 'discount' && line.source_snapshot.benefitType === 'promotion',
+    )
+    if (promotionLine) {
+      const campaignId = promotionLine.source_snapshot.campaignId
+      const version = promotionLine.source_snapshot.version
+      if (typeof campaignId !== 'string' || typeof version !== 'number') {
+        throw new HttpError(409, 'PROMOTION_UNAVAILABLE', 'This promotion is no longer available.')
+      }
+      await reservePromotionClaim(client, {
+        campaignId,
+        version,
+        orderId,
+        ownerId,
+        amount: -BigInt(promotionLine.total_amount),
+        currency: promotionLine.currency.trim(),
+      })
+    }
+
+    const starsLine = lines.find(
+      (line) => line.kind === 'discount' && line.source_snapshot.benefitType === 'stars',
+    )
+    if (starsLine) {
+      const points = starsLine.source_snapshot.points
+      if (typeof points !== 'number' || !Number.isInteger(points) || points < 1) {
+        throw new HttpError(409, 'STARS_REDEMPTION_INVALID', 'The Stars selection is unavailable.')
+      }
+      await client.query(
+        'insert into booking.order_star_operations (order_id, owner_id, points) ' +
+          'values ($1, $2, $3)',
+        [orderId, ownerId, points],
+      )
+      await client.query(
+        'insert into booking.hold_events_outbox (aggregate_id, event_type, payload) ' +
+          "values ($1, 'stars.reserve', jsonb_build_object('orderId', $2, 'userId', $3, 'points', $4))",
+        [hold.id, orderId, ownerId, points],
+      )
+    }
     await client.query(
       "update booking.checkout_quotes set status = 'used', updated_at = now() where id = $1",
       [quote.id],
@@ -735,6 +859,8 @@ export async function cancelOwnedOrder(
           [hold.id],
         )
         await releaseInventory(client, hold.id)
+        await releasePromotionClaim(client, orderId)
+        await releaseOrderStars(client, orderId)
         await insertHoldOutboxEvent(client, hold.id, 'seat_hold.released')
         await insertOrderOutboxEvent(client, orderId, 'order.cancelled')
       }
@@ -743,12 +869,16 @@ export async function cancelOwnedOrder(
         "update booking.orders set status = 'cancelled', updated_at = now() where id = $1",
         [orderId],
       )
+      await releasePromotionClaim(client, orderId)
+      await releaseOrderStars(client, orderId)
       await insertOrderOutboxEvent(client, orderId, 'order.cancelled')
     } else if (order.status === 'awaiting_payment' && hold.status === 'expired') {
       await client.query(
         "update booking.orders set status = 'expired', updated_at = now() where id = $1",
         [orderId],
       )
+      await releasePromotionClaim(client, orderId)
+      await releaseOrderStars(client, orderId)
       await insertOrderOutboxEvent(client, orderId, 'order.expired')
     } else if (!['cancelled', 'expired'].includes(order.status)) {
       throw new HttpError(409, 'ORDER_CANNOT_CANCEL', 'This order can no longer be cancelled.')
@@ -836,7 +966,7 @@ async function orderResponse(
   )
   const order = result.rows[0]
   if (!order) throw new Error('Order disappeared inside its transaction')
-  const [seats, lines] = await Promise.all([
+  const [seats, lines, stars] = await Promise.all([
     client.query<{ seat_id: string }>(
       'select seat_id from booking.hold_seats where hold_id = $1 order by seat_id',
       [order.hold_id],
@@ -844,6 +974,10 @@ async function orderResponse(
     client.query<StoredLine>(
       'select kind, item_code, label, quantity, unit_amount::text, total_amount::text, currency::text ' +
         'from booking.order_lines where order_id = $1 order by id',
+      [orderId],
+    ),
+    client.query<{ status: string }>(
+      'select status from booking.order_star_operations where order_id = $1',
       [orderId],
     ),
   ])
@@ -860,6 +994,7 @@ async function orderResponse(
     currency: order.currency.trim(),
     seatIds: seats.rows.map((row) => row.seat_id),
     lines: lines.rows.map(toPublicLine),
+    benefitsStatus: stars.rows[0]?.status ?? 'none',
   }
 }
 
@@ -950,6 +1085,8 @@ async function expireHoldInTransaction(client: PoolClient, holdId: string): Prom
     [holdId],
   )
   for (const order of expiredOrders.rows) {
+    await releasePromotionClaim(client, order.id)
+    await releaseOrderStars(client, order.id)
     await insertOrderOutboxEvent(client, order.id, 'order.expired')
   }
   await insertHoldOutboxEvent(client, holdId, 'seat_hold.expired')

@@ -13,6 +13,8 @@ import {
   getCinemaSessionLayout,
 } from './cinema-client.js'
 import type { BookingConfig } from './config.js'
+import { publishedPromotionByCode } from './benefits.js'
+import { getAvailableStars } from './identity-client.js'
 import {
   buildCheckoutLines,
   cancelOwnedOrder,
@@ -61,6 +63,13 @@ export function registerBookingRoutes(app: Express, pool: Pool, config: BookingC
     const ownerId = actorId(request)
     const key = idempotencyKey(request.header('idempotency-key'))
     const input = parsed.data
+    if (input.promotionCode && input.starsToRedeem !== undefined) {
+      throw new HttpError(
+        409,
+        'BENEFIT_COMBINATION_UNAVAILABLE',
+        'Choose one benefit for this checkout.',
+      )
+    }
     const fingerprint = checkoutQuoteFingerprint(input)
     const existing = await existingCheckoutQuote(pool, ownerId, key)
     if (existing) {
@@ -105,7 +114,40 @@ export function registerBookingRoutes(app: Express, pool: Pool, config: BookingC
       input.concessions.map((item) => item.code),
       input.locale,
     )
-    const lines = buildCheckoutLines(input, cinemaQuote, prices)
+    const promotion = input.promotionCode
+      ? await publishedPromotionByCode(
+          pool,
+          input.promotionCode,
+          input.locale,
+          cinemaQuote.currency,
+          ownerId,
+        )
+      : undefined
+    let availableStars: bigint | undefined
+    if (input.starsToRedeem !== undefined) {
+      if (
+        config.starsMinorPerPoint === undefined ||
+        config.starsCurrency !== cinemaQuote.currency
+      ) {
+        throw new HttpError(409, 'STARS_UNAVAILABLE', 'Stars are not available for this checkout.')
+      }
+      availableStars = await getAvailableStars(config, ownerId)
+      if (BigInt(input.starsToRedeem) > availableStars) {
+        throw new HttpError(
+          409,
+          'STARS_INSUFFICIENT',
+          'The account has insufficient available Stars.',
+        )
+      }
+    }
+    const lines = buildCheckoutLines(input, cinemaQuote, prices, {
+      ...(promotion ? { promotion } : {}),
+      ...(availableStars === undefined ? {} : { availableStars }),
+      ...(config.starsMinorPerPoint === undefined
+        ? {}
+        : { starsMinorPerPoint: config.starsMinorPerPoint }),
+      ...(config.starsCurrency === undefined ? {} : { starsCurrency: config.starsCurrency }),
+    })
     const result = await createCheckoutQuote(
       pool,
       ownerId,

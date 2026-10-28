@@ -1,0 +1,113 @@
+openapi: 3.1.0
+info:
+  title: CineVerse Identity Service
+  version: 1.0.0
+  description: Private member identity and Stars accounting API.
+servers:
+  - url: http://identity:3000
+    description: Private development network; not a browser endpoint
+paths:
+  /internal/v1/identity/stars/{userId}:
+    get:
+      operationId: getAvailableStars
+      security:
+        - identityStarsToken: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Current net available Stars balance as a decimal string. }
+        '401': { description: Missing Identity Stars service authentication. }
+        '404': { description: Membership does not exist. }
+        '409': { description: Membership is inactive. }
+  /internal/v1/identity/stars/reservations:
+    post:
+      operationId: reserveStars
+      security:
+        - identityStarsToken: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId, orderId, points]
+              properties:
+                userId: { type: string, format: uuid }
+                orderId: { type: string, format: uuid }
+                points: { type: integer, minimum: 1, maximum: 1000000 }
+      responses:
+        '201': { description: Stars atomically reserved from the active member account. }
+        '200': { description: Idempotent retry returned the existing reservation. }
+        '400': { description: Invalid payload or idempotency key. }
+        '401': { description: Missing Identity Stars service authentication. }
+        '404': { description: Membership does not exist. }
+        '409': { description: Insufficient balance, inactive membership or conflicting operation. }
+  /internal/v1/identity/stars/reservations/{orderId}/capture:
+    post:
+      operationId: captureStars
+      security:
+        - identityStarsToken: []
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid }
+      responses:
+        '200': { description: Reserved Stars captured once for the order. }
+        '401': { description: Missing Identity Stars service authentication. }
+        '404': { description: Membership or reservation does not exist. }
+        '409': { description: The reservation is not in a capturable state. }
+  /internal/v1/identity/stars/reservations/{orderId}/release:
+    post:
+      operationId: releaseStars
+      security:
+        - identityStarsToken: []
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid }
+      responses:
+        '200': { description: Reserved Stars released once back to the account. }
+        '401': { description: Missing Identity Stars service authentication. }
+        '404': { description: Membership or reservation does not exist. }
+        '409': { description: The reservation is not in a releasable state. }
+components:
+  securitySchemes:
+    identityStarsToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Service-Token
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 16, maxLength: 128, pattern: '^[-A-Za-z0-9_.:]+$' }

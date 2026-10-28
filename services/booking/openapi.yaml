@@ -26,7 +26,8 @@ paths:
       operationId: createCheckoutQuote
       description: >
         Creates a short-lived, owner-scoped ticket and concession quote from an active seat hold.
-        Ticket totals come from Cinema. Concessions require a current published source price.
+        Ticket totals come from Cinema. Benefits require a current published campaign or an explicitly
+        configured Stars exchange rate; promotions and Stars cannot be combined.
       parameters:
         - $ref: '#/components/parameters/ActorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -37,10 +38,10 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [holdId, tickets]
+              required: [holdId, locale, tickets]
               properties:
                 holdId: { type: string, format: uuid }
-                locale: { type: string, default: vi }
+                locale: { type: string, pattern: '^[a-z]{2}(-[A-Z]{2})?$' }
                 tickets:
                   type: array
                   minItems: 1
@@ -63,6 +64,9 @@ paths:
                     properties:
                       code: { $ref: '#/components/schemas/Slug' }
                       quantity: { type: integer, minimum: 1, maximum: 8 }
+                promotionCode:
+                  { type: string, minLength: 4, maxLength: 32, pattern: '^[A-Za-z0-9-]+$' }
+                starsToRedeem: { type: integer, minimum: 1, maximum: 1000000 }
       responses:
         '201':
           { description: Persisted price and line snapshot expiring with the hold or Cinema quote. }
@@ -70,7 +74,7 @@ paths:
         '400': { $ref: '#/components/responses/InvalidRequest' }
         '401': { description: Missing service authentication or verified actor. }
         '404': { description: The seat hold does not exist or belongs to another actor. }
-        '409': { description: Hold, ticket, price, concession, currency or idempotency conflict. }
+        '409': { description: Hold, ticket, price, benefit, currency or idempotency conflict. }
         '503': { description: Cinema price service is unavailable. }
   /internal/v1/booking/checkout/quotes/{id}:
     get:
@@ -101,7 +105,10 @@ paths:
               properties:
                 quoteId: { type: string, format: uuid }
       responses:
-        '201': { description: Persisted awaiting-payment order and immutable line snapshots. }
+        '201':
+          {
+            description: Persisted awaiting-payment order and immutable line snapshots; requested Stars reserve asynchronously.,
+          }
         '200': { description: Idempotent retry returned the original order. }
         '400': { $ref: '#/components/responses/InvalidRequest' }
         '401': { description: Missing service authentication or verified actor. }
