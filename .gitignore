@@ -4,8 +4,11 @@
 /.env
 /.env.*
 !.env.example
+!/.env.backend.example
 artifacts/
 test-results/
 playwright-report/
 
 __pycache__/
+**/node_modules/
+**/dist/

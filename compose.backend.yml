@@ -1,0 +1,91 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/gateway'
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - '3001:3000'
+    networks: [backend]
+    restart: unless-stopped
+
+  identity:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/identity'
+    environment: &service-environment
+      NODE_ENV: development
+      PORT: 3000
+    networks: [backend]
+    restart: unless-stopped
+
+  catalog:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/catalog'
+    environment: *service-environment
+    networks: [backend]
+    restart: unless-stopped
+
+  cinema:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/cinema'
+    environment: *service-environment
+    networks: [backend]
+    restart: unless-stopped
+
+  booking:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/booking'
+    environment: *service-environment
+    networks: [backend]
+    restart: unless-stopped
+
+  payments:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/payments'
+    environment: *service-environment
+    networks: [backend]
+    restart: unless-stopped
+
+  retail:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/retail'
+    environment: *service-environment
+    networks: [backend]
+    restart: unless-stopped
+
+  support:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/support'
+    environment: *service-environment
+    networks: [backend]
+    restart: unless-stopped
+
+networks:
+  backend:
+    driver: bridge

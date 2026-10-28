@@ -3,13 +3,24 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "engines": {
+    "node": "^22.0.0"
+  },
   "scripts": {
     "dev": "node --max-http-header-size=65536 ./node_modules/vite/bin/vite.js",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "node --max-http-header-size=65536 ./node_modules/vite/bin/vite.js preview",
     "test:ui": "playwright test",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\" \"packages/**/*.ts\" \"services/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\" \"packages/**/*.ts\" \"services/**/*.ts\"",
+    "build:backend": "npm run build --workspace=@cineverse/http && npm run build --workspaces --if-present",
+    "typecheck:backend": "npm run build --workspace=@cineverse/http && npm run typecheck --workspaces --if-present",
+    "dev:gateway": "npm run dev --workspace=@cineverse/gateway",
+    "start:gateway": "npm run start --workspace=@cineverse/gateway"
   },
   "dependencies": {
     "react": "latest",
