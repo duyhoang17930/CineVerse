@@ -9,6 +9,7 @@ import {
 } from '../../api/admin'
 import { apiMode } from '../../api/mode'
 import { SupportWorkspace } from './SupportWorkspace'
+import { CatalogWorkspace } from './CatalogWorkspace'
 
 type AccessState = 'loading' | 'anonymous' | 'denied' | 'ready' | 'error'
 
@@ -20,7 +21,7 @@ const adminSections: Array<{
   {
     label: 'Catalog and content',
     description: 'Movies, editorial pages, publication workflow, and media rights.',
-    permissions: ['catalog.content.edit'],
+    permissions: ['catalog.content.read'],
   },
   {
     label: 'Cinema operations',
@@ -145,6 +146,9 @@ export function AdminApp({ pathname }: { pathname: string }) {
   const supportCaseId = pathname.match(/^\/admin\/support\/([0-9a-f-]+)$/i)?.[1]
   const isSupportArea = pathname === '/admin/support' || Boolean(supportCaseId)
   const canReadSupport = session.permissions.includes('support.cases.read')
+  const catalogMovieId = pathname.match(/^\/admin\/catalog\/movies\/([0-9a-f-]+)$/i)?.[1]
+  const isCatalogArea = pathname === '/admin/catalog/movies' || Boolean(catalogMovieId)
+  const canReadCatalog = session.permissions.includes('catalog.content.read')
 
   if (isSupportArea && !canReadSupport) {
     return (
@@ -152,6 +156,21 @@ export function AdminApp({ pathname }: { pathname: string }) {
         eyebrow="Access restricted"
         title="You cannot view support cases"
         body="Your current staff permissions do not include support case access."
+        action={
+          <a className="admin-button admin-button-secondary" href="/admin">
+            Return to overview
+          </a>
+        }
+      />
+    )
+  }
+
+  if (isCatalogArea && !canReadCatalog) {
+    return (
+      <AdminMessage
+        eyebrow="Access restricted"
+        title="You cannot view catalog records"
+        body="Your current staff permissions do not include Catalog access."
         action={
           <a className="admin-button admin-button-secondary" href="/admin">
             Return to overview
@@ -222,12 +241,22 @@ export function AdminApp({ pathname }: { pathname: string }) {
           <nav aria-label="Admin navigation" className="space-y-1">
             <a
               href="/admin"
-              aria-current={isSupportArea ? undefined : 'page'}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isSupportArea ? 'text-[#5e5e68] hover:bg-[#f7f7f8]' : 'bg-[#fff0e3] text-[#c85d08]'}`}
+              aria-current={isSupportArea || isCatalogArea ? undefined : 'page'}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isSupportArea || isCatalogArea ? 'text-[#5e5e68] hover:bg-[#f7f7f8]' : 'bg-[#fff0e3] text-[#c85d08]'}`}
             >
               <span aria-hidden="true">⌂</span>
               Overview
             </a>
+            {canReadCatalog && (
+              <a
+                href="/admin/catalog/movies"
+                aria-current={isCatalogArea ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold ${isCatalogArea ? 'bg-[#fff0e3] text-[#c85d08]' : 'text-[#5e5e68] hover:bg-[#f7f7f8]'}`}
+              >
+                <span aria-hidden="true">▣</span>
+                Catalog
+              </a>
+            )}
             {canReadSupport && (
               <a
                 href="/admin/support"
@@ -253,30 +282,42 @@ export function AdminApp({ pathname }: { pathname: string }) {
               {message}
             </p>
           )}
+          {!isSupportArea && !isCatalogArea && (
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
                 CineVerse operations
               </p>
               <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-                {isSupportArea ? (supportCaseId ? 'Case detail' : 'Support cases') : 'Overview'}
+                {isSupportArea
+                  ? supportCaseId ? 'Case detail' : 'Support cases'
+                  : isCatalogArea ? catalogMovieId ? 'Movie record' : 'Movie records' : 'Overview'}
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6d6d77]">
                 {isSupportArea
                   ? supportCaseId
                     ? 'Review the request, audited activity, and permitted staff actions.'
                     : 'Review incoming requests and filter by their current status.'
-                  : 'Your staff workspace is connected. Management modules will be enabled as their audited service workflows are implemented.'}
+                  : isCatalogArea
+                    ? catalogMovieId
+                      ? 'Inspect publication details, relationships, and media rights metadata.'
+                      : 'Search across permissioned movie records and their publication states.'
+                    : 'Your staff workspace is connected. Management modules will be enabled as their audited service workflows are implemented.'}
               </p>
             </div>
             <span className="rounded-full border border-[#d8d8dd] bg-white px-3 py-1.5 text-xs font-bold text-[#666671]">
               {session.permissions.length} active permissions
             </span>
           </div>
+          )}
 
           {isSupportArea ? (
             <div className="mt-8">
               <SupportWorkspace caseId={supportCaseId} permissions={session.permissions} />
+            </div>
+          ) : isCatalogArea ? (
+            <div className="mt-8">
+              <CatalogWorkspace movieId={catalogMovieId} />
             </div>
           ) : (
             <>
@@ -285,7 +326,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
               <div>
                 <h2 className="text-sm font-extrabold">Workflows follow service permissions</h2>
                 <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-                  The console uses the public Gateway and owner-service APIs. Support status and notes are audited; catalog, pricing, inventory, member, and payment workflows remain disabled until their service policies are ready.
+                  The console uses the public Gateway and owner-service APIs. Support changes are audited and Catalog records are read-only; authoring, pricing, inventory, member, and payment workflows remain disabled until their service policies are ready.
                 </p>
               </div>
               <span className="rounded-full bg-[#fff0e3] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#c85d08]">
@@ -309,6 +350,7 @@ export function AdminApp({ pathname }: { pathname: string }) {
               <div className="grid gap-4 lg:grid-cols-2">
                 {visibleSections.map((section) => {
                   const supportReady = section.label === 'Support cases' && canReadSupport
+                  const catalogReady = section.label === 'Catalog and content' && canReadCatalog
                   return (
                     <article
                       key={section.label}
@@ -317,13 +359,18 @@ export function AdminApp({ pathname }: { pathname: string }) {
                       <div className="flex items-start justify-between gap-4">
                         <h3 className="text-sm font-extrabold">{section.label}</h3>
                         <span className="shrink-0 rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-bold text-[#777781]">
-                          {supportReady ? 'Available' : 'Coming soon'}
+                          {supportReady || catalogReady ? 'Available' : 'Coming soon'}
                         </span>
                       </div>
                       <p className="mt-2 text-sm leading-6 text-[#6d6d77]">{section.description}</p>
                       {supportReady && (
                         <a className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/support">
                           Open support queue
+                        </a>
+                      )}
+                      {catalogReady && (
+                        <a className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline" href="/admin/catalog/movies">
+                          Open movie records
                         </a>
                       )}
                     </article>

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { Router, type Request, type Response } from 'express'
 import {
+  adminPermissionSchema,
   consentSchema,
   loginSchema,
   passwordUpdateSchema,
@@ -34,6 +35,7 @@ const staffPermissionRoles = {
   'support.cases.read': ['support_agent'],
   'support.cases.manage': ['support_agent'],
   'support.cases.notes': ['support_agent'],
+  'catalog.content.read': ['content_editor'],
   'catalog.content.edit': ['content_editor'],
   'cinema.venues.manage': ['venue_operator'],
   'cinema.pricing.manage': ['finance_operator'],
@@ -108,16 +110,7 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
       z
         .object({
           userId: z.string().uuid(),
-          permission: z.enum([
-            'support.cases.read',
-            'support.cases.manage',
-            'support.cases.notes',
-            'catalog.content.edit',
-            'cinema.venues.manage',
-            'cinema.pricing.manage',
-            'booking.inventory.manage',
-            'booking.offers.manage',
-          ]),
+          permission: adminPermissionSchema,
         })
         .strict(),
       request.body,

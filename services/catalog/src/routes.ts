@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Pool } from '@cineverse/database'
 import {
+  adminCatalogMoviesQuerySchema,
   catalogContentListQuerySchema,
   catalogListQuerySchema,
   catalogSearchQuerySchema,
@@ -8,16 +9,19 @@ import {
 } from '@cineverse/contracts'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { HttpError, writeLog } from '@cineverse/http'
+import { z } from 'zod'
 import type { Express, Request, Response } from 'express'
-import { requireInternalServiceToken } from './auth.js'
+import { requireCatalogStaff, requireInternalServiceToken } from './auth.js'
 import type { CatalogConfig } from './config.js'
 import {
   getContentBySlug,
   getMovieBySlug,
+  getStaffMovieById,
   getShelfTitle,
   listContent,
   listMovies,
   listShelfMovies,
+  listStaffMovies,
   readCatalogRevision,
   toContent,
   toMovieDetail,
@@ -159,6 +163,29 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     if (!content)
       throw new HttpError(404, 'CONTENT_NOT_FOUND', 'The requested content was not found.')
     sendCatalogResponse(request, response, revision, { data: toContent(content, true) })
+  })
+
+  app.get('/internal/v1/catalog/staff/movies', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const query = parseQuery(adminCatalogMoviesQuerySchema, request)
+    await requireCatalogStaff(request, response, config, 'catalog.content.read')
+    const rows = await listStaffMovies(pool, query)
+    const hasMore = rows.length > query.limit
+    const data = rows.slice(0, query.limit)
+    response.json({
+      data,
+      page: { limit: query.limit, nextCursor: hasMore ? (data.at(-1)?.id ?? null) : null },
+    })
+  })
+
+  app.get('/internal/v1/catalog/staff/movies/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid movie ID is required.')
+    await requireCatalogStaff(request, response, config, 'catalog.content.read')
+    const movie = await getStaffMovieById(pool, id.data)
+    if (!movie) throw new HttpError(404, 'MOVIE_NOT_FOUND', 'The requested movie was not found.')
+    response.json({ data: movie })
   })
 }
 

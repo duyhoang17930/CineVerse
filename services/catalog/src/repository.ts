@@ -1,4 +1,5 @@
 import type { Pool } from '@cineverse/database'
+import type { AdminCatalogMovieStatus, AdminCatalogMoviesQuery } from '@cineverse/contracts'
 
 export type CatalogContentKind = 'article' | 'policy' | 'faq' | 'service'
 export type CatalogReleaseStatus = 'now_showing' | 'coming_soon' | 'ended'
@@ -86,6 +87,145 @@ export async function readCatalogRevision(pool: Pool): Promise<number> {
     throw new Error('Catalog publication revision is unavailable')
   }
   return revision
+}
+
+interface StaffMovieSummary {
+  id: string
+  slug: string
+  locale: string
+  version: number
+  title: string
+  releaseDate: string | null
+  releaseStatus: CatalogReleaseStatus
+  status: AdminCatalogMovieStatus
+  updatedAt: string
+}
+
+export async function listStaffMovies(
+  pool: Pool,
+  filters: AdminCatalogMoviesQuery,
+): Promise<StaffMovieSummary[]> {
+  const result = await pool.query<StaffMovieSummary>(
+    `select id, slug, locale, version, title, release_date::text as "releaseDate",
+      release_status as "releaseStatus", status, updated_at::text as "updatedAt"
+     from catalog.movies
+     where locale = $1
+       and ($2::text is null or status = $2)
+       and ($3::text is null or strpos(lower(title), lower($3)) > 0 or strpos(lower(slug), lower($3)) > 0)
+       and ($4::uuid is null or id < $4)
+     order by id desc
+     limit $5`,
+    [filters.locale, filters.status ?? null, filters.q ?? null, filters.cursor ?? null, filters.limit],
+  )
+  return result.rows
+}
+
+export async function getStaffMovieById(
+  pool: Pool,
+  movieId: string,
+): Promise<{
+  id: string
+  slug: string
+  locale: string
+  version: number
+  title: string
+  releaseDate: string | null
+  releaseStatus: CatalogReleaseStatus
+  status: AdminCatalogMovieStatus
+  updatedAt: string
+  synopsis: string | null
+  durationMinutes: number | null
+  ageRating: CatalogAgeRating | null
+  score: number | null
+  scoreSource: string | null
+  sourceOwner: string | null
+  sourceReference: string | null
+  publishedAt: string | null
+  createdAt: string
+  genres: Array<{ slug: string; name: string; status: 'draft' | 'published' | 'archived' }>
+  credits: Array<{ displayName: string; role: 'cast' | 'director' | 'writer' | 'producer' | 'composer'; characterName: string | null }>
+  artworks: Array<{
+    variant: 'poster' | 'landscape' | 'hero'
+    altText: string
+    rightsStatus: 'unverified' | 'approved' | 'rejected' | 'expired'
+    rightsOwner: string | null
+    licenseReference: string | null
+    rightsStart: string | null
+    rightsEnd: string | null
+  }>
+} | null> {
+  const selected = await pool.query<{
+    id: string
+    slug: string
+    locale: string
+    version: number
+    title: string
+    releaseDate: string | null
+    releaseStatus: CatalogReleaseStatus
+    status: AdminCatalogMovieStatus
+    updatedAt: string
+    synopsis: string | null
+    durationMinutes: number | null
+    ageRating: CatalogAgeRating | null
+    score: number | null
+    scoreSource: string | null
+    sourceOwner: string | null
+    sourceReference: string | null
+    publishedAt: string | null
+    createdAt: string
+  }>(
+    `select id, slug, locale, version, title, release_date::text as "releaseDate",
+      release_status as "releaseStatus", status, updated_at::text as "updatedAt", synopsis,
+      duration_minutes as "durationMinutes", age_rating as "ageRating", score::float8 as score,
+      score_source as "scoreSource", source_owner as "sourceOwner", source_reference as "sourceReference",
+      published_at::text as "publishedAt", created_at::text as "createdAt"
+     from catalog.movies where id = $1`,
+    [movieId],
+  )
+  const movie = selected.rows[0]
+  if (!movie) return null
+
+  const [genres, credits, artworks] = await Promise.all([
+    pool.query<{ slug: string; name: string; status: 'draft' | 'published' | 'archived' }>(
+      `select genre.slug, genre.name, genre.status
+       from catalog.movie_genres relation
+       join catalog.genres genre on genre.slug = relation.genre_slug and genre.locale = relation.locale
+       where relation.movie_id = $1 order by genre.name`,
+      [movieId],
+    ),
+    pool.query<{
+      displayName: string
+      role: 'cast' | 'director' | 'writer' | 'producer' | 'composer'
+      characterName: string | null
+    }>(
+      `select display_name as "displayName", role, character_name as "characterName"
+       from catalog.movie_credits where movie_id = $1 order by role, position, id`,
+      [movieId],
+    ),
+    pool.query<{
+      variant: 'poster' | 'landscape' | 'hero'
+      altText: string
+      rightsStatus: 'unverified' | 'approved' | 'rejected' | 'expired'
+      rightsOwner: string | null
+      licenseReference: string | null
+      rightsStart: string | null
+      rightsEnd: string | null
+    }>(
+      `select artwork.variant, asset.alt_text as "altText", asset.rights_status as "rightsStatus",
+        asset.rights_owner as "rightsOwner", asset.license_reference as "licenseReference",
+        asset.rights_start::text as "rightsStart", asset.rights_end::text as "rightsEnd"
+       from catalog.movie_artworks artwork
+       join catalog.media_assets asset on asset.id = artwork.asset_id
+       where artwork.movie_id = $1 order by artwork.variant, artwork.position`,
+      [movieId],
+    ),
+  ])
+  return {
+    ...movie,
+    genres: genres.rows,
+    credits: credits.rows,
+    artworks: artworks.rows,
+  }
 }
 
 export async function listMovies(pool: Pool, filters: MovieFilters): Promise<MovieRow[]> {

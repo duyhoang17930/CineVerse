@@ -2,6 +2,10 @@ import { timingSafeEqual } from 'node:crypto'
 import { parse as parseCookie } from 'cookie'
 import { rateLimit } from 'express-rate-limit'
 import {
+  adminCatalogMovieDetailSchema,
+  adminCatalogMovieSummarySchema,
+  adminCatalogMoviesQuerySchema,
+  adminPermissionSchema,
   catalogContentListQuerySchema,
   catalogListQuerySchema,
   catalogSearchQuerySchema,
@@ -53,6 +57,14 @@ const supportDetailSchema = supportCaseSchema.extend({
       .strict(),
   ),
 })
+const adminCatalogMovieListResponseSchema = z
+  .object({
+    data: z.array(adminCatalogMovieSummarySchema),
+    page: z
+      .object({ limit: z.number().int().min(1).max(50), nextCursor: z.string().uuid().nullable() })
+      .strict(),
+  })
+  .strict()
 
 export function registerBffRoutes(app: Express, config: GatewayConfig): void {
   const apiLimit = rateLimit({
@@ -81,6 +93,10 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
       handler: (_request, response) => rateLimited(response),
     }),
   )
+  app.use('/api/v1/admin', (_request, response, next) => {
+    response.setHeader('Cache-Control', 'no-store')
+    next()
+  })
 
   app.get('/api/v1/admin/session', async (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
@@ -132,18 +148,7 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     const staffSession = z
       .object({
         staff: z.object({ displayName: z.string().nullable() }).strict(),
-        permissions: z.array(
-          z.enum([
-            'support.cases.read',
-            'support.cases.manage',
-            'support.cases.notes',
-            'catalog.content.edit',
-            'cinema.venues.manage',
-            'cinema.pricing.manage',
-            'booking.inventory.manage',
-            'booking.offers.manage',
-          ]),
-        ),
+        permissions: z.array(adminPermissionSchema),
       })
       .strict()
       .safeParse(payload)
@@ -155,6 +160,22 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
       )
     }
     response.json(staffSession.data)
+  })
+
+  app.get('/api/v1/admin/catalog/movies', async (request, response) => {
+    const query = parseQuery(adminCatalogMoviesQuerySchema, request)
+    await proxyCatalogStaffRequest(request, response, config, {
+      path: '/internal/v1/catalog/staff/movies' + encodeQuery(query),
+      responseKind: 'list',
+    })
+  })
+
+  app.get('/api/v1/admin/catalog/movies/:id', async (request, response) => {
+    const id = parseUuid(request.params.id, 'catalog movie')
+    await proxyCatalogStaffRequest(request, response, config, {
+      path: `/internal/v1/catalog/staff/movies/${id}`,
+      responseKind: 'detail',
+    })
   })
 
   app.get('/api/v1/admin/support/cases', async (request, response) => {
@@ -730,6 +751,112 @@ interface SupportStaffProxyOptions {
   body?: unknown
   idempotency?: boolean
   responseKind: 'list' | 'detail' | 'case' | 'note'
+}
+
+async function proxyCatalogStaffRequest(
+  request: Request,
+  response: Response,
+  config: GatewayConfig,
+  options: { path: string; responseKind: 'list' | 'detail' },
+): Promise<void> {
+  try {
+    const actorId = await resolveActor(request, response, config)
+    const target = config.services.catalog
+    let upstream: globalThis.Response
+    try {
+      upstream = await fetch(target.url + options.path, {
+        headers: {
+          Accept: 'application/json',
+          'X-CineVerse-Service-Token': target.token,
+          'X-CineVerse-Staff-Id': actorId,
+          'X-Request-Id': String(response.locals.requestId ?? ''),
+          Cookie: request.headers.cookie ?? '',
+        },
+        cache: 'no-store',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(5_000),
+      })
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === 'TimeoutError'
+      throw new HttpError(
+        timedOut ? 504 : 503,
+        timedOut ? 'CATALOG_TIMEOUT' : 'CATALOG_UNAVAILABLE',
+        timedOut ? 'The catalog request timed out.' : 'Catalog is temporarily unavailable.',
+      )
+    }
+
+    response.setHeader('Cache-Control', 'no-store')
+    for (const cookie of upstream.headers.getSetCookie()) response.append('Set-Cookie', cookie)
+    let payload: unknown
+    try {
+      const text = await upstream.text()
+      payload = text ? JSON.parse(text) : {}
+    } catch {
+      throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
+    }
+    if (!upstream.ok) {
+      const error = z
+        .object({
+          error: z
+            .object({
+              code: z.string().max(80),
+              message: z.string().max(300),
+              requestId: z.string().max(100).optional(),
+            })
+            .passthrough(),
+        })
+        .passthrough()
+        .safeParse(payload)
+      if (!error.success) {
+        throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
+      }
+      response.status(upstream.status).json({
+        error: {
+          code: error.data.error.code,
+          message: error.data.error.message,
+          requestId: error.data.error.requestId ?? response.locals.requestId,
+        },
+      })
+      return
+    }
+
+    if (options.responseKind === 'list') {
+      const result = adminCatalogMovieListResponseSchema.safeParse(payload)
+      if (!result.success) {
+        throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
+      }
+      response.status(upstream.status).json(result.data)
+      return
+    }
+    const result = z
+      .object({ data: adminCatalogMovieDetailSchema })
+      .strict()
+      .safeParse(payload)
+    if (!result.success) {
+      throw new HttpError(502, 'CATALOG_RESPONSE_INVALID', 'Catalog returned an invalid response.')
+    }
+    response.status(upstream.status).json(result.data)
+  } catch (error) {
+    response.setHeader('Cache-Control', 'no-store')
+    if (error instanceof HttpError) {
+      response.status(error.status).json({
+        error: { code: error.code, message: error.message, requestId: response.locals.requestId },
+      })
+      return
+    }
+    writeLog({
+      level: 'error',
+      event: 'gateway.catalog_admin_proxy_failed',
+      errorType: error instanceof Error ? error.name : 'UnknownError',
+    })
+    response.status(503).json({
+      error: {
+        code: 'CATALOG_UNAVAILABLE',
+        message: 'Catalog is temporarily unavailable.',
+        requestId: response.locals.requestId,
+      },
+    })
+  }
 }
 
 async function proxySupportStaffRequest(

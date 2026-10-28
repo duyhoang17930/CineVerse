@@ -41,6 +41,19 @@ export const consentSchema = z
   })
   .strict()
 
+export const adminPermissionSchema = z.enum([
+  'support.cases.read',
+  'support.cases.manage',
+  'support.cases.notes',
+  'catalog.content.read',
+  'catalog.content.edit',
+  'cinema.venues.manage',
+  'cinema.pricing.manage',
+  'booking.inventory.manage',
+  'booking.offers.manage',
+])
+export type AdminPermission = z.infer<typeof adminPermissionSchema>
+
 const catalogSlugSchema = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
@@ -81,6 +94,74 @@ export const catalogContentListQuerySchema = z
     cursor: catalogCursorSchema,
   })
   .strict()
+
+export const adminCatalogMovieStatusSchema = z.enum([
+  'draft',
+  'in_review',
+  'changes_requested',
+  'published',
+  'archived',
+])
+export type AdminCatalogMovieStatus = z.infer<typeof adminCatalogMovieStatusSchema>
+export const adminCatalogMoviesQuerySchema = z
+  .object({
+    locale: catalogLocaleSchema,
+    status: adminCatalogMovieStatusSchema.optional(),
+    q: z.string().trim().min(1).max(100).optional(),
+    cursor: z.string().uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict()
+export type AdminCatalogMoviesQuery = z.infer<typeof adminCatalogMoviesQuerySchema>
+export const adminCatalogMovieSummarySchema = z
+  .object({
+    id: z.string().uuid(),
+    slug: catalogSlugSchema,
+    locale: catalogLocaleSchema,
+    version: z.number().int().positive(),
+    title: z.string().min(1).max(240),
+    releaseDate: z.string().nullable(),
+    releaseStatus: z.enum(['now_showing', 'coming_soon', 'ended']),
+    status: adminCatalogMovieStatusSchema,
+    updatedAt: z.string(),
+  })
+  .strict()
+export type AdminCatalogMovieSummary = z.infer<typeof adminCatalogMovieSummarySchema>
+export const adminCatalogMovieDetailSchema = adminCatalogMovieSummarySchema
+  .extend({
+    synopsis: z.string().nullable(),
+    durationMinutes: z.number().int().nullable(),
+    ageRating: z.enum(['P', 'K', 'T13', 'T16', 'T18']).nullable(),
+    score: z.number().nullable(),
+    scoreSource: z.string().nullable(),
+    sourceOwner: z.string().nullable(),
+    sourceReference: z.string().nullable(),
+    publishedAt: z.string().nullable(),
+    createdAt: z.string(),
+    genres: z.array(
+      z.object({ slug: catalogSlugSchema, name: z.string(), status: z.enum(['draft', 'published', 'archived']) }).strict(),
+    ),
+    credits: z.array(
+      z.object({
+        displayName: z.string(),
+        role: z.enum(['cast', 'director', 'writer', 'producer', 'composer']),
+        characterName: z.string().nullable(),
+      }).strict(),
+    ),
+    artworks: z.array(
+      z.object({
+        variant: z.enum(['poster', 'landscape', 'hero']),
+        altText: z.string(),
+        rightsStatus: z.enum(['unverified', 'approved', 'rejected', 'expired']),
+        rightsOwner: z.string().nullable(),
+        licenseReference: z.string().nullable(),
+        rightsStart: z.string().nullable(),
+        rightsEnd: z.string().nullable(),
+      }).strict(),
+    ),
+  })
+  .strict()
+export type AdminCatalogMovieDetail = z.infer<typeof adminCatalogMovieDetailSchema>
 
 export const catalogSlugParamsSchema = z.object({ slug: catalogSlugSchema }).strict()
 

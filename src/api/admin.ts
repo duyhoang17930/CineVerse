@@ -5,6 +5,7 @@ export const adminPermissions = [
   'support.cases.read',
   'support.cases.manage',
   'support.cases.notes',
+  'catalog.content.read',
   'catalog.content.edit',
   'cinema.venues.manage',
   'cinema.pricing.manage',
@@ -14,6 +15,46 @@ export const adminPermissions = [
 
 export type AdminPermission = (typeof adminPermissions)[number]
 export type SupportCaseStatus = 'new' | 'in_progress' | 'resolved' | 'spam'
+export type CatalogMovieStatus = 'draft' | 'in_review' | 'changes_requested' | 'published' | 'archived'
+
+export interface AdminCatalogMovieSummary {
+  id: string
+  slug: string
+  locale: string
+  version: number
+  title: string
+  releaseDate: string | null
+  releaseStatus: 'now_showing' | 'coming_soon' | 'ended'
+  status: CatalogMovieStatus
+  updatedAt: string
+}
+
+export interface AdminCatalogMovieDetail extends AdminCatalogMovieSummary {
+  synopsis: string | null
+  durationMinutes: number | null
+  ageRating: 'P' | 'K' | 'T13' | 'T16' | 'T18' | null
+  score: number | null
+  scoreSource: string | null
+  sourceOwner: string | null
+  sourceReference: string | null
+  publishedAt: string | null
+  createdAt: string
+  genres: Array<{ slug: string; name: string; status: 'draft' | 'published' | 'archived' }>
+  credits: Array<{
+    displayName: string
+    role: 'cast' | 'director' | 'writer' | 'producer' | 'composer'
+    characterName: string | null
+  }>
+  artworks: Array<{
+    variant: 'poster' | 'landscape' | 'hero'
+    altText: string
+    rightsStatus: 'unverified' | 'approved' | 'rejected' | 'expired'
+    rightsOwner: string | null
+    licenseReference: string | null
+    rightsStart: string | null
+    rightsEnd: string | null
+  }>
+}
 
 export interface SupportCaseSummary {
   id: string
@@ -135,6 +176,26 @@ export async function addAdminSupportCaseNote(
     headers: { 'Idempotency-Key': idempotencyKey },
     body: JSON.stringify({ note }),
   })
+}
+
+export async function listAdminCatalogMovies(
+  input: {
+    locale: string
+    limit: number
+    status?: CatalogMovieStatus
+    q?: string
+    cursor?: string
+  },
+): Promise<{ data: AdminCatalogMovieSummary[]; page: { limit: number; nextCursor: string | null } }> {
+  const query = new URLSearchParams({ locale: input.locale, limit: String(input.limit) })
+  if (input.status) query.set('status', input.status)
+  if (input.q) query.set('q', input.q)
+  if (input.cursor) query.set('cursor', input.cursor)
+  return adminApiRequest(`/api/v1/admin/catalog/movies?${query.toString()}`)
+}
+
+export async function readAdminCatalogMovie(id: string): Promise<{ data: AdminCatalogMovieDetail }> {
+  return adminApiRequest(`/api/v1/admin/catalog/movies/${encodeURIComponent(id)}`)
 }
 
 function isAdminPermission(value: unknown): value is AdminPermission {

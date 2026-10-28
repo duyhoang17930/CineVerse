@@ -9,12 +9,12 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 | A0 | Administration scope, owners, access policy | Planned | Open owner decisions |
 | A1 | Staff authorization and admin API foundation | In progress | Staff permission discovery via Identity and Gateway session endpoint |
 | A2 | Admin shell, session UX, reusable data screens | In progress | API-only /admin shell and session states |
-| A3 | Catalog, editorial, media administration | Planned | Not started |
+| A3 | Catalog, editorial, media administration | In progress | Permissioned read-only movie list/detail, relations, and rights metadata |
 | A4 | Cinema and auditorium administration | Planned | Not started |
 | A5 | Scheduling and ticket pricing | Planned | Not started |
 | A6 | Concessions, promotions, booking operations | Planned | Not started |
 | A7 | CineTag products, inventory, fulfillment | Planned | Not started |
-| A8 | Support case operations | Complete | Gateway BFF, queue/detail/status, idempotent notes, contact masking and retention display |
+| A8 | Support case operations | Complete | Gateway BFF, queue/detail/status, idempotent notes, contact masking and retention display; commit 5e834db |
 | A9 | Member operations and staff access | Planned | Not started |
 | A10 | Payment review, audit search, operations | Planned | Not started |
 | A11 | Acceptance, security review, release readiness | Planned | Not started |
@@ -30,6 +30,7 @@ Tracks [admin_console_implementation_plan.md](admin_console_implementation_plan.
 - [x] A2: Add /admin shell, sign-in, access-denied and permission-aware overview without changing public routes.
 - [ ] A2: Add strict admin API client, common tables/forms/states and accessible interactions.
 - [ ] A3: Add Catalog authoring, review/publish/version and private media-rights workflow.
+- [x] A3: Add bounded, permission-checked movie list/detail reads without signing private media or exposing Catalog writes.
 - [ ] A4: Add city/venue/auditorium/layout management and validation.
 - [ ] A5: Add schedule, ticket class, pricing rule and server-side preview workflows.
 - [ ] A6: Add concession/promotion editing and safe, read-only-default order support.
