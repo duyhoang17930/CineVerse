@@ -1,132 +1,142 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Button, Link } from '../components'
-import { Dialog, reference } from './reference'
-const categories = ['movie-verse', 'fan-wibu', 'inner-child', 'yolo', 'he-da-sac']
-const labels = ['Movie-verse', 'Fan Wibu', 'Inner Child', '#Yolo', 'Hè Đa Sắc']
-const all = categories.flatMap((_, i) => reference(14 + i).products)
+import { Dialog } from '../components/Dialog'
+import { merchandise, merchandiseCategories, type Merchandise } from '../fixtures/merchandise'
+import { readCart, saveCart, changeCart } from './merchandise/cart'
 const money = (n: number) => n.toLocaleString('vi-VN') + ' ₫'
+const asset = (name: string) => '/assets/reference/' + name
 export function CineTagPage({ category }: { category: string }) {
-  const [sort, setSort] = useState('default')
-  const [detail, setDetail] = useState<(typeof all)[number] | null>(null)
+  const [detail, setDetail] = useState<Merchandise | null>(null)
   const [open, setOpen] = useState(false)
-  const [cart, setCart] = useState<Record<string, number>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('cine-cart') || '{}')
-    } catch {
-      return {}
-    }
-  })
-  useEffect(() => localStorage.setItem('cine-cart', JSON.stringify(cart)), [cart])
-  const index = Math.max(0, categories.indexOf(category))
-  let products = [...reference(14 + index).products]
-  if (sort !== 'default')
-    products.sort((a, b) => (sort === 'low' ? a.price - b.price : b.price - a.price))
-  const items = Object.entries(cart)
-    .map(([slug, quantity]) => ({ product: all.find((p) => p.slug === slug), quantity }))
-    .filter((i) => i.product && i.quantity > 0)
-  const change = (slug: string, delta: number) =>
-    setCart((c) => ({ ...c, [slug]: Math.max(0, Math.min(20, (c[slug] || 0) + delta)) }))
+  const [buy, setBuy] = useState(false)
+  const [cart, setCart] = useState(readCart)
+  useEffect(() => saveCart(cart), [cart])
+  const current = merchandiseCategories.find((c) => c.id === category)
+  const products = merchandise.filter((p) => p.category === category)
+  const items = merchandise.filter((p) => cart[p.id] > 0)
+  const change = (id: string, delta: number) => setCart((c) => changeCart(c, id, delta))
+  const add = (p: Merchandise, buyNow = false) => {
+    change(p.id, 1)
+    setBuy(buyNow)
+    setDetail(null)
+    setOpen(true)
+  }
   return (
-    <div className="container-page py-10">
+    <div className="container-page py-8">
+      <nav aria-label="Fil d’Ariane" className="mb-10 text-sm text-muted">
+        <Link to="/">Trang chủ</Link> / CineTag# / {current?.label || 'Danh mục không có sẵn'}
+      </nav>
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">CineTag</h1>
-        <Button onClick={() => setOpen(true)}>
-          Giỏ hàng ({items.reduce((n, i) => n + i.quantity, 0)})
-        </Button>
+        <h1 className="section-title">CineTag#</h1>
+        <button
+          className="text-sm text-blue-700"
+          onClick={() => {
+            setBuy(false)
+            setOpen(true)
+          }}
+        >
+          Giỏ hàng ({items.reduce((n, p) => n + cart[p.id], 0)})
+        </button>
       </div>
-      <nav className="my-8 flex flex-wrap gap-5">
-        {categories.map((c, i) => (
+      <nav aria-label="Danh mục CineTag" className="my-8 flex flex-wrap gap-8">
+        {merchandiseCategories.map((c) => (
           <Link
-            key={c}
-            to={'/cinetag/' + c}
-            className={index === i ? 'font-bold text-brand' : 'text-muted'}
+            key={c.id}
+            to={'/cinetag/' + c.id}
+            aria-current={category === c.id ? 'page' : undefined}
+            className={
+              'border-b-2 pb-3 ' +
+              (category === c.id
+                ? 'border-blue-700 font-bold text-blue-700'
+                : 'border-transparent text-gray-500')
+            }
           >
-            {labels[i]}
+            {c.label}
           </Link>
         ))}
       </nav>
-      <div className="mb-6 flex items-center justify-between">
-        <span>{products.length} sản phẩm</span>
-        <select
-          aria-label="Sắp xếp sản phẩm"
-          className="ui-input !w-auto"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          <option value="default">Mặc định</option>
-          <option value="low">Giá tăng dần</option>
-          <option value="high">Giá giảm dần</option>
-        </select>
-      </div>
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+      {!current && <p>Danh mục này chưa có sản phẩm.</p>}
+      <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
         {products.map((p) => (
-          <article key={p.slug} className="rounded border border-line p-3">
-            <button className="w-full text-left" onClick={() => setDetail(p)}>
-              {p.image && (
-                <img src={p.image} alt={p.title} className="aspect-square w-full object-contain" />
-              )}
-              <h2 className="my-3 min-h-12 font-bold">{p.title}</h2>
-            </button>
-            <p className="mb-4 text-brand">{money(p.price)}</p>
-            <Button
-              onClick={() => {
-                change(p.slug, 1)
-                setOpen(true)
-              }}
+          <article key={p.id} data-testid="merchandise">
+            <button
+              onClick={() => setDetail(p)}
+              className="group relative block w-full"
+              aria-label={'Xem chi tiết ' + p.title}
             >
-              Thêm vào giỏ
-            </Button>
+              <img
+                src={asset(p.image)}
+                alt={p.title}
+                className="aspect-square w-full rounded object-cover"
+              />
+              <span className="absolute inset-0 grid place-items-center rounded bg-black/40 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+                Xem chi tiết
+              </span>
+            </button>
+            <h2 className="mt-4 min-h-12 text-sm font-semibold leading-6">{p.title}</h2>
+            <p className="my-3 font-semibold text-brand">{money(p.price)}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => add(p, true)}
+                className="rounded bg-brand px-5 py-2 text-sm text-white"
+              >
+                Mua ngay
+              </button>
+              <button
+                onClick={() => add(p)}
+                aria-label="Thêm vào giỏ"
+                className="rounded border border-brand px-3 py-2 text-sm text-brand"
+              >
+                ♧ <span className="sr-only sm:not-sr-only">Thêm vào giỏ hàng</span>
+              </button>
+            </div>
           </article>
         ))}
       </div>
       {detail && (
         <Dialog title={detail.title} onClose={() => setDetail(null)}>
-          {detail.image && (
-            <img src={detail.image} alt={detail.title} className="mx-auto max-h-80" />
-          )}
+          <img src={asset(detail.image)} alt={detail.title} className="mx-auto max-h-80" />
           <p className="my-5 text-xl text-brand">{money(detail.price)}</p>
-          <Button
-            onClick={() => {
-              change(detail.slug, 1)
-              setDetail(null)
-              setOpen(true)
-            }}
-          >
-            Thêm vào giỏ hàng
-          </Button>
+          <div className="flex gap-4">
+            <Button onClick={() => add(detail, true)}>Mua ngay</Button>
+            <Button variant="outline" onClick={() => add(detail)}>
+              Thêm vào giỏ hàng
+            </Button>
+          </div>
         </Dialog>
       )}
       {open && (
-        <Dialog title="Giỏ hàng" onClose={() => setOpen(false)}>
+        <Dialog title={buy ? 'Mua ngay' : 'Giỏ hàng'} onClose={() => setOpen(false)}>
           {!items.length ? (
             <p>Giỏ hàng đang trống.</p>
           ) : (
             <>
-              {items.map(({ product: p, quantity }) => (
-                <div key={p!.slug} className="flex gap-3 border-b py-4">
-                  {p!.image && <img src={p!.image} alt="" className="size-16 object-contain" />}
-                  <div className="flex-1">
-                    <h3 className="font-bold">{p!.title}</h3>
-                    <p>{money(p!.price * quantity)}</p>
+              {items.map((p) => (
+                <div key={p.id} className="flex gap-3 border-b py-4">
+                  <img src={asset(p.image)} alt="" className="size-16 object-contain" />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-bold">{p.title}</h3>
+                    <p>{money(p.price * cart[p.id])}</p>
                     <div className="mt-2 flex items-center gap-3">
                       <button
-                        aria-label={'Giảm ' + p!.title}
-                        onClick={() => change(p!.slug, -1)}
+                        aria-label={'Giảm ' + p.title}
+                        onClick={() => change(p.id, -1)}
                         className="size-8 border"
                       >
                         −
                       </button>
-                      <span>{quantity}</span>
+                      <span>{cart[p.id]}</span>
                       <button
-                        aria-label={'Tăng ' + p!.title}
-                        onClick={() => change(p!.slug, 1)}
-                        className="size-8 border"
+                        aria-label={'Tăng ' + p.title}
+                        onClick={() => change(p.id, 1)}
+                        disabled={cart[p.id] >= 20}
+                        className="size-8 border disabled:opacity-40"
                       >
                         +
                       </button>
                       <button
                         className="ml-auto text-sm text-red-600"
-                        onClick={() => setCart((c) => ({ ...c, [p!.slug]: 0 }))}
+                        onClick={() => change(p.id, -cart[p.id])}
                       >
                         Xóa
                       </button>
@@ -135,11 +145,10 @@ export function CineTagPage({ category }: { category: string }) {
                 </div>
               ))}
               <p className="my-5 text-right text-xl font-bold">
-                Tổng: {money(items.reduce((n, i) => n + i.product!.price * i.quantity, 0))}
+                Tổng: {money(items.reduce((n, p) => n + p.price * cart[p.id], 0))}
               </p>
               <p className="rounded bg-blue-50 p-3 text-sm">
-                Giỏ hàng mẫu được lưu trên thiết bị. Chức năng đặt hàng sẽ kết nối dịch vụ thương
-                mại sau.
+                Giỏ hàng mẫu được lưu trên thiết bị. Dịch vụ đặt mua chưa được kết nối.
               </p>
             </>
           )}

@@ -1,0 +1,185 @@
+﻿export const merchandiseCategories = [
+  { id: 'movie-verse', label: 'Movie-verse' },
+  { id: 'fan-wibu', label: 'Fan Wibu' },
+  { id: 'inner-child', label: 'Inner Child' },
+  { id: 'yolo', label: '#Yolo' },
+  { id: 'he-da-sac', label: 'Hè Đa Sắc' },
+] as const
+export type Merchandise = {
+  id: string
+  category: (typeof merchandiseCategories)[number]['id']
+  title: string
+  image: string
+  price: number
+}
+export const merchandise: Merchandise[] = [
+  {
+    id: 'minion-stuart',
+    category: 'movie-verse',
+    title: 'Mô hình lắp ráp Minion - Jelly Factory Series - Stuart',
+    image: 'mo-hinh-lap-rap-minion-jelly-factory-series-stuart-9dff7886.jpg',
+    price: 179000,
+  },
+  {
+    id: 'minion-kevin',
+    category: 'movie-verse',
+    title: 'Mô hình lắp ráp Minion - Jelly Factory Series - Kevin',
+    image: 'mo-hinh-lap-rap-minion-jelly-factory-series-kevin-84f1b858.jpg',
+    price: 179000,
+  },
+  {
+    id: 'minion-otto',
+    category: 'movie-verse',
+    title: 'Mô hình lắp ráp Minion - Jelly Factory Series - Otto',
+    image: 'mo-hinh-lap-rap-minion-jelly-factory-series-otto-f9e1b03c.webp',
+    price: 179000,
+  },
+  {
+    id: 'minion-carl-party',
+    category: 'movie-verse',
+    title: 'Mô hình lắp ráp Minion - Celebration Party - Carl the Streamer',
+    image: 'mo-hinh-lap-rap-minion-celebration-party-carl-the-streamer-25de669f.webp',
+    price: 179000,
+  },
+  {
+    id: 'minion-kevin-party',
+    category: 'movie-verse',
+    title: 'Mô hình lắp ráp Minion - Celebration Party - Kevin the Singer',
+    image: 'mo-hinh-lap-rap-minion-celebration-party-kevin-the-singer-c8d57130.jpg',
+    price: 179000,
+  },
+  {
+    id: 'minion-stuart-party',
+    category: 'movie-verse',
+    title: 'Mô hình lắp ráp Minion - Celebration Party - Stuart the Dancer',
+    image: 'mo-hinh-lap-rap-minion-celebration-party-stuart-the-dancer-134a25fa.jpg',
+    price: 179000,
+  },
+  {
+    id: 'minion-phil-party',
+    category: 'movie-verse',
+    title: 'Mô hình lắp ráp Minion - Celebration Party - Phil the DJ',
+    image: 'mo-hinh-lap-rap-minion-celebration-party-phil-the-dj-99f30ca3.jpg',
+    price: 179000,
+  },
+  {
+    id: 'minion-blindbag',
+    category: 'movie-verse',
+    title: 'Hộp túi mù Minion - The Roller Dorable Coasters',
+    image: 'hop-tui-mu-minion-the-roller-dorable-coasters-f5cdf670.webp',
+    price: 179000,
+  },
+  {
+    id: 'zootopia-cup',
+    category: 'movie-verse',
+    title: 'Zootopia Cup',
+    image: 'zootopia-cup-91d902d7.webp',
+    price: 199000,
+  },
+  {
+    id: 'fire-ash-cup',
+    category: 'movie-verse',
+    title: 'Fire & Ash Cup',
+    image: 'fire-ash-cup-6b619eaf.jpg',
+    price: 199000,
+  },
+  {
+    id: 'fire-ash-set',
+    category: 'movie-verse',
+    title: 'Fire & Ash Set',
+    image: 'fire-ash-set-1c45dc91.webp',
+    price: 249000,
+  },
+  {
+    id: 'conan-omamori',
+    category: 'fan-wibu',
+    title: 'Bùa Hộ Mệnh Omamori Conan Movie 29 - Nhiều Thiết Kế (Conan - Ran - Haibara - Matsuda)',
+    image: 'bua-ho-menh-omamori-conan-movie-29-nhieu-thiet-ke-conan-ran--4e15493f.webp',
+    price: 65000,
+  },
+  {
+    id: 'conan-standee',
+    category: 'fan-wibu',
+    title: 'Mô hình Conan Popcorn Standee - Conan Movie 29',
+    image: 'mo-hinh-conan-popcorn-standee-conan-movie-29-64d5a650.webp',
+    price: 129000,
+  },
+  {
+    id: 'jujutsu-set',
+    category: 'fan-wibu',
+    title: 'Jujutsu Kaisen Bobblehead Set',
+    image: 'jujutsu-kaisen-bobblehead-set-1c7d4b9c.webp',
+    price: 249000,
+  },
+  {
+    id: 'jujutsu-bobblehead',
+    category: 'fan-wibu',
+    title: 'Jujutsu Kaisen Bobblehead',
+    image: 'jujutsu-kaisen-bobblehead-a0137f16.jpg',
+    price: 199000,
+  },
+  {
+    id: 'doraemon-keychain',
+    category: 'fan-wibu',
+    title: 'Doraemon Face Pouch Keychain – Phiên Bản Movie Mới Nhất🔥',
+    image: 'doraemon-face-pouch-keychain-phien-ban-movie-moi-nhat-8b37a96d.png',
+    price: 140000,
+  },
+  {
+    id: 'doraemon-keychain-combo',
+    category: 'fan-wibu',
+    title: 'Doraemon Face Pouch Keychain kèm Combo Bắp Nước – Phiên Bản Movie Mới Nhất🔥',
+    image: 'doraemon-face-pouch-keychain-kem-combo-bap-nuoc-phien-ban-mo-dde2c45c.webp',
+    price: 190000,
+  },
+  {
+    id: 'hello-kitty-blindbag',
+    category: 'inner-child',
+    title: 'Blindbag Hello Kitty',
+    image: 'blindbag-hello-kitty-a82cb28e.jpg',
+    price: 229000,
+  },
+  {
+    id: 'capybara-cup',
+    category: 'inner-child',
+    title: 'Ly nước Capybara',
+    image: 'ly-nuoc-capybara-a5a9c2b0.webp',
+    price: 350000,
+  },
+  {
+    id: 'bts-arirang-tin',
+    category: 'yolo',
+    title:
+      'BTS ARIRANG Concert Edition Popcorn Tin 💜- Hộp bắp Army phiên bản World Tour giới hạn (không bao gồm bắp)',
+    image: 'bts-arirang-concert-edition-popcorn-tin-hop-bap-army-phien-b-0a9e07ea.webp',
+    price: 275000,
+  },
+  {
+    id: 'summer-tote',
+    category: 'he-da-sac',
+    title: 'Túi Tote Cine Chào Summer - BST Hè Đa Sắc🎁 ⛱',
+    image: 'tui-tote-cine-chao-summer-bst-he-a-sac-a3112cfa.jpg',
+    price: 120000,
+  },
+  {
+    id: 'summer-lanyard',
+    category: 'he-da-sac',
+    title: 'Bộ dây đeo kèm card đựng thẻ Cine Chào Summer - BST Hè Đa Sắc🎁 ⛱',
+    image: 'bo-day-eo-kem-card-ung-the-cine-chao-summer-bst-he-a-sac-89bdf3a1.jpg',
+    price: 90000,
+  },
+  {
+    id: 'summer-bottle',
+    category: 'he-da-sac',
+    title: 'Bình giữ nhiệt Cine Chào Summer - BST Hè Đa Sắc🎁 ⛱',
+    image: 'binh-giu-nhiet-cine-chao-summer-bst-he-a-sac-b9d4c297.webp',
+    price: 250000,
+  },
+  {
+    id: 'summer-crayons',
+    category: 'he-da-sac',
+    title: 'Bút Sáp Màu Cine Chào Summer - Hộp 12 Cây - BST Hè Đa Sắc🎁 ⛱',
+    image: 'but-sap-mau-cine-chao-summer-hop-12-cay-bst-he-a-sac-771c1385.jpg',
+    price: 55000,
+  },
+]

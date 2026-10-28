@@ -1,6 +1,6 @@
 # Cinema UI implementation phase checklist
 
-This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P10 are complete; P11-P15 remain pending. Commit after each completed phase as requested.
+This checklist tracks the corrected plan dated 2026-10-27. Existing approximate pages are not accepted merely because they render. P0 documents the audit; P1-P11 are complete; P12-P15 remain pending. Commit after each completed phase as requested.
 
 ## Phase gates
 
@@ -17,7 +17,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 | P8    | Payment, ticket confirmation, and MoMo                  | Complete                 | See P8 evidence                        |
 | P9    | Cinema galleries, schedules, and price sections         | Complete                 | See P9 evidence                        |
 | P10   | Premium experiences and U22                             | Complete                 | See P10 evidence                        |
-| P11   | Correct CineTag merchandise categories                  | Pending                 | Not yet recorded                        |
+| P11   | Correct CineTag merchandise categories                  | Complete                 | See P11 evidence                        |
 | P12   | Library, editorial, and people                          | Pending                 | Not yet recorded                        |
 | P13   | Membership, offers, support, legal, search              | Pending                 | Not yet recorded                        |
 | P14   | Isolate ancillary recruitment coverage                  | Pending                 | Not yet recorded                        |
@@ -36,7 +36,7 @@ This checklist tracks the corrected plan dated 2026-10-27. Existing approximate 
 - [x] P8: Payment, ticket confirmation, and MoMo; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P9: Cinema galleries, schedules, and price sections; complete its tasks and acceptance gate in the main plan before committing.
 - [x] P10: Premium experiences and U22; complete its tasks and acceptance gate in the main plan before committing.
-- [ ] P11: Correct CineTag merchandise categories; complete its tasks and acceptance gate in the main plan before committing.
+- [x] P11: Correct CineTag merchandise categories; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P12: Library, editorial, and people; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P13: Membership, offers, support, legal, search; complete its tasks and acceptance gate in the main plan before committing.
 - [ ] P14: Isolate ancillary recruitment coverage; complete its tasks and acceptance gate in the main plan before committing.
@@ -154,3 +154,9 @@ Commit: `feat(ui): rebuild cinema galleries schedules and price sections`.
 References 27-32 and 9: authored experience/participation fixtures, separate technology/style/amenity groups, seven-venue carousel, image tabs and wide galleries, paired benefit title/body records. Gallery counts 15/12/15/8/7 and participation 2/6/6/2 verified. Recovered Parc position 9 and Cinemunch positions 1/3 from CSS image data. U22 has shaped source banner, dismissible region guide, dependent selectors, price/combo graphics, all nine conditions, signup and movie carousel. Only captured Nguyen Du U22 prices supplied; other venue prices explicitly unavailable. Seven targeted browser tests pass; build/format pass; screenshots artifacts/ui/p10. Full-page Boulevard reviewed.
 
 Commit: `feat(ui): implement premium cinema and U22 experiences`.
+
+## P11 evidence
+
+References 14-18: 24 hand-reviewed merchandise records, genuine local images, exact source prices and 11/6/2/1/4 category counts. Removed phantom logo products and unreferenced sorting. Four-column square-image grid, category underline, breadcrumb, details hover/focus, Buy now and Add controls. Separate validated cart module persists quantities and discards unknown/corrupt stored records. Seven targeted tests pass including prices, counts, buy preview, cart refresh/remove and mobile overflow. Build and formatting pass; screenshots artifacts/ui/p11. Ordering remains explicitly local with no shipping/payment integration.
+
+Commit: `feat(ui): rebuild CineTag with verified merchandise records`.
