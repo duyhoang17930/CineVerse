@@ -394,6 +394,12 @@ separate and cannot start a payment until the provider contract supports retail 
 
 **Gate:** retries deduplicate; submitter cannot read staff notes/another case; tests use synthetic PII.
 
+The source implementation accepts bounded feedback with explicit consent and a configured consent version,
+deduplicates retries, throttles by keyed email hash, and keeps case reads/notes behind a distinct internal staff
+token. It appends consent and status audit records, excludes request content from logs, and purges resolved or spam
+cases after the configured retention period. The consent version remains unset until privacy/product owners approve
+the exact text; public UI integration must wait for that approval and its explicit consent control.
+
 **Commit:** feat(support): persist feedback with controlled staff access.
 
 ### P12 — Public gateway and frontend adapter cutover

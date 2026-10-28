@@ -128,7 +128,14 @@ services:
       dockerfile: services/Dockerfile
       args:
         SERVICE_WORKSPACE: '@cineverse/support'
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      SUPPORT_DATABASE_URL: ${SUPPORT_DATABASE_URL:-}
+      SUPPORT_SERVICE_TOKEN: ${SUPPORT_SERVICE_TOKEN:-}
+      SUPPORT_STAFF_SERVICE_TOKEN: ${SUPPORT_STAFF_SERVICE_TOKEN:-}
+      SUPPORT_DATA_HASH_SECRET: ${SUPPORT_DATA_HASH_SECRET:-}
+      SUPPORT_CONSENT_VERSION: ${SUPPORT_CONSENT_VERSION:-}
+      SUPPORT_RETENTION_DAYS: ${SUPPORT_RETENTION_DAYS:-180}
     networks: [backend]
     restart: unless-stopped
 

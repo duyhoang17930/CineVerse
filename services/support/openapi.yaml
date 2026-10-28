@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: CineVerse Support Service
+  version: 1.0.0
+  description: Private feedback intake and separately authenticated staff case API.
+servers:
+  - url: http://support:3000
+    description: Private development network; not a browser endpoint
+security:
+  - serviceToken: []
+paths:
+  /internal/v1/support/cases:
+    post:
+      operationId: submitSupportCase
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, email, message, consentAccepted]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 254 }
+                phone: { type: string, pattern: '^\\+?[0-9 ()-]{7,19}$' }
+                message: { type: string, minLength: 10, maxLength: 3000 }
+                consentAccepted: { type: boolean, const: true }
+                website:
+                  {
+                    type: string,
+                    maxLength: 200,
+                    description: Honeypot field; non-empty submissions are not stored.,
+                  }
+      responses:
+        '202': { description: Accepted with a receipt reference; no email delivery is implied. }
+        '400': { description: Invalid fields or missing explicit consent. }
+        '429': { description: Email-based intake throttle. }
+        '503': { description: No approved consent version is configured. }
+  /internal/v1/support/staff/cases:
+    get:
+      operationId: listSupportCases
+      security:
+        - serviceToken: []
+          staffToken: []
+      parameters:
+        - { $ref: '#/components/parameters/StaffId' }
+        - {
+            name: status,
+            in: query,
+            schema: { type: string, enum: [new, in_progress, resolved, spam] },
+          }
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+      responses:
+        '200': { description: Staff-only case page; responses are never cached. }
+        '401': { description: Missing service/staff token or actor ID. }
+  /internal/v1/support/staff/cases/{id}:
+    get:
+      operationId: getSupportCase
+      security:
+        - serviceToken: []
+          staffToken: []
+      parameters:
+        - { $ref: '#/components/parameters/StaffId' }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          {
+            description: Case content,
+            consent version,
+            staff notes and access audit for staff only.,
+          }
+        '404': { description: Case not found. }
+  /internal/v1/support/staff/cases/{id}/status:
+    patch:
+      operationId: updateSupportCaseStatus
+      security:
+        - serviceToken: []
+          staffToken: []
+      parameters:
+        - { $ref: '#/components/parameters/StaffId' }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { type: string, enum: [new, in_progress, resolved, spam] }
+      responses:
+        '200': { description: Updated case and appended status audit event. }
+        '409': { description: Invalid status transition. }
+  /internal/v1/support/staff/cases/{id}/notes:
+    post:
+      operationId: addSupportCaseNote
+      security:
+        - serviceToken: []
+          staffToken: []
+      parameters:
+        - { $ref: '#/components/parameters/StaffId' }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [note]
+              properties:
+                note: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '201': { description: Private staff note recorded with an audit event. }
+        '404': { description: Case not found. }
+components:
+  securitySchemes:
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Service-Token
+    staffToken:
+      type: apiKey
+      in: header
+      name: X-CineVerse-Staff-Token
+  parameters:
+    IdempotencyKey:
+      {
+        name: Idempotency-Key,
+        in: header,
+        required: true,
+        schema: { type: string, minLength: 16, maxLength: 128 },
+      }
+    StaffId:
+      {
+        name: X-CineVerse-Staff-Id,
+        in: header,
+        required: true,
+        schema: { type: string, format: uuid },
+      }
