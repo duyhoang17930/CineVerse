@@ -1,3 +1,4 @@
+import { Brand } from '../components/Brand'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, Icon, Link, useNavigate, useToast } from '../components'
 import { Dialog } from '../components/Dialog'
@@ -246,47 +247,58 @@ export function Header({ path }: { path: string }) {
   }
   return (
     <header className="site-header relative z-40 border-b border-gray-100 bg-white text-[#34445d]">
-      <div className="container-page flex min-h-24 items-center gap-5 py-3 lg:min-h-28">
-        <Link to="/" className="shrink-0 text-[#034ea2]" aria-label="CineVerse trang chủ">
-          <span className="flex items-center gap-2">
-            <Icon name="film" size={32} />
-            <strong className="text-xl tracking-tight">CineVerse</strong>
-          </span>
-          <span className="block pl-10 text-[9px] tracking-[.3em]">CINEMA</span>
-        </Link>
+      <div className="container-page flex min-h-20 items-center gap-4 py-4 lg:min-h-[138px]">
+        <Brand />
         <Link
           to="/booking"
-          className="hidden shrink-0 bg-brand px-5 py-2.5 text-sm font-bold text-white sm:flex"
+          className="ticket-button hidden shrink-0 bg-brand px-5 py-2.5 text-sm font-bold text-white sm:flex"
         >
           ★ Mua vé
         </Link>
         <nav
           aria-label="Điều hướng chính"
-          className="hidden flex-1 items-center justify-center gap-5 xl:flex"
+          className="hidden flex-1 items-center justify-center gap-4 xl:flex"
         >
           {groups.map((group) => (
-            <div key={group.title} className="group relative">
-              <Link
-                to={group.to}
-                className="flex items-center gap-1 py-4 text-[13px] hover:text-brand"
-              >
+            <details
+              key={group.title}
+              className="relative"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.currentTarget.open = false
+                  e.currentTarget.querySelector('summary')?.focus()
+                }
+              }}
+            >
+              <summary className="flex cursor-pointer list-none items-center gap-1 py-4 text-[13px] hover:text-brand">
                 {group.title}
                 <Icon name="chevron" size={11} className="rotate-90" />
-              </Link>
-              <div className="invisible absolute left-0 top-full w-56 border border-line bg-white p-2 opacity-0 shadow-lg group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              </summary>
+              <div className="absolute left-0 top-full w-56 border border-line bg-white p-2 shadow-lg">
                 {group.links.map(([name, to]) => (
                   <Link
                     key={to}
                     to={to}
+                    onClick={() => {
+                      document
+                        .querySelectorAll('header details[open]')
+                        .forEach((d) => d.removeAttribute('open'))
+                    }}
                     className="block rounded px-3 py-2.5 text-sm hover:bg-orange-50 hover:text-brand"
                   >
                     {name}
                   </Link>
                 ))}
               </div>
-            </div>
+            </details>
           ))}
         </nav>
+        <Link
+          to="/ticket-prices/u22"
+          className="hidden text-sm font-black italic text-[#034ea2] xl:block"
+        >
+          ▰ CINEG
+        </Link>
         <button aria-label="Tìm kiếm" onClick={() => navigate('/search')} className="ml-auto p-2">
           <Icon name="search" />
         </button>
@@ -320,10 +332,7 @@ export function Header({ path }: { path: string }) {
             Đăng nhập
           </button>
         )}
-        <Link
-          to="/membership/rules"
-          className="hidden text-center text-xs text-[#034ea2] 2xl:block"
-        >
+        <Link to="/membership/rules" className="hidden text-center text-xs text-[#034ea2] xl:block">
           THAM GIA
           <br />
           <strong>G STAR</strong>

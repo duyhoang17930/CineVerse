@@ -1,6 +1,50 @@
 @import 'tailwindcss';
 @import './fonts.css';
 
+.ticket-button {
+  clip-path: polygon(
+    0 0,
+    96% 0,
+    96% 10%,
+    100% 10%,
+    100% 25%,
+    96% 25%,
+    96% 40%,
+    100% 40%,
+    100% 60%,
+    96% 60%,
+    96% 75%,
+    100% 75%,
+    100% 90%,
+    96% 90%,
+    96% 100%,
+    0 100%,
+    0 65%,
+    4% 60%,
+    4% 40%,
+    0 35%
+  );
+}
+.quick-booking {
+  position: relative;
+  z-index: 10;
+  margin: -28px auto 0;
+  max-width: 1150px;
+  padding: 10px;
+  background: white;
+  box-shadow: 0 8px 24px #0002;
+  border-radius: 4px;
+}
+.quick-booking .ui-input {
+  border: 0;
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .quick-booking {
+    margin: 16px;
+  }
+}
+
 .ui-input {
   display: block;
   width: 100%;

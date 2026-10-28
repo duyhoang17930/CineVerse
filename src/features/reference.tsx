@@ -1,9 +1,8 @@
 import { Dialog } from '../components/Dialog'
 export { Dialog } from '../components/Dialog'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import fixtures from '../data/reference-ui.json'
-import { Button, Icon, Link, MovieCard } from '../components'
-import { movies } from '../data'
+import { Button, Icon } from '../components'
 
 import type { ContentBlock } from '../components/EditorialContent'
 export { EditorialContent } from '../components/EditorialContent'
@@ -130,54 +129,7 @@ export function Gallery({
   )
 }
 
-export function MovieSidebar() {
-  const [movie, setMovie] = useState('')
-  return (
-    <aside className="space-y-6">
-      <section className="border border-line">
-        <h2 className="bg-[#034ea2] px-4 py-3 text-lg text-white">Mua vé nhanh</h2>
-        <div className="space-y-3 p-4">
-          <select
-            aria-label="Chọn phim mua nhanh"
-            className="ui-input"
-            value={movie}
-            onChange={(e) => setMovie(e.target.value)}
-          >
-            <option value="">Chọn phim</option>
-            {movies
-              .filter((m) => m.status === 'now-showing')
-              .map((m) => (
-                <option key={m.slug} value={m.slug}>
-                  {m.title}
-                </option>
-              ))}
-          </select>
-          <Link
-            to={'/booking' + (movie ? '?movie=' + movie : '')}
-            className="block rounded bg-brand p-3 text-center text-sm text-white"
-          >
-            Mua vé
-          </Link>
-        </div>
-      </section>
-      <h2 className="section-title">Phim đang chiếu</h2>
-      <div className="space-y-6">
-        {movies.slice(0, 3).map((movie) => (
-          <MovieCard key={movie.slug} movie={movie} />
-        ))}
-      </div>
-    </aside>
-  )
-}
-
-export function ContentLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="container-page grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="min-w-0">{children}</div>
-      <MovieSidebar />
-    </div>
-  )
-}
+export { MovieSidebar, EditorialLayout as ContentLayout } from '../components/EditorialLayout'
 
 export function Pagination({
   page,
