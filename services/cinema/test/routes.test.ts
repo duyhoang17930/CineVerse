@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import type { Pool } from '@cineverse/database'
 import { createServiceApp } from '@cineverse/http'
+import { LocalMediaStore } from '@cineverse/media'
 import type { CinemaConfig } from '../src/config.js'
 import { registerCinemaRoutes } from '../src/routes.js'
 
@@ -20,8 +21,13 @@ const config: CinemaConfig = {
     corsOrigins: [],
   },
   databaseUrl: 'postgresql://cinema:test@localhost:5432/cinema',
-  supabaseUrl: 'https://example.supabase.co',
-  supabasePublishableKey: 'test-publishable-key',
+  mediaStore: new LocalMediaStore({
+    root: 'test-media/cinema',
+    publicBaseUrl: 'http://localhost:3001/api/media',
+    signingKey: 'test-cinema-media-signing-key-0001',
+    service: 'cinema',
+    buckets: ['cinema-private'],
+  }),
   serviceToken,
   identityServiceUrl: 'http://identity:3000',
   identityStaffServiceToken: 's'.repeat(48),

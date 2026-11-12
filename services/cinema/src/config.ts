@@ -1,10 +1,10 @@
 import { readRuntimeConfig, type RuntimeConfig } from '@cineverse/http'
+import { readLocalMediaStore, type LocalMediaStore } from '@cineverse/media'
 
 export interface CinemaConfig {
   runtime: RuntimeConfig
   databaseUrl: string
-  supabaseUrl: string
-  supabasePublishableKey: string
+  mediaStore: LocalMediaStore
   serviceToken: string
   identityServiceUrl: string
   identityStaffServiceToken: string
@@ -13,19 +13,12 @@ export interface CinemaConfig {
 export function readCinemaConfig(): CinemaConfig {
   const runtime = readRuntimeConfig('cinema', 3103)
   const databaseUrl = required('CINEMA_DATABASE_URL')
-  const supabaseUrl = required('SUPABASE_URL')
-  const supabasePublishableKey = required('SUPABASE_PUBLISHABLE_KEY')
+  const mediaStore = readLocalMediaStore('cinema', ['cinema-private'])
   const serviceToken = required('CINEMA_SERVICE_TOKEN')
   const identityServiceUrl = required('IDENTITY_SERVICE_URL')
   const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
 
   validateUrl(databaseUrl, 'CINEMA_DATABASE_URL', ['postgres:', 'postgresql:'])
-  validateUrl(
-    supabaseUrl,
-    'SUPABASE_URL',
-    ['http:', 'https:'],
-    runtime.environment === 'production',
-  )
   if (serviceToken.length < 32)
     throw new Error('CINEMA_SERVICE_TOKEN must be at least 32 characters')
   validateIdentityServiceUrl(identityServiceUrl, runtime.environment === 'production')
@@ -36,8 +29,7 @@ export function readCinemaConfig(): CinemaConfig {
   return {
     runtime,
     databaseUrl,
-    supabaseUrl: supabaseUrl.replace(/\/$/, ''),
-    supabasePublishableKey,
+    mediaStore,
     serviceToken,
     identityServiceUrl: new URL(identityServiceUrl).origin,
     identityStaffServiceToken,
@@ -77,14 +69,7 @@ function validateUrl(value: string, name: string, protocols: string[], requireHt
   } catch {
     throw new Error(`${name} must be an absolute URL`)
   }
-  const invalidSupabaseOrigin =
-    name === 'SUPABASE_URL' &&
-    (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.pathname !== '/')
-  if (
-    !protocols.includes(parsed.protocol) ||
-    (requireHttps && parsed.protocol !== 'https:') ||
-    invalidSupabaseOrigin
-  ) {
+  if (!protocols.includes(parsed.protocol) || (requireHttps && parsed.protocol !== 'https:')) {
     throw new Error(`${name} uses an unsupported URL`)
   }
 }

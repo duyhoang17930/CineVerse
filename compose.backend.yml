@@ -14,7 +14,135 @@ x-backend-healthcheck: &backend-healthcheck
   retries: 3
   start_period: 10s
 
+x-postgres-base: &postgres-base
+  image: postgres:17-alpine
+  networks: [backend]
+  healthcheck:
+    test: ['CMD-SHELL', 'pg_isready -U postgres -d "$${POSTGRES_DB}"']
+    interval: 5s
+    timeout: 3s
+    retries: 20
+    start_period: 5s
+  restart: unless-stopped
+
 services:
+  identity-db:
+    <<: *postgres-base
+    environment:
+      POSTGRES_DB: cineverse_identity
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}
+      CINEVERSE_DB_SERVICE: identity
+      CINEVERSE_RUNTIME_PASSWORD: ${IDENTITY_DB_PASSWORD:-cineverse_identity_dev}
+    ports: ['54331:5432']
+    volumes:
+      - identity-db-data:/var/lib/postgresql/data
+      - ./db/init-service-db.sh:/docker-entrypoint-initdb.d/01-init-service-db.sh:ro
+
+  catalog-db:
+    <<: *postgres-base
+    environment:
+      POSTGRES_DB: cineverse_catalog
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}
+      CINEVERSE_DB_SERVICE: catalog
+      CINEVERSE_RUNTIME_PASSWORD: ${CATALOG_DB_PASSWORD:-cineverse_catalog_dev}
+    ports: ['54332:5432']
+    volumes:
+      - catalog-db-data:/var/lib/postgresql/data
+      - ./db/init-service-db.sh:/docker-entrypoint-initdb.d/01-init-service-db.sh:ro
+
+  cinema-db:
+    <<: *postgres-base
+    environment:
+      POSTGRES_DB: cineverse_cinema
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}
+      CINEVERSE_DB_SERVICE: cinema
+      CINEVERSE_RUNTIME_PASSWORD: ${CINEMA_DB_PASSWORD:-cineverse_cinema_dev}
+    ports: ['54333:5432']
+    volumes:
+      - cinema-db-data:/var/lib/postgresql/data
+      - ./db/init-service-db.sh:/docker-entrypoint-initdb.d/01-init-service-db.sh:ro
+
+  booking-db:
+    <<: *postgres-base
+    environment:
+      POSTGRES_DB: cineverse_booking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}
+      CINEVERSE_DB_SERVICE: booking
+      CINEVERSE_RUNTIME_PASSWORD: ${BOOKING_DB_PASSWORD:-cineverse_booking_dev}
+    ports: ['54334:5432']
+    volumes:
+      - booking-db-data:/var/lib/postgresql/data
+      - ./db/init-service-db.sh:/docker-entrypoint-initdb.d/01-init-service-db.sh:ro
+
+  payments-db:
+    <<: *postgres-base
+    environment:
+      POSTGRES_DB: cineverse_payments
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}
+      CINEVERSE_DB_SERVICE: payments
+      CINEVERSE_RUNTIME_PASSWORD: ${PAYMENTS_DB_PASSWORD:-cineverse_payments_dev}
+    ports: ['54335:5432']
+    volumes:
+      - payments-db-data:/var/lib/postgresql/data
+      - ./db/init-service-db.sh:/docker-entrypoint-initdb.d/01-init-service-db.sh:ro
+
+  retail-db:
+    <<: *postgres-base
+    environment:
+      POSTGRES_DB: cineverse_retail
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}
+      CINEVERSE_DB_SERVICE: retail
+      CINEVERSE_RUNTIME_PASSWORD: ${RETAIL_DB_PASSWORD:-cineverse_retail_dev}
+    ports: ['54336:5432']
+    volumes:
+      - retail-db-data:/var/lib/postgresql/data
+      - ./db/init-service-db.sh:/docker-entrypoint-initdb.d/01-init-service-db.sh:ro
+
+  support-db:
+    <<: *postgres-base
+    environment:
+      POSTGRES_DB: cineverse_support
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}
+      CINEVERSE_DB_SERVICE: support
+      CINEVERSE_RUNTIME_PASSWORD: ${SUPPORT_DB_PASSWORD:-cineverse_support_dev}
+    ports: ['54337:5432']
+    volumes:
+      - support-db-data:/var/lib/postgresql/data
+      - ./db/init-service-db.sh:/docker-entrypoint-initdb.d/01-init-service-db.sh:ro
+
+  db-migrate:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_WORKSPACE: '@cineverse/gateway'
+    command: ['node', 'scripts/db-migrate.mjs']
+    environment:
+      IDENTITY_MIGRATION_URL: postgresql://postgres:${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}@identity-db:5432/cineverse_identity
+      CATALOG_MIGRATION_URL: postgresql://postgres:${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}@catalog-db:5432/cineverse_catalog
+      CINEMA_MIGRATION_URL: postgresql://postgres:${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}@cinema-db:5432/cineverse_cinema
+      BOOKING_MIGRATION_URL: postgresql://postgres:${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}@booking-db:5432/cineverse_booking
+      PAYMENTS_MIGRATION_URL: postgresql://postgres:${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}@payments-db:5432/cineverse_payments
+      RETAIL_MIGRATION_URL: postgresql://postgres:${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}@retail-db:5432/cineverse_retail
+      SUPPORT_MIGRATION_URL: postgresql://postgres:${POSTGRES_ADMIN_PASSWORD:-cineverse_admin_dev}@support-db:5432/cineverse_support
+    depends_on:
+      identity-db: { condition: service_healthy }
+      catalog-db: { condition: service_healthy }
+      cinema-db: { condition: service_healthy }
+      booking-db: { condition: service_healthy }
+      payments-db: { condition: service_healthy }
+      retail-db: { condition: service_healthy }
+      support-db: { condition: service_healthy }
+    networks: [backend]
+    restart: 'no'
+
   gateway:
     build:
       context: .
@@ -46,6 +174,14 @@ services:
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped
+    depends_on:
+      identity: { condition: service_healthy }
+      catalog: { condition: service_healthy }
+      cinema: { condition: service_healthy }
+      booking: { condition: service_healthy }
+      payments: { condition: service_healthy }
+      retail: { condition: service_healthy }
+      support: { condition: service_healthy }
 
   identity:
     build:
@@ -57,9 +193,7 @@ services:
       <<: *backend-environment
       CORS_ORIGINS: http://localhost:5173
       SITE_URL: http://localhost:5173
-      SUPABASE_URL: ${SUPABASE_URL:-}
-      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
-      IDENTITY_DATABASE_URL: ${IDENTITY_DATABASE_URL:-}
+      IDENTITY_DATABASE_URL: postgresql://cineverse_identity_runtime:${IDENTITY_DB_PASSWORD:-cineverse_identity_dev}@identity-db:5432/cineverse_identity
       SESSION_COOKIE_SECRET: ${SESSION_COOKIE_SECRET:-}
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-}
       IDENTITY_STARS_SERVICE_TOKEN: ${IDENTITY_STARS_SERVICE_TOKEN:-}
@@ -67,6 +201,12 @@ services:
       CONSENT_TERMS_VERSION: ${CONSENT_TERMS_VERSION:-}
       CONSENT_PRIVACY_VERSION: ${CONSENT_PRIVACY_VERSION:-}
       CONSENT_MARKETING_VERSION: ${CONSENT_MARKETING_VERSION:-}
+      EMAIL_CONFIRMATION_REQUIRED: ${EMAIL_CONFIRMATION_REQUIRED:-false}
+      AUTH_EMAIL_FROM: ${AUTH_EMAIL_FROM:-CineVerse <no-reply@localhost>}
+      SMTP_URL: ${SMTP_URL:-}
+    depends_on:
+      identity-db: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped
@@ -79,12 +219,17 @@ services:
         SERVICE_WORKSPACE: '@cineverse/catalog'
     environment:
       <<: *backend-environment
-      SUPABASE_URL: ${SUPABASE_URL:-}
-      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
       IDENTITY_SERVICE_URL: http://identity:3000
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
-      CATALOG_DATABASE_URL: ${CATALOG_DATABASE_URL:-}
+      CATALOG_DATABASE_URL: postgresql://cineverse_catalog_runtime:${CATALOG_DB_PASSWORD:-cineverse_catalog_dev}@catalog-db:5432/cineverse_catalog
       CATALOG_SERVICE_TOKEN: ${CATALOG_SERVICE_TOKEN:-}
+      MEDIA_ROOT: /var/lib/cineverse/media
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:3001/api/media}
+      MEDIA_SIGNING_KEY: ${CATALOG_MEDIA_SIGNING_KEY:-}
+    volumes: [catalog-media-data:/var/lib/cineverse/media]
+    depends_on:
+      catalog-db: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped
@@ -97,12 +242,17 @@ services:
         SERVICE_WORKSPACE: '@cineverse/cinema'
     environment:
       <<: *backend-environment
-      SUPABASE_URL: ${SUPABASE_URL:-}
-      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
-      CINEMA_DATABASE_URL: ${CINEMA_DATABASE_URL:-}
+      CINEMA_DATABASE_URL: postgresql://cineverse_cinema_runtime:${CINEMA_DB_PASSWORD:-cineverse_cinema_dev}@cinema-db:5432/cineverse_cinema
       CINEMA_SERVICE_TOKEN: ${CINEMA_SERVICE_TOKEN:-}
+      MEDIA_ROOT: /var/lib/cineverse/media
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:3001/api/media}
+      MEDIA_SIGNING_KEY: ${CINEMA_MEDIA_SIGNING_KEY:-}
       IDENTITY_SERVICE_URL: http://identity:3000
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
+    volumes: [cinema-media-data:/var/lib/cineverse/media]
+    depends_on:
+      cinema-db: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped
@@ -115,7 +265,7 @@ services:
         SERVICE_WORKSPACE: '@cineverse/booking'
     environment:
       <<: *backend-environment
-      BOOKING_DATABASE_URL: ${BOOKING_DATABASE_URL:-}
+      BOOKING_DATABASE_URL: postgresql://cineverse_booking_runtime:${BOOKING_DB_PASSWORD:-cineverse_booking_dev}@booking-db:5432/cineverse_booking
       BOOKING_SERVICE_TOKEN: ${BOOKING_SERVICE_TOKEN:-}
       CINEMA_SERVICE_URL: http://cinema:3000
       CINEMA_SERVICE_TOKEN: ${CINEMA_SERVICE_TOKEN:-}
@@ -125,6 +275,9 @@ services:
       IDENTITY_STARS_SERVICE_TOKEN: ${IDENTITY_STARS_SERVICE_TOKEN:-}
       BOOKING_STARS_MINOR_PER_POINT: ${BOOKING_STARS_MINOR_PER_POINT:-}
       BOOKING_STARS_CURRENCY: ${BOOKING_STARS_CURRENCY:-}
+    depends_on:
+      booking-db: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped
@@ -137,12 +290,15 @@ services:
         SERVICE_WORKSPACE: '@cineverse/payments'
     environment:
       <<: *backend-environment
-      PAYMENTS_DATABASE_URL: ${PAYMENTS_DATABASE_URL:-}
+      PAYMENTS_DATABASE_URL: postgresql://cineverse_payments_runtime:${PAYMENTS_DB_PASSWORD:-cineverse_payments_dev}@payments-db:5432/cineverse_payments
       PAYMENTS_SERVICE_TOKEN: ${PAYMENTS_SERVICE_TOKEN:-}
       BOOKING_SERVICE_URL: http://booking:3000
       BOOKING_SERVICE_TOKEN: ${BOOKING_SERVICE_TOKEN:-}
       IDENTITY_SERVICE_URL: http://identity:3000
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
+    depends_on:
+      payments-db: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped
@@ -155,13 +311,18 @@ services:
         SERVICE_WORKSPACE: '@cineverse/retail'
     environment:
       <<: *backend-environment
-      RETAIL_DATABASE_URL: ${RETAIL_DATABASE_URL:-}
-      SUPABASE_URL: ${SUPABASE_URL:-}
-      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+      RETAIL_DATABASE_URL: postgresql://cineverse_retail_runtime:${RETAIL_DB_PASSWORD:-cineverse_retail_dev}@retail-db:5432/cineverse_retail
       RETAIL_SERVICE_TOKEN: ${RETAIL_SERVICE_TOKEN:-}
       RETAIL_ORDER_TTL_SECONDS: ${RETAIL_ORDER_TTL_SECONDS:-900}
+      MEDIA_ROOT: /var/lib/cineverse/media
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:3001/api/media}
+      MEDIA_SIGNING_KEY: ${RETAIL_MEDIA_SIGNING_KEY:-}
       IDENTITY_SERVICE_URL: http://identity:3000
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
+    volumes: [retail-media-data:/var/lib/cineverse/media]
+    depends_on:
+      retail-db: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped
@@ -174,7 +335,7 @@ services:
         SERVICE_WORKSPACE: '@cineverse/support'
     environment:
       <<: *backend-environment
-      SUPPORT_DATABASE_URL: ${SUPPORT_DATABASE_URL:-}
+      SUPPORT_DATABASE_URL: postgresql://cineverse_support_runtime:${SUPPORT_DB_PASSWORD:-cineverse_support_dev}@support-db:5432/cineverse_support
       SUPPORT_SERVICE_TOKEN: ${SUPPORT_SERVICE_TOKEN:-}
       SUPPORT_STAFF_SERVICE_TOKEN: ${SUPPORT_STAFF_SERVICE_TOKEN:-}
       SUPPORT_DATA_HASH_SECRET: ${SUPPORT_DATA_HASH_SECRET:-}
@@ -182,6 +343,9 @@ services:
       SUPPORT_RETENTION_DAYS: ${SUPPORT_RETENTION_DAYS:-180}
       IDENTITY_SERVICE_URL: http://identity:3000
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
+    depends_on:
+      support-db: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
     networks: [backend]
     healthcheck: *backend-healthcheck
     restart: unless-stopped
@@ -189,3 +353,15 @@ services:
 networks:
   backend:
     driver: bridge
+
+volumes:
+  identity-db-data:
+  catalog-db-data:
+  cinema-db-data:
+  booking-db-data:
+  payments-db-data:
+  retail-db-data:
+  support-db-data:
+  catalog-media-data:
+  cinema-media-data:
+  retail-media-data:

@@ -1,27 +1,5 @@
 begin;
 
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'retail-private',
-  'retail-private',
-  false,
-  10485760,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/avif']
-)
-on conflict (id) do nothing;
-
-do $$
-begin
-  if not exists (
-    select 1 from storage.buckets where id = 'retail-private' and name = 'retail-private'
-      and public is false and file_size_limit = 10485760
-      and allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/avif']::text[]
-  ) then
-    raise exception 'The retail-private bucket must remain private with approved image limits';
-  end if;
-end;
-$$;
-
 set local role cineverse_retail_owner;
 
 create table retail.products (
@@ -376,11 +354,6 @@ revoke all on function retail.validate_order_transition() from public;
 revoke all on function retail.reject_order_line_mutation() from public;
 revoke all on function retail.can_read_product_media(text) from public;
 
-grant usage on schema retail to anon, authenticated;
-grant execute on function retail.can_read_product_media(text) to anon, authenticated;
 reset role;
-create policy retail_approved_media_select
-  on storage.objects for select to anon, authenticated
-  using (bucket_id = 'retail-private' and retail.can_read_product_media(name));
 
 commit;

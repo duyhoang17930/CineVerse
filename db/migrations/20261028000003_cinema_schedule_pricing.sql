@@ -1,30 +1,5 @@
 begin;
 
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'cinema-private',
-  'cinema-private',
-  false,
-  10485760,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/avif']
-)
-on conflict (id) do nothing;
-
-do $$
-begin
-  if not exists (
-    select 1 from storage.buckets
-    where id = 'cinema-private'
-      and name = 'cinema-private'
-      and public is false
-      and file_size_limit = 10485760
-      and allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/avif']::text[]
-  ) then
-    raise exception 'The cinema-private bucket must remain private with approved image limits';
-  end if;
-end;
-$$;
-
 set local role cineverse_cinema_owner;
 
 alter default privileges in schema cinema
@@ -614,14 +589,6 @@ revoke all on function cinema.validate_publication_references() from public;
 revoke all on function cinema.guard_published_relation_mutation() from public;
 revoke all on function cinema.reject_audit_mutation() from public;
 revoke all on function cinema.bump_publication_revision() from public;
-grant usage on schema cinema to anon, authenticated;
-grant execute on function cinema.can_read_approved_media(text) to anon, authenticated;
-
 reset role;
-create policy cinema_approved_media_select
-  on storage.objects
-  for select
-  to anon, authenticated
-  using (bucket_id = 'cinema-private' and cinema.can_read_approved_media(name));
 
 commit;

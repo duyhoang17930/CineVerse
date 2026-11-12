@@ -5,6 +5,8 @@ COPY package.json package-lock.json ./
 COPY tsconfig.backend.base.json ./
 COPY packages ./packages
 COPY services ./services
+COPY db ./db
+COPY scripts ./scripts
 RUN npm ci
 RUN npm run build:backend
 

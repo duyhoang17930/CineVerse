@@ -190,6 +190,25 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     handler: (_request, response) => rateLimited(response),
   })
   app.use('/api/v1', apiLimit)
+  app.use(
+    '/api/media',
+    rateLimit({
+      windowMs: 60_000,
+      limit: 300,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      handler: (_request, response) => rateLimited(response),
+    }),
+  )
+  app.get('/api/media/catalog', (request, response) =>
+    proxySignedMedia(request, response, config, 'catalog'),
+  )
+  app.get('/api/media/cinema', (request, response) =>
+    proxySignedMedia(request, response, config, 'cinema'),
+  )
+  app.get('/api/media/retail', (request, response) =>
+    proxySignedMedia(request, response, config, 'retail'),
+  )
   app.use('/api/v1/support/cases', supportLimit)
   app.use(
     '/api/v1/admin',
@@ -1144,6 +1163,51 @@ async function proxyDomainRequest(
       error: {
         code: 'SERVICE_UNAVAILABLE',
         message: 'The service is temporarily unavailable.',
+        requestId: response.locals.requestId,
+      },
+    })
+  }
+}
+
+async function proxySignedMedia(
+  request: Request,
+  response: Response,
+  config: GatewayConfig,
+  service: 'catalog' | 'cinema' | 'retail',
+): Promise<void> {
+  const target = config.services[service]
+  const query = new URL(request.originalUrl, 'http://gateway.local').search
+  try {
+    const upstream = await fetch(`${target.url}/internal/v1/${service}/media${query}`, {
+      headers: {
+        Accept: 'image/jpeg,image/png,image/webp,image/avif',
+        'X-CineVerse-Service-Token': target.token,
+        'X-Request-Id': String(response.locals.requestId ?? ''),
+      },
+      cache: 'no-store',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(5_000),
+    })
+    response.status(upstream.status)
+    for (const name of ['content-type', 'cache-control', 'x-content-type-options']) {
+      const value = upstream.headers.get(name)
+      if (value) response.setHeader(name, value)
+    }
+    response.setHeader('X-Content-Type-Options', 'nosniff')
+    response.send(Buffer.from(await upstream.arrayBuffer()))
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === 'TimeoutError'
+    writeLog({
+      level: 'warn',
+      event: 'gateway.media_proxy_failed',
+      service,
+      errorType: error instanceof Error ? error.name : 'UnknownError',
+    })
+    response.setHeader('Cache-Control', 'no-store')
+    response.status(timedOut ? 504 : 503).json({
+      error: {
+        code: timedOut ? 'UPSTREAM_TIMEOUT' : 'SERVICE_UNAVAILABLE',
+        message: 'The image is temporarily unavailable.',
         requestId: response.locals.requestId,
       },
     })

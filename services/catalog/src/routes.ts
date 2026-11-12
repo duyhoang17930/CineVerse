@@ -17,8 +17,8 @@ import {
   catalogSearchQuerySchema,
   catalogSlugParamsSchema,
 } from '@cineverse/contracts'
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { HttpError, writeLog } from '@cineverse/http'
+import type { LocalMediaStore } from '@cineverse/media'
 import { z } from 'zod'
 import express, { type Express, type Request, type Response } from 'express'
 import { requireCatalogStaff, requireInternalServiceToken } from './auth.js'
@@ -60,10 +60,19 @@ interface Cursor {
 }
 
 export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogConfig): void {
-  const supabase = createClient(config.supabaseUrl, config.supabasePublishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  })
   app.use('/internal/v1/catalog', requireInternalServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/catalog/media', async (request, response) => {
+    const input = signedMediaQuery.safeParse(request.query)
+    if (!input.success)
+      throw new HttpError(400, 'MEDIA_REQUEST_INVALID', 'The media link is invalid.')
+    const media = await config.mediaStore.readSignedObject(input.data)
+    if (!media) throw new HttpError(404, 'MEDIA_NOT_FOUND', 'The requested image was not found.')
+    response.setHeader('Content-Type', media.contentType)
+    response.setHeader('Cache-Control', 'private, max-age=300')
+    response.setHeader('X-Content-Type-Options', 'nosniff')
+    response.send(media.bytes)
+  })
 
   app.get('/internal/v1/catalog/movies', async (request, response) => {
     const query = parseQuery(catalogListQuerySchema, request)
@@ -79,7 +88,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     })
     const hasMore = rows.length > query.limit
     const pageRows = rows.slice(0, query.limit)
-    const signedUrls = await signArtwork(supabase, pageRows)
+    const signedUrls = await signArtwork(config.mediaStore, pageRows)
     const nextCursor = hasMore
       ? encodeCursor({ revision, key: pageRows[pageRows.length - 1]!.slug })
       : null
@@ -103,7 +112,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     })
     const hasMore = rows.length > query.limit
     const pageRows = rows.slice(0, query.limit)
-    const signedUrls = await signArtwork(supabase, pageRows)
+    const signedUrls = await signArtwork(config.mediaStore, pageRows)
     const nextCursor = hasMore
       ? encodeCursor({ revision, key: pageRows[pageRows.length - 1]!.slug })
       : null
@@ -119,7 +128,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     const revision = await readCatalogRevision(pool)
     const movie = await getMovieBySlug(pool, params.slug, locale)
     if (!movie) throw new HttpError(404, 'MOVIE_NOT_FOUND', 'The requested movie was not found.')
-    const signedUrls = await signArtwork(supabase, [movie])
+    const signedUrls = await signArtwork(config.mediaStore, [movie])
     sendCatalogResponse(request, response, revision, {
       data: toMovieDetail(movie, signedUrls),
     })
@@ -146,7 +155,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     const hasMore = rows.length > query.limit
     const pageRows = rows.slice(0, query.limit)
     const signedUrls = await signArtwork(
-      supabase,
+      config.mediaStore,
       pageRows.map((entry) => entry.movie),
     )
     const lastPosition = pageRows[pageRows.length - 1]?.position
@@ -171,7 +180,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     const rows = await listContent(pool, query.kind, query.locale, after, query.limit + 1)
     const hasMore = rows.length > query.limit
     const pageRows = rows.slice(0, query.limit)
-    const signedUrls = await signArtwork(supabase, pageRows)
+    const signedUrls = await signArtwork(config.mediaStore, pageRows)
     const nextCursor = hasMore
       ? encodeCursor({ revision, key: pageRows[pageRows.length - 1]!.slug })
       : null
@@ -189,7 +198,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     const content = await getContentBySlug(pool, kind, slug, locale)
     if (!content)
       throw new HttpError(404, 'CONTENT_NOT_FOUND', 'The requested content was not found.')
-    const signedUrls = await signArtwork(supabase, [content])
+    const signedUrls = await signArtwork(config.mediaStore, [content])
     sendCatalogResponse(request, response, revision, {
       data: toContent(content, true, signedUrls),
     })
@@ -223,7 +232,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       pool,
       movie.artworks.map((asset) => asset.assetId),
     )
-    const previewUrls = await signMediaPaths(supabase, [...paths.values()])
+    const previewUrls = await signMediaPaths(config.mediaStore, [...paths.values()])
     response.json({
       data: {
         ...movie,
@@ -340,18 +349,21 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       })
       if (grant.completed) {
         await authorizeStaffMediaPreview(pool, [grant.assetId])
-        const previewUrls = await signMediaPaths(supabase, [grant.objectPath])
+        const previewUrls = await signMediaPaths(config.mediaStore, [grant.objectPath])
         response.setHeader('Idempotent-Replay', 'true')
         response.json({
           data: { ...grant.completed, previewUrl: previewUrls.get(grant.objectPath) ?? null },
         })
         return
       }
-      const { error } = await supabase.storage
-        .from('catalog-private')
-        .upload(grant.objectPath, upload.bytes, { contentType: upload.mediaType, upsert: false })
-      if (error && error.statusCode !== '409') {
-        writeLog({ level: 'warn', event: 'catalog.media_upload_failed', errorType: error.name })
+      try {
+        await config.mediaStore.writeIfAbsent('catalog-private', grant.objectPath, upload.bytes)
+      } catch (error) {
+        writeLog({
+          level: 'warn',
+          event: 'catalog.media_upload_failed',
+          errorType: error instanceof Error ? error.name : 'UnknownError',
+        })
         throw new HttpError(
           503,
           'MEDIA_STORAGE_UNAVAILABLE',
@@ -370,7 +382,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       await authorizeStaffMediaPreview(pool, [grant.assetId])
       response.setHeader('Cache-Control', 'no-store')
       if (grant.replay) response.setHeader('Idempotent-Replay', 'true')
-      const previewUrls = await signMediaPaths(supabase, [grant.objectPath])
+      const previewUrls = await signMediaPaths(config.mediaStore, [grant.objectPath])
       response.status(201).json({
         data: { ...asset, previewUrl: previewUrls.get(grant.objectPath) ?? null },
       })
@@ -406,7 +418,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       pool,
       content.artworks.map((asset) => asset.id),
     )
-    const previewUrls = await signMediaPaths(supabase, [...paths.values()])
+    const previewUrls = await signMediaPaths(config.mediaStore, [...paths.values()])
     response.json({
       data: {
         ...content,
@@ -523,18 +535,21 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       })
       if (grant.completed) {
         await authorizeStaffMediaPreview(pool, [grant.assetId])
-        const previewUrls = await signMediaPaths(supabase, [grant.objectPath])
+        const previewUrls = await signMediaPaths(config.mediaStore, [grant.objectPath])
         response.setHeader('Idempotent-Replay', 'true')
         response.json({
           data: { ...grant.completed, previewUrl: previewUrls.get(grant.objectPath) ?? null },
         })
         return
       }
-      const { error } = await supabase.storage
-        .from('catalog-private')
-        .upload(grant.objectPath, upload.bytes, { contentType: upload.mediaType, upsert: false })
-      if (error && error.statusCode !== '409') {
-        writeLog({ level: 'warn', event: 'catalog.media_upload_failed', errorType: error.name })
+      try {
+        await config.mediaStore.writeIfAbsent('catalog-private', grant.objectPath, upload.bytes)
+      } catch (error) {
+        writeLog({
+          level: 'warn',
+          event: 'catalog.media_upload_failed',
+          errorType: error instanceof Error ? error.name : 'UnknownError',
+        })
         throw new HttpError(
           503,
           'MEDIA_STORAGE_UNAVAILABLE',
@@ -553,7 +568,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       await authorizeStaffMediaPreview(pool, [grant.assetId])
       response.setHeader('Cache-Control', 'no-store')
       if (grant.replay) response.setHeader('Idempotent-Replay', 'true')
-      const previewUrls = await signMediaPaths(supabase, [grant.objectPath])
+      const previewUrls = await signMediaPaths(config.mediaStore, [grant.objectPath])
       response.status(201).json({
         data: { ...asset, previewUrl: previewUrls.get(grant.objectPath) ?? null },
       })
@@ -624,6 +639,14 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
 }
 
 const mediaContentTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const
+const signedMediaQuery = z
+  .object({
+    bucket: z.literal('catalog-private'),
+    path: z.string().min(1).max(512),
+    expires: z.string().regex(/^\d+$/),
+    signature: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict()
 
 function mediaRequest(request: Request): {
   bytes: Buffer
@@ -913,7 +936,7 @@ function sendCatalogResponse(
 }
 
 async function signArtwork(
-  supabase: SupabaseClient<any>,
+  mediaStore: LocalMediaStore,
   movies: Array<{ artworks: Array<{ bucket_id: string; object_path: string }> }>,
 ): Promise<Map<string, string>> {
   const paths = [
@@ -925,31 +948,16 @@ async function signArtwork(
       ),
     ),
   ]
-  return signMediaPaths(supabase, paths)
+  return signMediaPaths(mediaStore, paths)
 }
 
 async function signMediaPaths(
-  supabase: SupabaseClient<any>,
+  mediaStore: LocalMediaStore,
   requestedPaths: string[],
 ): Promise<Map<string, string>> {
   const paths = [...new Set(requestedPaths)]
   if (paths.length === 0) return new Map()
-
-  const { data, error } = await supabase.storage
-    .from('catalog-private')
-    .createSignedUrls(paths, 300)
-  if (error || !data) {
-    writeLog({
-      level: 'warn',
-      event: 'catalog.media_signing_failed',
-      errorType: error instanceof Error ? error.name : 'StorageError',
-    })
-    return new Map()
-  }
-
   return new Map(
-    data.flatMap((item) =>
-      item.path && item.signedUrl && !item.error ? [[item.path, item.signedUrl] as const] : [],
-    ),
+    paths.map((path) => [path, mediaStore.createSignedUrl('catalog-private', path)] as const),
   )
 }

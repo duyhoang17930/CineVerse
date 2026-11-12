@@ -1,0 +1,102 @@
+import { readFile } from 'node:fs/promises'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { Pool } from 'pg'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const migrationSets = {
+  identity: [
+    '20261028000001_identity_foundation.sql',
+    '20261028000006_identity_stars_reservations.sql',
+    '20261028000012_security_staff_roles.sql',
+  ],
+  catalog: [
+    '20261028000002_catalog_content.sql',
+    '20261028000014_catalog_staff_drafts.sql',
+    '20261028000015_catalog_private_media_uploads.sql',
+  ],
+  cinema: ['20261028000003_cinema_schedule_pricing.sql'],
+  booking: [
+    '20261028000004_seat_inventory_holds.sql',
+    '20261028000005_booking_orders_checkout.sql',
+    '20261028000007_booking_promotions_stars.sql',
+    '20261028000011_booking_event_delivery.sql',
+  ],
+  payments: ['20261028000008_payments_attempts.sql'],
+  retail: ['20261028000009_retail_commerce.sql', '20261028000011_retail_event_delivery.sql'],
+  support: [
+    '20261028000010_support_cases.sql',
+    '20261028000011_support_staff_note_idempotency.sql',
+    '20261028000013_support_staff_read_audit.sql',
+  ],
+}
+
+function required(name) {
+  const value = process.env[name]?.trim()
+  if (!value) throw new Error(`${name} is required`)
+  return value
+}
+
+for (const [service, migrationFiles] of Object.entries(migrationSets)) {
+  const pool = new Pool({ connectionString: required(`${service.toUpperCase()}_MIGRATION_URL`) })
+  try {
+    const identity = await pool.query('select current_database() as database')
+    if (identity.rows[0]?.database !== `cineverse_${service}`) {
+      throw new Error(`${service} migration URL points at an unexpected database`)
+    }
+
+    await pool.query(`
+      create table if not exists public.cineverse_migrations (
+        migration text primary key,
+        applied_at timestamptz not null default now()
+      )
+    `)
+
+    for (const filename of migrationFiles) {
+      const sql = await readFile(resolve(root, 'db', 'migrations', filename), 'utf8')
+      if (await applyOnce(pool, filename, sql)) {
+        process.stdout.write(`Applied ${filename} to ${service}.\n`)
+      }
+    }
+
+    const seed = resolve(root, 'db', 'seeds', `${service}.sql`)
+    try {
+      const sql = await readFile(seed, 'utf8')
+      await pool.query(sql)
+      process.stdout.write(`Applied development seed to ${service}.\n`)
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error
+    }
+  } finally {
+    await pool.end()
+  }
+}
+
+async function applyOnce(pool, name, sql) {
+  const client = await pool.connect()
+  try {
+    await client.query('begin')
+    const found = await client.query(
+      'select 1 from public.cineverse_migrations where migration = $1',
+      [name],
+    )
+    if (found.rowCount) {
+      await client.query('commit')
+      return false
+    }
+    await client.query(stripTransaction(sql))
+    await client.query('insert into public.cineverse_migrations (migration) values ($1)', [name])
+    await client.query('commit')
+    return true
+  } catch (error) {
+    await client.query('rollback').catch(() => undefined)
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
+function stripTransaction(sql) {
+  const withoutStart = sql.replace(/^\s*begin\s*;\s*/i, '')
+  return withoutStart.replace(/\s*commit\s*;\s*$/i, '')
+}

@@ -10,8 +10,8 @@ import {
   catalogSlugParamsSchema,
   seatLayoutSchema,
 } from '@cineverse/contracts'
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { HttpError, writeLog } from '@cineverse/http'
+import type { LocalMediaStore } from '@cineverse/media'
 import { z } from 'zod'
 import type { Express, Request, Response } from 'express'
 import { requireCinemaServiceToken, requireCinemaStaff } from './auth.js'
@@ -41,10 +41,19 @@ interface Cursor {
 }
 
 export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaConfig): void {
-  const supabase = createClient(config.supabaseUrl, config.supabasePublishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  })
   app.use('/internal/v1/cinema', requireCinemaServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/cinema/media', async (request, response) => {
+    const input = signedMediaQuery.safeParse(request.query)
+    if (!input.success)
+      throw new HttpError(400, 'MEDIA_REQUEST_INVALID', 'The media link is invalid.')
+    const media = await config.mediaStore.readSignedObject(input.data)
+    if (!media) throw new HttpError(404, 'MEDIA_NOT_FOUND', 'The requested image was not found.')
+    response.setHeader('Content-Type', media.contentType)
+    response.setHeader('Cache-Control', 'private, max-age=300')
+    response.setHeader('X-Content-Type-Options', 'nosniff')
+    response.send(media.bytes)
+  })
 
   app.get('/internal/v1/cinema/staff/venues', async (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
@@ -164,7 +173,7 @@ export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaCon
     const revision = await readCinemaRevision(pool)
     const venue = await getVenueBySlug(pool, slug, locale)
     if (!venue) throw new HttpError(404, 'VENUE_NOT_FOUND', 'The requested cinema was not found.')
-    const signedUrls = await signGallery(supabase, venue.gallery)
+    const signedUrls = await signGallery(config.mediaStore, venue.gallery)
     sendCached(request, response, revision, { data: toVenueDetail(venue, signedUrls) })
   })
 
@@ -419,7 +428,7 @@ function sendCached(
 }
 
 async function signGallery(
-  supabase: SupabaseClient<any>,
+  mediaStore: LocalMediaStore,
   assets: Array<{ bucket_id: string; object_path: string; alt_text: string }>,
 ): Promise<Map<string, string>> {
   const paths = [
@@ -430,18 +439,16 @@ async function signGallery(
     ),
   ]
   if (paths.length === 0) return new Map()
-  const { data, error } = await supabase.storage.from('cinema-private').createSignedUrls(paths, 300)
-  if (error || !data) {
-    writeLog({
-      level: 'warn',
-      event: 'cinema.media_signing_failed',
-      errorType: error instanceof Error ? error.name : 'StorageError',
-    })
-    return new Map()
-  }
   return new Map(
-    data.flatMap((item) =>
-      item.path && item.signedUrl && !item.error ? [[item.path, item.signedUrl] as const] : [],
-    ),
+    paths.map((path) => [path, mediaStore.createSignedUrl('cinema-private', path)] as const),
   )
 }
+
+const signedMediaQuery = z
+  .object({
+    bucket: z.literal('cinema-private'),
+    path: z.string().min(1).max(512),
+    expires: z.string().regex(/^\d+$/),
+    signature: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict()

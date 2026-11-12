@@ -3,7 +3,6 @@ import type { Request, Response } from 'express'
 import { parse, serialize } from 'cookie'
 import { EncryptJWT, jwtDecrypt } from 'jose'
 import { HttpError } from '@cineverse/http'
-import type { Session } from '@supabase/supabase-js'
 import type { IdentityConfig } from './config.js'
 
 const sessionLifetimeSeconds = 12 * 60 * 60
@@ -11,15 +10,13 @@ const csrfLifetimeSeconds = sessionLifetimeSeconds
 const csrfHeaderName = 'x-csrf-token'
 
 export interface SealedSession {
-  accessToken: string
-  refreshToken: string
-  accessExpiresAt: number
+  sessionId: string
   sessionStartedAt: number
 }
 
 export async function setSessionCookie(
   response: Response,
-  session: Session,
+  sessionId: string,
   config: IdentityConfig,
   sessionStartedAt = Math.floor(Date.now() / 1000),
 ): Promise<void> {
@@ -28,11 +25,8 @@ export async function setSessionCookie(
   const maxAge = expiresAt - now
   if (maxAge <= 0) throw new HttpError(401, 'SESSION_EXPIRED', 'Please sign in again.')
 
-  const accessExpiresAt = session.expires_at ?? now + session.expires_in
   const token = await new EncryptJWT({
-    accessToken: session.access_token,
-    refreshToken: session.refresh_token,
-    accessExpiresAt,
+    sessionId,
     sessionStartedAt,
   })
     .setProtectedHeader({ alg: 'dir', enc: 'A256GCM' })
@@ -65,18 +59,11 @@ export async function readSession(
 
   try {
     const { payload } = await jwtDecrypt(token, config.sessionCookieKey)
-    if (
-      typeof payload.accessToken !== 'string' ||
-      typeof payload.refreshToken !== 'string' ||
-      typeof payload.accessExpiresAt !== 'number' ||
-      typeof payload.sessionStartedAt !== 'number'
-    ) {
+    if (typeof payload.sessionId !== 'string' || typeof payload.sessionStartedAt !== 'number') {
       return null
     }
     return {
-      accessToken: payload.accessToken,
-      refreshToken: payload.refreshToken,
-      accessExpiresAt: payload.accessExpiresAt,
+      sessionId: payload.sessionId,
       sessionStartedAt: payload.sessionStartedAt,
     }
   } catch {

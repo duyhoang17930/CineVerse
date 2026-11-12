@@ -1,10 +1,10 @@
 import { readRuntimeConfig, type RuntimeConfig } from '@cineverse/http'
+import { readLocalMediaStore, type LocalMediaStore } from '@cineverse/media'
 
 export interface RetailConfig {
   runtime: RuntimeConfig
   databaseUrl: string
-  supabaseUrl: string
-  supabasePublishableKey: string
+  mediaStore: LocalMediaStore
   serviceToken: string
   identityServiceUrl: string
   identityStaffServiceToken: string
@@ -14,8 +14,7 @@ export interface RetailConfig {
 export function readRetailConfig(): RetailConfig {
   const runtime = readRuntimeConfig('retail', 3106)
   const databaseUrl = required('RETAIL_DATABASE_URL')
-  const supabaseUrl = required('SUPABASE_URL')
-  const supabasePublishableKey = required('SUPABASE_PUBLISHABLE_KEY')
+  const mediaStore = readLocalMediaStore('retail', ['retail-private'])
   const serviceToken = required('RETAIL_SERVICE_TOKEN')
   const identityServiceUrl = required('IDENTITY_SERVICE_URL')
   const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
@@ -23,7 +22,6 @@ export function readRetailConfig(): RetailConfig {
   const orderTtlSeconds = configuredTtl ? Number(configuredTtl) : 900
 
   validateUrl(databaseUrl)
-  validateSupabaseUrl(supabaseUrl, runtime.environment === 'production')
   if (serviceToken.length < 32)
     throw new Error('RETAIL_SERVICE_TOKEN must be at least 32 characters')
   validateIdentityServiceUrl(identityServiceUrl, runtime.environment === 'production')
@@ -39,8 +37,7 @@ export function readRetailConfig(): RetailConfig {
   return {
     runtime,
     databaseUrl,
-    supabaseUrl: supabaseUrl.replace(/\/$/, ''),
-    supabasePublishableKey,
+    mediaStore,
     serviceToken,
     identityServiceUrl: new URL(identityServiceUrl).origin,
     identityStaffServiceToken,
@@ -63,26 +60,6 @@ function validateUrl(value: string): void {
   }
   if (!['postgres:', 'postgresql:'].includes(parsed.protocol)) {
     throw new Error('RETAIL_DATABASE_URL must use the postgres protocol')
-  }
-}
-
-function validateSupabaseUrl(value: string, requireHttps: boolean): void {
-  let parsed: URL
-  try {
-    parsed = new URL(value)
-  } catch {
-    throw new Error('SUPABASE_URL must be an absolute URL')
-  }
-  if (
-    !['http:', 'https:'].includes(parsed.protocol) ||
-    (requireHttps && parsed.protocol !== 'https:') ||
-    parsed.pathname !== '/' ||
-    parsed.username ||
-    parsed.password ||
-    parsed.search ||
-    parsed.hash
-  ) {
-    throw new Error('SUPABASE_URL must be an HTTP(S) origin without credentials or a path')
   }
 }
 

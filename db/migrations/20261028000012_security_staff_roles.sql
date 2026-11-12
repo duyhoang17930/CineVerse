@@ -6,7 +6,7 @@ alter table identity.user_roles
   drop constraint user_roles_user_id_fkey;
 alter table identity.user_roles
   add constraint user_roles_user_id_fkey
-  foreign key (user_id) references auth.users (id) on delete restrict;
+  foreign key (user_id) references identity.users (id) on delete restrict;
 
 drop policy identity_runtime_user_roles on identity.user_roles;
 create policy identity_runtime_user_roles_read
@@ -17,10 +17,10 @@ grant select on identity.user_roles to cineverse_identity_runtime;
 
 create table identity.user_role_events (
   id bigint generated always as identity primary key,
-  user_id uuid not null references auth.users (id) on delete restrict,
+  user_id uuid not null references identity.users (id) on delete restrict,
   role_name text not null,
   action text not null check (action in ('assigned', 'revoked')),
-  actor_id uuid not null references auth.users (id) on delete restrict,
+  actor_id uuid not null references identity.users (id) on delete restrict,
   reason_code text not null check (reason_code ~ '^[A-Za-z0-9._:-]{1,80}$'),
   changed_at timestamptz not null default clock_timestamp()
 );

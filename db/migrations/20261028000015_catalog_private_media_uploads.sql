@@ -326,27 +326,6 @@ revoke insert, update, delete, truncate, references, trigger on catalog.media_ar
 grant update (consumed_at) on catalog.staff_media_upload_grants to cineverse_catalog_runtime;
 grant execute on function catalog.apply_staff_media_rights(uuid, text, timestamptz)
   to cineverse_catalog_runtime;
-grant execute on function catalog.can_upload_staff_media(text) to anon, authenticated;
-grant execute on function catalog.can_read_staff_media_preview(text) to anon, authenticated;
-grant usage on schema catalog to anon, authenticated;
-
 reset role;
-create policy catalog_staff_media_upload
-  on storage.objects
-  for insert
-  to anon, authenticated
-  with check (
-    bucket_id = 'catalog-private'
-    and catalog.can_upload_staff_media(name)
-  );
-
-create policy catalog_staff_media_preview
-  on storage.objects
-  for select
-  to anon, authenticated
-  using (
-    bucket_id = 'catalog-private'
-    and catalog.can_read_staff_media_preview(name)
-  );
 
 commit;

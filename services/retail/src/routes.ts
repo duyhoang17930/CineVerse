@@ -1,6 +1,6 @@
 import type { Pool } from '@cineverse/database'
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { HttpError, writeLog } from '@cineverse/http'
+import { HttpError } from '@cineverse/http'
+import type { LocalMediaStore } from '@cineverse/media'
 import type { Express, Request } from 'express'
 import { z } from 'zod'
 import type { RetailConfig } from './config.js'
@@ -19,10 +19,19 @@ import { adminRetailProductsQuerySchema } from '@cineverse/contracts'
 import { listStaffProducts, readStaffProduct } from './staff-repository.js'
 
 export function registerRetailRoutes(app: Express, pool: Pool, config: RetailConfig): void {
-  const supabase = createClient(config.supabaseUrl, config.supabasePublishableKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  })
   app.use('/internal/v1/retail', requireRetailServiceToken(config.serviceToken))
+
+  app.get('/internal/v1/retail/media', async (request, response) => {
+    const input = signedMediaQuery.safeParse(request.query)
+    if (!input.success)
+      throw new HttpError(400, 'MEDIA_REQUEST_INVALID', 'The media link is invalid.')
+    const media = await config.mediaStore.readSignedObject(input.data)
+    if (!media) throw new HttpError(404, 'MEDIA_NOT_FOUND', 'The requested image was not found.')
+    response.setHeader('Content-Type', media.contentType)
+    response.setHeader('Cache-Control', 'private, max-age=300')
+    response.setHeader('X-Content-Type-Options', 'nosniff')
+    response.send(media.bytes)
+  })
 
   app.get('/internal/v1/retail/staff/products', async (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
@@ -70,7 +79,7 @@ export function registerRetailRoutes(app: Express, pool: Pool, config: RetailCon
       limit: query.data.limit + 1,
     })
     const items = rows.slice(0, query.data.limit)
-    const signedImages = await signProductImages(supabase, items)
+    const signedImages = await signProductImages(config.mediaStore, items)
     response.setHeader('Cache-Control', 'private, max-age=30')
     response.json({
       data: items.map((product) => toPublicProduct(product, signedImages)),
@@ -85,7 +94,7 @@ export function registerRetailRoutes(app: Express, pool: Pool, config: RetailCon
     const slug = parseSlug(request.params.slug)
     const product = await readRetailProduct(pool, slug)
     if (!product) throw new HttpError(404, 'PRODUCT_NOT_FOUND', 'The product was not found.')
-    const signedImages = await signProductImages(supabase, [product])
+    const signedImages = await signProductImages(config.mediaStore, [product])
     response.setHeader('Cache-Control', 'private, max-age=30')
     response.json({ data: toPublicProduct(product, signedImages) })
   })
@@ -164,28 +173,26 @@ export function registerRetailRoutes(app: Express, pool: Pool, config: RetailCon
 }
 
 async function signProductImages(
-  supabase: SupabaseClient<any>,
+  mediaStore: LocalMediaStore,
   products: Array<{ imagePath: string | null }>,
 ): Promise<Map<string, string>> {
   const paths = [
     ...new Set(products.flatMap((product) => (product.imagePath ? [product.imagePath] : []))),
   ]
   if (!paths.length) return new Map()
-  const { data, error } = await supabase.storage.from('retail-private').createSignedUrls(paths, 300)
-  if (error || !data) {
-    writeLog({
-      level: 'warn',
-      event: 'retail.media_signing_failed',
-      errorType: error instanceof Error ? error.name : 'StorageError',
-    })
-    return new Map()
-  }
   return new Map(
-    data.flatMap((item) =>
-      item.path && item.signedUrl && !item.error ? [[item.path, item.signedUrl] as const] : [],
-    ),
+    paths.map((path) => [path, mediaStore.createSignedUrl('retail-private', path)] as const),
   )
 }
+
+const signedMediaQuery = z
+  .object({
+    bucket: z.literal('retail-private'),
+    path: z.string().min(1).max(512),
+    expires: z.string().regex(/^\d+$/),
+    signature: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict()
 
 function toPublicProduct(
   product: {

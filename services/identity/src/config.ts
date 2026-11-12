@@ -2,14 +2,15 @@ import { readRuntimeConfig, type RuntimeConfig } from '@cineverse/http'
 
 export interface IdentityConfig {
   runtime: RuntimeConfig
-  supabaseUrl: string
-  supabasePublishableKey: string
   sessionCookieKey: Uint8Array
   internalServiceToken: string
   starsServiceToken: string
   staffServiceToken: string
   siteUrl: string
   identityDatabaseUrl: string
+  emailConfirmationRequired: boolean
+  smtpUrl?: string
+  authEmailFrom: string
   consentPolicyVersions: Record<'terms' | 'privacy' | 'marketing', string | undefined>
   sessionCookieName: string
   csrfCookieName: string
@@ -17,17 +18,24 @@ export interface IdentityConfig {
 
 export function readIdentityConfig(): IdentityConfig {
   const runtime = readRuntimeConfig('identity', 3101)
-  const supabaseUrl = required('SUPABASE_URL')
-  const supabasePublishableKey = required('SUPABASE_PUBLISHABLE_KEY')
   const sessionCookieSecret = required('SESSION_COOKIE_SECRET')
   const internalServiceToken = required('INTERNAL_SERVICE_TOKEN')
   const starsServiceToken = required('IDENTITY_STARS_SERVICE_TOKEN')
   const staffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
   const identityDatabaseUrl = required('IDENTITY_DATABASE_URL')
   const siteUrl = readSiteUrl()
+  const emailConfirmationRequired = readBoolean('EMAIL_CONFIRMATION_REQUIRED', false)
+  const smtpUrl = optional('SMTP_URL')
+  const authEmailFrom = optional('AUTH_EMAIL_FROM') ?? 'CineVerse <no-reply@localhost>'
 
-  validateSupabaseUrl(supabaseUrl, runtime.environment === 'production')
   validateUrl(identityDatabaseUrl, 'IDENTITY_DATABASE_URL', false, ['postgres:', 'postgresql:'])
+  if (smtpUrl) validateUrl(smtpUrl, 'SMTP_URL', false, ['smtp:', 'smtps:'])
+  if (runtime.environment === 'production' && (!emailConfirmationRequired || !smtpUrl)) {
+    throw new Error('Production requires EMAIL_CONFIRMATION_REQUIRED=true and SMTP_URL')
+  }
+  if (runtime.environment === 'production' && new URL(smtpUrl!).protocol !== 'smtps:') {
+    throw new Error('Production SMTP_URL must use smtps: for encrypted email delivery')
+  }
 
   if (internalServiceToken.length < 32) {
     throw new Error('INTERNAL_SERVICE_TOKEN must be at least 32 characters')
@@ -56,14 +64,15 @@ export function readIdentityConfig(): IdentityConfig {
   const cookiePrefix = runtime.environment === 'production' ? '__Host-' : ''
   return {
     runtime,
-    supabaseUrl: supabaseUrl.replace(/\/$/, ''),
-    supabasePublishableKey,
     sessionCookieKey,
     internalServiceToken,
     starsServiceToken,
     staffServiceToken,
     siteUrl,
     identityDatabaseUrl,
+    emailConfirmationRequired,
+    smtpUrl,
+    authEmailFrom,
     consentPolicyVersions: {
       terms: optional('CONSENT_TERMS_VERSION'),
       privacy: optional('CONSENT_PRIVACY_VERSION'),
@@ -121,22 +130,10 @@ function validateUrl(
   }
 }
 
-function validateSupabaseUrl(value: string, requireHttps: boolean): void {
-  let parsed: URL
-  try {
-    parsed = new URL(value)
-  } catch {
-    throw new Error('SUPABASE_URL must be an absolute URL')
-  }
-  if (
-    !['http:', 'https:'].includes(parsed.protocol) ||
-    (requireHttps && parsed.protocol !== 'https:') ||
-    parsed.pathname !== '/' ||
-    parsed.username ||
-    parsed.password ||
-    parsed.search ||
-    parsed.hash
-  ) {
-    throw new Error('SUPABASE_URL must be an HTTP(S) origin without credentials or a path')
-  }
+function readBoolean(name: string, fallback: boolean): boolean {
+  const value = optional(name)
+  if (!value) return fallback
+  if (value === 'true') return true
+  if (value === 'false') return false
+  throw new Error(`${name} must be true or false`)
 }

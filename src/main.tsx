@@ -1,6 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { AuthLinkLanding } from './AuthLinkLanding'
 import { apiMode, fixtureMode } from './api/mode'
 import './styles.css'
 
@@ -8,6 +9,8 @@ const apiConfigured = Boolean(import.meta.env.VITE_PUBLIC_API_BASE_URL?.trim())
 const productionUiAccepted = import.meta.env.VITE_CINEVERSE_UI_ACCEPTED === 'true'
 const appAvailable =
   fixtureMode || (apiMode && apiConfigured && (import.meta.env.DEV || productionUiAccepted))
+const authLink =
+  window.location.pathname === '/auth/callback' || window.location.pathname === '/auth/recovery'
 
 function ApiUnavailable() {
   return (
@@ -31,5 +34,7 @@ function ApiUnavailable() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>{appAvailable ? <App /> : <ApiUnavailable />}</React.StrictMode>,
+  <React.StrictMode>
+    {authLink ? <AuthLinkLanding /> : appAvailable ? <App /> : <ApiUnavailable />}
+  </React.StrictMode>,
 )

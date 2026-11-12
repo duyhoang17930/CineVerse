@@ -1,30 +1,5 @@
 begin;
 
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'catalog-private',
-  'catalog-private',
-  false,
-  15728640,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/avif']
-)
-on conflict (id) do nothing;
-
-do $$
-begin
-  if not exists (
-    select 1 from storage.buckets
-    where id = 'catalog-private'
-      and name = 'catalog-private'
-      and public is false
-      and file_size_limit = 15728640
-      and allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/avif']::text[]
-  ) then
-    raise exception 'The catalog-private bucket must remain private with approved image limits';
-  end if;
-end;
-$$;
-
 set local role cineverse_catalog_owner;
 
 -- The catalog service publishes only approved content. Draft authoring remains
@@ -504,18 +479,6 @@ revoke all on function catalog.protect_published_record() from public;
 revoke all on function catalog.guard_published_relation_mutation() from public;
 revoke all on function catalog.reject_audit_mutation() from public;
 revoke all on function catalog.bump_publication_revision() from public;
-grant usage on schema catalog to anon, authenticated;
-grant execute on function catalog.can_read_approved_media(text) to anon, authenticated;
-
--- Private assets can be signed only while a matching approved rights record is current.
 reset role;
-create policy catalog_approved_media_select
-  on storage.objects
-  for select
-  to anon, authenticated
-  using (
-    bucket_id = 'catalog-private'
-    and catalog.can_read_approved_media(name)
-  );
 
 commit;

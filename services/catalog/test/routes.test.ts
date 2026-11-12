@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import type { Pool } from '@cineverse/database'
 import { createServiceApp } from '@cineverse/http'
+import { LocalMediaStore } from '@cineverse/media'
 import type { CatalogConfig } from '../src/config.js'
 import { registerCatalogRoutes } from '../src/routes.js'
 
@@ -19,8 +20,13 @@ const config: CatalogConfig = {
     corsOrigins: [],
   },
   databaseUrl: 'postgresql://catalog:test@localhost:5432/catalog',
-  supabaseUrl: 'https://example.supabase.co',
-  supabasePublishableKey: 'test-publishable-key',
+  mediaStore: new LocalMediaStore({
+    root: 'test-media/catalog',
+    publicBaseUrl: 'http://localhost:3001/api/media',
+    signingKey: 'test-catalog-media-signing-key-0001',
+    service: 'catalog',
+    buckets: ['catalog-private'],
+  }),
   serviceToken,
 }
 

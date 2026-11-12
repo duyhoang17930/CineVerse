@@ -29,13 +29,8 @@
     "start:cinema": "npm run start --workspace=@cineverse/cinema",
     "dev:booking": "npm run dev --workspace=@cineverse/booking",
     "start:booking": "npm run start --workspace=@cineverse/booking",
-    "supabase:link:dev": "node scripts/supabase-dev.mjs link",
-    "supabase:db:dry-run": "node scripts/supabase-dev.mjs dry-run",
-    "supabase:db:push:dev": "node scripts/supabase-dev.mjs push",
-    "supabase:seed:generate": "node --import tsx scripts/generate-ui-seed.mjs",
-    "supabase:db:seed:dev": "node scripts/supabase-dev.mjs seed",
-    "supabase:migrations:status": "node scripts/supabase-dev.mjs status",
-    "supabase:db:types": "node scripts/supabase-dev.mjs types"
+    "db:seed:generate": "node --import tsx scripts/generate-ui-seed.mjs",
+    "db:migrate": "docker compose -f compose.backend.yml run --build --rm db-migrate"
   },
   "dependencies": {
     "react": "latest",
@@ -48,7 +43,6 @@
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "latest",
     "prettier": "^3.9.10",
-    "supabase": "2.122.0",
     "tailwindcss": "latest",
     "typescript": "latest",
     "tsx": "^4.23.15",
