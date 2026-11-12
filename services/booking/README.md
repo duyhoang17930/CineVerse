@@ -48,4 +48,4 @@ Set BOOKING_DATABASE_URL, BOOKING_SERVICE_TOKEN, CINEMA_SERVICE_URL, CINEMA_SERV
 IDENTITY_SERVICE_URL, IDENTITY_STAFF_SERVICE_TOKEN, and IDENTITY_STARS_SERVICE_TOKEN in the backend environment.
 Only set
 BOOKING_STARS_MINOR_PER_POINT and BOOKING_STARS_CURRENCY together after the exchange terms are approved. The
-Booking database login must use the cineverse_booking_runtime role and must not use the Supabase service-role key.
+Booking database login must use only the `cineverse_booking_runtime` role in its dedicated PostgreSQL container.

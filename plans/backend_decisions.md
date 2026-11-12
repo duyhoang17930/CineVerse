@@ -1,35 +1,32 @@
 # Backend implementation decisions
 
-Status: P0 technical defaults recorded 2026-10-28. This is not approval to launch, import live customer/commercial data, or enable a payment provider. Product, security, finance and platform owners must approve the decisions assigned to them before the affected phases.
+The local backend uses Docker Compose and seven independent PostgreSQL containers. These are development defaults,
+not approval to import live customer or commercial data or to launch publicly.
 
-## Defaults adopted for the foundation
+## Adopted
 
-| Topic             | Working decision                                                                                                                                                                                                              | Owner / gate                                                                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node runtime      | Node 22 LTS, compatible with the installed 22.22.0 runtime; pin the major in repository and container configuration. Express 5 is the HTTP framework.                                                                         | Platform can update the pin after a compatibility/build check.                                                                              |
-| Workspace         | Keep React at repository root. Add npm workspaces under services and packages. No UI folder move in this phase.                                                                                                               | Accepted for P1.                                                                                                                            |
-| Service boundary  | Public Express gateway plus identity, catalog/content, cinema/scheduling, booking/reservations, payments, CineTag and support owners.                                                                                         | Domain owners may adjust boundaries before their migrations.                                                                                |
-| Browser API       | Browser calls the public BFF only. Do not expose service addresses or Supabase business tables.                                                                                                                               | Accepted; frontend cutover remains P12.                                                                                                     |
-| Supabase topology | Target one project/database per data-owning service, plus central Auth. Use one hosted `cineverse-dev` project with isolated schemas and non-login runtime roles for development integration; do not connect production data. | Platform/finance approve production project count, region, backup tier and cost. Validate dev grants before service credentials are issued. |
-| Session approach  | Identity issues a sealed 12-hour HttpOnly, SameSite=Lax cookie (Secure and `__Host-` in production), rotates Supabase refresh tokens, verifies JWT claims and requires double-submit CSRF plus an allow-listed Origin.        | Security/frontend review cookie lifetime, deployment domain and recovery UX before production. Guest retrieval remains unimplemented.       |
-| Booking atomicity | One Booking service owns seat inventory, holds and ticket orders so hold-to-order transitions can be transactional. Payments owns another database; payment completion crosses a saga.                                        | Review with booking operations before P6.                                                                                                   |
-| Events            | Domain changes publish through transactional outboxes. A durable broker is required before P13.                                                                                                                               | Platform selects provider, delivery guarantees, retention and dead-letter policy before P13.                                                |
-| Payment           | No provider is selected or activated. Implement a provider-neutral contract only after agreement and sandbox instructions exist.                                                                                              | Finance/payment approves currency, settlement, callbacks, late-payment and refund rules before P9.                                          |
-| Data and media    | No live import in foundation. UI captures are synthetic until freshness, publication and rights are verified.                                                                                                                 | Cinema/content/legal owners approve sources and assets before P4/P5.                                                                        |
-| Guest checkout    | Do not infer policy from anonymous UI. Guest order access stays unimplemented until secure ticket retrieval is approved.                                                                                                      | Product/security decision before P3/P7.                                                                                                     |
-| Hosting           | Local Docker Compose for development. No production hosting vendor or public endpoint is selected.                                                                                                                            | Platform selects cloud, network, domains, secrets, SLO/RPO/RTO and on-call before P14.                                                      |
+| Area | Decision |
+| --- | --- |
+| Runtime | Node 22, TypeScript strict mode, Express 5 and npm workspaces. |
+| Service boundaries | Public Gateway plus Identity, Catalog, Cinema, Booking, Payments, Retail and Support. Each data owner has its own database container, database, runtime login and migrations. |
+| Browser access | Browser business requests use the public Gateway only. Internal service addresses, tokens and database URLs stay server-side. |
+| Identity | Identity stores scrypt password hashes, verification/recovery token hashes and revocable sessions in its own database. Session cookies are sealed, HttpOnly and CSRF protected. Email delivery uses configured SMTP. |
+| Media | Catalog, Cinema and Retail store private media in separate persistent Docker volumes. Services return short-lived signed URLs; Gateway streams media after the owning service validates the signature. |
+| Database setup | Compose starts PostgreSQL 17 containers on host ports 54331–54337. Owner roles apply migrations; runtime roles receive service-scoped grants. See [Docker database setup](../db/README.md). |
+| Cross-service data | Services exchange data through private APIs and events. They do not query another service's database or depend on cross-database foreign keys. |
+| Events | Domain changes use transactional outboxes. A durable broker remains unselected and must be approved before publishers are enabled. |
+| Payments | No payment provider is selected or activated. Payment initiation stays unavailable until contracts, sandbox instructions and settlement/refund rules are approved. |
+| Data | Development records are synthetic. Imports require an owner, current source attribution and rights review. |
+| Hosting | Docker Compose is the local deployment. No production cloud, network, domains or public endpoint has been selected. |
 
-## Deferred inputs that block later work
+## Open decisions
 
-- P2: Create the hosted `cineverse-dev` project, select its region/database version, validate role denial, and record backup/restore evidence. Production project count/cost and service credentials remain owner decisions.
-- P3: configure hosted Auth email delivery/redirects; review identity providers, cookie lifetime/domain, recovery UX, profile fields, consent, retention and staff-role provisioning. Guest checkout stays disabled.
-- P4/P5: authoritative movie/content/media and cinema/schedule/pricing sources, import owners, publication workflow and rights.
-- P6/P7: hold duration, seat limits, order expiration, guest access, fees and approved ticket/concession inventory.
-- P8: promotion funding, validity, eligibility, stacking, caps, Stars accounting and compensation.
-- P9: contracted providers, sandbox access, provider signatures, settlement/refund policy and late-success resolution.
-- P10/P11: product stock/fulfilment and support staffing/retention.
-- P13/P14: broker, hosting topology, alert owners, restore objectives and release/incident process.
+- Approve authoritative movie, editorial, cinema, schedule, price, product and stock sources before importing records.
+- Approve SMTP sender/provider, account retention/export/deletion behavior, consent wording and production session/domain settings.
+- Approve voucher funding, Stars conversion/accounting, guest ticket retrieval and commerce fulfilment rules.
+- Select a payment provider and define signed callbacks, settlement, refund and late-success handling.
+- Select production hosting, private networking, secret storage, backup/restore objectives, alert routing and on-call ownership.
+- Select a durable event broker and prove replay, duplicate handling, poison-message behavior and delivery monitoring.
 
-Supabase Queues was reviewed during P13. The Supabase module page currently marks it Public Alpha, so it remains a candidate rather than an accepted production broker until the platform owner approves that maturity level or selects another provider: [Supabase Queues module status](https://supabase.com/modules/queues).
-
-These inputs do not block the framework skeleton. Affected phases remain gated until the owner records an answer; examples and local data stay synthetic.
+The framework can run locally without those product/provider decisions. Features remain fail-closed where required data or
+approval is missing.

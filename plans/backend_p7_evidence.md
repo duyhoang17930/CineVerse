@@ -19,4 +19,4 @@ The concession price table is empty. There are no imported menus, prices or capt
 
 ## Pending acceptance
 
-The migration remains unapplied until the user creates the Supabase project. Verify migration syntax and runtime-role grants, price-owner approval, expiry/cancel races, idempotent order creation, line-total reconstruction and cross-owner access on the hosted development project. The gateway actor-header integration remains P12.
+The migration has not yet been run against the new Docker PostgreSQL setup. Verify migration syntax and runtime-role grants, price-owner approval, expiry/cancel races, idempotent order creation, line-total reconstruction and cross-owner access on the seven service databases. The gateway actor-header integration remains P12.

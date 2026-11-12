@@ -17,4 +17,4 @@ Added Cinema's private validated session-layout endpoint and Booking's private O
 
 ## Pending acceptance
 
-The migration remains unapplied because the user will create the Supabase project later. Concurrent last-seat claims, expiry/release races, runtime-role grants, and the gap between Cinema's layout read and Booking's commit remain acceptance gates before public cutover. The gateway actor-header integration is part of P12.
+The migration has not yet been run against the new Docker PostgreSQL setup. Concurrent last-seat claims, expiry/release races, runtime-role grants, and the gap between Cinema's layout read and Booking's commit remain acceptance gates before public cutover. The gateway actor-header integration is part of P12.

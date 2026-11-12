@@ -17,9 +17,9 @@
 - `npm run format:check`, Markdown formatting checks and `git diff --check` — passed.
 - No automated tests or hosted migration checks are included in this phase.
 
-## Broker and hosted gates
+## Broker and database gates
 
 - P0 still requires the platform owner to choose a durable broker and define availability, retention/archive, dead-letter review, credentials and production topology. The relay is an injectable source implementation only; no service starts a publisher and no events are currently forwarded.
-- Supabase Queues was reviewed as a possible Postgres-native option. Supabase currently labels the Queues module Public Alpha, so it is not silently selected as the production transport. See [Supabase Queues module status](https://supabase.com/modules/queues).
-- Apply migration `20261028000011_event_delivery_foundation.sql` only after the user creates and links the Supabase project. Verify runtime grants, leases, publisher acceptance, duplicate/reordered events, poison messages, restart/replay and consumer side effects against hosted development data.
+- No broker is selected or silently activated. The outbox relay remains a broker-neutral source implementation.
+- Apply `20261028000011_booking_event_delivery.sql` and `20261028000011_retail_event_delivery.sql` through the Docker migration service. Verify runtime grants, leases, publisher acceptance, duplicate/reordered events, poison messages, restart/replay and consumer side effects against synthetic development data.
 - Checkout saga persistence, event-fed projections and operational age alerts remain pending broker choice and provider wiring.

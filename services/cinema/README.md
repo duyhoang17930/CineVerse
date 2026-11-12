@@ -43,14 +43,14 @@ commercial data. Published source-owned records require a source owner and refer
 local weekday/time, format, ticket class, validity dates, priority and version. Member eligibility, promotions, fee
 policy and hold behavior remain in P8/P6 pending owner decisions.
 
-Venue galleries use the private `cinema-private` bucket. Storage signs five-minute URLs only while the matching rights
-record is approved and current. The service uses the Supabase publishable key and never receives the service-role key.
+Venue galleries use the private `cinema-private` media volume. Cinema signs five-minute URLs only while the matching
+rights record is approved and current; the Gateway streams files through its public media route.
 Runtime database permissions are read-only except for inserting and reading immutable quote records. No operator write
 API is exposed until venue, pricing owners and staff roles are approved.
 
 ## Local startup
 
-Set `CINEMA_DATABASE_URL`, `CINEMA_SERVICE_TOKEN`, `IDENTITY_SERVICE_URL`, `IDENTITY_STAFF_SERVICE_TOKEN`, `SUPABASE_URL`,
-and `SUPABASE_PUBLISHABLE_KEY` in the root `.env`.
-Run `npm run build:backend` once, then `npm run dev:cinema`. Hosted migration and Storage policy checks remain pending
-until the user creates and links `cineverse-dev`.
+Set `CINEMA_DATABASE_URL`, `CINEMA_SERVICE_TOKEN`, `IDENTITY_SERVICE_URL`, `IDENTITY_STAFF_SERVICE_TOKEN`,
+`MEDIA_ROOT`, `MEDIA_PUBLIC_BASE_URL`, and `MEDIA_SIGNING_KEY` in the root `.env`.
+Run `npm run build:backend` once, then `npm run dev:cinema`. In Compose, the media path is backed by the persistent
+`cinema-media-data` volume.

@@ -8,7 +8,7 @@ Give authorized staff a complete workflow to create, inspect, revise, and retire
 
 “Full CRUD” means staff can carry out every domain-approved lifecycle operation through the admin UI. It does not mean a generic database editor or unrestricted hard deletion. Published, referenced, financial, support, and audit records have history and must follow their owning service's transitions. For those records, archive, cancel, supersede, redact, or append a correction where the domain allows it; never rewrite history to imitate a normal update or delete.
 
-The admin UI must continue to use the public Gateway. Each owner service validates permission, input, state transition, version, and audit data. No admin browser code connects directly to Supabase, Storage, or an internal service.
+The admin UI must continue to use the public Gateway. Each owner service validates permission, input, state transition, version, and audit data. No admin browser code connects directly to a database, media volume, or internal service.
 
 ## 2. Current baseline
 
@@ -249,7 +249,7 @@ Permission names are proposals. Confirm them in F0 before adding them to contrac
 ## 7. Acceptance checklist
 
 - [ ] Every current admin page has only the approved create/edit/lifecycle actions for its domain.
-- [ ] Each mutation has a strict owner-service API and an explicit Gateway route; no direct SQL or Supabase access exists in the browser.
+- [ ] Each mutation has a strict owner-service API and an explicit Gateway route; the browser never uses direct SQL or database credentials.
 - [ ] Create/edit screens use server validation, optimistic versions, CSRF/Origin checks, and idempotency where retryable.
 - [ ] Archive/version/cancel/redact behavior replaces hard deletion wherever history or references exist.
 - [ ] Media uploads remain private until rights are verified and the containing record is publishable.

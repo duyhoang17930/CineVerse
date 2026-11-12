@@ -24,7 +24,7 @@ The admin console is separate from the consumer CineVerse experience. Reuse the 
 
 ### Out of scope
 
-- Direct browser access to Supabase Postgres, Storage, Auth Admin, service URLs, or service credentials.
+- Direct browser access to PostgreSQL, media volumes, Identity internals, service URLs, or service credentials.
 - Editing a payment result, provider event, order total, historical quote, consent record, Stars ledger row, or audit row in place.
 - Activating payments, issuing refunds, overriding published inventory, or importing captured records as production data without owner approval.
 - Recruitment workflows, arbitrary SQL consoles, or general-purpose database table editors.
@@ -225,7 +225,7 @@ Each phase ends with reviewed contracts/migrations, phase evidence, checklist up
 
 1. Add an /admin route group and lazy-loaded AdminApp without changing consumer routes.
 2. Build staff layout, sign-out, session-expired handling, environment badge, role-filtered navigation, breadcrumbs, and keyboard-accessible skip/navigation patterns.
-3. Add a dedicated admin API client that only calls the public Gateway with credentials included; never use Supabase client or direct service URLs.
+3. Add a dedicated admin API client that only calls the public Gateway with credentials included; never use a database client or direct service URLs.
 4. Implement reusable table, search/filter, pagination, form, status badge, audit timeline, confirmation dialog, and error/empty/loading components.
 5. Disable fixture mode for admin routes. No successful write or staff view may be rendered from mock data.
 6. Add a responsive layout for desktop and tablet, WCAG 2.2 AA keyboard/focus/contrast support, and accessible form errors.
@@ -367,7 +367,7 @@ Each phase ends with reviewed contracts/migrations, phase evidence, checklist up
 
 - A staff member sees only navigation and records allowed by current server-side permissions.
 - Every supported domain has its specified list/detail and approved commands, all routed through Gateway and owner service APIs.
-- No browser request reaches Supabase business tables or internal service hosts.
+- No browser request reaches service-owned databases or internal service hosts.
 - Draft/publish/version rules remain enforced; money, seat, inventory, identity, support, and payment records cannot be edited outside their service's safe commands.
 - All privileged actions have actor, reason where required, request identity, result, and append-only owner-service audit evidence.
 - PII, media rights, payment events, and customer records follow the approved access and retention policy.

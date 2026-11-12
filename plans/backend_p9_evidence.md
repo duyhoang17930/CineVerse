@@ -12,5 +12,5 @@ signature verification, retries/refunds, late-success compensation and reconcili
 sandbox credentials and Finance's settlement/refund policy.
 
 Checks: backend build and typecheck, Compose config, Prettier, and the unchanged UI production build are phase
-checks. Hosted migration and provider acceptance remain pending until the user creates Supabase and Finance names a
-provider. No automated tests were run.
+checks. Docker database execution and provider acceptance remain pending; Finance must name and certify a provider.
+No automated tests were run.

@@ -2,7 +2,7 @@
 
 Added `20261028000009_retail_commerce.sql` for source-attributed products and versioned prices, image-rights
 metadata, source-attributed stock counters, owner carts, immutable retail order lines and a durable event outbox.
-Product images use a private Storage bucket and five-minute signed URLs with a policy that rechecks current rights.
+Product images use a private Retail media volume and five-minute signed URLs; the service rechecks current rights.
 No products, prices, stock, addresses, or fulfillment terms are seeded.
 
 Retail exposes private published product list/detail, owner cart reads and absolute item updates, owner-scoped order
@@ -12,8 +12,8 @@ expiry worker restore reserved stock once. Product prices and order lines are im
 returned only while rights owner/reference are present and any rights expiry remains current.
 
 Retail orders remain separate from ticket booking. Payments does not yet accept retail orders, and no address,
-shipping, returns or fulfilment promise is exposed. Hosted migration, source approval and stock contention checks
-remain pending until the user creates Supabase and commerce owners provide approved product/price/inventory data.
+shipping, returns or fulfilment promise is exposed. Docker migration execution, source approval and stock contention
+checks remain pending until Commerce owners provide approved product/price/inventory data.
 
 Checks: backend build and typecheck, Compose config, Prettier, and the existing UI production build. No automated
 tests or hosted migration were run.

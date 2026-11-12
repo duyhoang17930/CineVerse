@@ -24,11 +24,11 @@
 
 ## Deferred gates
 
-- The user will create and link the Supabase development project later. Hosted migrations, Auth email flow, owner-approved catalog/content/media, venues, schedules, prices, products, and feedback consent configuration remain pending.
+- The Docker database stack and migrations need runtime validation. SMTP email flow, owner-approved catalog/content/media, venues, schedules, prices, products, and feedback consent configuration also remain pending.
 - Review all 55 reference routes at desktop/mobile sizes against hosted API data, including error/empty/loading, stale quote, expired hold, authorization and media-rights behavior. This visual/hosted acceptance gate remains open.
 - Non-transactional campaign and amenity copy still requires owner-approved published content before production acceptance. Recruitment remains outside backend scope.
 - Support submission fails closed until consent text/version is approved. Payment initiation remains unavailable until a provider is contracted and certified. Durable broker and operations acceptance remain pending under P13-P15.
 
-This is a source implementation phase, not hosted Supabase acceptance or production approval.
+This is a source implementation phase, not Docker runtime acceptance or production approval.
 
 Commit: this P12 source cutover commit.

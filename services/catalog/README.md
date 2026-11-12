@@ -1,9 +1,8 @@
 # Catalog service
 
 Catalog owns movie metadata, localized genres, credits, editorial shelves, articles, policies, FAQs, service copy, and
-catalog media rights. It connects only to `CATALOG_DATABASE_URL` and uses the public Supabase URL to form short-lived
-signed URLs for approved assets in the private `catalog-private` bucket. It uses only the publishable key; it never
-receives a Supabase service-role key.
+catalog media rights. It connects only to `CATALOG_DATABASE_URL` and signs short-lived URLs for approved assets in its
+private `catalog-private` local media volume. The Gateway verifies the signed URL and streams the file to the browser.
 
 The service listens on port 3102 when run directly and port 3000 in Compose. Compose does not publish its port. Every
 catalog API request requires `X-CineVerse-Service-Token` matching `CATALOG_SERVICE_TOKEN`; the public Gateway proxies
@@ -31,10 +30,8 @@ cache lifetime; the revision changes when catalog data changes.
 
 The migration creates no movie, article, policy, or FAQ records. Captured UI fixtures are not an authoritative import
 source. A record cannot be published without a named source owner and source reference. A score also requires its
-source. Artwork stays in the private `catalog-private` bucket. A database-backed Storage policy allows signing only
-when the matching rights record is approved and its time window is active. The API returns five-minute signed URLs
-only for those records; unreviewed, expired, or rejected assets never appear in responses. The older `catalog-public`
-bucket is not used by this service.
+source. Artwork stays in the private `catalog-private` volume. Catalog signs five-minute URLs only for approved rights
+records in their active time window; unreviewed, expired, or rejected assets never appear in responses.
 
 The Catalog staff API can create and revise movie and editorial drafts for a verified staff session with
 `catalog.content.edit`. Draft writes use column-scoped database grants, optimistic timestamps, idempotency keys, and
@@ -48,6 +45,6 @@ reviewer. Legal and commercial copy still requires its owner before publication.
 
 ## Local startup
 
-Set `CATALOG_DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and a fresh random `CATALOG_SERVICE_TOKEN` in the root `.env`. Then run
-`npm run build:backend` once and `npm run dev:catalog`. Hosted migrations remain pending until the user creates and
-links the `cineverse-dev` project.
+Set `CATALOG_DATABASE_URL`, `MEDIA_ROOT`, `MEDIA_PUBLIC_BASE_URL`, `MEDIA_SIGNING_KEY`, and a fresh random
+`CATALOG_SERVICE_TOKEN` in the root `.env`. Then run `npm run build:backend` once and `npm run dev:catalog`. In Compose,
+the media path is backed by the persistent `catalog-media-data` volume.

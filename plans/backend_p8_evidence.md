@@ -30,9 +30,9 @@ rejected; discount applies to ticket subtotal only.
 
 ## Pending acceptance
 
-Migrations remain unapplied until the user creates the Supabase project. Verify migration syntax, Identity and
+Migrations have not yet been run against the new Docker PostgreSQL setup. Verify migration syntax, Identity and
 Booking grants/RLS, cap contention, member limits, ledger reserve/release idempotency, worker restart/retry behavior,
-promotion cancellation/expiry, and cross-owner isolation on the hosted development project. Finance and product
+promotion cancellation/expiry, and cross-owner isolation across the service databases. Finance and product
 must approve campaign terms, funding, eligibility and the Stars rate/currency before any data or exchange setting
 is published. P9 must gate payment on a completed Stars reservation and use the capture hook only after verified
 provider success.

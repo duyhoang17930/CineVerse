@@ -13,5 +13,5 @@ and only when resolved or marked spam; consent fingerprints and non-PII audit me
 expose staff routes. A future staff tool must authenticate and authorize roles before forwarding the actor ID.
 
 Checks: backend build and typecheck, Compose config, Prettier, and the unchanged UI production build. Consent text,
-staff identity integration, hosted migration and PII retention acceptance remain pending. No automated tests or
-hosted database checks were run.
+staff identity integration, Docker migration execution and PII retention acceptance remain pending. No automated tests or
+database checks were run.

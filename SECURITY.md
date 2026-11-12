@@ -2,10 +2,10 @@
 
 ## Trust boundaries
 
-- Browsers call the public Gateway BFF. They never receive a service token, database URL/password, Supabase secret/service-role key, or internal service hostname.
+- Browsers call the public Gateway BFF. They never receive a service token, database URL/password, SMTP credentials, or internal service hostname.
 - Gateway routes are an explicit allow-list. Authenticated requests are verified by Identity; downstream actor IDs come from Identity's session result, not a browser header.
 - Browser mutations require an allow-listed `Origin` and the CSRF double-submit token. Session cookies are HttpOnly, SameSite=Lax, sealed by Identity, Secure and `__Host-` prefixed in production.
-- Domain services authenticate private calls with distinct service tokens and use only their owning PostgreSQL schema and runtime role. Production network isolation and database grant verification are deployment gates.
+- Domain services authenticate private calls with distinct service tokens and use only their owning PostgreSQL container and runtime role. Production network isolation and database grant verification are deployment gates.
 - Staff actions require the staff-tool service token, an active Identity session, a matching actor ID and an Identity-owned role check. The Gateway does not expose staff routes.
 - Support cases and staff notes are private PII. HTTP request logs omit bodies, cookies, auth tokens, user IDs and upstream URLs. Support retention is explicit in production.
 
@@ -19,7 +19,7 @@
 
 ## Residual production gates
 
-- Hosted Supabase migrations, RLS/grant denial, role separation, Storage rights and restore behavior have not been verified. The user will create the development project later.
+- The Docker topology and migration source are implemented. Database startup, migration execution, runtime grant denial, local media persistence and backup restore still require validation in an environment with Docker available.
 - No production ingress, cloud, secret manager, registry, broker, alert destination, SLO, RPO/RTO or on-call owner has been selected. The CI workflow builds but does not publish images.
 - The production UI remains fail-closed until page-level BFF cutover. Payment initiation and Support submissions remain disabled until a provider and feedback consent policy are approved.
 - The in-memory rate-limit store is per-process. Replace it with a shared store before horizontally scaling public Gateway instances; support request throttling also has a database-backed email limit.
@@ -27,8 +27,8 @@
 
 ## Secret and incident response
 
-Keep `.env` outside version control and provision each service token independently with at least 32 random characters. Rotate a service token by updating the caller and owner service configuration together, restart both, then revoke the old value. Rotate the session cookie secret as a separate operation; this invalidates existing sealed sessions and requires users to sign in again. Never place service tokens or Supabase secret keys in `VITE_*` variables.
+Keep `.env` outside version control and provision each service token independently with at least 32 random characters. Rotate a service token by updating the caller and owner service configuration together, restart both, then revoke the old value. Rotate the session cookie secret as a separate operation; this invalidates existing sealed sessions and requires users to sign in again. Never place service tokens, database passwords, SMTP credentials or media signing keys in `VITE_*` variables.
 
-For suspected account compromise, revoke the Supabase Auth session, rotate the relevant service/cookie keys, inspect request IDs and append-only support/role audit data, and preserve database/provider logs before cleanup. For data exposure, stop public ingress at the selected hosting layer and involve the security/data owner; this repository does not select a hosting control plane.
+For suspected account compromise, revoke the user's Identity sessions in the Identity database, rotate the relevant service/cookie keys, inspect request IDs and append-only support/role audit data, and preserve database/provider logs before cleanup. For data exposure, stop public ingress at the selected hosting layer and involve the security/data owner; this repository does not select a hosting control plane.
 
 Report security issues privately to the repository owner rather than opening a public issue. No monitored disclosure address has been configured yet.

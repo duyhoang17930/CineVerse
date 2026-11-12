@@ -21,4 +21,4 @@
 - No hosting vendor, ingress/network, registry, secret manager, alert destination, on-call owner, SLO/RPO/RTO or production data topology has been selected. CI builds SHA-tagged images but does not publish them.
 - The in-memory rate limiter is safe for one process but must use a shared store before horizontal Gateway scaling.
 - Staff authorization and SQL provisioning are implemented, but there is no staff dashboard or content, venue, price, inventory or promotion administration workflow.
-- The development Supabase project will be created by the user later; role/RLS and recovery drills remain unverified.
+- The Docker database containers are defined but have not been started here; role/grant and recovery drills remain unverified.

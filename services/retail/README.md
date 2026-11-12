@@ -1,8 +1,8 @@
 # Retail service
 
 Retail owns versioned product prices, inventory, carts and CineTag orders. Product reads include only published
-products with a current published price. Images use the private `retail-private` bucket; Retail returns a signed
-URL only while rights owner/reference are present and current, and Storage rechecks those rights when signing.
+products with a current published price. Images use the private `retail-private` media volume; Retail returns a signed
+URL only while rights owner/reference are present and current, and rechecks those rights when signing.
 Products, SKUs, prices and inventory start empty. No product, stock, price, or fulfilment promises are seeded.
 
 Retail staff routes expose only published product records, currently valid published prices, and bounded
@@ -22,4 +22,4 @@ retail payment or fulfilment flow is enabled. No shipping address or return poli
 gateway must pass a verified actor ID; clients never supply price, currency or stock values. Set
 `IDENTITY_SERVICE_URL` and `IDENTITY_STAFF_SERVICE_TOKEN` for the Retail staff API. Use a dedicated
 `cineverse_retail_runtime` database login and a distinct `RETAIL_SERVICE_TOKEN` shared with the Gateway.
-Retail uses only Supabase's publishable key for private Storage signing and never receives a service-role key.
+Retail signs private media URLs locally; the Gateway streams the signed file to the browser.

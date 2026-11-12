@@ -20,4 +20,4 @@ provider, and cross-service audit actions are not exposed by this view.
 Set `IDENTITY_SERVICE_URL` and `IDENTITY_STAFF_SERVICE_TOKEN` for the staff API. The Payments database login
 uses `cineverse_payments_runtime`. It needs its own URL and a `PAYMENTS_SERVICE_TOKEN` shared only with the
 Gateway. Payments calls Booking with `BOOKING_SERVICE_TOKEN`; it does not query
-Booking tables directly. Supabase project credentials and provider secrets are intentionally absent.
+Booking tables directly. Provider credentials are intentionally absent.
