@@ -28,6 +28,7 @@ const migrationSets = {
     '20261028000005_booking_orders_checkout.sql',
     '20261028000007_booking_promotions_stars.sql',
     '20261028000011_booking_event_delivery.sql',
+    '20261113000011_booking_offer_management.sql',
   ],
   payments: ['20261028000008_payments_attempts.sql'],
   retail: ['20261028000009_retail_commerce.sql', '20261028000011_retail_event_delivery.sql'],

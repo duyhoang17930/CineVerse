@@ -17,11 +17,14 @@ export function requireBookingServiceToken(expectedToken: string) {
   }
 }
 
+export type BookingStaffPermission =
+  'booking.offers.read' | 'booking.offers.manage' | 'booking.offers.publish'
+
 export async function requireBookingStaff(
   request: Request,
   response: Response,
   config: BookingConfig,
-  permission: 'booking.offers.read',
+  permission: BookingStaffPermission,
 ): Promise<string> {
   const staffId = z.string().uuid().safeParse(request.header('x-cineverse-staff-id'))
   if (!staffId.success || !request.headers.cookie) {

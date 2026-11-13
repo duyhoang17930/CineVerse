@@ -51,6 +51,7 @@ import { HttpError, writeLog } from '@cineverse/http'
 import type { Express, Request, Response } from 'express'
 import { z } from 'zod'
 import type { GatewayConfig } from './config.js'
+import { registerBookingAdminRoutes } from './admin-booking-routes.js'
 import { registerOverviewAdminRoutes } from './admin-overview-routes.js'
 
 type ServiceName = keyof GatewayConfig['services']
@@ -654,6 +655,7 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     })
   })
 
+  registerBookingAdminRoutes(app, config)
   registerOverviewAdminRoutes(app, config)
 
   app.get('/api/v1/catalog/movies', async (request, response) => {

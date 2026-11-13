@@ -41,9 +41,11 @@ import {
   releaseOwnedHold,
 } from './repository.js'
 import { listStaffConcessions, listStaffPromotions } from './staff-repository.js'
+import { registerBookingStaffRoutes } from './staff-routes.js'
 
 export function registerBookingRoutes(app: Express, pool: Pool, config: BookingConfig): void {
   app.use('/internal/v1/booking', requireBookingServiceToken(config.serviceToken))
+  registerBookingStaffRoutes(app, pool, config)
 
   app.get('/internal/v1/booking/staff/concessions', async (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
