@@ -223,6 +223,8 @@ services:
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
       CATALOG_DATABASE_URL: postgresql://cineverse_catalog_runtime:${CATALOG_DB_PASSWORD:-cineverse_catalog_dev}@catalog-db:5432/cineverse_catalog
       CATALOG_SERVICE_TOKEN: ${CATALOG_SERVICE_TOKEN:-}
+      CATALOG_MEDIA_PROVIDER: ${CATALOG_MEDIA_PROVIDER:-local}
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
       MEDIA_ROOT: /var/lib/cineverse/media
       MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-http://localhost:3001/api/media}
       MEDIA_SIGNING_KEY: ${CATALOG_MEDIA_SIGNING_KEY:-}

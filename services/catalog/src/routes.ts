@@ -18,7 +18,7 @@ import {
   catalogSlugParamsSchema,
 } from '@cineverse/contracts'
 import { HttpError, writeLog } from '@cineverse/http'
-import type { LocalMediaStore } from '@cineverse/media'
+import type { MediaStore } from '@cineverse/media'
 import { z } from 'zod'
 import express, { type Express, type Request, type Response } from 'express'
 import { requireCatalogStaff, requireInternalServiceToken } from './auth.js'
@@ -936,7 +936,7 @@ function sendCatalogResponse(
 }
 
 async function signArtwork(
-  mediaStore: LocalMediaStore,
+  mediaStore: MediaStore,
   movies: Array<{ artworks: Array<{ bucket_id: string; object_path: string }> }>,
 ): Promise<Map<string, string>> {
   const paths = [
@@ -952,7 +952,7 @@ async function signArtwork(
 }
 
 async function signMediaPaths(
-  mediaStore: LocalMediaStore,
+  mediaStore: MediaStore,
   requestedPaths: string[],
 ): Promise<Map<string, string>> {
   const paths = [...new Set(requestedPaths)]

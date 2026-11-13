@@ -1,10 +1,10 @@
 import { readRuntimeConfig, type RuntimeConfig } from '@cineverse/http'
-import { readLocalMediaStore, type LocalMediaStore } from '@cineverse/media'
+import { readCloudinaryMediaStore, readLocalMediaStore, type MediaStore } from '@cineverse/media'
 
 export interface CatalogConfig {
   runtime: RuntimeConfig
   databaseUrl: string
-  mediaStore: LocalMediaStore
+  mediaStore: MediaStore
   serviceToken: string
   identityServiceUrl: string
   identityStaffServiceToken: string
@@ -13,7 +13,13 @@ export interface CatalogConfig {
 export function readCatalogConfig(): CatalogConfig {
   const runtime = readRuntimeConfig('catalog', 3102)
   const databaseUrl = required('CATALOG_DATABASE_URL')
-  const mediaStore = readLocalMediaStore('catalog', ['catalog-private'])
+  const mediaProvider = process.env.CATALOG_MEDIA_PROVIDER?.trim() || 'local'
+  const mediaStore =
+    mediaProvider === 'cloudinary'
+      ? readCloudinaryMediaStore('catalog', ['catalog-private'])
+      : mediaProvider === 'local'
+        ? readLocalMediaStore('catalog', ['catalog-private'])
+        : invalidMediaProvider(mediaProvider)
   const serviceToken = required('CATALOG_SERVICE_TOKEN')
   const identityServiceUrl = required('IDENTITY_SERVICE_URL')
   const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
@@ -35,6 +41,10 @@ export function readCatalogConfig(): CatalogConfig {
     identityServiceUrl: new URL(identityServiceUrl).origin,
     identityStaffServiceToken,
   }
+}
+
+function invalidMediaProvider(provider: string): never {
+  throw new Error(`CATALOG_MEDIA_PROVIDER must be "local" or "cloudinary", got "${provider}"`)
 }
 
 function validateIdentityServiceUrl(value: string, requireHttps: boolean): void {

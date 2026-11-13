@@ -1,8 +1,10 @@
 # Catalog service
 
 Catalog owns movie metadata, localized genres, credits, editorial shelves, articles, policies, FAQs, service copy, and
-catalog media rights. It connects only to `CATALOG_DATABASE_URL` and signs short-lived URLs for approved assets in its
-private `catalog-private` local media volume. The Gateway verifies the signed URL and streams the file to the browser.
+catalog media rights. It connects only to `CATALOG_DATABASE_URL`. `CATALOG_MEDIA_PROVIDER=local` stores approved media in
+the private `catalog-private` volume and serves short-lived signed Gateway URLs. Set it to `cloudinary` to store private,
+authenticated images and videos in Cloudinary and deliver signed URLs through its CDN. Cloudinary delivery signatures
+are bearer links and do not expire unless token-based access is enabled for the Cloudinary account.
 
 The service listens on port 3102 when run directly and port 3000 in Compose. Compose does not publish its port. Every
 catalog API request requires `X-CineVerse-Service-Token` matching `CATALOG_SERVICE_TOKEN`; the public Gateway proxies
@@ -30,8 +32,9 @@ cache lifetime; the revision changes when catalog data changes.
 
 The migration creates no movie, article, policy, or FAQ records. Captured UI fixtures are not an authoritative import
 source. A record cannot be published without a named source owner and source reference. A score also requires its
-source. Artwork stays in the private `catalog-private` volume. Catalog signs five-minute URLs only for approved rights
-records in their active time window; unreviewed, expired, or rejected assets never appear in responses.
+source. Catalog signs five-minute URLs only for approved rights records in their active time window; unreviewed, expired,
+or rejected assets never appear in public responses. Cloudinary's authenticated signed URLs are long-lived bearer links,
+so unlinking an asset does not revoke a link that was already issued.
 
 The Catalog staff API can create and revise movie and editorial drafts for a verified staff session with
 `catalog.content.edit`. Draft writes use column-scoped database grants, optimistic timestamps, idempotency keys, and
@@ -46,5 +49,8 @@ reviewer. Legal and commercial copy still requires its owner before publication.
 ## Local startup
 
 Set `CATALOG_DATABASE_URL`, `MEDIA_ROOT`, `MEDIA_PUBLIC_BASE_URL`, `MEDIA_SIGNING_KEY`, and a fresh random
-`CATALOG_SERVICE_TOKEN` in the root `.env`. Then run `npm run build:backend` once and `npm run dev:catalog`. In Compose,
-the media path is backed by the persistent `catalog-media-data` volume.
+`CATALOG_SERVICE_TOKEN` in the root `.env`. To enable Cloudinary, also set `CATALOG_MEDIA_PROVIDER=cloudinary` and put the
+Cloudinary API URL from its Console in `CLOUDINARY_URL`. Keep this URL in the ignored local `.env`; never put it in
+frontend variables. Run `npm run build:backend` once and `npm run dev:catalog`. The current staff upload endpoints accept
+artwork images; the storage adapter also supports video files for future catalog video uploads. Existing Galaxy Cinema
+trailers remain YouTube links and are not copied to Cloudinary.

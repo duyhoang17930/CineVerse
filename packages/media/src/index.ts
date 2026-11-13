@@ -1,6 +1,19 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, extname, resolve, sep } from 'node:path'
+import { v2 as cloudinary } from 'cloudinary'
+import { Readable } from 'node:stream'
+
+export interface MediaStore {
+  createSignedUrl(bucket: string, objectPath: string, expiresInSeconds?: number): string
+  writeIfAbsent(bucket: string, objectPath: string, bytes: Buffer): Promise<boolean>
+  readSignedObject(input: {
+    bucket: string
+    path: string
+    expires: string
+    signature: string
+  }): Promise<SignedMediaObject | null>
+}
 
 export interface LocalMediaStoreOptions {
   root: string
@@ -24,7 +37,7 @@ const contentTypes: Record<string, string> = {
   '.webp': 'image/webp',
 }
 
-export class LocalMediaStore {
+export class LocalMediaStore implements MediaStore {
   private readonly root: string
   private readonly publicBaseUrl: string
   private readonly signingKey: Buffer
@@ -133,6 +146,120 @@ export class LocalMediaStore {
   }
 }
 
+export interface CloudinaryMediaStoreOptions {
+  cloudinaryUrl: string
+  service: string
+  buckets: readonly string[]
+}
+
+const imageExtensions = new Set(['avif', 'jpeg', 'jpg', 'png', 'webp'])
+const videoExtensions = new Set(['m4v', 'mov', 'mp4', 'webm'])
+
+/**
+ * Stores private, authenticated media in Cloudinary. Delivery URLs are signed
+ * by Cloudinary and served directly through its CDN. Signed URLs are bearer
+ * links and do not expire unless Cloudinary token-based access is enabled.
+ */
+export class CloudinaryMediaStore implements MediaStore {
+  private readonly service: string
+  private readonly buckets: ReadonlySet<string>
+
+  constructor(options: CloudinaryMediaStoreOptions) {
+    if (!options.cloudinaryUrl.trim()) throw new Error('CLOUDINARY_URL is required')
+    this.service = options.service
+    this.buckets = new Set(options.buckets)
+    if (process.env.CLOUDINARY_URL?.trim() !== options.cloudinaryUrl.trim()) {
+      throw new Error('CLOUDINARY_URL must be set in the server environment')
+    }
+    cloudinary.config({ secure: true })
+  }
+
+  createSignedUrl(
+    bucket: string,
+    objectPath: string,
+    expiresInSeconds = maxSignedUrlSeconds,
+  ): string {
+    this.assertObject(bucket, objectPath)
+    if (
+      !Number.isInteger(expiresInSeconds) ||
+      expiresInSeconds < 1 ||
+      expiresInSeconds > maxSignedUrlSeconds
+    ) {
+      throw new Error('Media URL lifetime is outside the allowed range')
+    }
+    const { publicId, format, resourceType } = this.assetDetails(bucket, objectPath)
+    return cloudinary.url(publicId, {
+      resource_type: resourceType,
+      type: 'authenticated',
+      format,
+      secure: true,
+      sign_url: true,
+      urlAnalytics: false,
+    })
+  }
+
+  async writeIfAbsent(bucket: string, objectPath: string, bytes: Buffer): Promise<boolean> {
+    const { publicId, resourceType } = this.assetDetails(bucket, objectPath)
+    const options = {
+      public_id: publicId,
+      resource_type: resourceType,
+      type: 'authenticated' as const,
+      overwrite: false,
+      unique_filename: false,
+      use_filename: false,
+    }
+    try {
+      await new Promise<void>((resolveUpload, rejectUpload) => {
+        const finish = (error: Error | undefined) => (error ? rejectUpload(error) : resolveUpload())
+        const uploadStream =
+          bytes.byteLength > 100 * 1024 * 1024
+            ? cloudinary.uploader.upload_chunked_stream(options, finish)
+            : cloudinary.uploader.upload_stream(options, finish)
+        Readable.from([bytes]).pipe(uploadStream)
+      })
+      return true
+    } catch (error) {
+      if (isCloudinaryAlreadyExists(error)) return false
+      throw error
+    }
+  }
+
+  async readSignedObject(): Promise<SignedMediaObject | null> {
+    // Cloudinary delivery links go directly to its CDN, so the local media
+    // proxy route is not used for this store.
+    return null
+  }
+
+  private assetDetails(
+    bucket: string,
+    objectPath: string,
+  ): {
+    publicId: string
+    format: string
+    resourceType: 'image' | 'video'
+  } {
+    this.assertObject(bucket, objectPath)
+    const extension = extname(objectPath).slice(1).toLowerCase()
+    const resourceType = videoExtensions.has(extension)
+      ? 'video'
+      : imageExtensions.has(extension)
+        ? 'image'
+        : null
+    if (!resourceType) throw new Error('Media file format is not supported')
+    const withoutExtension = objectPath.slice(0, -(extension.length + 1))
+    return {
+      publicId: `${this.service}/${bucket}/${withoutExtension}`,
+      format: extension,
+      resourceType,
+    }
+  }
+
+  private assertObject(bucket: string, objectPath: string): void {
+    if (!safeObject(this.buckets, bucket, objectPath))
+      throw new Error('Media object path is invalid')
+  }
+}
+
 export function readLocalMediaStore(service: string, buckets: readonly string[]): LocalMediaStore {
   const root = process.env.MEDIA_ROOT?.trim()
   const publicBaseUrl = process.env.MEDIA_PUBLIC_BASE_URL?.trim()
@@ -161,10 +288,33 @@ export function readLocalMediaStore(service: string, buckets: readonly string[])
   return new LocalMediaStore({ root, publicBaseUrl, signingKey, service, buckets })
 }
 
+export function readCloudinaryMediaStore(
+  service: string,
+  buckets: readonly string[],
+): CloudinaryMediaStore {
+  const cloudinaryUrl = process.env.CLOUDINARY_URL?.trim()
+  if (!cloudinaryUrl)
+    throw new Error('CLOUDINARY_URL is required when CATALOG_MEDIA_PROVIDER=cloudinary')
+  return new CloudinaryMediaStore({ cloudinaryUrl, service, buckets })
+}
+
 function isAlreadyExists(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'EEXIST'
 }
 
 function isMissingFile(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
+}
+
+function isCloudinaryAlreadyExists(error: unknown): boolean {
+  return (
+    typeof error === 'object' && error !== null && 'http_code' in error && error.http_code === 409
+  )
+}
+
+function safeObject(buckets: ReadonlySet<string>, bucket: string, objectPath: string): boolean {
+  if (!buckets.has(bucket) || !objectPath || objectPath.length > 512) return false
+  if (objectPath.includes('\\') || objectPath.includes('\0')) return false
+  const parts = objectPath.split('/')
+  return parts.every((part) => part.length > 0 && part !== '.' && part !== '..')
 }
