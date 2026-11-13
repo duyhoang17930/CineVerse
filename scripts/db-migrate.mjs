@@ -85,6 +85,7 @@ async function applyOnce(pool, name, sql) {
       return false
     }
     await client.query(stripTransaction(sql))
+    await client.query('reset role')
     await client.query('insert into public.cineverse_migrations (migration) values ($1)', [name])
     await client.query('commit')
     return true
