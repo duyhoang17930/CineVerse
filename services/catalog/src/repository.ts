@@ -1691,7 +1691,7 @@ async function findStaffIdempotency(
     entity_id: string
   }>(
     'select request_fingerprint, entity_type, entity_id from catalog.staff_idempotency ' +
-      'where staff_id = $1 and key_hash = $2 for update',
+      'where staff_id = $1 and key_hash = $2',
     [actorId, keyHash],
   )
   const row = previous.rows[0]
