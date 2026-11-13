@@ -1,265 +1,346 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { PublicApiError } from '../../api/client'
+import { useState } from 'react'
+import { listAdminCinemaVenues, type AdminPermission } from '../../api/admin'
 import {
-  listAdminCinemaVenues,
-  readAdminCinemaVenue,
-  type AdminCinemaVenueDetail,
-  type AdminCinemaVenueSummary,
-  type CatalogMovieStatus,
-} from '../../api/admin'
+  commandAdminCinemaVenue,
+  deleteAdminCinemaVenue,
+  listAdminCinemaCities,
+  readAdminCinemaOverview,
+  readAdminCinemaVenueManage,
+  type AdminCinemaStatus,
+} from '../../api/admin-cinema'
+import {
+  DataTable,
+  DetailList,
+  EmptyState,
+  ErrorNotice,
+  Field,
+  LoadingRows,
+  Mono,
+  Notice,
+  PageHeader,
+  Pager,
+  Panel,
+  StackedBar,
+  StatCard,
+  Tabs,
+  Toolbar,
+  formatNumber,
+  inputClass,
+  useAdminResource,
+  useCursorPager,
+} from './ui'
+import { AuditoriumManager } from './cinema/AuditoriumManager'
+import { CityManager } from './cinema/CityManager'
+import { VenueGalleryManager } from './cinema/VenueGalleryManager'
+import { VenueFormDrawer } from './cinema/VenueForm'
+import {
+  Chips,
+  CinemaAuditList,
+  CinemaStatusBadge,
+  StatusSelect,
+  WorkflowActions,
+  formatDateTimeVi,
+  hasPermission,
+  statusCountDatums,
+  statusLabel,
+} from './cinema/shared'
 
-const statuses: CatalogMovieStatus[] = [
-  'draft',
-  'in_review',
-  'changes_requested',
-  'published',
-  'archived',
-]
-
-export function CinemaVenueWorkspace({ venueId }: { venueId?: string }) {
-  return venueId ? <VenueDetailView venueId={venueId} /> : <VenueQueue />
-}
-
-function VenueQueue() {
-  const [queryInput, setQueryInput] = useState('')
-  const [query, setQuery] = useState('')
-  const [cityInput, setCityInput] = useState('')
-  const [citySlug, setCitySlug] = useState('')
-  const [status, setStatus] = useState<CatalogMovieStatus | ''>('')
-  const [cursor, setCursor] = useState<string | undefined>()
-  const [previousCursors, setPreviousCursors] = useState<Array<string | undefined>>([])
-  const [venues, setVenues] = useState<AdminCinemaVenueSummary[]>([])
-  const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError('')
-    void listAdminCinemaVenues({
-      limit: 20,
-      ...(citySlug ? { citySlug } : {}),
-      ...(status ? { status } : {}),
-      ...(query ? { q: query } : {}),
-      ...(cursor ? { cursor } : {}),
-    })
-      .then((result) => {
-        if (!active) return
-        setVenues(result.data)
-        setNextCursor(result.page.nextCursor)
-      })
-      .catch((reason: unknown) => {
-        if (!active) return
-        setVenues([])
-        setNextCursor(null)
-        setError(reason instanceof PublicApiError ? reason.message : 'Venue records could not be loaded.')
-      })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [citySlug, status, query, cursor, reloadKey])
-
-  function resetPaging() {
-    setCursor(undefined)
-    setPreviousCursors([])
-  }
-
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setQuery(queryInput.trim())
-    setCitySlug(cityInput.trim().toLowerCase())
-    resetPaging()
-  }
-
-  return (
-    <section aria-labelledby="venues-heading">
-      <div>
-        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">Cinema operations</p>
-        <h1 id="venues-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Venue records</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-          Inspect cities, venue contacts, facilities, auditoriums, and layout versions across workflow states. Records are read-only here.
-        </p>
-      </div>
-
-      <form className="mt-5 flex flex-wrap items-end gap-3" onSubmit={submitSearch}>
-        <label className="text-xs font-bold">
-          Search venue or city
-          <input
-            className="mt-1.5 block h-10 w-64 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
-            maxLength={100}
-            value={queryInput}
-            onChange={(event) => setQueryInput(event.target.value)}
-          />
-        </label>
-        <label className="text-xs font-bold">
-          City slug
-          <input
-            className="mt-1.5 block h-10 w-48 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
-            maxLength={120}
-            value={cityInput}
-            onChange={(event) => setCityInput(event.target.value)}
-          />
-        </label>
-        <label className="text-xs font-bold">
-          Publication status
-          <select
-            className="mt-1.5 block h-10 min-w-44 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
-            value={status}
-            onChange={(event) => { setStatus(event.target.value as CatalogMovieStatus | ''); resetPaging() }}
-          >
-            <option value="">All states</option>
-            {statuses.map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}
-          </select>
-        </label>
-        <button className="admin-button admin-button-primary" type="submit">Search</button>
-        {(query || citySlug || status) && (
-          <button
-            className="admin-button admin-button-secondary"
-            type="button"
-            onClick={() => { setQuery(''); setQueryInput(''); setCitySlug(''); setCityInput(''); setStatus(''); resetPaging() }}
-          >Clear filters</button>
-        )}
-      </form>
-
-      {error && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-          <span>{error}</span>
-          <button className="font-extrabold underline" onClick={() => setReloadKey((key) => key + 1)}>Try again</button>
-        </div>
-      )}
-
-      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e4e4e8] bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-[#ededf0] px-5 py-4">
-          <p className="text-sm font-extrabold">Cinema venues</p>
-          <p className="text-xs text-[#777781]" aria-live="polite">{loading ? 'Loading venues…' : `${venues.length} records on this page`}</p>
-        </div>
-        {loading ? (
-          <p className="px-5 py-12 text-center text-sm text-[#777781]" role="status">Loading venue records…</p>
-        ) : venues.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#777781]">
-                <tr>
-                  <th className="px-5 py-3 font-black">Venue</th>
-                  <th className="px-5 py-3 font-black">City</th>
-                  <th className="px-5 py-3 font-black">Status</th>
-                  <th className="px-5 py-3 font-black">Updated</th>
-                  <th className="px-5 py-3"><span className="sr-only">Inspect venue</span></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#ededf0]">
-                {venues.map((venue) => (
-                  <tr key={venue.id} className="hover:bg-[#fcfcfd]">
-                    <td className="px-5 py-4">
-                      <a href={`/admin/cinema/venues/${encodeURIComponent(venue.id)}`} className="font-bold text-[#c85d08] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e36e13]">{venue.name}</a>
-                      <p className="mt-1 font-mono text-[10px] text-[#85858e]">{venue.slug}</p>
-                    </td>
-                    <td className="px-5 py-4 text-xs text-[#55555f]">{venue.cityName}<p className="mt-1 font-mono text-[10px] text-[#85858e]">{venue.citySlug}</p></td>
-                    <td className="px-5 py-4"><StatusBadge status={venue.status} /></td>
-                    <td className="px-5 py-4 text-xs text-[#55555f]">{formatDate(venue.updatedAt)}</td>
-                    <td className="px-5 py-4 text-right"><a href={`/admin/cinema/venues/${encodeURIComponent(venue.id)}`} className="text-xs font-extrabold text-[#c85d08] hover:underline">Inspect</a></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="px-5 py-12 text-center">
-            <p className="text-sm font-bold">No venue records found</p>
-            <p className="mt-1 text-xs text-[#777781]">Try another search term or publication state.</p>
-          </div>
-        )}
-        <div className="flex items-center justify-between border-t border-[#ededf0] px-5 py-3">
-          <button className="admin-button admin-button-secondary" disabled={loading || previousCursors.length === 0} onClick={() => { const previous = [...previousCursors]; setCursor(previous.pop()); setPreviousCursors(previous) }}>Previous</button>
-          <button className="admin-button admin-button-secondary" disabled={loading || !nextCursor} onClick={() => { if (nextCursor) { setPreviousCursors((items) => [...items, cursor]); setCursor(nextCursor) } }}>Next page</button>
-        </div>
-      </div>
-    </section>
+export function CinemaVenueWorkspace({
+  venueId,
+  permissions = [],
+}: {
+  venueId?: string
+  permissions?: AdminPermission[]
+}) {
+  return venueId ? (
+    <VenueDetailView venueId={venueId} permissions={permissions} />
+  ) : (
+    <VenueDirectory permissions={permissions} />
   )
 }
 
-function VenueDetailView({ venueId }: { venueId: string }) {
-  const [venue, setVenue] = useState<AdminCinemaVenueDetail | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError('')
-    void readAdminCinemaVenue(venueId)
-      .then((result) => { if (active) setVenue(result.data) })
-      .catch((reason: unknown) => {
-        if (!active) return
-        setVenue(null)
-        setError(reason instanceof PublicApiError ? reason.message : 'The venue record could not be loaded.')
-      })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [venueId, reloadKey])
+function VenueDirectory({ permissions }: { permissions: AdminPermission[] }) {
+  const [tab, setTab] = useState<'venues' | 'cities'>('venues')
+  const [creating, setCreating] = useState(false)
+  const canManage = hasPermission(permissions, 'cinema.venues.manage')
+  const overview = useAdminResource(() => readAdminCinemaOverview(), [], 'Không tải được số liệu tổng quan.')
+  const counts = overview.data?.data.counts
+  const [venueReload, setVenueReload] = useState(0)
 
   return (
-    <section aria-labelledby="venue-detail-heading">
-      <a href="/admin/cinema/venues" className="text-xs font-extrabold text-[#c85d08] hover:underline">← Back to venues</a>
-      {error && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert"><span>{error}</span><button className="font-extrabold underline" onClick={() => setReloadKey((key) => key + 1)}>Try again</button></div>}
-      {loading ? (
-        <p className="py-16 text-center text-sm text-[#777781]" role="status">Loading venue record…</p>
-      ) : !venue ? (
-        <div className="mt-6 rounded-2xl border border-[#e4e4e8] bg-white p-8 text-center"><h1 id="venue-detail-heading" className="text-lg font-black">Record unavailable</h1><p className="mt-2 text-sm text-[#777781]">The venue may have been removed or your access may have changed.</p></div>
+    <section>
+      <PageHeader
+        eyebrow="Vận hành rạp"
+        title="Rạp chiếu và thành phố"
+        description="Quản lý thành phố, rạp, liên hệ, tiện ích, phòng chiếu và sơ đồ ghế theo quy trình nháp → duyệt → xuất bản → lưu trữ."
+        actions={
+          canManage && tab === 'venues' ? (
+            <button type="button" className="admin-button admin-button-primary" onClick={() => setCreating(true)}>
+              + Thêm rạp
+            </button>
+          ) : null
+        }
+      />
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Rạp đã xuất bản" value={formatNumber(counts?.venues.published ?? null)} hint={`${counts ? counts.venues.draft + counts.venues.in_review + counts.venues.changes_requested : '—'} rạp đang soạn/duyệt`} />
+        <StatCard label="Thành phố đã xuất bản" value={formatNumber(counts?.cities.published ?? null)} accent="#f58020" />
+        <StatCard label="Phòng chiếu đã xuất bản" value={formatNumber(counts?.auditoriums.published ?? null)} accent="#1baf7a" />
+        <StatCard label="Tổng số ghế đang hoạt động" value={formatNumber(overview.data?.data.publishedSeats ?? null)} hint="Theo phiên bản sơ đồ mới nhất đã xuất bản" accent="#eda100" />
+      </div>
+      {counts && (
+        <div className="mb-6 grid gap-4 lg:grid-cols-2">
+          <Panel title="Trạng thái rạp">
+            <StackedBar items={statusCountDatums(counts.venues)} />
+          </Panel>
+          <Panel title="Trạng thái phòng chiếu">
+            <StackedBar items={statusCountDatums(counts.auditoriums)} />
+          </Panel>
+        </div>
+      )}
+      <Tabs
+        label="Danh mục rạp"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: 'venues', label: 'Rạp', ...(counts ? { count: Object.values(counts.venues).reduce((a, b) => a + b, 0) } : {}) },
+          { value: 'cities', label: 'Thành phố', ...(counts ? { count: Object.values(counts.cities).reduce((a, b) => a + b, 0) } : {}) },
+        ]}
+      />
+      {tab === 'venues' ? (
+        <VenueList reloadKey={venueReload} />
       ) : (
-        <>
-          <div className="mt-5 flex flex-wrap items-start justify-between gap-5">
-            <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">{venue.cityName} · {venue.city.timezone}</p><h1 id="venue-detail-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{venue.name}</h1><p className="mt-2 font-mono text-xs text-[#777781]">{venue.slug} · {venue.citySlug}</p></div>
-            <StatusBadge status={venue.status} />
-          </div>
-          <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-            <div className="space-y-5">
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Venue details</h2>
-                <dl className="mt-4 space-y-3 text-xs">
-                  <InfoRow label="Address" value={venue.address} />
-                  <InfoRow label="Phone" value={venue.phone || 'Not recorded'} />
-                  <InfoRow label="Website" value={venue.websiteUrl || 'Not recorded'} />
-                  <InfoRow label="City status" value={statusLabel(venue.city.status)} />
-                  <InfoRow label="Country" value={venue.city.countryCode} />
-                </dl>
-              </section>
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Facilities and contacts</h2>
-                {venue.facilities.length ? <ul className="mt-4 flex flex-wrap gap-2">{venue.facilities.map((facility) => <li key={facility.slug} className="rounded-full bg-[#f4f4f6] px-3 py-1.5 text-xs font-semibold">{facility.name}</li>)}</ul> : <p className="mt-3 text-xs text-[#777781]">No facilities recorded.</p>}
-                {venue.contacts.length ? <dl className="mt-5 divide-y divide-[#ededf0]">{venue.contacts.map((contact, index) => <InfoRow key={`${contact.kind}-${index}`} label={`${contact.kind}: ${contact.label}`} value={contact.value} />)}</dl> : <p className="mt-4 text-xs text-[#777781]">No additional contacts recorded.</p>}
-              </section>
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-extrabold">Auditoriums and layout versions</h2><span className="text-xs text-[#777781]">{venue.auditoriums.length} auditoriums</span></div>
-                {venue.auditoriums.length ? <div className="mt-4 space-y-3">{venue.auditoriums.map((auditorium) => <article key={auditorium.id} className="rounded-xl border border-[#ededf0] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-sm font-bold">{auditorium.name}</h3><p className="mt-1 font-mono text-[10px] text-[#85858e]">{auditorium.code}</p></div><StatusBadge status={auditorium.status} /></div>{auditorium.layouts.length ? <div className="mt-3 space-y-2">{auditorium.layouts.map((layout) => <div key={layout.version} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0f0f2] pt-2 text-xs"><span className="font-semibold">Layout v{layout.version} · {layout.seatCount} seats</span><span className="text-[#777781]">{statusLabel(layout.status)}{layout.publishedAt ? ` · published ${formatDate(layout.publishedAt)}` : ''}</span></div>)}</div> : <p className="mt-3 text-xs text-[#777781]">No layout versions recorded.</p>}</article>)}</div> : <p className="mt-3 text-xs text-[#777781]">No auditoriums recorded.</p>}
-              </section>
-            </div>
-            <aside className="space-y-5">
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm"><h2 className="text-sm font-extrabold">Publication details</h2><dl className="mt-4 space-y-3 text-xs"><InfoRow label="Published" value={venue.publishedAt ? formatDate(venue.publishedAt) : 'Not published'} /><InfoRow label="Created" value={formatDate(venue.createdAt)} /><InfoRow label="Updated" value={formatDate(venue.updatedAt)} /><InfoRow label="Owner" value={venue.sourceOwner || 'Not recorded'} /><InfoRow label="Reference" value={venue.sourceReference || 'Not recorded'} /></dl></section>
-              <section className="rounded-2xl border border-[#ead9c8] bg-[#fffaf5] p-5"><h2 className="text-xs font-extrabold">Owner workflow required</h2><p className="mt-2 text-xs leading-5 text-[#6d6d77]">Venue, auditorium, and seat layout changes remain with the Cinema owner workflow.</p></section>
-            </aside>
-          </div>
-        </>
+        <CityManager canManage={canManage} onChanged={overview.reload} />
+      )}
+      {creating && (
+        <VenueFormDrawer
+          venue={null}
+          onClose={() => setCreating(false)}
+          onSaved={(id) => {
+            setCreating(false)
+            setVenueReload((value) => value + 1)
+            window.location.assign(`/admin/cinema/venues/${encodeURIComponent(id)}`)
+          }}
+        />
       )}
     </section>
   )
 }
 
-function StatusBadge({ status }: { status: CatalogMovieStatus }) {
-  return <span className="inline-flex rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#666671]">{statusLabel(status)}</span>
+function VenueList({ reloadKey }: { reloadKey: number }) {
+  const [qInput, setQInput] = useState('')
+  const [q, setQ] = useState('')
+  const [citySlug, setCitySlug] = useState('')
+  const [status, setStatus] = useState<AdminCinemaStatus | ''>('')
+  const pager = useCursorPager()
+  const cities = useAdminResource(() => listAdminCinemaCities({ limit: 100 }), [], 'Không tải được thành phố.')
+  const venues = useAdminResource(
+    () =>
+      listAdminCinemaVenues({
+        limit: 20,
+        ...(citySlug ? { citySlug } : {}),
+        ...(status ? { status } : {}),
+        ...(q ? { q } : {}),
+        ...(pager.cursor ? { cursor: pager.cursor } : {}),
+      }),
+    [citySlug, status, q, pager.cursor, reloadKey],
+    'Không tải được danh sách rạp.',
+  )
+  const rows = venues.data?.data ?? []
+  const open = (id: string) => window.location.assign(`/admin/cinema/venues/${encodeURIComponent(id)}`)
+
+  return (
+    <>
+      <Toolbar>
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            setQ(qInput.trim())
+            pager.reset()
+          }}
+        >
+          <Field label="Tìm rạp hoặc thành phố" className="w-60">
+            <input className={inputClass} maxLength={100} value={qInput} onChange={(event) => setQInput(event.target.value)} />
+          </Field>
+          <Field label="Thành phố" className="w-48">
+            <select className={inputClass} value={citySlug} onChange={(event) => { setCitySlug(event.target.value); pager.reset() }}>
+              <option value="">Tất cả thành phố</option>
+              {(cities.data?.data ?? []).map((city) => <option key={city.id} value={city.slug}>{city.name}</option>)}
+            </select>
+          </Field>
+          <StatusSelect value={status} onChange={(value) => { setStatus(value); pager.reset() }} />
+          <button className="admin-button admin-button-secondary" type="submit">Lọc</button>
+          {(q || citySlug || status) && (
+            <button type="button" className="admin-button admin-button-secondary" onClick={() => { setQ(''); setQInput(''); setCitySlug(''); setStatus(''); pager.reset() }}>
+              Xóa bộ lọc
+            </button>
+          )}
+        </form>
+      </Toolbar>
+      <ErrorNotice error={venues.error} />
+      <Panel padded={false}>
+        <DataTable
+          rows={rows}
+          loading={venues.loading}
+          rowKey={(row) => row.id}
+          onRowClick={(row) => open(row.id)}
+          caption="Danh sách rạp"
+          empty={<div className="p-6"><EmptyState title="Không có rạp nào" body="Thử từ khóa hoặc trạng thái khác, hoặc thêm rạp mới." /></div>}
+          columns={[
+            {
+              key: 'venue',
+              header: 'Rạp',
+              render: (row) => (
+                <>
+                  <a href={`/admin/cinema/venues/${encodeURIComponent(row.id)}`} className="font-bold text-[#034ea2] hover:underline" onClick={(event) => event.stopPropagation()}>
+                    {row.name}
+                  </a>
+                  <p><Mono>{row.slug}</Mono></p>
+                </>
+              ),
+            },
+            { key: 'city', header: 'Thành phố', render: (row) => row.cityName },
+            { key: 'status', header: 'Trạng thái', render: (row) => <CinemaStatusBadge status={row.status} /> },
+            { key: 'updated', header: 'Cập nhật', render: (row) => <span className="text-xs">{formatDateTimeVi(row.updatedAt)}</span> },
+            { key: 'open', header: <span className="sr-only">Mở</span>, align: 'right', render: () => <span className="text-xs font-bold text-[#034ea2]">Quản lý →</span> },
+          ]}
+        />
+        <Pager
+          hasPrevious={pager.hasPrevious}
+          hasNext={Boolean(venues.data?.page.nextCursor)}
+          onPrevious={pager.previous}
+          onNext={() => pager.next(venues.data?.page.nextCursor)}
+          summary={venues.loading ? 'Đang tải…' : `${rows.length} rạp trên trang này`}
+        />
+      </Panel>
+    </>
+  )
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return <div className="flex flex-col gap-1 border-b border-[#f0f0f2] pb-3 last:border-0 last:pb-0 sm:flex-row sm:justify-between sm:gap-3"><dt className="text-[#85858e]">{label}</dt><dd className="break-all text-left font-semibold text-[#4d4d57] sm:text-right">{value}</dd></div>
-}
+function VenueDetailView({ venueId, permissions }: { venueId: string; permissions: AdminPermission[] }) {
+  const venue = useAdminResource(() => readAdminCinemaVenueManage(venueId), [venueId], 'Không tải được thông tin rạp.')
+  const [editing, setEditing] = useState(false)
+  const [auditKey, setAuditKey] = useState(0)
+  const canManage = hasPermission(permissions, 'cinema.venues.manage')
+  const canManageLayouts = hasPermission(permissions, 'cinema.layouts.manage')
+  const data = venue.data?.data
+  const refresh = () => {
+    venue.reload()
+    setAuditKey((value) => value + 1)
+  }
 
-function statusLabel(status: string): string {
-  return status.replaceAll('_', ' ')
-}
+  if (venue.loading && !data) {
+    return (
+      <section>
+        <PageHeader backHref="/admin/cinema/venues" backLabel="Danh sách rạp" title="Đang tải rạp…" />
+        <LoadingRows rows={6} />
+      </section>
+    )
+  }
+  if (!data) {
+    return (
+      <section>
+        <PageHeader backHref="/admin/cinema/venues" backLabel="Danh sách rạp" title="Không tìm thấy rạp" />
+        <ErrorNotice error={venue.error || 'Rạp có thể đã bị xóa hoặc quyền truy cập đã thay đổi.'} />
+      </section>
+    )
+  }
 
-function formatDate(value: string): string {
-  const date = new Date(value)
-  return Number.isNaN(date.valueOf()) ? value : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  const totalSeats = data.auditoriums.reduce(
+    (total, auditorium) => total + (auditorium.layouts.find((layout) => layout.status === 'published')?.seatCount ?? 0),
+    0,
+  )
+  const editable = canManage && data.status !== 'archived' && data.status !== 'in_review'
+
+  return (
+    <section>
+      <PageHeader
+        backHref="/admin/cinema/venues"
+        backLabel="Danh sách rạp"
+        eyebrow={`${data.cityName} · ${data.timezone}`}
+        title={<span className="flex flex-wrap items-center gap-3">{data.name} <CinemaStatusBadge status={data.status} /></span>}
+        description={<Mono>{data.slug}</Mono>}
+        actions={
+          <WorkflowActions
+            size="md"
+            status={data.status}
+            publishedAt={data.publishedAt}
+            canManage={canManage}
+            onCommand={(action) => commandAdminCinemaVenue(data.id, { action, expectedUpdatedAt: data.updatedAt })}
+            onDelete={() => deleteAdminCinemaVenue(data.id, data.updatedAt)}
+            onDone={(action) => (action === 'delete' ? window.location.assign('/admin/cinema/venues') : refresh())}
+            extra={
+              editable ? (
+                <button type="button" className="admin-button admin-button-secondary" onClick={() => setEditing(true)}>
+                  Sửa thông tin
+                </button>
+              ) : null
+            }
+          />
+        }
+      />
+      <ErrorNotice error={venue.error} />
+      {data.cityStatus !== 'published' && data.status !== 'published' && (
+        <div className="mb-4">
+          <Notice tone="warning">Thành phố "{data.cityName}" đang ở trạng thái {statusLabel(data.cityStatus).toLowerCase()}. Hãy xuất bản thành phố trước khi xuất bản rạp.</Notice>
+        </div>
+      )}
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <StatCard label="Phòng chiếu" value={data.auditoriums.length} hint={`${data.auditoriums.filter((a) => a.status === 'published').length} đã xuất bản`} />
+        <StatCard label="Ghế đang hoạt động" value={formatNumber(totalSeats)} accent="#f58020" />
+        <StatCard label="Suất chiếu sắp tới" value={data.upcomingSessionCount} accent="#1baf7a" href={`/admin/cinema/schedules`} />
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-5">
+          <Panel title="Thông tin rạp">
+            <DetailList
+              items={[
+                ['Địa chỉ', data.address],
+                ['Điện thoại', data.phone || 'Chưa có'],
+                ['Website', data.websiteUrl ? <a className="text-[#034ea2] hover:underline" href={data.websiteUrl} target="_blank" rel="noreferrer">{data.websiteUrl}</a> : 'Chưa có'],
+                ['Thành phố', `${data.cityName} (${statusLabel(data.cityStatus)})`],
+                ['Tiện ích', <Chips key="f" items={data.facilities.map((item) => item.name)} />],
+                [
+                  'Liên hệ bổ sung',
+                  data.contacts.length ? (
+                    <ul key="c" className="space-y-1">
+                      {data.contacts.map((contact, index) => (
+                        <li key={index}><span className="text-[#6b7080]">{contact.label}:</span> {contact.value}</li>
+                      ))}
+                    </ul>
+                  ) : 'Chưa có',
+                ],
+              ]}
+            />
+          </Panel>
+          <AuditoriumManager venue={data} canManage={canManageLayouts} onChanged={refresh} />
+          <VenueGalleryManager venue={data} canManage={canManage} onChanged={() => setAuditKey((value) => value + 1)} />
+        </div>
+        <aside className="space-y-5">
+          <Panel title="Xuất bản">
+            <DetailList
+              items={[
+                ['Xuất bản lúc', formatDateTimeVi(data.publishedAt)],
+                ['Tạo lúc', formatDateTimeVi(data.createdAt)],
+                ['Cập nhật', formatDateTimeVi(data.updatedAt)],
+              ]}
+            />
+          </Panel>
+          <Panel title="Lịch sử thay đổi">
+            <CinemaAuditList entityType="venues" entityId={data.id} reloadKey={auditKey} />
+          </Panel>
+        </aside>
+      </div>
+      {editing && (
+        <VenueFormDrawer
+          venue={data}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false)
+            refresh()
+          }}
+        />
+      )}
+    </section>
+  )
 }

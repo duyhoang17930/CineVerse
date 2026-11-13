@@ -1133,3 +1133,4 @@ export const createOrderRequestSchema = z.object({ quoteId: z.string().uuid() })
 export * from './admin-overview.js'
 export * from './admin-booking.js'
 export * from './admin-retail.js'
+export * from './admin-cinema.js'

@@ -17,11 +17,21 @@ export function requireCinemaServiceToken(expectedToken: string) {
   }
 }
 
+export type CinemaStaffPermission =
+  | 'cinema.venues.read'
+  | 'cinema.venues.manage'
+  | 'cinema.layouts.manage'
+  | 'cinema.sessions.read'
+  | 'cinema.sessions.manage'
+  | 'cinema.pricing.read'
+  | 'cinema.pricing.manage'
+  | 'cinema.pricing.publish'
+
 export async function requireCinemaStaff(
   request: Request,
   response: Response,
   config: CinemaConfig,
-  permission: 'cinema.venues.read' | 'cinema.sessions.read' | 'cinema.pricing.read',
+  permission: CinemaStaffPermission,
 ): Promise<string> {
   const staffId = z.string().uuid().safeParse(request.header('x-cineverse-staff-id'))
   if (!staffId.success || !request.headers.cookie) {

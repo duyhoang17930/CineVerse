@@ -51,6 +51,7 @@ import { HttpError, writeLog } from '@cineverse/http'
 import type { Express, Request, Response } from 'express'
 import { z } from 'zod'
 import type { GatewayConfig } from './config.js'
+import { registerCinemaAdminRoutes } from './admin-cinema-routes.js'
 import { registerBookingAdminRoutes } from './admin-booking-routes.js'
 import { registerRetailAdminRoutes } from './admin-retail-routes.js'
 import { registerOverviewAdminRoutes } from './admin-overview-routes.js'
@@ -656,6 +657,7 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     })
   })
 
+  registerCinemaAdminRoutes(app, config)
   registerBookingAdminRoutes(app, config)
   registerRetailAdminRoutes(app, config)
   registerOverviewAdminRoutes(app, config)

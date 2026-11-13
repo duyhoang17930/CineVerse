@@ -1,685 +1,744 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { PublicApiError } from '../../api/client'
+import { useMemo, useState } from 'react'
+import { listAdminCinemaVenues, type AdminPermission } from '../../api/admin'
 import {
-  listAdminCinemaPricingRules,
-  listAdminCinemaSchedules,
-  readAdminCinemaSchedule,
-  type AdminCinemaPricingSummary,
-  type AdminCinemaScheduleSummary,
-  type CatalogMovieStatus,
-} from '../../api/admin'
-
-const statuses: CatalogMovieStatus[] = [
-  'draft',
-  'in_review',
-  'changes_requested',
-  'published',
-  'archived',
-]
+  commandAdminCinemaPriceRule,
+  commandAdminCinemaSession,
+  deleteAdminCinemaPriceRule,
+  deleteAdminCinemaSession,
+  listAdminCinemaPriceRules,
+  listAdminCinemaSessions,
+  listAdminCinemaTicketClasses,
+  readAdminCinemaOverview,
+  readAdminCinemaSession,
+  reviseAdminCinemaPriceRule,
+  type AdminCinemaPriceRule,
+  type AdminCinemaSalesState,
+  type AdminCinemaSession,
+  type AdminCinemaSessionAction,
+  type AdminCinemaStatus,
+} from '../../api/admin-cinema'
+import {
+  ColumnChart,
+  ConfirmDialog,
+  DataTable,
+  DetailList,
+  EmptyState,
+  ErrorNotice,
+  Field,
+  LoadingRows,
+  Mono,
+  Notice,
+  PageHeader,
+  Pager,
+  Panel,
+  StackedBar,
+  StatCard,
+  Tabs,
+  Toolbar,
+  formatMoney,
+  formatNumber,
+  inputClass,
+  statusColors,
+  statusTone,
+  useAdminMutation,
+  useAdminResource,
+  useCursorPager,
+} from './ui'
+import { PriceRuleDrawer, TicketClassManager } from './cinema/PricingForms'
+import { SessionFormDrawer } from './cinema/SessionForm'
+import {
+  CinemaAuditList,
+  CinemaStatusBadge,
+  StatusSelect,
+  WorkflowActions,
+  countStatuses,
+  formatDateTimeVi,
+  formatTimeVi,
+  hasPermission,
+  statusCountDatums,
+  statusLabel,
+  weekdayLabels,
+} from './cinema/shared'
 
 export function CinemaPlanningWorkspace({
   area,
   scheduleId,
+  permissions = [],
 }: {
   area: 'schedules' | 'pricing'
   scheduleId?: string
+  permissions?: AdminPermission[]
 }) {
-  if (scheduleId) return <ScheduleDetail scheduleId={scheduleId} />
-  return area === 'schedules' ? <ScheduleQueue /> : <PricingQueue />
-}
-
-function ScheduleQueue() {
-  const [date, setDate] = useState(localDateInputValue())
-  const [citySlugInput, setCitySlugInput] = useState('')
-  const [venueSlugInput, setVenueSlugInput] = useState('')
-  const [movieSlugInput, setMovieSlugInput] = useState('')
-  const [citySlug, setCitySlug] = useState('')
-  const [venueSlug, setVenueSlug] = useState('')
-  const [movieSlug, setMovieSlug] = useState('')
-  const [status, setStatus] = useState<CatalogMovieStatus | ''>('')
-  const [salesState, setSalesState] = useState<'' | 'open' | 'closed' | 'cancelled'>('')
-  const [cursor, setCursor] = useState<string | undefined>()
-  const [previousCursors, setPreviousCursors] = useState<Array<string | undefined>>([])
-  const [rows, setRows] = useState<AdminCinemaScheduleSummary[]>([])
-  const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError('')
-    void listAdminCinemaSchedules({
-      date,
-      limit: 20,
-      ...(citySlug ? { citySlug } : {}),
-      ...(venueSlug ? { venueSlug } : {}),
-      ...(movieSlug ? { movieSlug } : {}),
-      ...(status ? { status } : {}),
-      ...(salesState ? { salesState } : {}),
-      ...(cursor ? { cursor } : {}),
-    })
-      .then((result) => {
-        if (active) {
-          setRows(result.data)
-          setNextCursor(result.page.nextCursor)
-        }
-      })
-      .catch((reason: unknown) => {
-        if (!active) return
-        setRows([])
-        setNextCursor(null)
-        setError(
-          reason instanceof PublicApiError ? reason.message : 'Schedules could not be loaded.',
-        )
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [date, citySlug, venueSlug, movieSlug, status, salesState, cursor, reloadKey])
-
-  function resetPaging() {
-    setCursor(undefined)
-    setPreviousCursors([])
-  }
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setCitySlug(citySlugInput.trim().toLowerCase())
-    setVenueSlug(venueSlugInput.trim().toLowerCase())
-    setMovieSlug(movieSlugInput.trim().toLowerCase())
-    resetPaging()
-  }
-
-  return (
-    <section aria-labelledby="schedules-heading">
-      <PlanningHeader area="schedules" />
-      <form className="mt-5 flex flex-wrap items-end gap-3" onSubmit={submit}>
-        <label className="text-xs font-bold">
-          Local show date
-          <input
-            className="mt-1.5 block h-10 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm"
-            type="date"
-            required
-            value={date}
-            onChange={(event) => {
-              setDate(event.target.value)
-              resetPaging()
-            }}
-          />
-        </label>
-        <SlugInput label="City slug" value={citySlugInput} onChange={setCitySlugInput} />
-        <SlugInput label="Venue slug" value={venueSlugInput} onChange={setVenueSlugInput} />
-        <SlugInput label="Movie slug" value={movieSlugInput} onChange={setMovieSlugInput} />
-        <label className="text-xs font-bold">
-          Publication
-          <select
-            className="mt-1.5 block h-10 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm"
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value as CatalogMovieStatus | '')
-              resetPaging()
-            }}
-          >
-            <option value="">All states</option>
-            {statuses.map((item) => (
-              <option key={item} value={item}>
-                {statusLabel(item)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-xs font-bold">
-          Sales state
-          <select
-            className="mt-1.5 block h-10 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm"
-            value={salesState}
-            onChange={(event) => {
-              setSalesState(event.target.value as typeof salesState)
-              resetPaging()
-            }}
-          >
-            <option value="">All states</option>
-            <option value="open">Open</option>
-            <option value="closed">Closed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-        </label>
-        <button className="admin-button admin-button-primary" type="submit">
-          Search
-        </button>
-      </form>
-      {error && <LoadError error={error} retry={() => setReloadKey((key) => key + 1)} />}
-      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e4e4e8] bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-[#ededf0] px-5 py-4">
-          <p className="text-sm font-extrabold">Sessions</p>
-          <p className="text-xs text-[#777781]" aria-live="polite">
-            {loading ? 'Loading sessions…' : `${rows.length} records on this page`}
-          </p>
-        </div>
-        {loading ? (
-          <Loading label="Loading schedules…" />
-        ) : rows.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] text-left text-sm">
-              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#777781]">
-                <tr>
-                  <th className="px-4 py-3">Time and movie</th>
-                  <th className="px-4 py-3">Cinema</th>
-                  <th className="px-4 py-3">Auditorium</th>
-                  <th className="px-4 py-3">Workflow</th>
-                  <th className="px-4 py-3">Sales</th>
-                  <th className="px-4 py-3" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#ededf0]">
-                {rows.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#fcfcfd]">
-                    <td className="px-4 py-4">
-                      <a
-                        href={`/admin/cinema/schedules/${encodeURIComponent(row.id)}`}
-                        className="font-bold text-[#c85d08] hover:underline"
-                      >
-                        {formatTime(row.startsAt, row.timezone)}
-                      </a>
-                      <p className="mt-1 text-xs text-[#777781]">
-                        {row.movieSlug} · v{row.version}
-                      </p>
-                    </td>
-                    <td className="px-4 py-4 text-xs">
-                      {row.venueName}
-                      <p className="mt-1 text-[10px] text-[#85858e]">{row.cityName}</p>
-                    </td>
-                    <td className="px-4 py-4 text-xs">
-                      {row.auditoriumCode} · {row.formatSlug}
-                    </td>
-                    <td className="px-4 py-4">
-                      <StatusBadge status={row.status} />
-                    </td>
-                    <td className="px-4 py-4 text-xs font-bold">{statusLabel(row.salesState)}</td>
-                    <td className="px-4 py-4 text-right">
-                      <a
-                        href={`/admin/cinema/schedules/${encodeURIComponent(row.id)}`}
-                        className="text-xs font-extrabold text-[#c85d08] hover:underline"
-                      >
-                        Inspect
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <EmptyState title="No sessions found" body="Try another date or filter." />
-        )}
-        <Pagination
-          loading={loading}
-          cursor={cursor}
-          nextCursor={nextCursor}
-          previousCursors={previousCursors}
-          setCursor={setCursor}
-          setPreviousCursors={setPreviousCursors}
-        />
-      </div>
-    </section>
+  if (scheduleId) return <SessionDetail sessionId={scheduleId} permissions={permissions} />
+  return area === 'schedules' ? (
+    <SchedulePlanner permissions={permissions} />
+  ) : (
+    <PricingWorkspace permissions={permissions} />
   )
 }
 
-function PricingQueue() {
-  const [venueInput, setVenueInput] = useState('')
-  const [venueSlug, setVenueSlug] = useState('')
-  const [queryInput, setQueryInput] = useState('')
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<CatalogMovieStatus | ''>('')
-  const [cursor, setCursor] = useState<string | undefined>()
-  const [previousCursors, setPreviousCursors] = useState<Array<string | undefined>>([])
-  const [rows, setRows] = useState<AdminCinemaPricingSummary[]>([])
-  const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
+/* -------------------------------------------------------------- schedules */
 
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError('')
-    void listAdminCinemaPricingRules({
-      limit: 20,
-      ...(venueSlug ? { venueSlug } : {}),
-      ...(query ? { q: query } : {}),
-      ...(status ? { status } : {}),
-      ...(cursor ? { cursor } : {}),
-    })
-      .then((result) => {
-        if (active) {
-          setRows(result.data)
-          setNextCursor(result.page.nextCursor)
-        }
-      })
-      .catch((reason: unknown) => {
-        if (!active) return
-        setRows([])
-        setNextCursor(null)
-        setError(
-          reason instanceof PublicApiError ? reason.message : 'Pricing rules could not be loaded.',
-        )
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [venueSlug, query, status, cursor, reloadKey])
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setVenueSlug(venueInput.trim().toLowerCase())
-    setQuery(queryInput.trim())
-    setCursor(undefined)
-    setPreviousCursors([])
-  }
-  return (
-    <section aria-labelledby="pricing-heading">
-      <PlanningHeader area="pricing" />
-      <form className="mt-5 flex flex-wrap items-end gap-3" onSubmit={submit}>
-        <SlugInput label="Venue slug" value={venueInput} onChange={setVenueInput} />
-        <label className="text-xs font-bold">
-          Search ticket class
-          <input
-            className="mt-1.5 block h-10 w-64 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm"
-            maxLength={100}
-            value={queryInput}
-            onChange={(event) => setQueryInput(event.target.value)}
-          />
-        </label>
-        <label className="text-xs font-bold">
-          Publication
-          <select
-            className="mt-1.5 block h-10 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm"
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value as CatalogMovieStatus | '')
-              setCursor(undefined)
-              setPreviousCursors([])
-            }}
-          >
-            <option value="">All states</option>
-            {statuses.map((item) => (
-              <option key={item} value={item}>
-                {statusLabel(item)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="admin-button admin-button-primary" type="submit">
-          Search
-        </button>
-      </form>
-      {error && <LoadError error={error} retry={() => setReloadKey((key) => key + 1)} />}
-      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e4e4e8] bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-[#ededf0] px-5 py-4">
-          <p className="text-sm font-extrabold">Versioned pricing rules</p>
-          <p className="text-xs text-[#777781]" aria-live="polite">
-            {loading ? 'Loading rules…' : `${rows.length} records on this page`}
-          </p>
-        </div>
-        {loading ? (
-          <Loading label="Loading pricing rules…" />
-        ) : rows.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1050px] text-left text-sm">
-              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#777781]">
-                <tr>
-                  <th className="px-4 py-3">Venue</th>
-                  <th className="px-4 py-3">Ticket class</th>
-                  <th className="px-4 py-3">Rule window</th>
-                  <th className="px-4 py-3">Price and fee</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Version</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#ededf0]">
-                {rows.map((row) => (
-                  <tr key={row.id}>
-                    <td className="px-4 py-4">
-                      {row.venueName}
-                      <p className="mt-1 font-mono text-[10px] text-[#85858e]">{row.venueSlug}</p>
-                    </td>
-                    <td className="px-4 py-4">
-                      {row.ticketClassLabel}
-                      <p className="mt-1 font-mono text-[10px] text-[#85858e]">
-                        {row.ticketClassSlug}
-                        {row.formatSlug ? ` · ${row.formatSlug}` : ''}
-                      </p>
-                    </td>
-                    <td className="px-4 py-4 text-xs">
-                      {weekday(row.dayOfWeek)} · {row.startsLocalTime.slice(0, 5)}–
-                      {row.endsLocalTime.slice(0, 5)}
-                      <p className="mt-1 text-[10px] text-[#85858e]">
-                        {row.validFrom}
-                        {row.validUntil ? ` to ${row.validUntil}` : ' onward'}
-                      </p>
-                    </td>
-                    <td className="px-4 py-4 text-xs font-bold">
-                      {money(row.amount, row.currency)}
-                      <p className="mt-1 text-[10px] font-medium text-[#85858e]">
-                        Fee {money(row.feeAmount, row.currency)}
-                      </p>
-                    </td>
-                    <td className="px-4 py-4">
-                      <StatusBadge status={row.status} />
-                    </td>
-                    <td className="px-4 py-4 text-xs">
-                      v{row.version}
-                      <p className="mt-1 text-[10px] text-[#85858e]">Priority {row.priority}</p>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <EmptyState
-            title="No pricing rules found"
-            body="Try another venue or ticket class filter."
-          />
-        )}
-        <Pagination
-          loading={loading}
-          cursor={cursor}
-          nextCursor={nextCursor}
-          previousCursors={previousCursors}
-          setCursor={setCursor}
-          setPreviousCursors={setPreviousCursors}
-        />
-      </div>
-    </section>
-  )
+function localDateValue(date = new Date()) {
+  const offset = date.getTimezoneOffset() * 60_000
+  return new Date(date.getTime() - offset).toISOString().slice(0, 10)
 }
 
-function ScheduleDetail({ scheduleId }: { scheduleId: string }) {
-  const [schedule, setSchedule] = useState<AdminCinemaScheduleSummary | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError('')
-    void readAdminCinemaSchedule(scheduleId)
-      .then((result) => {
-        if (active) setSchedule(result.data)
-      })
-      .catch((reason: unknown) => {
-        if (!active) return
-        setSchedule(null)
-        setError(
-          reason instanceof PublicApiError ? reason.message : 'The session could not be loaded.',
-        )
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [scheduleId, reloadKey])
+function dayRange(date: string) {
+  const start = new Date(`${date}T00:00:00`)
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000)
+  return { from: start.toISOString(), to: end.toISOString() }
+}
+
+function shiftDate(date: string, days: number) {
+  const value = new Date(`${date}T12:00:00`)
+  value.setDate(value.getDate() + days)
+  return localDateValue(value)
+}
+
+const salesStates: AdminCinemaSalesState[] = ['open', 'closed', 'cancelled']
+
+function SchedulePlanner({ permissions }: { permissions: AdminPermission[] }) {
+  const canManage = hasPermission(permissions, 'cinema.sessions.manage')
+  const [date, setDate] = useState(localDateValue())
+  const [venueId, setVenueId] = useState('')
+  const [status, setStatus] = useState<AdminCinemaStatus | ''>('')
+  const [salesState, setSalesState] = useState<AdminCinemaSalesState | ''>('')
+  const [view, setView] = useState<'timeline' | 'table'>('timeline')
+  const [editing, setEditing] = useState<AdminCinemaSession | 'new' | null>(null)
+  const overview = useAdminResource(() => readAdminCinemaOverview(), [], 'Không tải được số liệu tổng quan.')
+  const venues = useAdminResource(() => listAdminCinemaVenues({ limit: 50 }), [], 'Không tải được danh sách rạp.')
+  const range = dayRange(date)
+  const sessions = useAdminResource(
+    () =>
+      listAdminCinemaSessions({
+        ...range,
+        limit: 200,
+        ...(venueId ? { venueId } : {}),
+        ...(status ? { status } : {}),
+        ...(salesState ? { salesState } : {}),
+      }),
+    [date, venueId, status, salesState],
+    'Không tải được suất chiếu.',
+  )
+  const rows = sessions.data?.data ?? []
+  const stats = overview.data?.data
+  const refresh = () => {
+    sessions.reload()
+    overview.reload()
+  }
+
   return (
-    <section aria-labelledby="schedule-detail-heading">
-      <a
-        href="/admin/cinema/schedules"
-        className="text-xs font-extrabold text-[#c85d08] hover:underline"
-      >
-        ← Back to schedules
-      </a>
-      {error && <LoadError error={error} retry={() => setReloadKey((key) => key + 1)} />}
-      {loading ? (
-        <Loading label="Loading session…" />
-      ) : !schedule ? (
-        <EmptyState
-          title="Session unavailable"
-          body="The record may have been removed or your access may have changed."
-        />
+    <section>
+      <PageHeader
+        eyebrow="Vận hành rạp"
+        title="Lịch chiếu"
+        description="Lên lịch suất chiếu theo phòng, kiểm tra trùng lịch, xuất bản và điều khiển trạng thái bán vé."
+        actions={
+          canManage ? (
+            <button type="button" className="admin-button admin-button-primary" onClick={() => setEditing('new')}>
+              + Tạo suất chiếu
+            </button>
+          ) : null
+        }
+      />
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Suất sắp chiếu (đã xuất bản)" value={formatNumber(stats?.upcomingSessions ?? null)} />
+        <StatCard label="Đang mở bán" value={formatNumber(stats?.upcomingOpenSessions ?? null)} accent="#1baf7a" />
+        <StatCard label="Suất nháp / chờ duyệt" value={stats ? formatNumber(stats.counts.sessions.draft + stats.counts.sessions.in_review + stats.counts.sessions.changes_requested) : '—'} accent="#f58020" />
+        <StatCard label="Suất trong ngày đã chọn" value={sessions.loading ? '…' : rows.length} accent="#eda100" />
+      </div>
+      <div className="mb-6 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Panel title="Số suất chiếu 14 ngày tới" description="Tính theo giờ Việt Nam, không gồm suất đã lưu trữ.">
+          <ColumnChart
+            items={(stats?.sessionsPerDay ?? []).map((day) => ({
+              label: day.date.slice(8, 10) + '/' + day.date.slice(5, 7),
+              value: day.total,
+            }))}
+            emptyLabel="Chưa có suất chiếu nào trong 14 ngày tới"
+          />
+        </Panel>
+        <Panel title="Trạng thái bán vé (suất đã xuất bản)">
+          <StackedBar
+            items={salesStates.map((state) => ({
+              label: statusLabel(state),
+              value: stats?.salesStates[state] ?? 0,
+              color: statusColors[statusTone(state)],
+            }))}
+          />
+          <div className="mt-5">
+            <p className="mb-2 text-xs font-bold text-[#6b7080]">Trạng thái xuất bản</p>
+            <StackedBar items={statusCountDatums(stats?.counts.sessions ?? {})} />
+          </div>
+        </Panel>
+      </div>
+      <Toolbar>
+        <div className="flex items-end gap-1.5">
+          <button type="button" className="admin-button admin-button-secondary" aria-label="Ngày trước" onClick={() => setDate(shiftDate(date, -1))}>‹</button>
+          <Field label="Ngày chiếu" className="w-44">
+            <input type="date" className={inputClass} value={date} onChange={(event) => event.target.value && setDate(event.target.value)} />
+          </Field>
+          <button type="button" className="admin-button admin-button-secondary" aria-label="Ngày sau" onClick={() => setDate(shiftDate(date, 1))}>›</button>
+          <button type="button" className="admin-button admin-button-secondary" onClick={() => setDate(localDateValue())}>Hôm nay</button>
+        </div>
+        <Field label="Rạp" className="w-56">
+          <select className={inputClass} value={venueId} onChange={(event) => setVenueId(event.target.value)}>
+            <option value="">Tất cả rạp</option>
+            {(venues.data?.data ?? []).map((venue) => <option key={venue.id} value={venue.id}>{venue.name}</option>)}
+          </select>
+        </Field>
+        <StatusSelect value={status} onChange={setStatus} />
+        <Field label="Bán vé" className="w-40">
+          <select className={inputClass} value={salesState} onChange={(event) => setSalesState(event.target.value as AdminCinemaSalesState | '')}>
+            <option value="">Tất cả</option>
+            {salesStates.map((state) => <option key={state} value={state}>{statusLabel(state)}</option>)}
+          </select>
+        </Field>
+      </Toolbar>
+      <ErrorNotice error={sessions.error} />
+      <Tabs
+        label="Chế độ xem"
+        value={view}
+        onChange={setView}
+        tabs={[
+          { value: 'timeline', label: 'Dòng thời gian theo phòng' },
+          { value: 'table', label: 'Bảng', count: rows.length },
+        ]}
+      />
+      {view === 'timeline' ? (
+        <Panel padded>
+          {sessions.loading && !rows.length ? <LoadingRows /> : <SessionTimeline sessions={rows} from={range.from} />}
+        </Panel>
       ) : (
-        <>
-          <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-                {schedule.cityName} · {schedule.timezone}
-              </p>
-              <h1 id="schedule-detail-heading" className="mt-2 text-2xl font-black">
-                {schedule.movieSlug}
-              </h1>
-              <p className="mt-2 text-xs text-[#777781]">
-                Session v{schedule.version} · {schedule.id}
-              </p>
-            </div>
-            <StatusBadge status={schedule.status} />
-          </div>
-          <div className="mt-6 grid gap-5 xl:grid-cols-2">
-            <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-extrabold">Schedule details</h2>
-              <dl className="mt-4 space-y-3 text-xs">
-                <InfoRow label="Starts" value={formatTime(schedule.startsAt, schedule.timezone)} />
-                <InfoRow label="Ends" value={formatTime(schedule.endsAt, schedule.timezone)} />
-                <InfoRow label="Venue" value={`${schedule.venueName} (${schedule.venueSlug})`} />
-                <InfoRow
-                  label="Auditorium"
-                  value={`${schedule.auditoriumCode} · ${schedule.formatSlug}`}
-                />
-                <InfoRow label="Seat layout version" value={`v${schedule.layoutVersion}`} />
-                <InfoRow label="Sales state" value={statusLabel(schedule.salesState)} />
-              </dl>
-            </section>
-            <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-extrabold">Source and publication</h2>
-              <dl className="mt-4 space-y-3 text-xs">
-                <InfoRow label="Owner" value={schedule.sourceOwner || 'Not recorded'} />
-                <InfoRow label="Reference" value={schedule.sourceReference || 'Not recorded'} />
-                <InfoRow
-                  label="Published"
-                  value={schedule.publishedAt ? formatDate(schedule.publishedAt) : 'Not published'}
-                />
-                <InfoRow label="Created" value={formatDate(schedule.createdAt)} />
-                <InfoRow label="Updated" value={formatDate(schedule.updatedAt)} />
-              </dl>
-            </section>
-          </div>
-          <p className="mt-5 rounded-2xl border border-[#ead9c8] bg-[#fffaf5] p-5 text-xs leading-5 text-[#6d6d77]">
-            Schedule transitions and pricing changes remain with the Cinema owner workflow.
-          </p>
-        </>
+        <Panel padded={false}>
+          <SessionTable sessions={rows} loading={sessions.loading} canManage={canManage} onChanged={refresh} onEdit={setEditing} />
+        </Panel>
+      )}
+      {sessions.data?.page.nextCursor && (
+        <div className="mt-3"><Notice tone="warning">Ngày này có hơn 200 suất chiếu; hãy lọc theo rạp để xem đầy đủ.</Notice></div>
+      )}
+      {editing && (
+        <SessionFormDrawer
+          session={editing === 'new' ? null : editing}
+          defaultStart={editing === 'new' ? new Date(`${date}T18:00:00`).toISOString() : undefined}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null)
+            refresh()
+          }}
+        />
       )}
     </section>
   )
 }
 
-function PlanningHeader({ area }: { area: 'schedules' | 'pricing' }) {
-  const schedules = area === 'schedules'
-  return (
-    <div>
-      <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-        Cinema operations
-      </p>
-      <h1
-        id={schedules ? 'schedules-heading' : 'pricing-heading'}
-        className="mt-2 text-2xl font-black tracking-tight sm:text-3xl"
-      >
-        {schedules ? 'Schedules' : 'Ticket pricing'}
-      </h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-        {schedules
-          ? 'Inspect session schedules, sales state, venue, and layout snapshots across publication states.'
-          : 'Inspect immutable ticket pricing versions, effective windows, and priority.'}{' '}
-        Records are read-only in this console.
-      </p>
-      <nav className="mt-4 flex gap-4 border-b border-[#e4e4e8] pb-3" aria-label="Cinema planning">
-        <a
-          href="/admin/cinema/schedules"
-          aria-current={schedules ? 'page' : undefined}
-          className={`text-xs font-extrabold ${schedules ? 'text-[#c85d08]' : 'text-[#777781] hover:text-[#c85d08]'}`}
-        >
-          Schedules
-        </a>
-        <a
-          href="/admin/cinema/pricing"
-          aria-current={!schedules ? 'page' : undefined}
-          className={`text-xs font-extrabold ${!schedules ? 'text-[#c85d08]' : 'text-[#777781] hover:text-[#c85d08]'}`}
-        >
-          Ticket pricing
-        </a>
-      </nav>
-    </div>
-  )
+const blockColors: Record<string, string> = {
+  open: '#1baf7a',
+  closed: '#034ea2',
+  cancelled: '#d03b3b',
 }
 
-function SlugInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-}) {
-  return (
-    <label className="text-xs font-bold">
-      {label}
-      <input
-        className="mt-1.5 block h-10 w-40 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm"
-        maxLength={120}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
-  )
-}
-
-function Pagination({
-  loading,
-  cursor,
-  nextCursor,
-  previousCursors,
-  setCursor,
-  setPreviousCursors,
-}: {
-  loading: boolean
-  cursor: string | undefined
-  nextCursor: string | null
-  previousCursors: Array<string | undefined>
-  setCursor: (cursor: string | undefined) => void
-  setPreviousCursors: (cursors: Array<string | undefined>) => void
-}) {
-  return (
-    <div className="flex items-center justify-between border-t border-[#ededf0] px-5 py-3">
-      <button
-        className="admin-button admin-button-secondary"
-        disabled={loading || previousCursors.length === 0}
-        onClick={() => {
-          const previous = [...previousCursors]
-          setCursor(previous.pop())
-          setPreviousCursors(previous)
-        }}
-      >
-        Previous
-      </button>
-      <button
-        className="admin-button admin-button-secondary"
-        disabled={loading || !nextCursor}
-        onClick={() => {
-          if (nextCursor) {
-            setPreviousCursors([...previousCursors, cursor])
-            setCursor(nextCursor)
-          }
-        }}
-      >
-        Next page
-      </button>
-    </div>
-  )
-}
-
-function StatusBadge({ status }: { status: CatalogMovieStatus }) {
-  return (
-    <span className="inline-flex rounded-full bg-[#f2f2f4] px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#666671]">
-      {statusLabel(status)}
-    </span>
-  )
-}
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1 border-b border-[#f0f0f2] pb-3 last:border-0 last:pb-0 sm:flex-row sm:justify-between sm:gap-3">
-      <dt className="text-[#85858e]">{label}</dt>
-      <dd className="break-all text-left font-semibold text-[#4d4d57] sm:text-right">{value}</dd>
-    </div>
-  )
-}
-function Loading({ label }: { label: string }) {
-  return (
-    <p className="px-5 py-12 text-center text-sm text-[#777781]" role="status">
-      {label}
-    </p>
-  )
-}
-function LoadError({ error, retry }: { error: string; retry: () => void }) {
-  return (
-    <div
-      className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
-      role="alert"
-    >
-      <span>{error}</span>
-      <button className="font-extrabold underline" onClick={retry}>
-        Try again
-      </button>
-    </div>
-  )
-}
-function EmptyState({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="px-5 py-12 text-center">
-      <p className="text-sm font-bold">{title}</p>
-      <p className="mt-1 text-xs text-[#777781]">{body}</p>
-    </div>
-  )
-}
-function statusLabel(value: string): string {
-  return value.replaceAll('_', ' ')
-}
-function weekday(day: number): string {
-  return new Intl.DateTimeFormat(undefined, { weekday: 'short', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(2024, 0, 7 + day)),
-  )
-}
-function localDateInputValue(): string {
-  const date = new Date()
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-function formatTime(value: string, timezone: string): string {
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: timezone,
-  }).format(new Date(value))
-}
-function formatDate(value: string): string {
-  const date = new Date(value)
-  return Number.isNaN(date.valueOf())
-    ? value
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
-}
-function money(value: string, currency: string): string {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(BigInt(value))
-  } catch {
-    return `${value} ${currency}`
+function SessionTimeline({ sessions, from }: { sessions: AdminCinemaSession[]; from: string }) {
+  const dayStart = new Date(from).getTime()
+  const dayMs = 24 * 60 * 60 * 1000
+  const groups = useMemo(() => {
+    const map = new Map<string, { label: string; sessions: AdminCinemaSession[] }>()
+    for (const session of sessions) {
+      const key = session.auditoriumId
+      const entry = map.get(key) ?? { label: `${session.venueName} · ${session.auditoriumCode}`, sessions: [] }
+      entry.sessions.push(session)
+      map.set(key, entry)
+    }
+    return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, 'vi'))
+  }, [sessions])
+  if (!sessions.length) {
+    return <EmptyState title="Không có suất chiếu trong ngày này" body="Chọn ngày khác hoặc tạo suất chiếu mới." />
   }
+  const hours = [0, 3, 6, 9, 12, 15, 18, 21, 24]
+  return (
+    <div className="overflow-x-auto">
+      <div className="min-w-[760px]">
+        <div className="ml-48 flex justify-between text-[10px] text-[#8a90a0]">
+          {hours.map((hour) => <span key={hour}>{String(hour).padStart(2, '0')}:00</span>)}
+        </div>
+        <div className="mt-1 space-y-2">
+          {groups.map((group) => (
+            <div key={group.label} className="flex items-center gap-2">
+              <span className="w-46 w-[184px] shrink-0 truncate text-xs font-bold text-[#3b4152]" title={group.label}>{group.label}</span>
+              <div className="relative h-10 flex-1 rounded-lg bg-[#f4f6fa]">
+                {group.sessions.map((session) => {
+                  const start = Math.max(0, new Date(session.startsAt).getTime() - dayStart)
+                  const end = Math.min(dayMs, new Date(session.endsAt).getTime() - dayStart)
+                  const left = (start / dayMs) * 100
+                  const width = Math.max(1.2, ((end - start) / dayMs) * 100)
+                  const draft = session.status !== 'published'
+                  return (
+                    <a
+                      key={session.id}
+                      href={`/admin/cinema/schedules/${encodeURIComponent(session.id)}`}
+                      title={`${session.movieSlug} · ${formatTimeVi(session.startsAt)}–${formatTimeVi(session.endsAt)} · ${statusLabel(session.status)} · ${statusLabel(session.salesState)}`}
+                      className="absolute top-1 bottom-1 overflow-hidden rounded-md px-1.5 text-[10px] font-bold leading-8 text-white hover:opacity-90"
+                      style={{
+                        left: `${left}%`,
+                        width: `${width}%`,
+                        background: draft ? '#9aa1b1' : blockColors[session.salesState],
+                        backgroundImage: draft ? 'repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,255,255,.25) 6px 12px)' : undefined,
+                      }}
+                    >
+                      {formatTimeVi(session.startsAt)} {session.movieSlug}
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <ul className="mt-4 flex flex-wrap gap-4 text-xs text-[#6b7080]">
+          <li><Dot color="#9aa1b1" /> Nháp / chờ duyệt</li>
+          <li><Dot color={blockColors.open!} /> Đang mở bán</li>
+          <li><Dot color={blockColors.closed!} /> Đã xuất bản, đóng bán</li>
+          <li><Dot color={blockColors.cancelled!} /> Đã hủy</li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+function Dot({ color }: { color: string }) {
+  return <span aria-hidden="true" className="mr-1 inline-block size-2.5 rounded-sm align-middle" style={{ background: color }} />
+}
+
+function SessionTable({
+  sessions,
+  loading,
+  canManage,
+  onChanged,
+  onEdit,
+}: {
+  sessions: AdminCinemaSession[]
+  loading: boolean
+  canManage: boolean
+  onChanged: () => void
+  onEdit: (session: AdminCinemaSession) => void
+}) {
+  return (
+    <DataTable
+      rows={sessions}
+      loading={loading}
+      rowKey={(row) => row.id}
+      onRowClick={(row) => window.location.assign(`/admin/cinema/schedules/${encodeURIComponent(row.id)}`)}
+      caption="Danh sách suất chiếu"
+      empty={<div className="p-6"><EmptyState title="Không có suất chiếu" /></div>}
+      columns={[
+        { key: 'time', header: 'Giờ chiếu', render: (row) => <span className="font-bold tabular-nums">{formatTimeVi(row.startsAt, row.timezone)}–{formatTimeVi(row.endsAt, row.timezone)}</span> },
+        { key: 'movie', header: 'Phim', render: (row) => <><p className="font-bold text-[#1f2433]">{row.movieSlug}</p><Mono>{row.formatSlug}</Mono></> },
+        { key: 'room', header: 'Rạp / phòng', render: (row) => <span className="text-xs">{row.venueName}<br /><Mono>{row.auditoriumCode} · {row.seatCount} ghế</Mono></span> },
+        { key: 'status', header: 'Xuất bản', render: (row) => <CinemaStatusBadge status={row.status} /> },
+        { key: 'sales', header: 'Bán vé', render: (row) => <CinemaStatusBadge status={row.salesState} /> },
+        {
+          key: 'actions',
+          header: <span className="sr-only">Thao tác</span>,
+          align: 'right',
+          render: (row) => (
+            <div className="flex justify-end">
+              <SessionActions session={row} canManage={canManage} onChanged={onChanged} onEdit={() => onEdit(row)} />
+            </div>
+          ),
+        },
+      ]}
+    />
+  )
+}
+
+const salesActionCopy: Record<'open_sales' | 'close_sales' | 'cancel', { label: string; title: string; body: string; danger?: boolean }> = {
+  open_sales: { label: 'Mở bán', title: 'Mở bán vé cho suất này?', body: 'Khách hàng có thể đặt vé ngay sau khi mở bán.' },
+  close_sales: { label: 'Đóng bán', title: 'Tạm đóng bán vé?', body: 'Khách hàng sẽ không đặt được vé mới cho suất này. Có thể mở bán lại nếu suất chưa bắt đầu.' },
+  cancel: { label: 'Hủy suất', title: 'Hủy suất chiếu?', body: 'Không thể hoàn tác. Vé đã bán cần được xử lý hoàn tiền theo quy trình đặt vé.', danger: true },
+}
+
+const cancelReasons = [
+  { value: 'operational', label: 'Sự cố vận hành' },
+  { value: 'technical', label: 'Sự cố kỹ thuật' },
+  { value: 'distributor', label: 'Yêu cầu nhà phát hành' },
+  { value: 'low-demand', label: 'Ít khách đặt' },
+  { value: 'scheduling-error', label: 'Nhập lịch sai' },
+]
+
+function SessionActions({
+  session,
+  canManage,
+  onChanged,
+  onEdit,
+  size = 'sm',
+}: {
+  session: AdminCinemaSession
+  canManage: boolean
+  onChanged: (action: string) => void
+  onEdit?: () => void
+  size?: 'sm' | 'md'
+}) {
+  const [pending, setPending] = useState<'open_sales' | 'close_sales' | 'cancel' | null>(null)
+  const [reason, setReason] = useState('operational')
+  const mutation = useAdminMutation()
+  if (!canManage) return null
+  const upcoming = new Date(session.startsAt).getTime() > Date.now()
+  const salesActions: Array<'open_sales' | 'close_sales' | 'cancel'> =
+    session.status !== 'published'
+      ? []
+      : session.salesState === 'closed'
+        ? [...(upcoming ? (['open_sales'] as const) : []), 'cancel']
+        : session.salesState === 'open'
+          ? ['close_sales', 'cancel']
+          : []
+  const sizeClass = size === 'sm' ? 'admin-button-sm' : ''
+  const run = (action: AdminCinemaSessionAction, reasonCode?: string) =>
+    commandAdminCinemaSession(session.id, {
+      action,
+      expectedUpdatedAt: session.updatedAt,
+      ...(reasonCode ? { reasonCode } : {}),
+    })
+
+  return (
+    <>
+      <WorkflowActions
+        size={size}
+        status={session.status}
+        publishedAt={session.publishedAt}
+        canManage={canManage}
+        onCommand={(action) => run(action)}
+        onDelete={() => deleteAdminCinemaSession(session.id, session.updatedAt)}
+        onDone={onChanged}
+        extra={
+          <>
+            {onEdit && (session.status === 'draft' || session.status === 'changes_requested') && (
+              <button type="button" className={`admin-button admin-button-secondary ${sizeClass}`} onClick={(event) => { event.stopPropagation(); onEdit() }}>
+                Sửa
+              </button>
+            )}
+            {salesActions.map((action) => (
+              <button
+                key={action}
+                type="button"
+                className={`admin-button ${action === 'cancel' ? 'admin-button-danger' : action === 'open_sales' ? 'admin-button-blue' : 'admin-button-secondary'} ${sizeClass}`}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  mutation.setError(null)
+                  setPending(action)
+                }}
+              >
+                {salesActionCopy[action].label}
+              </button>
+            ))}
+          </>
+        }
+      />
+      <ConfirmDialog
+        open={Boolean(pending)}
+        title={pending ? salesActionCopy[pending].title : ''}
+        body={pending ? salesActionCopy[pending].body : undefined}
+        confirmLabel={pending ? salesActionCopy[pending].label : ''}
+        tone={pending && salesActionCopy[pending].danger ? 'danger' : 'primary'}
+        pending={mutation.pending}
+        error={mutation.error}
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          if (!pending) return
+          const action = pending
+          void mutation.run(() => run(action, action === 'cancel' ? reason : undefined)).then((result) => {
+            if (result) {
+              setPending(null)
+              onChanged(action)
+            }
+          })
+        }}
+      >
+        {pending === 'cancel' && (
+          <Field label="Lý do hủy" required>
+            <select className={inputClass} value={reason} onChange={(event) => setReason(event.target.value)}>
+              {cancelReasons.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+            </select>
+          </Field>
+        )}
+      </ConfirmDialog>
+    </>
+  )
+}
+
+function SessionDetail({ sessionId, permissions }: { sessionId: string; permissions: AdminPermission[] }) {
+  const canManage = hasPermission(permissions, 'cinema.sessions.manage')
+  const session = useAdminResource(() => readAdminCinemaSession(sessionId), [sessionId], 'Không tải được suất chiếu.')
+  const [editing, setEditing] = useState(false)
+  const [auditKey, setAuditKey] = useState(0)
+  const data = session.data?.data
+  const refresh = () => {
+    session.reload()
+    setAuditKey((value) => value + 1)
+  }
+  if (session.loading && !data) {
+    return <section><PageHeader backHref="/admin/cinema/schedules" backLabel="Lịch chiếu" title="Đang tải suất chiếu…" /><LoadingRows /></section>
+  }
+  if (!data) {
+    return <section><PageHeader backHref="/admin/cinema/schedules" backLabel="Lịch chiếu" title="Không tìm thấy suất chiếu" /><ErrorNotice error={session.error || 'Suất chiếu có thể đã bị xóa.'} /></section>
+  }
+  return (
+    <section>
+      <PageHeader
+        backHref="/admin/cinema/schedules"
+        backLabel="Lịch chiếu"
+        eyebrow={`${data.venueName} · ${data.auditoriumCode}`}
+        title={<span className="flex flex-wrap items-center gap-3">{data.movieSlug} <CinemaStatusBadge status={data.status} /> <CinemaStatusBadge status={data.salesState} /></span>}
+        description={`${formatDateTimeVi(data.startsAt, data.timezone)} – ${formatTimeVi(data.endsAt, data.timezone)} (${data.timezone})`}
+        actions={
+          <SessionActions
+            size="md"
+            session={data}
+            canManage={canManage}
+            onEdit={() => setEditing(true)}
+            onChanged={(action) => (action === 'delete' ? window.location.assign('/admin/cinema/schedules') : refresh())}
+          />
+        }
+      />
+      <ErrorNotice error={session.error} />
+      {data.status !== 'published' && new Date(data.startsAt).getTime() <= Date.now() && (
+        <div className="mb-4"><Notice tone="warning">Suất chiếu đã qua thời điểm bắt đầu nên không thể xuất bản.</Notice></div>
+      )}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <Panel title="Chi tiết suất chiếu">
+          <DetailList
+            items={[
+              ['Phim (slug)', data.movieSlug],
+              ['Định dạng', data.formatSlug],
+              ['Rạp', `${data.venueName} · ${data.cityName}`],
+              ['Phòng chiếu', `${data.auditoriumCode} · ${data.auditoriumName}`],
+              ['Sơ đồ ghế', `Phiên bản ${data.layoutVersion} · ${data.seatCount} ghế`],
+              ['Phiên bản suất', String(data.version)],
+              ['Bắt đầu', formatDateTimeVi(data.startsAt, data.timezone)],
+              ['Kết thúc', formatDateTimeVi(data.endsAt, data.timezone)],
+              ['Xuất bản lúc', formatDateTimeVi(data.publishedAt)],
+              ['Cập nhật', formatDateTimeVi(data.updatedAt)],
+            ]}
+          />
+        </Panel>
+        <Panel title="Lịch sử thay đổi">
+          <CinemaAuditList entityType="sessions" entityId={data.id} reloadKey={auditKey} />
+        </Panel>
+      </div>
+      {editing && (
+        <SessionFormDrawer
+          session={data}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false)
+            refresh()
+          }}
+        />
+      )}
+    </section>
+  )
+}
+
+/* ---------------------------------------------------------------- pricing */
+
+function PricingWorkspace({ permissions }: { permissions: AdminPermission[] }) {
+  const canManage = hasPermission(permissions, 'cinema.pricing.manage')
+  const canPublish = hasPermission(permissions, 'cinema.pricing.publish')
+  const [tab, setTab] = useState<'rules' | 'classes'>('rules')
+  const [editing, setEditing] = useState<AdminCinemaPriceRule | 'new' | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const overview = useAdminResource(() => readAdminCinemaOverview(), [reloadKey], 'Không tải được số liệu tổng quan.')
+  const counts = overview.data?.data.counts
+  return (
+    <section>
+      <PageHeader
+        eyebrow="Vận hành rạp"
+        title="Giá vé"
+        description="Quản lý hạng vé và quy tắc giá theo rạp, ngày trong tuần, khung giờ và định dạng. Giá đã xuất bản không sửa trực tiếp mà tạo bản sửa đổi."
+        actions={
+          canManage && tab === 'rules' ? (
+            <button type="button" className="admin-button admin-button-primary" onClick={() => setEditing('new')}>
+              + Thêm quy tắc giá
+            </button>
+          ) : null
+        }
+      />
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Quy tắc giá đang áp dụng" value={formatNumber(counts?.pricingRules.published ?? null)} />
+        <StatCard label="Quy tắc nháp / chờ duyệt" value={counts ? formatNumber(counts.pricingRules.draft + counts.pricingRules.in_review + counts.pricingRules.changes_requested) : '—'} accent="#f58020" />
+        <StatCard label="Hạng vé đã xuất bản" value={formatNumber(counts?.ticketClasses.published ?? null)} accent="#1baf7a" />
+        <StatCard label="Quy tắc đã lưu trữ" value={formatNumber(counts?.pricingRules.archived ?? null)} accent="#9aa1b1" />
+      </div>
+      {counts && (
+        <div className="mb-6">
+          <Panel title="Trạng thái quy tắc giá"><StackedBar items={statusCountDatums(counts.pricingRules)} /></Panel>
+        </div>
+      )}
+      <Tabs
+        label="Giá vé"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: 'rules', label: 'Quy tắc giá' },
+          { value: 'classes', label: 'Hạng vé' },
+        ]}
+      />
+      {tab === 'rules' ? (
+        <PriceRuleList
+          canManage={canManage}
+          canPublish={canPublish}
+          reloadKey={reloadKey}
+          onEdit={setEditing}
+          onChanged={() => setReloadKey((value) => value + 1)}
+        />
+      ) : (
+        <TicketClassManager canManage={canManage} canPublish={canPublish} />
+      )}
+      {editing && (
+        <PriceRuleDrawer
+          rule={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null)
+            setReloadKey((value) => value + 1)
+          }}
+        />
+      )}
+    </section>
+  )
+}
+
+function PriceRuleList({
+  canManage,
+  canPublish,
+  reloadKey,
+  onEdit,
+  onChanged,
+}: {
+  canManage: boolean
+  canPublish: boolean
+  reloadKey: number
+  onEdit: (rule: AdminCinemaPriceRule) => void
+  onChanged: () => void
+}) {
+  const [venueId, setVenueId] = useState('')
+  const [ticketClassId, setTicketClassId] = useState('')
+  const [status, setStatus] = useState<AdminCinemaStatus | ''>('')
+  const [dayOfWeek, setDayOfWeek] = useState('')
+  const pager = useCursorPager()
+  const venues = useAdminResource(() => listAdminCinemaVenues({ limit: 50 }), [], 'Không tải được danh sách rạp.')
+  const classes = useAdminResource(() => listAdminCinemaTicketClasses({ limit: 100 }), [], 'Không tải được hạng vé.')
+  const rules = useAdminResource(
+    () =>
+      listAdminCinemaPriceRules({
+        limit: 25,
+        ...(venueId ? { venueId } : {}),
+        ...(ticketClassId ? { ticketClassId } : {}),
+        ...(status ? { status } : {}),
+        ...(dayOfWeek ? { dayOfWeek: Number(dayOfWeek) } : {}),
+        ...(pager.cursor ? { cursor: pager.cursor } : {}),
+      }),
+    [venueId, ticketClassId, status, dayOfWeek, pager.cursor, reloadKey],
+    'Không tải được quy tắc giá.',
+  )
+  const rows = rules.data?.data ?? []
+  const [revising, setRevising] = useState<AdminCinemaPriceRule | null>(null)
+  const revise = useAdminMutation()
+  const pageCounts = countStatuses(rows)
+
+  return (
+    <>
+      <Toolbar>
+        <Field label="Rạp" className="w-52">
+          <select className={inputClass} value={venueId} onChange={(event) => { setVenueId(event.target.value); pager.reset() }}>
+            <option value="">Tất cả rạp</option>
+            {(venues.data?.data ?? []).map((venue) => <option key={venue.id} value={venue.id}>{venue.name}</option>)}
+          </select>
+        </Field>
+        <Field label="Hạng vé" className="w-48">
+          <select className={inputClass} value={ticketClassId} onChange={(event) => { setTicketClassId(event.target.value); pager.reset() }}>
+            <option value="">Tất cả hạng vé</option>
+            {(classes.data?.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </Field>
+        <Field label="Ngày" className="w-36">
+          <select className={inputClass} value={dayOfWeek} onChange={(event) => { setDayOfWeek(event.target.value); pager.reset() }}>
+            <option value="">Tất cả</option>
+            {weekdayLabels.map((label, day) => <option key={day} value={day}>{label}</option>)}
+          </select>
+        </Field>
+        <StatusSelect value={status} onChange={(value) => { setStatus(value); pager.reset() }} />
+      </Toolbar>
+      <ErrorNotice error={rules.error} />
+      <Panel padded={false}>
+        <DataTable
+          rows={rows}
+          loading={rules.loading}
+          rowKey={(row) => row.id}
+          caption="Danh sách quy tắc giá"
+          empty={<div className="p-6"><EmptyState title="Chưa có quy tắc giá" body="Tạo hạng vé, xuất bản rạp rồi thêm quy tắc giá." /></div>}
+          columns={[
+            { key: 'venue', header: 'Rạp', render: (row) => <span className="text-xs font-bold">{row.venueName}</span> },
+            { key: 'class', header: 'Hạng vé', render: (row) => <><p className="font-bold text-[#1f2433]">{row.ticketClassLabel}</p><Mono>{row.formatSlug ?? 'mọi định dạng'} · v{row.version}</Mono></> },
+            { key: 'when', header: 'Áp dụng', render: (row) => <span className="text-xs">{weekdayLabels[row.dayOfWeek]} · {row.startsLocalTime}–{row.endsLocalTime}<br /><span className="text-[#8a90a0]">{row.validFrom} → {row.validUntil ?? 'không giới hạn'}</span></span> },
+            { key: 'amount', header: 'Giá', align: 'right', render: (row) => <span><strong>{formatMoney(row.amount, row.currency)}</strong>{row.feeAmount !== '0' && <span className="block text-[11px] text-[#8a90a0]">+ phí {formatMoney(row.feeAmount, row.currency)}</span>}</span> },
+            { key: 'status', header: 'Trạng thái', render: (row) => <CinemaStatusBadge status={row.status} /> },
+            {
+              key: 'actions',
+              header: <span className="sr-only">Thao tác</span>,
+              align: 'right',
+              render: (row) => (
+                <div className="flex justify-end">
+                  <WorkflowActions
+                    status={row.status}
+                    publishedAt={row.publishedAt}
+                    canManage={canManage}
+                    canPublish={canPublish}
+                    onCommand={(action) => commandAdminCinemaPriceRule(row.id, { action, expectedUpdatedAt: row.updatedAt })}
+                    onDelete={() => deleteAdminCinemaPriceRule(row.id, row.updatedAt)}
+                    onDone={onChanged}
+                    extra={
+                      <>
+                        {canManage && (row.status === 'draft' || row.status === 'changes_requested') && (
+                          <button type="button" className="admin-button admin-button-secondary admin-button-sm" onClick={() => onEdit(row)}>Sửa</button>
+                        )}
+                        {canManage && row.status === 'published' && !row.hasNewerVersion && (
+                          <button type="button" className="admin-button admin-button-blue admin-button-sm" onClick={() => { revise.setError(null); setRevising(row) }}>Tạo bản sửa đổi</button>
+                        )}
+                      </>
+                    }
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
+        <Pager
+          hasPrevious={pager.hasPrevious}
+          hasNext={Boolean(rules.data?.page.nextCursor)}
+          onPrevious={pager.previous}
+          onNext={() => pager.next(rules.data?.page.nextCursor)}
+          summary={`${rows.length} quy tắc · ${pageCounts.published ?? 0} đang áp dụng · ${pageCounts.draft ?? 0} nháp`}
+        />
+      </Panel>
+      <ConfirmDialog
+        open={Boolean(revising)}
+        title="Tạo bản sửa đổi giá?"
+        body="Hệ thống tạo một bản nháp mới (phiên bản tiếp theo) sao chép từ quy tắc này. Giá hiện tại vẫn áp dụng cho đến khi bản mới được xuất bản; khi đó bản cũ tự động được lưu trữ."
+        confirmLabel="Tạo bản sửa đổi"
+        pending={revise.pending}
+        error={revise.error}
+        onCancel={() => setRevising(null)}
+        onConfirm={() => {
+          if (!revising) return
+          const source = revising
+          void revise.run(() => reviseAdminCinemaPriceRule(source.id, source.updatedAt)).then((result) => {
+            if (result) {
+              setRevising(null)
+              onChanged()
+              onEdit(result.data)
+            }
+          })
+        }}
+      />
+    </>
+  )
 }

@@ -16,6 +16,7 @@ import { z } from 'zod'
 import type { Express, Request, Response } from 'express'
 import { requireCinemaServiceToken, requireCinemaStaff } from './auth.js'
 import type { CinemaConfig } from './config.js'
+import { registerCinemaStaffRoutes } from './staff-routes.js'
 import {
   createTicketQuote,
   getStaffVenueById,
@@ -42,6 +43,7 @@ interface Cursor {
 
 export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaConfig): void {
   app.use('/internal/v1/cinema', requireCinemaServiceToken(config.serviceToken))
+  registerCinemaStaffRoutes(app, pool, config)
 
   app.get('/internal/v1/cinema/media', async (request, response) => {
     const input = signedMediaQuery.safeParse(request.query)
