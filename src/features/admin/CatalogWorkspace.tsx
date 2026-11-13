@@ -20,6 +20,8 @@ import {
 } from './CatalogVersionHistory'
 import type { AdminPermission } from '../../api/admin'
 import { CatalogMediaManager } from './CatalogMediaManager'
+import { SourceMediaManager } from './media/SourceMediaManager'
+import { listAdminMoviePosterThumbnails } from '../../api/admin-catalog-media'
 import { statusLabels } from './ui'
 
 const statuses: CatalogMovieStatus[] = [
@@ -65,6 +67,26 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const [posters, setPosters] = useState<Record<string, string | null>>({})
+
+  useEffect(() => {
+    const ids = movies.map((movie) => movie.id)
+    if (ids.length === 0) return
+    let active = true
+    void listAdminMoviePosterThumbnails(ids)
+      .then((result) => {
+        if (!active) return
+        setPosters((current) => {
+          const next = { ...current }
+          for (const entry of result.data) next[entry.movieId] = entry.posterUrl
+          return next
+        })
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [movies])
 
   useEffect(() => {
     let active = true
@@ -225,6 +247,7 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#6b7080]">
                 <tr>
+                  <th className="w-16 px-5 py-3 font-black">Poster</th>
                   <th className="px-5 py-3 font-black">Tên phim và slug</th>
                   <th className="px-5 py-3 font-black">Phiên bản</th>
                   <th className="px-5 py-3 font-black">Khởi chiếu</th>
@@ -238,6 +261,23 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
               <tbody className="divide-y divide-[#ededf0]">
                 {movies.map((movie) => (
                   <tr key={movie.id} className="hover:bg-[#fcfcfd]">
+                    <td className="px-5 py-3">
+                      {posters[movie.id] ? (
+                        <img
+                          src={posters[movie.id]!}
+                          alt=""
+                          loading="lazy"
+                          className="h-14 w-10 rounded border border-[#e3e7ef] bg-[#f1f3f7] object-cover"
+                        />
+                      ) : (
+                        <span
+                          className="grid h-14 w-10 place-items-center rounded border border-dashed border-[#cfd6e3] text-[9px] text-[#9aa1b1]"
+                          title="Chưa có poster"
+                        >
+                          —
+                        </span>
+                      )}
+                    </td>
                     <td className="px-5 py-4">
                       <a
                         href={`/admin/catalog/movies/${encodeURIComponent(movie.id)}`}
@@ -309,7 +349,7 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
         </div>
       </div>
       <p className="mt-4 text-xs leading-5 text-[#6b7080]">
-        URL hình ảnh riêng tư không được hiển thị tại đây. Các thao tác bản nháp và vòng đời được
+        Poster lấy từ media công khai của phim; URL ảnh riêng tư không được hiển thị tại đây. Các thao tác bản nháp và vòng đời được
         dịch vụ danh mục kiểm tra.
       </p>
     </section>
@@ -490,6 +530,7 @@ function CatalogMovieDetailView({
                   <p className="mt-3 text-sm text-[#6b7080]">Phim chưa được gắn thể loại nào.</p>
                 )}
               </section>
+              <SourceMediaManager owner="movies" recordId={movie.id} permissions={permissions} />
               <CatalogMediaManager
                 entityType="movie"
                 recordId={movie.id}

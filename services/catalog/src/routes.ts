@@ -687,7 +687,7 @@ function mediaRequest(request: Request): {
   }
 }
 
-function readImageDimensions(
+export function readImageDimensions(
   bytes: Buffer,
   mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif',
 ): { width: number; height: number } {

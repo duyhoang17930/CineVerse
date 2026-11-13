@@ -1,6 +1,7 @@
 import { withStaffCommand, type Pool, type PoolClient } from '@cineverse/database'
 import { createHash } from 'node:crypto'
 import { HttpError } from '@cineverse/http'
+import { copySourceMediaToVersion } from './staff-media-repository.js'
 import type {
   AdminCatalogAuditEvent,
   AdminCatalogContentDraftInput,
@@ -48,10 +49,11 @@ interface MovieRow {
   genres: Array<{ slug: string; name: string }>
   artworks: Array<{ variant: string; bucket_id: string; object_path: string; alt_text: string }>
   source_media: Array<{
-    kind: 'poster' | 'landscape' | 'trailer' | 'cover'
+    kind: 'poster' | 'landscape' | 'trailer' | 'cover' | 'still'
     url: string
-    sourcePageUrl: string
+    sourcePageUrl: string | null
     rightsStatus: 'reference_only' | 'licensed' | 'rejected'
+    position: number
   }>
   credits?: Array<{ displayName: string; role: string }>
 }
@@ -70,10 +72,11 @@ interface ContentRow {
   published_at: string
   source_reference: string | null
   source_media: Array<{
-    kind: 'poster' | 'landscape' | 'trailer' | 'cover'
+    kind: 'poster' | 'landscape' | 'trailer' | 'cover' | 'still'
     url: string
-    sourcePageUrl: string
+    sourcePageUrl: string | null
     rightsStatus: 'reference_only' | 'licensed' | 'rejected'
+    position: number
   }>
   artworks: Array<{
     variant: string
@@ -122,12 +125,13 @@ const movieFields = `
         'kind', ref.media_kind,
         'url', coalesce(ref.cloudinary_url, ref.source_url),
         'sourcePageUrl', ref.source_page_url,
-        'rightsStatus', ref.rights_status
-      ) order by ref.media_kind),
+        'rightsStatus', ref.rights_status,
+        'position', ref.position
+      ) order by ref.media_kind, ref.position),
       '[]'::jsonb
     )
     from catalog.source_media_references ref
-    where ref.movie_id = m.id
+    where ref.movie_id = m.id and ref.rights_status <> 'rejected'
   ) as source_media`
 
 export async function readCatalogRevision(pool: Pool): Promise<number> {
@@ -1073,6 +1077,7 @@ export async function createStaffMovieVersion(
           'insert into catalog.movie_artworks (movie_id, asset_id, variant, position) select $1, asset_id, variant, position from catalog.movie_artworks where movie_id = $2',
           [id, input.movieId],
         )
+        await copySourceMediaToVersion(client, 'movie', input.movieId, id)
         await insertStaffIdempotency(client, {
           actorId: input.actorId,
           keyHash,
@@ -1177,6 +1182,7 @@ export async function createStaffContentVersion(
           'insert into catalog.content_artworks (content_id, asset_id, variant, position) select $1, asset_id, variant, position from catalog.content_artworks where content_id = $2',
           [id, input.contentId],
         )
+        await copySourceMediaToVersion(client, 'content_entry', input.contentId, id)
         await insertStaffIdempotency(client, {
           actorId: input.actorId,
           keyHash,
@@ -2029,10 +2035,11 @@ export async function listContent(
         (
           select coalesce(jsonb_agg(jsonb_build_object(
             'kind', ref.media_kind, 'url', coalesce(ref.cloudinary_url, ref.source_url),
-            'sourcePageUrl', ref.source_page_url, 'rightsStatus', ref.rights_status
-          ) order by ref.media_kind), '[]'::jsonb)
+            'sourcePageUrl', ref.source_page_url, 'rightsStatus', ref.rights_status,
+            'position', ref.position
+          ) order by ref.media_kind, ref.position), '[]'::jsonb)
           from catalog.source_media_references ref
-          where ref.content_id = selected.id
+          where ref.content_id = selected.id and ref.rights_status <> 'rejected'
         ) as source_media
       from selected
       order by slug
@@ -2070,10 +2077,11 @@ export async function getContentBySlug(
         (
           select coalesce(jsonb_agg(jsonb_build_object(
             'kind', ref.media_kind, 'url', coalesce(ref.cloudinary_url, ref.source_url),
-            'sourcePageUrl', ref.source_page_url, 'rightsStatus', ref.rights_status
-          ) order by ref.media_kind), '[]'::jsonb)
+            'sourcePageUrl', ref.source_page_url, 'rightsStatus', ref.rights_status,
+            'position', ref.position
+          ) order by ref.media_kind, ref.position), '[]'::jsonb)
           from catalog.source_media_references ref
-          where ref.content_id = entry.id
+          where ref.content_id = entry.id and ref.rights_status <> 'rejected'
         ) as source_media
       from catalog.content_entries entry
       where entry.kind = $1

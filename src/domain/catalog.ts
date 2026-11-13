@@ -10,10 +10,11 @@ export interface MovieSummary {
   title: string
   artwork: Artwork
   sourceMedia?: Array<{
-    kind: 'poster' | 'landscape' | 'trailer' | 'cover'
+    kind: 'poster' | 'landscape' | 'trailer' | 'cover' | 'still'
     url: string
-    sourcePageUrl: string
+    sourcePageUrl: string | null
     rightsStatus: 'reference_only' | 'licensed' | 'rejected'
+    position?: number
   }>
   trailerUrl?: string | null
   score?: number

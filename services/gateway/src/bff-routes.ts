@@ -55,6 +55,7 @@ import { registerCinemaAdminRoutes } from './admin-cinema-routes.js'
 import { registerBookingAdminRoutes } from './admin-booking-routes.js'
 import { registerRetailAdminRoutes } from './admin-retail-routes.js'
 import { registerOverviewAdminRoutes } from './admin-overview-routes.js'
+import { registerCatalogMediaAdminRoutes } from './admin-catalog-media-routes.js'
 
 type ServiceName = keyof GatewayConfig['services']
 
@@ -661,6 +662,7 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
   registerBookingAdminRoutes(app, config)
   registerRetailAdminRoutes(app, config)
   registerOverviewAdminRoutes(app, config)
+  registerCatalogMediaAdminRoutes(app, config)
 
   app.get('/api/v1/catalog/movies', async (request, response) => {
     const query = parseQuery(catalogListQuerySchema, request)

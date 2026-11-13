@@ -12,7 +12,7 @@ type ArticleContent = {
   bodyMarkdown?: string
   sourceUrl?: string | null
   artworks?: Array<{ variant?: string; url: string; altText: string }>
-  sourceMedia?: Array<{ kind: string; url: string; sourcePageUrl?: string }>
+  sourceMedia?: Array<{ kind: string; url: string; sourcePageUrl?: string | null; position?: number }>
 }
 
 const articlePath: Record<string, string> = {
@@ -58,6 +58,18 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
           <article className="policy-copy space-y-4">
             {body.map((part, index) => <p key={index} className="whitespace-pre-wrap">{part.replace(/^#{1,6}\s+/, '')}</p>)}
           </article>
+          {(() => {
+            const stills = (data.sourceMedia ?? []).filter((media) => media.kind === 'still').sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+            return stills.length > 0 && (
+              <div className="mt-8 flex snap-x gap-3 overflow-x-auto pb-2" aria-label="Hình ảnh bài viết">
+                {stills.map((still, index) => (
+                  <a key={still.url} href={still.url} target="_blank" rel="noreferrer" className="shrink-0 snap-start">
+                    <img src={still.url} alt={`${data.title ?? 'Bài viết'} - ảnh ${index + 1}`} loading="lazy" className="h-40 w-auto max-w-[280px] rounded object-cover md:h-48" />
+                  </a>
+                ))}
+              </div>
+            )
+          })()}
           {data.sourceUrl && <p className="mt-6 text-sm text-muted">Nguồn: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
           <section className="mt-10">
             <h2 className="section-title mb-6">Bài viết liên quan</h2>

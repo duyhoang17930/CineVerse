@@ -18,6 +18,7 @@ export function MovieDetailPage({ slug }: { slug: string }) {
   const cast = movie.credits.filter((credit) => credit.role === 'cast')
   const trailerUrl = youtubeEmbedUrl(movie.trailerUrl)
   const imageSource = movie.sourceMedia?.find((media) => media.kind === 'poster' || media.kind === 'landscape')
+  const stills = (movie.sourceMedia ?? []).filter((media) => media.kind === 'still').sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
   return (
     <div className="container-page grid gap-12 pb-12 pt-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(300px,1fr)]">
       <div className="min-w-0">
@@ -36,6 +37,7 @@ export function MovieDetailPage({ slug }: { slug: string }) {
         </div>
         {imageSource?.sourcePageUrl && <p className="mt-3 text-xs text-muted">Ảnh phim: <a href={imageSource.sourcePageUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
         <section className="mt-10 space-y-5 text-sm leading-7"><h2 className="section-title">Nội dung phim</h2>{movie.synopsis && <p>{movie.synopsis}</p>}</section>
+        {stills.length > 0 && <section className="mt-10"><h2 className="section-title">Hình ảnh phim</h2><div className="mt-5 flex snap-x gap-3 overflow-x-auto pb-2">{stills.map((still, index) => <a key={still.url} href={still.url} target="_blank" rel="noreferrer" className="shrink-0 snap-start"><img src={still.url} alt={`${movie.title} - ảnh ${index + 1}`} loading="lazy" className="h-40 w-auto max-w-[280px] rounded object-cover md:h-48" /></a>)}</div></section>}
         <CinemaSchedule movie={movie.slug} />
       </div>
       <aside className="space-y-8 pt-8"><QuickBooking sidebar /><section><h2 className="section-title">Phim đang chiếu</h2><p className="mt-3 text-sm text-muted">Lịch chiếu và giá vé được cung cấp trực tiếp từ hệ thống.</p><Link to="/movies/now-showing" className="mt-3 inline-block text-brand">Xem phim đang chiếu</Link></section></aside>

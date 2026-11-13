@@ -21,6 +21,7 @@ import {
 } from './CatalogVersionHistory'
 import type { AdminPermission } from '../../api/admin'
 import { CatalogMediaManager } from './CatalogMediaManager'
+import { SourceMediaManager } from './media/SourceMediaManager'
 import { statusLabels } from './ui'
 
 const kinds: CatalogContentKind[] = ['article', 'policy', 'faq', 'service']
@@ -457,6 +458,7 @@ function ContentDetailView({
           </div>
           <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="space-y-5">
+              <SourceMediaManager owner="content" recordId={content.id} permissions={permissions} />
               <CatalogMediaManager
                 entityType="content"
                 recordId={content.id}

@@ -8,7 +8,7 @@ import { youtubeEmbedUrl } from '../utils/media'
 export function MoviePoster({ movie }: { movie: MovieSummary }) {
   const [trailerOpen, setTrailerOpen] = useState(false)
   const trailerUrl = youtubeEmbedUrl(movie.trailerUrl)
-  const imageSource = movie.sourceMedia?.find((media) => media.kind === 'poster')
+  const imageSource = movie.sourceMedia?.find((media) => media.kind === 'poster' && media.sourcePageUrl)
 
   return (
     <article className="movie-poster">
@@ -24,7 +24,7 @@ export function MoviePoster({ movie }: { movie: MovieSummary }) {
         )}
         {imageSource && (
           <a
-            href={imageSource.sourcePageUrl}
+            href={imageSource.sourcePageUrl ?? undefined}
             target="_blank"
             rel="noreferrer"
             className="absolute left-2 top-2 rounded bg-black/65 px-2 py-1 text-[10px] text-white"

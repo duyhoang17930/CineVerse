@@ -6,6 +6,7 @@ import { createServiceApp, listen, writeLog } from '@cineverse/http'
 import { readCatalogConfig } from './config.js'
 import { registerCatalogOverviewRoutes } from './overview.js'
 import { registerCatalogRoutes } from './routes.js'
+import { registerCatalogSourceMediaRoutes } from './staff-media.js'
 
 loadDotEnv({ path: resolve(fileURLToPath(new URL('../../../.env', import.meta.url))) })
 
@@ -23,6 +24,7 @@ try {
     registerRoutes: (serviceApp) => {
       registerCatalogRoutes(serviceApp, pool, config)
       registerCatalogOverviewRoutes(serviceApp, pool, config)
+      registerCatalogSourceMediaRoutes(serviceApp, pool, config)
     },
   })
 
