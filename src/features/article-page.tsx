@@ -25,7 +25,14 @@ function ApiArticleDetailPage({ slug }: { slug: string }) {
     summary?: string | null
     bodyMarkdown?: string
     version?: number
+    sourceUrl?: string | null
     artworks?: Array<{ variant?: string; url: string; altText: string }>
+    sourceMedia?: Array<{
+      kind: string
+      url: string
+      sourcePageUrl: string
+      rightsStatus: string
+    }>
   } | null
   const relatedItems =
     related.status === 'ready'
@@ -54,6 +61,20 @@ function ApiArticleDetailPage({ slug }: { slug: string }) {
               />
             </figure>
           ))}
+          {data?.sourceMedia
+            ?.filter((media) => media.kind === 'cover' || media.kind === 'landscape')
+            .map((media) => (
+              <figure key={media.kind} className="my-6">
+                <img
+                  src={media.url}
+                  alt={data.title || 'Galaxy Cinema article image'}
+                  className="max-h-[560px] w-full rounded-lg object-cover"
+                />
+                <figcaption className="mt-2 text-xs text-muted">
+                  Image source: <a href={media.sourcePageUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a>
+                </figcaption>
+              </figure>
+            ))}
           <article className="policy-copy space-y-4">
             {body.map((block, index) => (
               <p key={index} className="whitespace-pre-wrap">
@@ -61,6 +82,11 @@ function ApiArticleDetailPage({ slug }: { slug: string }) {
               </p>
             ))}
           </article>
+          {data?.sourceUrl && (
+            <p className="mt-6 text-sm text-muted">
+              Original article: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a>
+            </p>
+          )}
           <section className="mt-10">
             <h2 className="section-title mb-6">Bài viết liên quan</h2>
             <ApiResourceMessage state={related} />

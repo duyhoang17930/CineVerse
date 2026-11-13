@@ -46,6 +46,12 @@ interface MovieRow {
   release_status: CatalogReleaseStatus
   genres: Array<{ slug: string; name: string }>
   artworks: Array<{ variant: string; bucket_id: string; object_path: string; alt_text: string }>
+  source_media: Array<{
+    kind: 'poster' | 'landscape' | 'trailer' | 'cover'
+    url: string
+    sourcePageUrl: string
+    rightsStatus: 'reference_only' | 'licensed' | 'rejected'
+  }>
 }
 
 interface ContentRow {
@@ -60,6 +66,13 @@ interface ContentRow {
   category: string | null
   effective_at: string | null
   published_at: string
+  source_reference: string | null
+  source_media: Array<{
+    kind: 'poster' | 'landscape' | 'trailer' | 'cover'
+    url: string
+    sourcePageUrl: string
+    rightsStatus: 'reference_only' | 'licensed' | 'rejected'
+  }>
   artworks: Array<{
     variant: string
     bucket_id: string
@@ -100,7 +113,20 @@ const movieFields = `
       and asset.rights_status = 'approved'
       and (asset.rights_start is null or asset.rights_start <= now())
       and (asset.rights_end is null or asset.rights_end > now())
-  ) as artworks`
+  ) as artworks,
+  (
+    select coalesce(
+      jsonb_agg(jsonb_build_object(
+        'kind', ref.media_kind,
+        'url', ref.source_url,
+        'sourcePageUrl', ref.source_page_url,
+        'rightsStatus', ref.rights_status
+      ) order by ref.media_kind),
+      '[]'::jsonb
+    )
+    from catalog.source_media_references ref
+    where ref.movie_id = m.id
+  ) as source_media`
 
 export async function readCatalogRevision(pool: Pool): Promise<number> {
   const result = await pool.query<{ revision: string }>(
@@ -1973,6 +1999,7 @@ export async function listContent(
       )
       select id, kind, slug, locale, version, title, summary, body_markdown,
         category, effective_at::text as effective_at, published_at::text as published_at,
+        source_reference,
         (
           select coalesce(jsonb_agg(jsonb_build_object(
             'variant', artwork.variant, 'bucket_id', asset.bucket_id,
@@ -1985,7 +2012,15 @@ export async function listContent(
             and asset.rights_status = 'approved'
             and (asset.rights_start is null or asset.rights_start <= now())
             and (asset.rights_end is null or asset.rights_end > now())
-        ) as artworks
+        ) as artworks,
+        (
+          select coalesce(jsonb_agg(jsonb_build_object(
+            'kind', ref.media_kind, 'url', ref.source_url,
+            'sourcePageUrl', ref.source_page_url, 'rightsStatus', ref.rights_status
+          ) order by ref.media_kind), '[]'::jsonb)
+          from catalog.source_media_references ref
+          where ref.content_id = selected.id
+        ) as source_media
       from selected
       order by slug
       limit $5
@@ -2005,6 +2040,7 @@ export async function getContentBySlug(
     `
       select id, kind, slug, locale, version, title, summary, body_markdown,
         category, effective_at::text as effective_at, published_at::text as published_at,
+        source_reference,
         (
           select coalesce(jsonb_agg(jsonb_build_object(
             'variant', artwork.variant, 'bucket_id', asset.bucket_id,
@@ -2017,7 +2053,15 @@ export async function getContentBySlug(
             and asset.rights_status = 'approved'
             and (asset.rights_start is null or asset.rights_start <= now())
             and (asset.rights_end is null or asset.rights_end > now())
-        ) as artworks
+        ) as artworks,
+        (
+          select coalesce(jsonb_agg(jsonb_build_object(
+            'kind', ref.media_kind, 'url', ref.source_url,
+            'sourcePageUrl', ref.source_page_url, 'rightsStatus', ref.rights_status
+          ) order by ref.media_kind), '[]'::jsonb)
+          from catalog.source_media_references ref
+          where ref.content_id = entry.id
+        ) as source_media
       from catalog.content_entries entry
       where entry.kind = $1
         and entry.slug = $2
@@ -2049,12 +2093,20 @@ export function toMovieSummary(
       artwork[asset.variant] = signedUrls.get(asset.object_path) ?? null
     }
   }
+  const sourceMedia = movie.source_media ?? []
+  for (const ref of sourceMedia) {
+    if (ref.kind === 'poster' && artwork.poster === null) artwork.poster = ref.url
+    if (ref.kind === 'landscape' && artwork.landscape === null) artwork.landscape = ref.url
+  }
+  const trailerUrl = sourceMedia.find((ref) => ref.kind === 'trailer')?.url ?? null
 
   return {
     slug: movie.slug,
     locale: movie.locale,
     title: movie.title,
     artwork,
+    sourceMedia,
+    trailerUrl,
     genres: movie.genres,
     ...(movie.score === null ? {} : { score: movie.score }),
     ...(movie.age_rating === null ? {} : { age: movie.age_rating }),
@@ -2088,6 +2140,8 @@ export function toContent(
     title: content.title,
     summary: content.summary,
     ...(includeBody ? { bodyMarkdown: content.body_markdown } : {}),
+    sourceUrl: content.source_reference,
+    sourceMedia: content.source_media ?? [],
     artworks: content.artworks.flatMap((asset) => {
       const url = signedUrls.get(asset.object_path)
       return url ? [{ variant: asset.variant, url, altText: asset.alt_text }] : []

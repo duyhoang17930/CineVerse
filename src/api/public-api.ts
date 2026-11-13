@@ -435,6 +435,8 @@ function toMovieSummary(movie: MovieDto): MovieSummary {
     slug: movie.slug,
     title: movie.title,
     artwork: movie.artwork,
+    ...(movie.sourceMedia ? { sourceMedia: movie.sourceMedia } : {}),
+    ...(movie.trailerUrl === undefined ? {} : { trailerUrl: movie.trailerUrl }),
     ...(movie.score === undefined ? {} : { score: movie.score }),
     ...(movie.age === undefined ? {} : { age: movie.age }),
   }

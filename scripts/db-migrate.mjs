@@ -14,6 +14,8 @@ const migrationSets = {
     '20261028000002_catalog_content.sql',
     '20261028000014_catalog_staff_drafts.sql',
     '20261028000015_catalog_private_media_uploads.sql',
+    '20261113000001_catalog_source_media.sql',
+    '20261113000002_catalog_source_media_revision.sql',
   ],
   cinema: ['20261028000003_cinema_schedule_pricing.sql'],
   booking: [
@@ -59,13 +61,16 @@ for (const [service, migrationFiles] of Object.entries(migrationSets)) {
       }
     }
 
-    const seed = resolve(root, 'db', 'seeds', `${service}.sql`)
-    try {
-      const sql = await readFile(seed, 'utf8')
-      await pool.query(sql)
-      process.stdout.write(`Applied development seed to ${service}.\n`)
-    } catch (error) {
-      if (error?.code !== 'ENOENT') throw error
+    const seedFiles = [`${service}.sql`, ...(service === 'catalog' ? ['catalog-galaxy.sql'] : [])]
+    for (const filename of seedFiles) {
+      const seed = resolve(root, 'db', 'seeds', filename)
+      try {
+        const sql = await readFile(seed, 'utf8')
+        await pool.query(sql)
+        process.stdout.write(`Applied ${filename} seed to ${service}.\n`)
+      } catch (error) {
+        if (error?.code !== 'ENOENT') throw error
+      }
     }
   } finally {
     await pool.end()

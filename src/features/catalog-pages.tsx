@@ -259,7 +259,13 @@ function ApiEditorialListPage({ kind }: { kind: 'reviews' | 'blog' | 'monthly' }
   const items =
     (
       resource.data as
-        | Array<{ slug: string; title: string; summary?: string | null; category?: string | null }>
+        | Array<{
+            slug: string
+            title: string
+            summary?: string | null
+            category?: string | null
+            sourceMedia?: Array<{ kind: string; url: string; sourcePageUrl: string }>
+          }>
         | undefined
     )?.filter((entry) => !entry.category || entry.category === kind) ?? []
   const title = titles[kind]
@@ -278,9 +284,16 @@ function ApiEditorialListPage({ kind }: { kind: 'reviews' | 'blog' | 'monthly' }
               <article key={entry.slug} className="flex gap-4 border-b pb-5">
                 <Link
                   to={paths[kind] + entry.slug}
-                  className="grid aspect-[3/2] w-[30%] shrink-0 place-items-center rounded bg-gray-100 text-xs text-muted"
+                  className="grid aspect-[3/2] w-[30%] shrink-0 place-items-center overflow-hidden rounded bg-gray-100 text-xs text-muted"
                 >
-                  Artwork pending
+                  {(() => {
+                    const image = entry.sourceMedia?.find((media) => media.kind === 'cover')
+                    return image ? (
+                      <img src={image.url} alt={entry.title} className="h-full w-full object-cover" />
+                    ) : (
+                      'Artwork pending'
+                    )
+                  })()}
                 </Link>
                 <div>
                   <Link

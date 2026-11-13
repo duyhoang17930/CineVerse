@@ -9,6 +9,13 @@ export interface MovieSummary {
   slug: string
   title: string
   artwork: Artwork
+  sourceMedia?: Array<{
+    kind: 'poster' | 'landscape' | 'trailer' | 'cover'
+    url: string
+    sourcePageUrl: string
+    rightsStatus: 'reference_only' | 'licensed' | 'rejected'
+  }>
+  trailerUrl?: string | null
   score?: number
   age?: 'P' | 'K' | 'T13' | 'T16' | 'T18'
 }

@@ -11,6 +11,7 @@ import { apiMode } from '../api/mode'
 import { publicApi } from '../api/public-api'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 import { QuickBooking } from '../components/QuickBooking'
+import { youtubeEmbedUrl } from '../utils/media'
 
 const cast = [
   'Đại Nghĩa',
@@ -41,6 +42,7 @@ export function MovieDetailPage({ slug }: { slug: string }) {
 }
 
 function ApiMovieDetailPage({ slug }: { slug: string }) {
+  const [trailerOpen, setTrailerOpen] = useState(false)
   const api = useApiResource(`movie-detail:${slug}`, async () => {
     return (await publicApi.catalog.getMovie(slug)).data
   })
@@ -55,6 +57,8 @@ function ApiMovieDetailPage({ slug }: { slug: string }) {
   const landscape = movie.artwork.landscape ?? movie.artwork.hero ?? movie.artwork.poster
   const directors = movie.credits.filter((credit) => credit.role === 'director')
   const cast = movie.credits.filter((credit) => credit.role !== 'director')
+  const trailerUrl = youtubeEmbedUrl(movie.trailerUrl)
+  const mediaSource = movie.sourceMedia?.find((media) => media.kind === 'poster' || media.kind === 'landscape')
   return (
     <div className="container-page grid gap-12 pb-12 pt-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(300px,1fr)]">
       <div className="min-w-0">
@@ -86,6 +90,15 @@ function ApiMovieDetailPage({ slug }: { slug: string }) {
             {movie.score !== undefined && (
               <p className="text-xl text-brand">★ {movie.score.toFixed(1)}</p>
             )}
+            {trailerUrl && (
+              <button
+                type="button"
+                onClick={() => setTrailerOpen(true)}
+                className="rounded bg-brand px-5 py-3 font-semibold text-white"
+              >
+                Xem trailer
+              </button>
+            )}
             {!!movie.genres.length && (
               <p>
                 <span className="text-muted">Thể loại:</span>　
@@ -106,6 +119,11 @@ function ApiMovieDetailPage({ slug }: { slug: string }) {
             )}
           </div>
         </div>
+        {mediaSource && (
+          <p className="mt-3 text-xs text-muted">
+            Ảnh phim: <a href={mediaSource.sourcePageUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a>
+          </p>
+        )}
         <section className="mt-10 space-y-5 text-sm leading-7">
           <h2 className="section-title">Nội dung phim</h2>
           {movie.synopsis ? (
@@ -125,6 +143,18 @@ function ApiMovieDetailPage({ slug }: { slug: string }) {
           </p>
         </section>
       </aside>
+      {trailerOpen && trailerUrl && (
+        <Dialog title={`Trailer · ${movie.title}`} onClose={() => setTrailerOpen(false)} wide>
+          <iframe
+            title={`Trailer ${movie.title}`}
+            src={trailerUrl}
+            className="aspect-video w-full rounded"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </Dialog>
+      )}
     </div>
   )
 }
