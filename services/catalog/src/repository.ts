@@ -118,7 +118,7 @@ const movieFields = `
     select coalesce(
       jsonb_agg(jsonb_build_object(
         'kind', ref.media_kind,
-        'url', ref.source_url,
+        'url', coalesce(ref.cloudinary_url, ref.source_url),
         'sourcePageUrl', ref.source_page_url,
         'rightsStatus', ref.rights_status
       ) order by ref.media_kind),
@@ -2015,7 +2015,7 @@ export async function listContent(
         ) as artworks,
         (
           select coalesce(jsonb_agg(jsonb_build_object(
-            'kind', ref.media_kind, 'url', ref.source_url,
+            'kind', ref.media_kind, 'url', coalesce(ref.cloudinary_url, ref.source_url),
             'sourcePageUrl', ref.source_page_url, 'rightsStatus', ref.rights_status
           ) order by ref.media_kind), '[]'::jsonb)
           from catalog.source_media_references ref
@@ -2056,7 +2056,7 @@ export async function getContentBySlug(
         ) as artworks,
         (
           select coalesce(jsonb_agg(jsonb_build_object(
-            'kind', ref.media_kind, 'url', ref.source_url,
+            'kind', ref.media_kind, 'url', coalesce(ref.cloudinary_url, ref.source_url),
             'sourcePageUrl', ref.source_page_url, 'rightsStatus', ref.rights_status
           ) order by ref.media_kind), '[]'::jsonb)
           from catalog.source_media_references ref

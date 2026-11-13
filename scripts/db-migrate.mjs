@@ -16,6 +16,7 @@ const migrationSets = {
     '20261028000015_catalog_private_media_uploads.sql',
     '20261113000001_catalog_source_media.sql',
     '20261113000002_catalog_source_media_revision.sql',
+    '20261113000003_catalog_cloudinary_source_media.sql',
   ],
   cinema: ['20261028000003_cinema_schedule_pricing.sql'],
   booking: [

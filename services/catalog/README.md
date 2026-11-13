@@ -53,4 +53,7 @@ Set `CATALOG_DATABASE_URL`, `MEDIA_ROOT`, `MEDIA_PUBLIC_BASE_URL`, `MEDIA_SIGNIN
 Cloudinary API URL from its Console in `CLOUDINARY_URL`. Keep this URL in the ignored local `.env`; never put it in
 frontend variables. Run `npm run build:backend` once and `npm run dev:catalog`. The current staff upload endpoints accept
 artwork images; the storage adapter also supports video files for future catalog video uploads. Existing Galaxy Cinema
-trailers remain YouTube links and are not copied to Cloudinary.
+trailers remain YouTube links and are not copied to Cloudinary. To copy direct Galaxy image references, run
+`node scripts/migrate-catalog-source-media-to-cloudinary.mjs`; it fills `source_media_references.cloudinary_url` and
+preserves each original `source_url` and source page. Cloudinary delivery URLs are authenticated signed links and remain
+valid unless token-based access is enabled for the account.
