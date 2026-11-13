@@ -34,6 +34,28 @@ export function listAllCatalogContent(
   )
 }
 
+export async function listCatalogContentDetails(
+  kind: 'article' | 'policy' | 'faq' | 'service',
+  categories?: readonly string[],
+): Promise<Record<string, unknown>[]> {
+  const summaries = await listAllCatalogContent(kind)
+  const selected = summaries.filter((item) =>
+    !categories || (typeof item.category === 'string' && categories.includes(item.category)),
+  )
+  const details: Record<string, unknown>[] = []
+  const batchSize = 8
+  for (let offset = 0; offset < selected.length; offset += batchSize) {
+    const batch = selected.slice(offset, offset + batchSize)
+    const loaded = await Promise.all(
+      batch.map((item) =>
+        publicApi.catalog.getContent(kind, String(item.slug)).then(({ data }) => data),
+      ),
+    )
+    details.push(...loaded)
+  }
+  return details
+}
+
 export function listAllSchedules(
   query: Record<string, string | number | undefined>,
 ): Promise<ScheduleDto[]> {

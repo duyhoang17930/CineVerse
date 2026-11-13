@@ -3,7 +3,7 @@ import { Link, useNavigate } from './components'
 import { Header } from './features/SiteHeader'
 import { Brand } from './components/Brand'
 import { Dialog } from './components/Dialog'
-import { listAllCatalogContent } from './api/catalog-data'
+import { listCatalogContentDetails } from './api/catalog-data'
 import { useApiResource } from './api/use-resource'
 
 type FooterContent = {
@@ -15,7 +15,9 @@ type FooterContent = {
 }
 
 export function CinemaFooter({ flush = false }: { flush?: boolean }) {
-  const resource = useApiResource('site-footer', () => listAllCatalogContent('service') as Promise<FooterContent[]>)
+  const resource = useApiResource('site-footer', () =>
+    listCatalogContentDetails('service', ['footer-navigation', 'footer-company', 'footer-social']) as Promise<FooterContent[]>,
+  )
   const entries = resource.data ?? []
   const navigation = entries.filter((item) => item.category === 'footer-navigation')
   const groups = new Map<string, Array<[string, string]>>()

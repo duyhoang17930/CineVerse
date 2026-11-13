@@ -3,7 +3,7 @@ import { Link } from '../components'
 import { EditorialLayout } from '../components/EditorialLayout'
 import { MoviePoster } from '../components/MoviePoster'
 import { createIdempotencyKey, publicApi } from '../api/public-api'
-import { listAllCatalogContent, listAllVenues, searchAllCatalogMovies } from '../api/catalog-data'
+import { listAllVenues, listCatalogContentDetails, searchAllCatalogMovies } from '../api/catalog-data'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 export function CinemaDirectoryPage() {
   const [city, setCity] = useState('')
@@ -86,7 +86,7 @@ function SupportTabs({ active }: { active: string }) {
 export function SupportPage() {
   const [open, setOpen] = useState('')
   const faq = useApiResource('published-faq', () =>
-    listAllCatalogContent('faq').then((data) =>
+    listCatalogContentDetails('faq').then((data) =>
       data as Array<{ slug: string; title: string; bodyMarkdown: string }>,
     ),
   )

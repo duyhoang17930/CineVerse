@@ -4,7 +4,7 @@ import { Button, Icon, Link, useNavigate, useToast } from '../components'
 import { Dialog } from '../components/Dialog'
 import { apiMode } from '../api/mode'
 import { publicApi } from '../api/public-api'
-import { listAllCatalogContent } from '../api/catalog-data'
+import { listCatalogContentDetails } from '../api/catalog-data'
 import { useApiResource } from '../api/use-resource'
 
 type NavigationItem = { slug: string; title: string; summary: string; bodyMarkdown: string }
@@ -222,7 +222,10 @@ export function Header({ path }: { path: string }) {
     () => !apiMode && sessionStorage.getItem('cineverse-demo-member') === 'true',
   )
   const [query, setQuery] = useState('')
-  const navigationResource = useApiResource('site-navigation', () => listAllCatalogContent('service'))
+  const navigationResource = useApiResource(
+    'site-navigation',
+    () => listCatalogContentDetails('service', ['navigation']),
+  )
   const menuGroups = buildNavigationGroups((navigationResource.data ?? []) as NavigationItem[])
   const navigate = useNavigate()
   const toast = useToast()
