@@ -73,8 +73,9 @@ const staffPermissionRoles = {
 } as const
 type StaffPermission = keyof typeof staffPermissionRoles
 const staffPermissions = Object.keys(staffPermissionRoles) as StaffPermission[]
-// Keep platform_admin's allow-list explicit. Catalog management is owner-approved
-// for this role; new command families remain denied until their write policy is ready.
+// Keep platform_admin's allow-list explicit. Catalog, Cinema, Booking offer, and Retail
+// management are owner-approved for this role. Contact reveal, order cancellation, and
+// fulfillment remain denied until their privacy and payment policies are ready.
 const platformAdminPermissions: readonly StaffPermission[] = [
   'support.cases.read',
   'support.cases.manage',
@@ -88,13 +89,20 @@ const platformAdminPermissions: readonly StaffPermission[] = [
   'catalog.media.rights',
   'cinema.venues.read',
   'cinema.venues.manage',
+  'cinema.layouts.manage',
   'cinema.sessions.read',
+  'cinema.sessions.manage',
   'cinema.pricing.read',
   'cinema.pricing.manage',
+  'cinema.pricing.publish',
   'booking.inventory.manage',
   'booking.offers.read',
   'booking.offers.manage',
+  'booking.offers.publish',
   'retail.catalog.read',
+  'retail.products.edit',
+  'retail.products.publish',
+  'retail.inventory.adjust',
   'payments.reconciliation.read',
 ]
 
