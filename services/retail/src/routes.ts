@@ -17,6 +17,7 @@ import {
 } from './repository.js'
 import { adminRetailProductsQuerySchema } from '@cineverse/contracts'
 import { listStaffProducts, readStaffProduct } from './staff-repository.js'
+import { registerRetailStaffManagementRoutes } from './staff-routes.js'
 
 export function registerRetailRoutes(app: Express, pool: Pool, config: RetailConfig): void {
   app.use('/internal/v1/retail', requireRetailServiceToken(config.serviceToken))
@@ -59,6 +60,8 @@ export function registerRetailRoutes(app: Express, pool: Pool, config: RetailCon
     if (!product) throw new HttpError(404, 'PRODUCT_NOT_FOUND', 'The product was not found.')
     response.json({ data: product })
   })
+
+  registerRetailStaffManagementRoutes(app, pool, config)
 
   app.get('/internal/v1/retail/products', async (request, response) => {
     const query = z

@@ -31,7 +31,11 @@ const migrationSets = {
     '20261113000011_booking_offer_management.sql',
   ],
   payments: ['20261028000008_payments_attempts.sql'],
-  retail: ['20261028000009_retail_commerce.sql', '20261028000011_retail_event_delivery.sql'],
+  retail: [
+    '20261028000009_retail_commerce.sql',
+    '20261028000011_retail_event_delivery.sql',
+    '20261113000012_retail_staff_management.sql',
+  ],
   support: [
     '20261028000010_support_cases.sql',
     '20261028000011_support_staff_note_idempotency.sql',

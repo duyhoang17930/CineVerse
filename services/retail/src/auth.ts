@@ -17,11 +17,17 @@ export function requireRetailServiceToken(expectedToken: string) {
   }
 }
 
+export type RetailStaffPermission =
+  | 'retail.catalog.read'
+  | 'retail.products.edit'
+  | 'retail.products.publish'
+  | 'retail.inventory.adjust'
+
 export async function requireRetailStaff(
   request: Request,
   response: Response,
   config: RetailConfig,
-  permission: 'retail.catalog.read',
+  permission: RetailStaffPermission,
 ): Promise<string> {
   const staffId = z.string().uuid().safeParse(request.header('x-cineverse-staff-id'))
   if (!staffId.success || !request.headers.cookie) {
