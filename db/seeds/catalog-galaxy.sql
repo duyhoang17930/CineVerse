@@ -475,10 +475,15 @@ left join lateral (
     and c.kind = 'article' and c.source_owner = 'Galaxy Cinema'
   order by c.version desc limit 1
 ) content on true
-on conflict (movie_id, content_id, media_kind) do update
-set source_url = excluded.source_url,
-    source_page_url = excluded.source_page_url,
-    captured_at = now();
+-- Staff manage media in the admin console; only fill references that are missing so
+-- re-running seeds never overwrites or duplicates staff changes.
+where (movie.id is not null or content.id is not null)
+  and not exists (
+    select 1 from catalog.source_media_references existing
+    where existing.movie_id is not distinct from (case when i.owner_type = 'movie' then movie.id end)
+      and existing.content_id is not distinct from (case when i.owner_type = 'content' then content.id end)
+      and existing.media_kind = i.media_kind
+  );
 
 select set_config('cineverse.permission', 'catalog.content.review', true);
 update catalog.movies set status = 'in_review', updated_at = now()

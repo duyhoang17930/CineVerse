@@ -102,6 +102,8 @@ join retail.products product on product.slug = fixture.product_slug
   and product.source_reference = 'src/fixtures/merchandise.ts (UI snapshot 2026-10-27)'
 join retail.product_variants variant on variant.product_id = product.id
   and variant.sku = 'CV-UI-' || upper(product.slug)
+-- Only seed a first price; staff manage later versions in the admin console.
+where not exists (select 1 from retail.product_prices existing where existing.variant_id = variant.id)
 on conflict (variant_id, version) do nothing;
 
 insert into retail.inventory (variant_id, available_quantity, reserved_quantity, sold_quantity, source_owner, source_reference)

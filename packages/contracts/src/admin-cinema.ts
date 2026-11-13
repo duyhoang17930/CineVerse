@@ -28,7 +28,7 @@ const phone = z
   .max(40)
   .regex(/^[+0-9() ./-]+$/)
 const optionalNullable = <T extends z.ZodTypeAny>(schema: T) =>
-  z.preprocess((value) => (value === '' ? null : value), schema.nullable())
+  z.preprocess((value) => (value === '' || value === undefined ? null : value), schema.nullable())
 
 export const adminCinemaStatusSchema = z.enum([
   'draft',

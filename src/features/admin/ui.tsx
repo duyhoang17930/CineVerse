@@ -964,7 +964,7 @@ export function DonutChart({
           {active ? active.label : (centerLabel ?? 'Tổng')}
         </text>
       </svg>
-      <ul className="min-w-36 flex-1 space-y-1.5 text-xs">
+      <ul className="min-w-[13rem] flex-1 space-y-1.5 text-xs">
         {items.map((item, index) => (
           <li
             key={item.label}
@@ -1058,12 +1058,21 @@ export function ColumnChart({
         </div>
       </div>
       <div className="ml-11 mt-1.5 flex gap-[2px] text-[10px] text-[#8a90a0]">
-        {items.map((item, index) => (
-          <span key={item.label} className="flex-1 truncate text-center">
-            {items.length <= 8 || index % Math.ceil(items.length / 7) === 0 ? item.label : ''}
-          </span>
-        ))}
+        {items.map((item, index) => {
+          const stride = items.length <= 7 ? 1 : Math.ceil(items.length / 5)
+          const show = index % stride === 0
+          return (
+            <span key={item.label} className="relative flex-1 text-center">
+              {show && (
+                <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+                  {item.label}
+                </span>
+              )}
+            </span>
+          )
+        })}
       </div>
+      <div className="h-3" aria-hidden="true" />
       {max === 0 && <p className="mt-2 text-center text-xs text-[#8a90a0]">{emptyLabel}</p>}
     </div>
   )
