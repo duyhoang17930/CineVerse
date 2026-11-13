@@ -153,23 +153,6 @@ create table cinema.venue_media_assets (
   check (rights_status <> 'approved' or (rights_owner is not null and license_reference is not null))
 );
 
-create function cinema.can_read_approved_media(requested_path text)
-returns boolean
-language sql
-stable
-security definer
-set search_path = pg_catalog, cinema
-as $$
-  select exists (
-    select 1 from cinema.venue_media_assets asset
-    where asset.bucket_id = 'cinema-private'
-      and asset.object_path = requested_path
-      and asset.rights_status = 'approved'
-      and (asset.rights_start is null or asset.rights_start <= now())
-      and (asset.rights_end is null or asset.rights_end > now())
-  );
-$$;
-
 create table cinema.venue_gallery (
   venue_id uuid not null references cinema.venues (id) on delete restrict,
   asset_id uuid not null references cinema.venue_media_assets (id) on delete restrict,
