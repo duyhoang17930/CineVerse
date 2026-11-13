@@ -4,6 +4,7 @@ import { config as loadDotEnv } from 'dotenv'
 import { createServicePool } from '@cineverse/database'
 import { createServiceApp, listen, writeLog } from '@cineverse/http'
 import { readCatalogConfig } from './config.js'
+import { registerCatalogOverviewRoutes } from './overview.js'
 import { registerCatalogRoutes } from './routes.js'
 
 loadDotEnv({ path: resolve(fileURLToPath(new URL('../../../.env', import.meta.url))) })
@@ -19,7 +20,10 @@ try {
     readinessCheck: async () => {
       await pool.query('select 1')
     },
-    registerRoutes: (serviceApp) => registerCatalogRoutes(serviceApp, pool, config),
+    registerRoutes: (serviceApp) => {
+      registerCatalogRoutes(serviceApp, pool, config)
+      registerCatalogOverviewRoutes(serviceApp, pool, config)
+    },
   })
 
   listen(app, config.runtime, () => pool.end())

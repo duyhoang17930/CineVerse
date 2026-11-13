@@ -51,6 +51,7 @@ import { HttpError, writeLog } from '@cineverse/http'
 import type { Express, Request, Response } from 'express'
 import { z } from 'zod'
 import type { GatewayConfig } from './config.js'
+import { registerOverviewAdminRoutes } from './admin-overview-routes.js'
 
 type ServiceName = keyof GatewayConfig['services']
 
@@ -214,7 +215,7 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     '/api/v1/admin',
     rateLimit({
       windowMs: 60_000,
-      limit: 60,
+      limit: 240,
       standardHeaders: 'draft-8',
       legacyHeaders: false,
       handler: (_request, response) => rateLimited(response),
@@ -652,6 +653,8 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
       responseKind: 'note',
     })
   })
+
+  registerOverviewAdminRoutes(app, config)
 
   app.get('/api/v1/catalog/movies', async (request, response) => {
     const query = parseQuery(catalogListQuerySchema, request)
@@ -2055,7 +2058,7 @@ function sanitizeSupportCase(
   }
 }
 
-async function resolveActor(
+export async function resolveActor(
   request: Request,
   response: Response,
   config: GatewayConfig,
@@ -2112,7 +2115,7 @@ async function resolveActor(
   return parsed.data.id
 }
 
-function assertBrowserMutation(request: Request, config: GatewayConfig): void {
+export function assertBrowserMutation(request: Request, config: GatewayConfig): void {
   const origin = request.header('origin')
   if (!origin || !config.runtime.corsOrigins.includes(origin)) {
     throw new HttpError(403, 'ORIGIN_INVALID', 'The request origin is not allowed.')

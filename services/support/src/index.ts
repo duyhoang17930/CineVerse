@@ -4,6 +4,7 @@ import { config as loadDotEnv } from 'dotenv'
 import { createServicePool } from '@cineverse/database'
 import { createServiceApp, listen, writeLog } from '@cineverse/http'
 import { readSupportConfig } from './config.js'
+import { registerSupportOverviewRoutes } from './overview.js'
 import { registerSupportRoutes } from './routes.js'
 import { startSupportRetentionWorker } from './worker.js'
 
@@ -21,7 +22,10 @@ try {
     readinessCheck: async () => {
       await pool.query('select 1')
     },
-    registerRoutes: (serviceApp) => registerSupportRoutes(serviceApp, pool, config),
+    registerRoutes: (serviceApp) => {
+      registerSupportRoutes(serviceApp, pool, config)
+      registerSupportOverviewRoutes(serviceApp, pool, config)
+    },
   })
   listen(app, config.runtime, async () => {
     await stopWorker()
