@@ -33,6 +33,21 @@ export interface CatalogMediaItem {
 
 type EntityType = 'movie' | 'content'
 
+const variantLabels: Record<string, string> = {
+  poster: 'Poster',
+  landscape: 'Ảnh ngang',
+  hero: 'Ảnh nổi bật',
+  cover: 'Ảnh bìa',
+  inline: 'Ảnh trong bài',
+}
+
+const rightsStatusLabels: Record<string, string> = {
+  unverified: 'Chưa xác minh',
+  approved: 'Đã duyệt',
+  rejected: 'Bị từ chối',
+  expired: 'Hết hạn',
+}
+
 export function CatalogMediaManager({
   entityType,
   recordId,
@@ -95,14 +110,14 @@ export function CatalogMediaManager({
       urls.current.push(preview)
       setPreviews((current) => ({ ...current, [result.data.id]: preview }))
       setNotice(
-        'Image uploaded as private draft artwork. It will appear publicly after rights approval and publication.',
+        'Đã tải ảnh lên dưới dạng ảnh nháp riêng tư. Ảnh sẽ hiển thị công khai sau khi bản quyền được duyệt và nội dung được xuất bản.',
       )
       setFile(null)
       setAltText('')
       onRefresh()
     } catch (reason) {
       setError(
-        reason instanceof PublicApiError ? reason.message : 'The image could not be uploaded.',
+        reason instanceof PublicApiError ? reason.message : 'Không thể tải ảnh lên.',
       )
     } finally {
       setBusy(false)
@@ -121,17 +136,17 @@ export function CatalogMediaManager({
       })
       setNotice(
         action === 'approve'
-          ? 'Image rights approved.'
+          ? 'Đã duyệt bản quyền ảnh.'
           : action === 'reject'
-            ? 'Image rights rejected.'
-            : 'Image rights marked expired.',
+            ? 'Đã từ chối bản quyền ảnh.'
+            : 'Đã đánh dấu bản quyền ảnh hết hạn.',
       )
       onRefresh()
     } catch (reason) {
       setError(
         reason instanceof PublicApiError
           ? reason.message
-          : 'The rights decision could not be saved.',
+          : 'Không thể lưu quyết định về bản quyền.',
       )
     } finally {
       setBusy(false)
@@ -142,7 +157,7 @@ export function CatalogMediaManager({
     if (!editable || !canEdit) return
     if (
       !window.confirm(
-        'Remove this image from the draft? The original file and audit history will be retained.',
+        'Gỡ ảnh này khỏi bản nháp? Tệp gốc và lịch sử kiểm tra vẫn được giữ lại.',
       )
     )
       return
@@ -153,13 +168,13 @@ export function CatalogMediaManager({
       const command = { expectedUpdatedAt: updatedAt, reasonCode: 'draft_media_unlink' }
       if (entityType === 'movie') await unlinkAdminCatalogMovieArtwork(recordId, item.id, command)
       else await unlinkAdminCatalogContentArtwork(recordId, item.id, command)
-      setNotice('Image removed from this draft. Its file and history are retained.')
+      setNotice('Đã gỡ ảnh khỏi bản nháp. Tệp và lịch sử vẫn được giữ lại.')
       onRefresh()
     } catch (reason) {
       setError(
         reason instanceof PublicApiError
           ? reason.message
-          : 'The image could not be removed from this draft.',
+          : 'Không thể gỡ ảnh khỏi bản nháp này.',
       )
     } finally {
       setBusy(false)
@@ -167,16 +182,16 @@ export function CatalogMediaManager({
   }
 
   return (
-    <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-extrabold">Media and rights</h2>
-          <p className="mt-1 text-xs leading-5 text-[#777781]">
-            Private images are served publicly only while approved rights are active.
+          <h2 className="text-sm font-extrabold">Hình ảnh và bản quyền</h2>
+          <p className="mt-1 text-xs leading-5 text-[#6b7080]">
+            Ảnh riêng tư chỉ được hiển thị công khai khi bản quyền đã duyệt còn hiệu lực.
           </p>
         </div>
         <span className="rounded-full bg-[#f5f5f6] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-[#686873]">
-          {artworks.length} {artworks.length === 1 ? 'image' : 'images'}
+          {artworks.length} ảnh
         </span>
       </div>
 
@@ -204,8 +219,10 @@ export function CatalogMediaManager({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-extrabold capitalize">{item.variant}</p>
-                      <p className="mt-1 text-xs text-[#666671]">Alt text: {item.altText}</p>
+                      <p className="text-xs font-extrabold capitalize">
+                        {variantLabels[item.variant] ?? item.variant}
+                      </p>
+                      <p className="mt-1 text-xs text-[#666671]">Văn bản thay thế: {item.altText}</p>
                     </div>
                     <RightsBadge
                       status={
@@ -218,26 +235,26 @@ export function CatalogMediaManager({
                     />
                   </div>
                   <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-                    <InfoRow label="Rights owner" value={item.rightsOwner || 'Not recorded'} />
+                    <InfoRow label="Chủ sở hữu bản quyền" value={item.rightsOwner || 'Chưa ghi nhận'} />
                     <InfoRow
-                      label="License reference"
-                      value={item.licenseReference || 'Not recorded'}
+                      label="Mã giấy phép"
+                      value={item.licenseReference || 'Chưa ghi nhận'}
                     />
                     <InfoRow
-                      label="Image dimensions"
+                      label="Kích thước ảnh"
                       value={
                         item.width && item.height
                           ? `${item.width} × ${item.height} px`
-                          : 'Not recorded'
+                          : 'Chưa ghi nhận'
                       }
                     />
                     <InfoRow
-                      label="Rights start"
-                      value={item.rightsStart ? formatDate(item.rightsStart) : 'No start date'}
+                      label="Bản quyền bắt đầu"
+                      value={item.rightsStart ? formatDate(item.rightsStart) : 'Không có ngày bắt đầu'}
                     />
                     <InfoRow
-                      label="Rights end"
-                      value={item.rightsEnd ? formatDate(item.rightsEnd) : 'No end date'}
+                      label="Bản quyền kết thúc"
+                      value={item.rightsEnd ? formatDate(item.rightsEnd) : 'Không có ngày kết thúc'}
                     />
                   </dl>
                 </div>
@@ -245,9 +262,9 @@ export function CatalogMediaManager({
               {canReview && item.rightsStatus === 'unverified' && (
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#e6e6e9] pt-3">
                   <input
-                    aria-label="Rights decision reason code"
+                    aria-label="Mã lý do quyết định bản quyền"
                     className="admin-input min-w-48 flex-1"
-                    placeholder="Reason code (required)"
+                    placeholder="Mã lý do (bắt buộc)"
                     value={reasonCode}
                     onChange={(event) => setReasonCode(event.target.value)}
                   />
@@ -256,14 +273,14 @@ export function CatalogMediaManager({
                     disabled={busy || !reasonCode.trim()}
                     onClick={() => void review(item, 'reject')}
                   >
-                    Reject rights
+                    Từ chối bản quyền
                   </button>
                   <button
                     className="admin-button admin-button-primary"
                     disabled={busy || !reasonCode.trim()}
                     onClick={() => void review(item, 'approve')}
                   >
-                    Approve rights
+                    Duyệt bản quyền
                   </button>
                 </div>
               )}
@@ -273,9 +290,9 @@ export function CatalogMediaManager({
                 Date.parse(item.rightsEnd) <= Date.now() && (
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#e6e6e9] pt-3">
                     <input
-                      aria-label="Rights expiration reason code"
+                      aria-label="Mã lý do hết hạn bản quyền"
                       className="admin-input min-w-48 flex-1"
-                      placeholder="Reason code (required)"
+                      placeholder="Mã lý do (bắt buộc)"
                       value={reasonCode}
                       onChange={(event) => setReasonCode(event.target.value)}
                     />
@@ -284,7 +301,7 @@ export function CatalogMediaManager({
                       disabled={busy || !reasonCode.trim()}
                       onClick={() => void review(item, 'expire')}
                     >
-                      Mark rights expired
+                      Đánh dấu hết hạn bản quyền
                     </button>
                   </div>
                 )}
@@ -295,7 +312,7 @@ export function CatalogMediaManager({
                     disabled={busy}
                     onClick={() => void unlink(item)}
                   >
-                    Remove from draft
+                    Gỡ khỏi bản nháp
                   </button>
                 </div>
               )}
@@ -303,8 +320,8 @@ export function CatalogMediaManager({
           ))}
         </div>
       ) : (
-        <p className="mt-4 rounded-xl bg-[#f8f8f9] p-4 text-xs text-[#777781]">
-          No artwork is linked to this record.
+        <p className="mt-4 rounded-xl bg-[#f8f8f9] p-4 text-xs text-[#6b7080]">
+          Chưa có ảnh nào được liên kết với bản ghi này.
         </p>
       )}
 
@@ -314,15 +331,15 @@ export function CatalogMediaManager({
           onSubmit={(event) => void upload(event)}
         >
           <div>
-            <h3 className="text-xs font-extrabold">Upload image to this draft</h3>
-            <p className="mt-1 text-xs text-[#777781]">
-              JPEG, PNG, WebP, or AVIF · up to 15 MB. Newly uploaded files stay private until
-              approved.
+            <h3 className="text-xs font-extrabold">Tải ảnh lên bản nháp này</h3>
+            <p className="mt-1 text-xs text-[#6b7080]">
+              JPEG, PNG, WebP hoặc AVIF · tối đa 15 MB. Tệp mới tải lên sẽ ở chế độ riêng tư cho đến khi
+              được duyệt.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-xs font-semibold text-[#55555f]">
-              <span>Image position</span>
+              <span>Vị trí ảnh</span>
               <select
                 className="admin-input w-full"
                 value={variant}
@@ -330,13 +347,13 @@ export function CatalogMediaManager({
               >
                 {variants.map((item) => (
                   <option key={item} value={item}>
-                    {item}
+                    {variantLabels[item] ?? item}
                   </option>
                 ))}
               </select>
             </label>
             <label className="space-y-1 text-xs font-semibold text-[#55555f]">
-              <span>Image file</span>
+              <span>Tệp ảnh</span>
               <input
                 className="admin-input w-full"
                 type="file"
@@ -345,41 +362,41 @@ export function CatalogMediaManager({
                   const selected = event.target.files?.[0] ?? null
                   setFile(selected && selected.size <= 15 * 1024 * 1024 ? selected : null)
                   if (selected && selected.size > 15 * 1024 * 1024)
-                    setError('Choose an image no larger than 15 MB.')
+                    setError('Hãy chọn ảnh có dung lượng không quá 15 MB.')
                   else setError('')
                 }}
                 required
               />
             </label>
             <TextField
-              label="Alt text"
+              label="Văn bản thay thế"
               value={altText}
               onChange={setAltText}
               required
               maxLength={300}
             />
             <TextField
-              label="Rights owner"
+              label="Chủ sở hữu bản quyền"
               value={rightsOwner}
               onChange={setRightsOwner}
               required
               maxLength={200}
             />
             <TextField
-              label="License reference"
+              label="Mã giấy phép"
               value={licenseReference}
               onChange={setLicenseReference}
               required
               maxLength={500}
             />
             <TextField
-              label="Rights start (optional)"
+              label="Bản quyền bắt đầu (không bắt buộc)"
               value={rightsStart}
               onChange={setRightsStart}
               type="date"
             />
             <TextField
-              label="Rights end (optional)"
+              label="Bản quyền kết thúc (không bắt buộc)"
               value={rightsEnd}
               onChange={setRightsEnd}
               type="date"
@@ -390,13 +407,13 @@ export function CatalogMediaManager({
             type="submit"
             disabled={busy || !file}
           >
-            {busy ? 'Saving…' : 'Upload image'}
+            {busy ? 'Đang lưu…' : 'Tải ảnh lên'}
           </button>
         </form>
       )}
       {canUpload && !editable && (
-        <p className="mt-4 border-t border-[#ededf0] pt-4 text-xs text-[#777781]">
-          Images can be added while a record is a draft or has changes requested.
+        <p className="mt-4 border-t border-[#ededf0] pt-4 text-xs text-[#6b7080]">
+          Chỉ có thể thêm ảnh khi bản ghi đang là bản nháp hoặc cần chỉnh sửa.
         </p>
       )}
     </section>
@@ -444,7 +461,7 @@ function RightsBadge({ status }: { status: CatalogMediaItem['rightsStatus'] }) {
     <span
       className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${styles[status]}`}
     >
-      {status}
+      {rightsStatusLabels[status] ?? status}
     </span>
   )
 }
@@ -462,5 +479,5 @@ function formatDate(value: string): string {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? value
-    : new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(date)
+    : new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeZone: 'UTC' }).format(date)
 }

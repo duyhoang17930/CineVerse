@@ -8,15 +8,15 @@ import {
 } from '../../api/admin'
 
 const statusOptions: Array<{ value: AdminPaymentAttemptStatus; label: string }> = [
-  { value: 'provider_unconfigured', label: 'Provider unconfigured' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'succeeded', label: 'Succeeded' },
-  { value: 'failed', label: 'Failed' },
-  { value: 'cancelled', label: 'Cancelled' },
-  { value: 'late_success', label: 'Late success' },
-  { value: 'refund_pending', label: 'Refund pending' },
-  { value: 'refunded', label: 'Refunded' },
-  { value: 'reconciliation_required', label: 'Reconciliation required' },
+  { value: 'provider_unconfigured', label: 'Chưa cấu hình cổng thanh toán' },
+  { value: 'pending', label: 'Đang chờ' },
+  { value: 'succeeded', label: 'Thành công' },
+  { value: 'failed', label: 'Thất bại' },
+  { value: 'cancelled', label: 'Đã hủy' },
+  { value: 'late_success', label: 'Thành công muộn' },
+  { value: 'refund_pending', label: 'Chờ hoàn tiền' },
+  { value: 'refunded', label: 'Đã hoàn tiền' },
+  { value: 'reconciliation_required', label: 'Cần đối soát' },
 ]
 
 export function PaymentsWorkspace({ attemptId }: { attemptId?: string }) {
@@ -54,7 +54,7 @@ function PaymentAttemptQueue() {
         setError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'Payment attempts could not be loaded.',
+            : 'Không thể tải danh sách giao dịch thanh toán.',
         )
       })
       .finally(() => {
@@ -67,25 +67,25 @@ function PaymentAttemptQueue() {
 
   return (
     <section aria-labelledby="payment-attempts-heading">
-      <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-        Finance operations
+      <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
+        Vận hành tài chính
       </p>
       <h1
         id="payment-attempts-heading"
         className="mt-2 text-2xl font-black tracking-tight sm:text-3xl"
       >
-        Payment review
+        Kiểm tra thanh toán
       </h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-        Review redacted payment attempt amounts and states. Provider execution, refunds, and
-        settlement controls are unavailable.
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6b7080]">
+        Xem số tiền và trạng thái của các giao dịch thanh toán (đã ẩn thông tin nhạy cảm). Không hỗ trợ
+        thao tác với cổng thanh toán, hoàn tiền hay quyết toán tại đây.
       </p>
 
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-[#e4e4e8] bg-white p-4 shadow-sm sm:p-5">
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-[#e3e7ef] bg-white p-4 shadow-sm sm:p-5">
         <label className="text-xs font-bold">
-          Attempt status
+          Trạng thái giao dịch
           <select
-            className="mt-1.5 block h-10 min-w-56 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 min-w-56 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as AdminPaymentAttemptStatus | '')
@@ -93,7 +93,7 @@ function PaymentAttemptQueue() {
               setPreviousCursors([])
             }}
           >
-            <option value="">All statuses</option>
+            <option value="">Tất cả trạng thái</option>
             {statusOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -101,30 +101,30 @@ function PaymentAttemptQueue() {
             ))}
           </select>
         </label>
-        <p className="text-xs text-[#777781]" aria-live="polite">
-          {loading ? 'Loading attempts…' : `${attempts.length} records on this page`}
+        <p className="text-xs text-[#6b7080]" aria-live="polite">
+          {loading ? 'Đang tải…' : `${attempts.length} giao dịch trên trang này`}
         </p>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-[#e4e4e8] bg-white shadow-sm">
+      <div className="mt-5 overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white shadow-sm">
         <div className="border-b border-[#ededf0] px-5 py-4">
-          <p className="text-sm font-extrabold">Payment attempts</p>
+          <p className="text-sm font-extrabold">Giao dịch thanh toán</p>
         </div>
         {error && <LoadError error={error} retry={() => setReloadKey((key) => key + 1)} />}
         {loading ? (
-          <p className="px-5 py-12 text-center text-sm text-[#777781]" role="status">
-            Loading payment attempts…
+          <p className="px-5 py-12 text-center text-sm text-[#6b7080]" role="status">
+            Đang tải giao dịch thanh toán…
           </p>
         ) : attempts.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-sm">
-              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#777781]">
+              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#6b7080]">
                 <tr>
-                  <th className="px-5 py-3">Attempt</th>
-                  <th className="px-5 py-3">Amount</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Created</th>
-                  <th className="px-5 py-3">Expires</th>
+                  <th className="px-5 py-3">Giao dịch</th>
+                  <th className="px-5 py-3">Số tiền</th>
+                  <th className="px-5 py-3">Trạng thái</th>
+                  <th className="px-5 py-3">Ngày tạo</th>
+                  <th className="px-5 py-3">Hết hạn</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#ededf0]">
@@ -133,9 +133,9 @@ function PaymentAttemptQueue() {
                     <td className="px-5 py-4">
                       <a
                         href={`/admin/payments/attempts/${encodeURIComponent(attempt.id)}`}
-                        className="font-bold text-[#c85d08] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e36e13]"
+                        className="font-bold text-[#034ea2] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#034ea2]"
                       >
-                        Attempt {attempt.attemptNumber}
+                        Lần thanh toán {attempt.attemptNumber}
                       </a>
                       <p className="mt-1 font-mono text-[10px] text-[#85858e]">{attempt.id}</p>
                     </td>
@@ -156,9 +156,9 @@ function PaymentAttemptQueue() {
           </div>
         ) : (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm font-bold">No payment attempts found</p>
-            <p className="mt-1 text-xs text-[#777781]">
-              Try another status filter or check again later.
+            <p className="text-sm font-bold">Không tìm thấy giao dịch thanh toán nào</p>
+            <p className="mt-1 text-xs text-[#6b7080]">
+              Hãy thử bộ lọc trạng thái khác hoặc kiểm tra lại sau.
             </p>
           </div>
         )}
@@ -173,7 +173,7 @@ function PaymentAttemptQueue() {
               setPreviousCursors(previous)
             }}
           >
-            Previous
+            Trang trước
           </button>
           <button
             type="button"
@@ -186,7 +186,7 @@ function PaymentAttemptQueue() {
               }
             }}
           >
-            Next page
+            Trang sau
           </button>
         </div>
       </div>
@@ -213,7 +213,7 @@ function PaymentAttemptDetail({ attemptId }: { attemptId: string }) {
         setError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'Payment attempt details could not be loaded.',
+            : 'Không thể tải chi tiết giao dịch thanh toán.',
         )
       })
       .finally(() => {
@@ -226,8 +226,8 @@ function PaymentAttemptDetail({ attemptId }: { attemptId: string }) {
 
   if (loading) {
     return (
-      <p className="py-12 text-center text-sm text-[#777781]" role="status">
-        Loading payment attempt…
+      <p className="py-12 text-center text-sm text-[#6b7080]" role="status">
+        Đang tải giao dịch thanh toán…
       </p>
     )
   }
@@ -236,15 +236,15 @@ function PaymentAttemptDetail({ attemptId }: { attemptId: string }) {
       <div>
         <a
           href="/admin/payments/attempts"
-          className="text-xs font-extrabold text-[#c85d08] hover:underline"
+          className="text-xs font-extrabold text-[#034ea2] hover:underline"
         >
-          ← Back to payment attempts
+          ← Quay lại danh sách giao dịch
         </a>
         <div
           className="mt-5 rounded-2xl border border-red-200 bg-white p-5 text-sm text-red-700"
           role="alert"
         >
-          {error || 'The payment attempt was not found.'}
+          {error || 'Không tìm thấy giao dịch thanh toán.'}
         </div>
       </div>
     )
@@ -254,42 +254,42 @@ function PaymentAttemptDetail({ attemptId }: { attemptId: string }) {
     <section aria-labelledby="payment-attempt-heading">
       <a
         href="/admin/payments/attempts"
-        className="text-xs font-extrabold text-[#c85d08] hover:underline"
+        className="text-xs font-extrabold text-[#034ea2] hover:underline"
       >
-        ← Back to payment attempts
+        ← Quay lại danh sách giao dịch
       </a>
       <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-            Payment attempt
+          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
+            Giao dịch thanh toán
           </p>
           <h1
             id="payment-attempt-heading"
             className="mt-2 text-2xl font-black tracking-tight sm:text-3xl"
           >
-            Attempt {attempt.attemptNumber}
+            Lần thanh toán {attempt.attemptNumber}
           </h1>
-          <p className="mt-1 font-mono text-xs text-[#777781]">{attempt.id}</p>
+          <p className="mt-1 font-mono text-xs text-[#6b7080]">{attempt.id}</p>
         </div>
         <StatusBadge status={attempt.status} />
       </div>
-      <div className="mt-5 rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-sm font-extrabold">Attempt summary</h2>
+      <div className="mt-5 rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="text-sm font-extrabold">Tóm tắt giao dịch</h2>
         <dl className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          <DetailField label="Amount" value={money(attempt.amount, attempt.currency)} />
-          <DetailField label="Currency" value={attempt.currency} />
-          <DetailField label="Status" value={statusLabel(attempt.status)} />
-          <DetailField label="Created" value={formatDate(attempt.createdAt)} />
-          <DetailField label="Last updated" value={formatDate(attempt.updatedAt)} />
+          <DetailField label="Số tiền" value={money(attempt.amount, attempt.currency)} />
+          <DetailField label="Tiền tệ" value={attempt.currency} />
+          <DetailField label="Trạng thái" value={statusLabel(attempt.status)} />
+          <DetailField label="Ngày tạo" value={formatDate(attempt.createdAt)} />
+          <DetailField label="Cập nhật lần cuối" value={formatDate(attempt.updatedAt)} />
           <DetailField
-            label="Expires"
-            value={attempt.expiresAt ? formatDate(attempt.expiresAt) : 'No expiry'}
+            label="Hết hạn"
+            value={attempt.expiresAt ? formatDate(attempt.expiresAt) : 'Không có hạn'}
           />
         </dl>
       </div>
-      <p className="mt-4 text-xs text-[#777781]">
-        Payment attempts are read-only here. Provider references and payment actions are not
-        available.
+      <p className="mt-4 text-xs text-[#6b7080]">
+        Giao dịch thanh toán chỉ được xem tại đây. Mã tham chiếu của cổng thanh toán và các thao tác
+        thanh toán không khả dụng.
       </p>
     </section>
   )
@@ -298,7 +298,7 @@ function PaymentAttemptDetail({ attemptId }: { attemptId: string }) {
 function DetailField({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-bold text-[#777781]">{label}</dt>
+      <dt className="text-xs font-bold text-[#6b7080]">{label}</dt>
       <dd className="mt-1 text-sm font-semibold text-[#282830]">{value}</dd>
     </div>
   )
@@ -326,7 +326,7 @@ function LoadError({ error, retry }: { error: string; retry: () => void }) {
     >
       <span>{error}</span>
       <button type="button" className="font-extrabold underline" onClick={retry}>
-        Try again
+        Thử lại
       </button>
     </div>
   )
@@ -338,7 +338,7 @@ function statusLabel(status: AdminPaymentAttemptStatus): string {
 
 function money(value: string, currency: string): string {
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
       currency,
       maximumFractionDigits: 0,
@@ -352,5 +352,5 @@ function formatDate(value: string): string {
   const date = new Date(value)
   return Number.isNaN(date.valueOf())
     ? value
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+    : new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }

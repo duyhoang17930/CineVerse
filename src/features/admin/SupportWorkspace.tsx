@@ -67,7 +67,7 @@ function SupportCaseQueue() {
         setError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'Support cases could not be loaded. Try again.',
+            : 'Không thể tải danh sách yêu cầu hỗ trợ. Vui lòng thử lại.',
         )
       })
       .finally(() => {
@@ -95,40 +95,40 @@ function SupportCaseQueue() {
     <section aria-labelledby="support-heading">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-            Customer care
+          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
+            Chăm sóc khách hàng
           </p>
           <h1 id="support-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-            Support cases
+            Yêu cầu hỗ trợ
           </h1>
-          <p className="mt-2 text-sm text-[#6d6d77]">
-            Review consented requests and their audited handling history.
+          <p className="mt-2 text-sm text-[#6b7080]">
+            Xem các yêu cầu đã được khách hàng đồng ý và lịch sử xử lý đã ghi nhận.
           </p>
         </div>
       </div>
 
       <form className="mt-5 flex flex-wrap items-end gap-3" onSubmit={submitSearch}>
         <label className="text-xs font-bold">
-          Filter by status
+          Lọc theo trạng thái
           <select
-            className="mt-1.5 block h-10 min-w-40 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 min-w-40 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             value={status}
             onChange={(event) => changeFilter(event.target.value as SupportCaseStatus | '')}
           >
-            <option value="">All cases</option>
+            <option value="">Tất cả yêu cầu</option>
             {statuses.map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}
           </select>
         </label>
         <label className="text-xs font-bold">
-          Search by case reference
+          Tìm theo mã yêu cầu
           <input
-            className="mt-1.5 block h-10 w-72 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 font-mono text-xs outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
-            placeholder="Paste full case UUID"
+            className="mt-1.5 block h-10 w-72 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 font-mono text-xs outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
+            placeholder="Dán đầy đủ UUID của yêu cầu"
             value={referenceInput}
             onChange={(event) => setReferenceInput(event.target.value)}
           />
         </label>
-        <button className="admin-button admin-button-primary" type="submit">Search</button>
+        <button className="admin-button admin-button-primary" type="submit">Tìm kiếm</button>
         {(reference || status) && (
           <button
             className="admin-button admin-button-secondary"
@@ -139,7 +139,7 @@ function SupportCaseQueue() {
               changeFilter('')
             }}
           >
-            Clear filters
+            Xóa bộ lọc
           </button>
         )}
       </form>
@@ -148,32 +148,32 @@ function SupportCaseQueue() {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
           <span>{error}</span>
           <button className="font-extrabold underline" onClick={() => setReloadKey((key) => key + 1)}>
-            Try again
+            Thử lại
           </button>
         </div>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e4e4e8] bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-[#ededf0] px-5 py-4">
-          <p className="text-sm font-extrabold">Case queue</p>
-          <p className="text-xs text-[#777781]" aria-live="polite">
-            {loading ? 'Loading cases…' : `${cases.length} cases on this page`}
+          <p className="text-sm font-extrabold">Danh sách yêu cầu</p>
+          <p className="text-xs text-[#6b7080]" aria-live="polite">
+            {loading ? 'Đang tải…' : `${cases.length} yêu cầu trên trang này`}
           </p>
         </div>
         {loading ? (
-          <p className="px-5 py-12 text-center text-sm text-[#777781]" role="status">
-            Loading support cases…
+          <p className="px-5 py-12 text-center text-sm text-[#6b7080]" role="status">
+            Đang tải yêu cầu hỗ trợ…
           </p>
         ) : cases.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#777781]">
+              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#6b7080]">
                 <tr>
-                  <th className="px-5 py-3 font-black">Reference</th>
-                  <th className="px-5 py-3 font-black">Submitted</th>
-                  <th className="px-5 py-3 font-black">Status</th>
-                  <th className="px-5 py-3 font-black">Consent</th>
-                  <th className="px-5 py-3"><span className="sr-only">Open case</span></th>
+                  <th className="px-5 py-3 font-black">Mã yêu cầu</th>
+                  <th className="px-5 py-3 font-black">Ngày gửi</th>
+                  <th className="px-5 py-3 font-black">Trạng thái</th>
+                  <th className="px-5 py-3 font-black">Đồng ý</th>
+                  <th className="px-5 py-3"><span className="sr-only">Mở yêu cầu</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#ededf0]">
@@ -182,11 +182,11 @@ function SupportCaseQueue() {
                     <td className="px-5 py-4">
                       <a
                         href={`/admin/support/${encodeURIComponent(record.id)}`}
-                        className="font-mono text-xs font-bold text-[#c85d08] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e36e13]"
+                        className="font-mono text-xs font-bold text-[#034ea2] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#034ea2]"
                       >
                         {record.id.slice(0, 8).toUpperCase()}
                       </a>
-                      <p className="mt-1 text-xs text-[#777781]">{record.name}</p>
+                      <p className="mt-1 text-xs text-[#6b7080]">{record.name}</p>
                     </td>
                     <td className="px-5 py-4 text-xs text-[#55555f]">{formatDate(record.createdAt)}</td>
                     <td className="px-5 py-4"><StatusBadge status={record.status} /></td>
@@ -194,9 +194,9 @@ function SupportCaseQueue() {
                     <td className="px-5 py-4 text-right">
                       <a
                         href={`/admin/support/${encodeURIComponent(record.id)}`}
-                        className="text-xs font-extrabold text-[#c85d08] hover:underline"
+                        className="text-xs font-extrabold text-[#034ea2] hover:underline"
                       >
-                        Review
+                        Xem xét
                       </a>
                     </td>
                   </tr>
@@ -206,8 +206,8 @@ function SupportCaseQueue() {
           </div>
         ) : (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm font-bold">No cases found</p>
-            <p className="mt-1 text-xs text-[#777781]">Try another status filter or check back later.</p>
+            <p className="text-sm font-bold">Không tìm thấy yêu cầu nào</p>
+            <p className="mt-1 text-xs text-[#6b7080]">Hãy thử bộ lọc trạng thái khác hoặc kiểm tra lại sau.</p>
           </div>
         )}
         <div className="flex items-center justify-between border-t border-[#ededf0] px-5 py-3">
@@ -220,7 +220,7 @@ function SupportCaseQueue() {
               setPreviousCursors(previous)
             }}
           >
-            Previous
+            Trang trước
           </button>
           <button
             className="admin-button admin-button-secondary"
@@ -231,12 +231,12 @@ function SupportCaseQueue() {
               setCursor(nextCursor)
             }}
           >
-            Next page
+            Trang sau
           </button>
         </div>
       </div>
-      <p className="mt-4 text-xs leading-5 text-[#777781]">
-        Email and phone values are masked in this workspace. Case reads and changes are recorded by Support.
+      <p className="mt-4 text-xs leading-5 text-[#6b7080]">
+        Email và số điện thoại được che một phần trong khu vực này. Mọi lượt xem và thay đổi yêu cầu đều được hệ thống Hỗ trợ ghi lại.
       </p>
     </section>
   )
@@ -273,7 +273,7 @@ function SupportCaseDetailView({
         setError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'This support case could not be loaded. Try again.',
+            : 'Không thể tải yêu cầu hỗ trợ này. Vui lòng thử lại.',
         )
       })
       .finally(() => {
@@ -300,7 +300,7 @@ function SupportCaseDetailView({
       await updateAdminSupportCaseStatus(record.id, nextStatus)
       await refreshCase()
     } catch (reason) {
-      setError(reason instanceof PublicApiError ? reason.message : 'The case status could not be changed.')
+      setError(reason instanceof PublicApiError ? reason.message : 'Không thể thay đổi trạng thái yêu cầu.')
     } finally {
       setPending(false)
     }
@@ -317,7 +317,7 @@ function SupportCaseDetailView({
       setNoteIdempotencyKey(createIdempotencyKey())
       await refreshCase()
     } catch (reason) {
-      setError(reason instanceof PublicApiError ? reason.message : 'The staff note could not be saved.')
+      setError(reason instanceof PublicApiError ? reason.message : 'Không thể lưu ghi chú nhân viên.')
     } finally {
       setPending(false)
     }
@@ -325,45 +325,45 @@ function SupportCaseDetailView({
 
   return (
     <section aria-labelledby="support-case-heading">
-      <a href="/admin/support" className="text-xs font-extrabold text-[#c85d08] hover:underline">
-        ← Back to support cases
+      <a href="/admin/support" className="text-xs font-extrabold text-[#034ea2] hover:underline">
+        ← Quay lại danh sách yêu cầu hỗ trợ
       </a>
       {error && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
           <span>{error}</span>
           <button className="font-extrabold underline" onClick={() => setReloadKey((key) => key + 1)}>
-            Try again
+            Thử lại
           </button>
         </div>
       )}
       {loading ? (
-        <p className="py-16 text-center text-sm text-[#777781]" role="status">Loading case…</p>
+        <p className="py-16 text-center text-sm text-[#6b7080]" role="status">Đang tải yêu cầu…</p>
       ) : !record ? (
-        <div className="mt-6 rounded-2xl border border-[#e4e4e8] bg-white p-8 text-center">
-          <h1 id="support-case-heading" className="text-lg font-black">Case unavailable</h1>
-          <p className="mt-2 text-sm text-[#777781]">The case may have expired or you may not have access.</p>
+        <div className="mt-6 rounded-2xl border border-[#e3e7ef] bg-white p-8 text-center">
+          <h1 id="support-case-heading" className="text-lg font-black">Không có yêu cầu</h1>
+          <p className="mt-2 text-sm text-[#6b7080]">Yêu cầu có thể đã hết hạn lưu trữ hoặc bạn không có quyền truy cập.</p>
         </div>
       ) : (
         <>
           <div className="mt-5 flex flex-wrap items-start justify-between gap-5">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">Support case</p>
+              <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">Yêu cầu hỗ trợ</p>
               <h1 id="support-case-heading" className="mt-2 text-2xl font-black tracking-tight">
                 {record.id.slice(0, 8).toUpperCase()}
               </h1>
-              <p className="mt-2 text-sm text-[#6d6d77]">Submitted {formatDate(record.createdAt)}</p>
+              <p className="mt-2 text-sm text-[#6b7080]">Gửi lúc {formatDate(record.createdAt)}</p>
             </div>
             <StatusBadge status={record.status} />
           </div>
 
           <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
             <div className="space-y-5">
-              <article className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Customer message</h2>
+              <article className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="text-sm font-extrabold">Nội dung từ khách hàng</h2>
                 <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#4d4d57]">{record.message}</p>
               </article>
-              <article className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Staff notes</h2>
+              <article className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="text-sm font-extrabold">Ghi chú nhân viên</h2>
                 {record.notes.length ? (
                   <ol className="mt-4 space-y-4">
                     {record.notes.map((item, index) => (
@@ -376,15 +376,15 @@ function SupportCaseDetailView({
                     ))}
                   </ol>
                 ) : (
-                  <p className="mt-3 text-sm text-[#777781]">No staff notes have been added.</p>
+                  <p className="mt-3 text-sm text-[#6b7080]">Chưa có ghi chú nào của nhân viên.</p>
                 )}
                 {canAddNotes && (
                   <form className="mt-5 border-t border-[#ededf0] pt-5" onSubmit={addNote}>
-                    <label className="block text-xs font-bold" htmlFor="support-note">Add a staff note</label>
+                    <label className="block text-xs font-bold" htmlFor="support-note">Thêm ghi chú nhân viên</label>
                     <textarea
                       id="support-note"
                       name="note"
-                      className="mt-2 min-h-28 w-full rounded-xl border border-[#d9d9de] p-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+                      className="mt-2 min-h-28 w-full rounded-xl border border-[#d9d9de] p-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
                       maxLength={2000}
                       required
                       value={note}
@@ -394,7 +394,7 @@ function SupportCaseDetailView({
                       }}
                     />
                     <button className="admin-button admin-button-primary mt-3" disabled={pending || !note.trim()}>
-                      {pending ? 'Saving…' : 'Add note'}
+                      {pending ? 'Đang lưu…' : 'Thêm ghi chú'}
                     </button>
                   </form>
                 )}
@@ -402,28 +402,28 @@ function SupportCaseDetailView({
             </div>
 
             <aside className="space-y-5">
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-extrabold">Case details</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm">
+                <h2 className="text-sm font-extrabold">Chi tiết yêu cầu</h2>
                 <dl className="mt-4 space-y-3 text-xs">
-                  <InfoRow label="Name" value={record.name} />
+                  <InfoRow label="Họ tên" value={record.name} />
                   <InfoRow label="Email" value={record.email} />
-                  <InfoRow label="Phone" value={record.phone || 'Not provided'} />
-                  <InfoRow label="Consent" value={record.consentVersion} />
-                  <InfoRow label="Consented" value={formatDate(record.consentedAt)} />
-                  <InfoRow label="Retention until" value={formatDate(record.retentionUntil)} />
+                  <InfoRow label="Số điện thoại" value={record.phone || 'Không cung cấp'} />
+                  <InfoRow label="Phiên bản đồng ý" value={record.consentVersion} />
+                  <InfoRow label="Thời điểm đồng ý" value={formatDate(record.consentedAt)} />
+                  <InfoRow label="Lưu trữ đến" value={formatDate(record.retentionUntil)} />
                 </dl>
               </section>
 
               {canManage && transitions[record.status].length > 0 && (
-                <form className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm" onSubmit={changeStatus}>
-                  <h2 className="text-sm font-extrabold">Update status</h2>
+                <form className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm" onSubmit={changeStatus}>
+                  <h2 className="text-sm font-extrabold">Cập nhật trạng thái</h2>
                   <label className="mt-4 block text-xs font-bold" htmlFor="support-case-status">
-                    Move to
+                    Chuyển sang
                   </label>
                   <select
                     id="support-case-status"
                     name="status"
-                    className="mt-1.5 h-10 w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
                     defaultValue={transitions[record.status][0]}
                   >
                     {transitions[record.status].map((item) => (
@@ -431,20 +431,20 @@ function SupportCaseDetailView({
                     ))}
                   </select>
                   <button className="admin-button admin-button-primary mt-4 w-full" disabled={pending}>
-                    {pending ? 'Updating…' : 'Save status'}
+                    {pending ? 'Đang cập nhật…' : 'Lưu trạng thái'}
                   </button>
                 </form>
               )}
 
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-extrabold">Activity</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm">
+                <h2 className="text-sm font-extrabold">Hoạt động</h2>
                 {record.audit.length ? (
                   <ol className="mt-4 space-y-4">
                     {record.audit.map((event, index) => (
-                      <li key={`${event.createdAt}-${index}`} className="border-l-2 border-[#e4e4e8] pl-3">
+                      <li key={`${event.createdAt}-${index}`} className="border-l-2 border-[#e3e7ef] pl-3">
                         <p className="text-xs font-bold text-[#4d4d57]">{activityLabel(event.action)}</p>
                         {event.nextStatus && (
-                          <p className="mt-1 text-[11px] text-[#777781]">
+                          <p className="mt-1 text-[11px] text-[#6b7080]">
                             {event.previousStatus ? `${statusLabel(event.previousStatus)} → ` : ''}{statusLabel(event.nextStatus)}
                           </p>
                         )}
@@ -453,7 +453,7 @@ function SupportCaseDetailView({
                     ))}
                   </ol>
                 ) : (
-                  <p className="mt-3 text-sm text-[#777781]">No activity recorded.</p>
+                  <p className="mt-3 text-sm text-[#6b7080]">Chưa có hoạt động nào được ghi nhận.</p>
                 )}
               </section>
             </aside>
@@ -469,7 +469,7 @@ function StatusBadge({ status }: { status: SupportCaseStatus }) {
     new: 'bg-blue-50 text-blue-700',
     in_progress: 'bg-amber-50 text-amber-700',
     resolved: 'bg-emerald-50 text-emerald-700',
-    spam: 'bg-[#f2f2f4] text-[#777781]',
+    spam: 'bg-[#f2f2f4] text-[#6b7080]',
   }
   return (
     <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${tone[status]}`}>
@@ -487,24 +487,31 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   )
 }
 
+const statusLabels: Record<SupportCaseStatus, string> = {
+  new: 'Mới',
+  in_progress: 'Đang xử lý',
+  resolved: 'Đã giải quyết',
+  spam: 'Spam',
+}
+
 function statusLabel(status: SupportCaseStatus): string {
-  return status.replace('_', ' ')
+  return statusLabels[status] ?? status.replace('_', ' ')
 }
 
 function activityLabel(action: string): string {
   const labels: Record<string, string> = {
-    submitted: 'Case submitted',
-    staff_viewed: 'Case reviewed',
-    status_changed: 'Status changed',
-    note_added: 'Staff note added',
-    retention_purged: 'Case removed by retention policy',
+    submitted: 'Khách hàng gửi yêu cầu',
+    staff_viewed: 'Nhân viên đã xem yêu cầu',
+    status_changed: 'Đã đổi trạng thái',
+    note_added: 'Đã thêm ghi chú nhân viên',
+    retention_purged: 'Yêu cầu đã bị xóa theo chính sách lưu trữ',
   }
-  return labels[action] || 'Case activity'
+  return labels[action] || 'Hoạt động của yêu cầu'
 }
 
 function formatDate(value: string): string {
   const date = new Date(value)
   return Number.isNaN(date.valueOf())
     ? value
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+    : new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }

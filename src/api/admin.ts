@@ -394,7 +394,7 @@ export async function signOutFromAdmin(): Promise<void> {
   await adminApiRequest<void>('/api/auth/logout', { method: 'POST', body: '{}' })
 }
 
-async function adminApiRequest<T>(route: string, init?: RequestInit): Promise<T> {
+export async function adminApiRequest<T>(route: string, init?: RequestInit): Promise<T> {
   try {
     return await publicApiRequest<T>(route, init)
   } catch (error) {

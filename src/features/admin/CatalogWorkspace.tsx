@@ -20,6 +20,7 @@ import {
 } from './CatalogVersionHistory'
 import type { AdminPermission } from '../../api/admin'
 import { CatalogMediaManager } from './CatalogMediaManager'
+import { statusLabels } from './ui'
 
 const statuses: CatalogMovieStatus[] = [
   'draft',
@@ -89,7 +90,7 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
         setError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'Catalog records could not be loaded. Try again.',
+            : 'Không thể tải danh sách phim. Vui lòng thử lại.',
         )
       })
       .finally(() => {
@@ -110,29 +111,29 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
   return (
     <section aria-labelledby="catalog-heading">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-          Catalog operations
+        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
+          Quản lý danh mục
         </p>
         <h1 id="catalog-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-          Movie records
+          Danh sách phim
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-          Inspect movie records and manage unsubmitted drafts. Review and publication use separate
-          permissions.
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6b7080]">
+          Xem hồ sơ phim và quản lý các bản nháp chưa gửi duyệt. Việc duyệt và xuất bản dùng các quyền
+          riêng biệt.
         </p>
       </div>
 
       {canEdit && (
         <a className="admin-button admin-button-primary mt-5" href="/admin/catalog/movies/new">
-          Create movie draft
+          Tạo bản nháp phim
         </a>
       )}
 
       <form className="mt-5 flex flex-wrap items-end gap-3" onSubmit={submitSearch}>
         <label className="text-xs font-bold">
-          Locale
+          Ngôn ngữ
           <select
-            className="mt-1.5 block h-10 min-w-28 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 min-w-28 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             value={locale}
             onChange={(event) => {
               setLocale(event.target.value)
@@ -140,14 +141,14 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
               setPreviousCursors([])
             }}
           >
-            <option value="vi">Vietnamese (vi)</option>
-            <option value="en">English (en)</option>
+            <option value="vi">Tiếng Việt (vi)</option>
+            <option value="en">Tiếng Anh (en)</option>
           </select>
         </label>
         <label className="text-xs font-bold">
-          Filter by publication status
+          Lọc theo trạng thái xuất bản
           <select
-            className="mt-1.5 block h-10 min-w-48 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 min-w-48 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as CatalogMovieStatus | '')
@@ -155,7 +156,7 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
               setPreviousCursors([])
             }}
           >
-            <option value="">All publication states</option>
+            <option value="">Tất cả trạng thái</option>
             {statuses.map((item) => (
               <option key={item} value={item}>
                 {statusLabel(item)}
@@ -164,16 +165,16 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
           </select>
         </label>
         <label className="text-xs font-bold">
-          Search by title or slug
+          Tìm theo tên phim hoặc slug
           <input
-            className="mt-1.5 block h-10 w-72 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 w-72 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             maxLength={100}
             value={queryInput}
             onChange={(event) => setQueryInput(event.target.value)}
           />
         </label>
         <button className="admin-button admin-button-primary" type="submit">
-          Search
+          Tìm kiếm
         </button>
         {(status || query) && (
           <button
@@ -188,7 +189,7 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
               setPreviousCursors([])
             }}
           >
-            Clear filters
+            Xóa bộ lọc
           </button>
         )}
       </form>
@@ -203,34 +204,34 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
             className="font-extrabold underline"
             onClick={() => setReloadKey((key) => key + 1)}
           >
-            Try again
+            Thử lại
           </button>
         </div>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e4e4e8] bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-[#ededf0] px-5 py-4">
-          <p className="text-sm font-extrabold">Catalog records</p>
-          <p className="text-xs text-[#777781]" aria-live="polite">
-            {loading ? 'Loading records…' : `${movies.length} records on this page`}
+          <p className="text-sm font-extrabold">Danh sách phim</p>
+          <p className="text-xs text-[#6b7080]" aria-live="polite">
+            {loading ? 'Đang tải…' : `${movies.length} phim trên trang này`}
           </p>
         </div>
         {loading ? (
-          <p className="px-5 py-12 text-center text-sm text-[#777781]" role="status">
-            Loading catalog records…
+          <p className="px-5 py-12 text-center text-sm text-[#6b7080]" role="status">
+            Đang tải danh sách phim…
           </p>
         ) : movies.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#777781]">
+              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#6b7080]">
                 <tr>
-                  <th className="px-5 py-3 font-black">Title and slug</th>
-                  <th className="px-5 py-3 font-black">Version</th>
-                  <th className="px-5 py-3 font-black">Release</th>
-                  <th className="px-5 py-3 font-black">Publication</th>
-                  <th className="px-5 py-3 font-black">Updated</th>
+                  <th className="px-5 py-3 font-black">Tên phim và slug</th>
+                  <th className="px-5 py-3 font-black">Phiên bản</th>
+                  <th className="px-5 py-3 font-black">Khởi chiếu</th>
+                  <th className="px-5 py-3 font-black">Xuất bản</th>
+                  <th className="px-5 py-3 font-black">Cập nhật</th>
                   <th className="px-5 py-3">
-                    <span className="sr-only">Open movie</span>
+                    <span className="sr-only">Mở phim</span>
                   </th>
                 </tr>
               </thead>
@@ -240,7 +241,7 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
                     <td className="px-5 py-4">
                       <a
                         href={`/admin/catalog/movies/${encodeURIComponent(movie.id)}`}
-                        className="font-bold text-[#c85d08] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e36e13]"
+                        className="font-bold text-[#034ea2] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#034ea2]"
                       >
                         {movie.title}
                       </a>
@@ -250,7 +251,7 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
                     </td>
                     <td className="px-5 py-4 text-xs text-[#55555f]">v{movie.version}</td>
                     <td className="px-5 py-4 text-xs text-[#55555f]">
-                      {movie.releaseDate || 'Date not set'}
+                      {movie.releaseDate || 'Chưa có ngày'}
                       <span className="mt-1 block text-[10px] text-[#85858e]">
                         {statusLabel(movie.releaseStatus)}
                       </span>
@@ -264,9 +265,9 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
                     <td className="px-5 py-4 text-right">
                       <a
                         href={`/admin/catalog/movies/${encodeURIComponent(movie.id)}`}
-                        className="text-xs font-extrabold text-[#c85d08] hover:underline"
+                        className="text-xs font-extrabold text-[#034ea2] hover:underline"
                       >
-                        Inspect
+                        Xem chi tiết
                       </a>
                     </td>
                   </tr>
@@ -276,9 +277,9 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
           </div>
         ) : (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm font-bold">No movie records found</p>
-            <p className="mt-1 text-xs text-[#777781]">
-              Try a different title, slug, or publication filter.
+            <p className="text-sm font-bold">Không tìm thấy phim nào</p>
+            <p className="mt-1 text-xs text-[#6b7080]">
+              Hãy thử tên phim, slug hoặc bộ lọc trạng thái khác.
             </p>
           </div>
         )}
@@ -292,7 +293,7 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
               setPreviousCursors(previous)
             }}
           >
-            Previous
+            Trang trước
           </button>
           <button
             className="admin-button admin-button-secondary"
@@ -303,13 +304,13 @@ function CatalogMovieQueue({ canEdit }: { canEdit: boolean }) {
               setCursor(nextCursor)
             }}
           >
-            Next page
+            Trang sau
           </button>
         </div>
       </div>
-      <p className="mt-4 text-xs leading-5 text-[#777781]">
-        Private media URLs are not exposed here. Draft and lifecycle actions are checked by the
-        Catalog service.
+      <p className="mt-4 text-xs leading-5 text-[#6b7080]">
+        URL hình ảnh riêng tư không được hiển thị tại đây. Các thao tác bản nháp và vòng đời được
+        dịch vụ danh mục kiểm tra.
       </p>
     </section>
   )
@@ -345,7 +346,7 @@ function CatalogMovieDetailView({
         setError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'The catalog record could not be loaded.',
+            : 'Không thể tải hồ sơ phim.',
         )
       })
       .finally(() => {
@@ -366,7 +367,7 @@ function CatalogMovieDetailView({
       setComparisonError(
         reason instanceof PublicApiError
           ? reason.message
-          : 'The selected movie version could not be loaded.',
+          : 'Không thể tải phiên bản phim đã chọn.',
       )
     } finally {
       setComparisonLoading(false)
@@ -377,9 +378,9 @@ function CatalogMovieDetailView({
     <section aria-labelledby="catalog-movie-heading">
       <a
         href="/admin/catalog/movies"
-        className="text-xs font-extrabold text-[#c85d08] hover:underline"
+        className="text-xs font-extrabold text-[#034ea2] hover:underline"
       >
-        ← Back to movie records
+        ← Quay lại danh sách phim
       </a>
       {error && (
         <div
@@ -391,29 +392,29 @@ function CatalogMovieDetailView({
             className="font-extrabold underline"
             onClick={() => setReloadKey((key) => key + 1)}
           >
-            Try again
+            Thử lại
           </button>
         </div>
       )}
       {loading ? (
-        <p className="py-16 text-center text-sm text-[#777781]" role="status">
-          Loading catalog record…
+        <p className="py-16 text-center text-sm text-[#6b7080]" role="status">
+          Đang tải hồ sơ phim…
         </p>
       ) : !movie ? (
-        <div className="mt-6 rounded-2xl border border-[#e4e4e8] bg-white p-8 text-center">
+        <div className="mt-6 rounded-2xl border border-[#e3e7ef] bg-white p-8 text-center">
           <h1 id="catalog-movie-heading" className="text-lg font-black">
-            Record unavailable
+            Không có hồ sơ
           </h1>
-          <p className="mt-2 text-sm text-[#777781]">
-            The record may have been removed or your access may have changed.
+          <p className="mt-2 text-sm text-[#6b7080]">
+            Hồ sơ có thể đã bị xóa hoặc quyền truy cập của bạn đã thay đổi.
           </p>
         </div>
       ) : (
         <>
           <div className="mt-5 flex flex-wrap items-start justify-between gap-5">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-                Movie record · {movie.locale}
+              <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
+                Hồ sơ phim · {movie.locale}
               </p>
               <h1
                 id="catalog-movie-heading"
@@ -421,8 +422,8 @@ function CatalogMovieDetailView({
               >
                 {movie.title}
               </h1>
-              <p className="mt-2 font-mono text-xs text-[#777781]">
-                {movie.slug} · version {movie.version}
+              <p className="mt-2 font-mono text-xs text-[#6b7080]">
+                {movie.slug} · phiên bản {movie.version}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -431,7 +432,7 @@ function CatalogMovieDetailView({
                   className="admin-button admin-button-secondary"
                   href={`/admin/catalog/movies/${encodeURIComponent(movie.id)}/edit`}
                 >
-                  Edit draft
+                  Sửa bản nháp
                 </a>
               )}
               <StatusBadge status={movie.status} />
@@ -440,14 +441,14 @@ function CatalogMovieDetailView({
 
           <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="space-y-5">
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Synopsis</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="text-sm font-extrabold">Nội dung phim</h2>
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#4d4d57]">
-                  {movie.synopsis || 'No synopsis has been provided.'}
+                  {movie.synopsis || 'Chưa có nội dung phim.'}
                 </p>
               </section>
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Credits</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="text-sm font-extrabold">Đoàn làm phim</h2>
                 {movie.credits.length ? (
                   <div className="mt-3 divide-y divide-[#ededf0]">
                     {movie.credits.map((credit, index) => (
@@ -459,16 +460,18 @@ function CatalogMovieDetailView({
                           {credit.displayName}
                           {credit.characterName ? ` · ${credit.characterName}` : ''}
                         </span>
-                        <span className="text-xs capitalize text-[#777781]">{credit.role}</span>
+                        <span className="text-xs capitalize text-[#6b7080]">
+                          {creditRoleLabels[credit.role] ?? credit.role}
+                        </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-3 text-sm text-[#777781]">No credits have been added.</p>
+                  <p className="mt-3 text-sm text-[#6b7080]">Chưa thêm thông tin đoàn làm phim.</p>
                 )}
               </section>
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Genres</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="text-sm font-extrabold">Thể loại</h2>
                 {movie.genres.length ? (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {movie.genres.map((genre) => (
@@ -484,7 +487,7 @@ function CatalogMovieDetailView({
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-3 text-sm text-[#777781]">No genres are linked to this movie.</p>
+                  <p className="mt-3 text-sm text-[#6b7080]">Phim chưa được gắn thể loại nào.</p>
                 )}
               </section>
               <CatalogMediaManager
@@ -499,26 +502,26 @@ function CatalogMovieDetailView({
             </div>
 
             <aside className="space-y-5">
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-extrabold">Publication details</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm">
+                <h2 className="text-sm font-extrabold">Thông tin phát hành</h2>
                 <dl className="mt-4 space-y-3 text-xs">
-                  <InfoRow label="Release date" value={movie.releaseDate || 'Not set'} />
-                  <InfoRow label="Release state" value={statusLabel(movie.releaseStatus)} />
-                  <InfoRow label="Age rating" value={movie.ageRating || 'Not set'} />
+                  <InfoRow label="Ngày khởi chiếu" value={movie.releaseDate || 'Chưa đặt'} />
+                  <InfoRow label="Trạng thái chiếu" value={statusLabel(movie.releaseStatus)} />
+                  <InfoRow label="Phân loại độ tuổi" value={movie.ageRating || 'Chưa đặt'} />
                   <InfoRow
-                    label="Duration"
-                    value={movie.durationMinutes ? `${movie.durationMinutes} minutes` : 'Not set'}
+                    label="Thời lượng"
+                    value={movie.durationMinutes ? `${movie.durationMinutes} phút` : 'Chưa đặt'}
                   />
                   <InfoRow
-                    label="Score"
-                    value={movie.score === null ? 'Not set' : `${movie.score} / 10`}
+                    label="Điểm đánh giá"
+                    value={movie.score === null ? 'Chưa đặt' : `${movie.score} / 10`}
                   />
-                  <InfoRow label="Score source" value={movie.scoreSource || 'Not recorded'} />
-                  <InfoRow label="Created" value={formatDate(movie.createdAt)} />
-                  <InfoRow label="Updated" value={formatDate(movie.updatedAt)} />
+                  <InfoRow label="Nguồn điểm" value={movie.scoreSource || 'Chưa ghi nhận'} />
+                  <InfoRow label="Ngày tạo" value={formatDate(movie.createdAt)} />
+                  <InfoRow label="Cập nhật" value={formatDate(movie.updatedAt)} />
                   <InfoRow
-                    label="Published"
-                    value={movie.publishedAt ? formatDate(movie.publishedAt) : 'Not published'}
+                    label="Xuất bản"
+                    value={movie.publishedAt ? formatDate(movie.publishedAt) : 'Chưa xuất bản'}
                   />
                 </dl>
               </section>
@@ -529,8 +532,8 @@ function CatalogMovieDetailView({
                 onCompare={(id) => void compareVersion(id)}
               />
               {comparisonLoading && (
-                <p className="text-xs text-[#777781]" role="status">
-                  Loading version comparison…
+                <p className="text-xs text-[#6b7080]" role="status">
+                  Đang tải so sánh phiên bản…
                 </p>
               )}
               {comparisonError && (
@@ -538,11 +541,11 @@ function CatalogMovieDetailView({
                   {comparisonError}
                 </p>
               )}
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-extrabold">Source attribution</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm">
+                <h2 className="text-sm font-extrabold">Nguồn dữ liệu</h2>
                 <dl className="mt-4 space-y-3 text-xs">
-                  <InfoRow label="Owner" value={movie.sourceOwner || 'Not recorded'} />
-                  <InfoRow label="Reference" value={movie.sourceReference || 'Not recorded'} />
+                  <InfoRow label="Chủ sở hữu" value={movie.sourceOwner || 'Chưa ghi nhận'} />
+                  <InfoRow label="Tham chiếu" value={movie.sourceReference || 'Chưa ghi nhận'} />
                 </dl>
               </section>
               <CatalogWorkflowActions
@@ -577,29 +580,33 @@ function movieVersionDiff(
   const text = (value: unknown) =>
     typeof value === 'string' ? value : value == null ? '' : JSON.stringify(value, null, 2)
   return [
-    { label: 'Title', previous: previous.title, current: current.title },
-    { label: 'Synopsis', previous: text(previous.synopsis), current: text(current.synopsis) },
+    { label: 'Tên phim', previous: previous.title, current: current.title },
+    { label: 'Nội dung phim', previous: text(previous.synopsis), current: text(current.synopsis) },
     {
-      label: 'Release date',
+      label: 'Ngày khởi chiếu',
       previous: text(previous.releaseDate),
       current: text(current.releaseDate),
     },
     {
-      label: 'Duration',
+      label: 'Thời lượng',
       previous: text(previous.durationMinutes),
       current: text(current.durationMinutes),
     },
-    { label: 'Age rating', previous: text(previous.ageRating), current: text(current.ageRating) },
-    { label: 'Score', previous: text(previous.score), current: text(current.score) },
+    { label: 'Phân loại độ tuổi', previous: text(previous.ageRating), current: text(current.ageRating) },
+    { label: 'Điểm đánh giá', previous: text(previous.score), current: text(current.score) },
     {
-      label: 'Score source',
+      label: 'Nguồn điểm',
       previous: text(previous.scoreSource),
       current: text(current.scoreSource),
     },
-    { label: 'Release state', previous: previous.releaseStatus, current: current.releaseStatus },
-    { label: 'Genres', previous: text(previous.genres), current: text(current.genres) },
-    { label: 'Credits', previous: text(previous.credits), current: text(current.credits) },
-    { label: 'Artwork rights', previous: text(previous.artworks), current: text(current.artworks) },
+    {
+      label: 'Trạng thái chiếu',
+      previous: statusLabel(previous.releaseStatus),
+      current: statusLabel(current.releaseStatus),
+    },
+    { label: 'Thể loại', previous: text(previous.genres), current: text(current.genres) },
+    { label: 'Đoàn làm phim', previous: text(previous.credits), current: text(current.credits) },
+    { label: 'Bản quyền hình ảnh', previous: text(previous.artworks), current: text(current.artworks) },
   ]
 }
 
@@ -680,7 +687,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
         setLoadError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'The catalog draft could not be loaded.',
+            : 'Không thể tải bản nháp phim.',
         )
       })
       .finally(() => {
@@ -732,7 +739,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
         })
         setMovie(result.data)
         setDirty(false)
-        setNotice('Draft changes saved.')
+        setNotice('Đã lưu thay đổi bản nháp.')
       } else {
         const result = await createAdminCatalogMovieDraft(input)
         window.location.href = `/admin/catalog/movies/${encodeURIComponent(result.data.id)}`
@@ -743,7 +750,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
           ? reason
           : reason instanceof Error
             ? reason.message
-            : 'The movie draft could not be saved. Check the fields and try again.',
+            : 'Không thể lưu bản nháp phim. Hãy kiểm tra các trường và thử lại.',
       )
     } finally {
       setPending(false)
@@ -756,15 +763,15 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
         className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
         role="alert"
       >
-        Your staff permissions do not allow Catalog draft changes.
+        Quyền nhân viên của bạn không cho phép chỉnh sửa bản nháp danh mục.
       </p>
     )
   }
 
   if (loading)
     return (
-      <p className="py-16 text-center text-sm text-[#777781]" role="status">
-        Loading movie draft…
+      <p className="py-16 text-center text-sm text-[#6b7080]" role="status">
+        Đang tải bản nháp phim…
       </p>
     )
   if (loadError) {
@@ -776,13 +783,13 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
   }
   if (movieId && (!movie || !['draft', 'changes_requested'].includes(movie.status))) {
     return (
-      <div className="rounded-2xl border border-[#e4e4e8] bg-white p-6">
-        <p className="text-sm font-bold">This movie is not an editable draft.</p>
+      <div className="rounded-2xl border border-[#e3e7ef] bg-white p-6">
+        <p className="text-sm font-bold">Phim này không phải là bản nháp có thể chỉnh sửa.</p>
         <a
-          className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+          className="mt-4 inline-flex text-xs font-extrabold text-[#034ea2] hover:underline"
           href={`/admin/catalog/movies/${encodeURIComponent(movieId)}`}
         >
-          Return to movie record
+          Quay lại hồ sơ phim
         </a>
       </div>
     )
@@ -794,20 +801,20 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
         href={
           movieId ? `/admin/catalog/movies/${encodeURIComponent(movieId)}` : '/admin/catalog/movies'
         }
-        className="text-xs font-extrabold text-[#c85d08] hover:underline"
+        className="text-xs font-extrabold text-[#034ea2] hover:underline"
       >
-        ← Back to movie records
+        ← Quay lại danh sách phim
       </a>
-      <div className="mt-5 rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-7">
-        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-          Catalog operations
+      <div className="mt-5 rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-7">
+        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
+          Quản lý danh mục
         </p>
         <h1 id="movie-draft-heading" className="mt-2 text-2xl font-black tracking-tight">
-          {movieId ? 'Edit movie draft' : 'Create movie draft'}
+          {movieId ? 'Sửa bản nháp phim' : 'Tạo bản nháp phim'}
         </h1>
-        <p className="mt-2 text-sm leading-6 text-[#6d6d77]">
-          Saving keeps this record in draft. Review, publication, and retirement use separate staff
-          permissions.
+        <p className="mt-2 text-sm leading-6 text-[#6b7080]">
+          Khi lưu, bản ghi vẫn ở trạng thái nháp. Việc duyệt, xuất bản và ngừng phát hành dùng các quyền
+          nhân viên riêng biệt.
         </p>
 
         <div className="mt-6">
@@ -815,7 +822,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
             onSubmit={save}
             isDirty={dirty}
             isPending={pending}
-            saveLabel={movieId ? 'Save draft' : 'Create draft'}
+            saveLabel={movieId ? 'Lưu bản nháp' : 'Tạo bản nháp'}
             error={error}
             notice={notice}
             cancelHref={
@@ -825,7 +832,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
             }
           >
             <div className="grid gap-5 md:grid-cols-2">
-              <Field label="Title">
+              <Field label="Tên phim">
                 <input
                   className={inputClass}
                   maxLength={240}
@@ -844,17 +851,17 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                   onChange={(event) => updateField('slug', event.target.value)}
                 />
               </Field>
-              <Field label="Locale">
+              <Field label="Ngôn ngữ">
                 <select
                   className={inputClass}
                   value={value.locale}
                   onChange={(event) => updateField('locale', event.target.value)}
                 >
-                  <option value="vi">Vietnamese (vi)</option>
-                  <option value="en">English (en)</option>
+                  <option value="vi">Tiếng Việt (vi)</option>
+                  <option value="en">Tiếng Anh (en)</option>
                 </select>
               </Field>
-              <Field label="Release status">
+              <Field label="Trạng thái chiếu">
                 <select
                   className={inputClass}
                   value={value.releaseStatus}
@@ -865,12 +872,12 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                     )
                   }
                 >
-                  <option value="coming_soon">Coming soon</option>
-                  <option value="now_showing">Now showing</option>
-                  <option value="ended">Ended</option>
+                  <option value="coming_soon">Sắp chiếu</option>
+                  <option value="now_showing">Đang chiếu</option>
+                  <option value="ended">Đã kết thúc</option>
                 </select>
               </Field>
-              <Field label="Release date">
+              <Field label="Ngày khởi chiếu">
                 <input
                   className={inputClass}
                   type="date"
@@ -878,7 +885,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                   onChange={(event) => updateField('releaseDate', event.target.value)}
                 />
               </Field>
-              <Field label="Duration (minutes)">
+              <Field label="Thời lượng (phút)">
                 <input
                   className={inputClass}
                   type="number"
@@ -889,13 +896,13 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                   onChange={(event) => updateField('durationMinutes', event.target.value)}
                 />
               </Field>
-              <Field label="Age rating">
+              <Field label="Phân loại độ tuổi">
                 <select
                   className={inputClass}
                   value={value.ageRating}
                   onChange={(event) => updateField('ageRating', event.target.value)}
                 >
-                  <option value="">Not set</option>
+                  <option value="">Chưa đặt</option>
                   {(['P', 'K', 'T13', 'T16', 'T18'] as const).map((rating) => (
                     <option key={rating} value={rating}>
                       {rating}
@@ -903,7 +910,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                   ))}
                 </select>
               </Field>
-              <Field label="Score">
+              <Field label="Điểm đánh giá">
                 <input
                   className={inputClass}
                   type="number"
@@ -914,7 +921,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                   onChange={(event) => updateField('score', event.target.value)}
                 />
               </Field>
-              <Field label="Score source">
+              <Field label="Nguồn điểm">
                 <input
                   className={inputClass}
                   maxLength={300}
@@ -922,7 +929,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                   onChange={(event) => updateField('scoreSource', event.target.value)}
                 />
               </Field>
-              <Field label="Source owner">
+              <Field label="Chủ sở hữu nguồn">
                 <input
                   className={inputClass}
                   maxLength={160}
@@ -930,7 +937,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                   onChange={(event) => updateField('sourceOwner', event.target.value)}
                 />
               </Field>
-              <Field label="Source reference">
+              <Field label="Tham chiếu nguồn">
                 <input
                   className={inputClass}
                   maxLength={1000}
@@ -939,7 +946,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                 />
               </Field>
             </div>
-            <Field label="Synopsis">
+            <Field label="Nội dung phim">
               <textarea
                 className={`${inputClass} min-h-36 py-3`}
                 maxLength={12000}
@@ -947,7 +954,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                 onChange={(event) => updateField('synopsis', event.target.value)}
               />
             </Field>
-            <Field label="Genre slugs (comma separated)">
+            <Field label="Slug thể loại (phân cách bằng dấu phẩy)">
               <input
                 className={inputClass}
                 maxLength={1200}
@@ -955,11 +962,11 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
                 onChange={(event) => updateField('genreSlugs', event.target.value)}
               />
             </Field>
-            <Field label="Credits (one role|name|character per line)">
+            <Field label="Đoàn làm phim (mỗi dòng: vai trò|tên|nhân vật)">
               <textarea
                 className={`${inputClass} min-h-36 py-3 font-mono text-xs`}
                 maxLength={20000}
-                placeholder={'director|Director Name|\ncast|Actor Name|Character'}
+                placeholder={'director|Tên đạo diễn|\ncast|Tên diễn viên|Tên nhân vật'}
                 value={value.creditsText}
                 onChange={(event) => updateField('creditsText', event.target.value)}
               />
@@ -972,7 +979,7 @@ function CatalogMovieDraftForm({ movieId, canEdit }: { movieId?: string; canEdit
 }
 
 const inputClass =
-  'mt-1.5 block h-11 w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15'
+  'mt-1.5 block h-11 w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -996,7 +1003,7 @@ function parseMovieCredits(value: string): AdminCatalogMovieDraftInput['credits'
       !displayName ||
       characterParts.length > 1
     ) {
-      throw new Error('Enter each credit as role|name|character using a supported role.')
+      throw new Error('Nhập mỗi dòng theo dạng vai trò|tên|nhân vật với vai trò được hỗ trợ (cast, director, writer, producer, composer).')
     }
     return {
       role: role as AdminCatalogMovieDraftInput['credits'][number]['role'],
@@ -1024,12 +1031,20 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 function statusLabel(status: string): string {
-  return status.replaceAll('_', ' ')
+  return statusLabels[status] ?? status.replaceAll('_', ' ')
+}
+
+const creditRoleLabels: Record<string, string> = {
+  cast: 'Diễn viên',
+  director: 'Đạo diễn',
+  writer: 'Biên kịch',
+  producer: 'Nhà sản xuất',
+  composer: 'Soạn nhạc',
 }
 
 function formatDate(value: string): string {
   const date = new Date(value)
   return Number.isNaN(date.valueOf())
     ? value
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+    : new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }

@@ -26,7 +26,7 @@ export function AdminMutationForm({
   notice,
   disableSave = false,
   cancelHref,
-  cancelLabel = 'Cancel',
+  cancelLabel = 'Hủy',
   onCancel,
 }: AdminMutationFormProps) {
   useEffect(() => {
@@ -49,7 +49,7 @@ export function AdminMutationForm({
 
       {conflict && (
         <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-          This record changed after you opened it. Reload the latest version before saving again.
+          Bản ghi này đã thay đổi sau khi bạn mở. Hãy tải lại phiên bản mới nhất trước khi lưu lại.
         </p>
       )}
       {errorMessage && (
@@ -58,7 +58,7 @@ export function AdminMutationForm({
           role="alert"
         >
           <p>{errorMessage}</p>
-          {requestId && <p className="mt-1 text-xs">Reference: {requestId}</p>}
+          {requestId && <p className="mt-1 text-xs">Mã tham chiếu: {requestId}</p>}
         </div>
       )}
       {notice && (
@@ -86,7 +86,7 @@ export function AdminMutationForm({
           type="submit"
           disabled={isPending || disableSave || !isDirty}
         >
-          {isPending ? 'Saving…' : saveLabel}
+          {isPending ? 'Đang lưu…' : saveLabel}
         </button>
       </div>
     </form>

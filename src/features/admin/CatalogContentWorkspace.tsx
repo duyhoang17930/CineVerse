@@ -21,6 +21,7 @@ import {
 } from './CatalogVersionHistory'
 import type { AdminPermission } from '../../api/admin'
 import { CatalogMediaManager } from './CatalogMediaManager'
+import { statusLabels } from './ui'
 
 const kinds: CatalogContentKind[] = ['article', 'policy', 'faq', 'service']
 const statuses: CatalogMovieStatus[] = [
@@ -92,7 +93,7 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
         setError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'Editorial records could not be loaded. Try again.',
+            : 'Không thể tải danh sách nội dung. Vui lòng thử lại.',
         )
       })
       .finally(() => {
@@ -117,29 +118,29 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
   return (
     <section aria-labelledby="editorial-heading">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-          Catalog operations
+        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
+          Quản lý danh mục
         </p>
         <h1 id="editorial-heading" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">
-          Editorial content
+          Nội dung biên tập
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6d6d77]">
-          Inspect articles, policies, FAQs, and service copy across publication states. Authorized
-          staff can edit drafts and use permission-gated lifecycle actions.
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6b7080]">
+          Xem bài viết, chính sách, câu hỏi thường gặp và nội dung dịch vụ ở mọi trạng thái xuất bản.
+          Nhân viên được cấp quyền có thể sửa bản nháp và thực hiện các thao tác vòng đời theo quyền.
         </p>
       </div>
 
       {canEdit && (
         <a className="admin-button admin-button-primary mt-5" href="/admin/catalog/content/new">
-          Create editorial draft
+          Tạo bản nháp nội dung
         </a>
       )}
 
       <form className="mt-5 flex flex-wrap items-end gap-3" onSubmit={submitSearch}>
         <label className="text-xs font-bold">
-          Content type
+          Loại nội dung
           <select
-            className="mt-1.5 block h-10 min-w-36 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 min-w-36 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             value={kind}
             onChange={(event) => {
               setKind(event.target.value as CatalogContentKind)
@@ -148,36 +149,36 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
           >
             {kinds.map((item) => (
               <option key={item} value={item}>
-                {item}
+                {kindLabel(item)}
               </option>
             ))}
           </select>
         </label>
         <label className="text-xs font-bold">
-          Locale
+          Ngôn ngữ
           <select
-            className="mt-1.5 block h-10 min-w-32 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 min-w-32 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             value={locale}
             onChange={(event) => {
               setLocale(event.target.value)
               resetPaging()
             }}
           >
-            <option value="vi">Vietnamese (vi)</option>
-            <option value="en">English (en)</option>
+            <option value="vi">Tiếng Việt (vi)</option>
+            <option value="en">Tiếng Anh (en)</option>
           </select>
         </label>
         <label className="text-xs font-bold">
-          Publication status
+          Trạng thái xuất bản
           <select
-            className="mt-1.5 block h-10 min-w-44 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 min-w-44 rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as CatalogMovieStatus | '')
               resetPaging()
             }}
           >
-            <option value="">All states</option>
+            <option value="">Tất cả trạng thái</option>
             {statuses.map((item) => (
               <option key={item} value={item}>
                 {statusLabel(item)}
@@ -186,16 +187,16 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
           </select>
         </label>
         <label className="text-xs font-bold">
-          Search title or slug
+          Tìm theo tiêu đề hoặc slug
           <input
-            className="mt-1.5 block h-10 w-64 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15"
+            className="mt-1.5 block h-10 w-64 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             maxLength={100}
             value={queryInput}
             onChange={(event) => setQueryInput(event.target.value)}
           />
         </label>
         <button className="admin-button admin-button-primary" type="submit">
-          Search
+          Tìm kiếm
         </button>
         {(query || status) && (
           <button
@@ -208,7 +209,7 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
               resetPaging()
             }}
           >
-            Clear filters
+            Xóa bộ lọc
           </button>
         )}
       </form>
@@ -223,34 +224,34 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
             className="font-extrabold underline"
             onClick={() => setReloadKey((key) => key + 1)}
           >
-            Try again
+            Thử lại
           </button>
         </div>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e4e4e8] bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-[#ededf0] px-5 py-4">
-          <p className="text-sm font-extrabold">{kindLabel(kind)} records</p>
-          <p className="text-xs text-[#777781]" aria-live="polite">
-            {loading ? 'Loading records…' : `${records.length} records on this page`}
+          <p className="text-sm font-extrabold">Danh sách {kindLabel(kind).toLowerCase()}</p>
+          <p className="text-xs text-[#6b7080]" aria-live="polite">
+            {loading ? 'Đang tải…' : `${records.length} bản ghi trên trang này`}
           </p>
         </div>
         {loading ? (
-          <p className="px-5 py-12 text-center text-sm text-[#777781]" role="status">
-            Loading editorial records…
+          <p className="px-5 py-12 text-center text-sm text-[#6b7080]" role="status">
+            Đang tải danh sách nội dung…
           </p>
         ) : records.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#777781]">
+              <thead className="bg-[#f8f8f9] text-[10px] uppercase tracking-wider text-[#6b7080]">
                 <tr>
-                  <th className="px-5 py-3 font-black">Title and slug</th>
-                  <th className="px-5 py-3 font-black">Version</th>
-                  <th className="px-5 py-3 font-black">Category</th>
-                  <th className="px-5 py-3 font-black">Publication</th>
-                  <th className="px-5 py-3 font-black">Updated</th>
+                  <th className="px-5 py-3 font-black">Tiêu đề và slug</th>
+                  <th className="px-5 py-3 font-black">Phiên bản</th>
+                  <th className="px-5 py-3 font-black">Chuyên mục</th>
+                  <th className="px-5 py-3 font-black">Xuất bản</th>
+                  <th className="px-5 py-3 font-black">Cập nhật</th>
                   <th className="px-5 py-3">
-                    <span className="sr-only">Inspect record</span>
+                    <span className="sr-only">Xem bản ghi</span>
                   </th>
                 </tr>
               </thead>
@@ -260,7 +261,7 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
                     <td className="px-5 py-4">
                       <a
                         href={`/admin/catalog/content/${encodeURIComponent(record.id)}`}
-                        className="font-bold text-[#c85d08] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#e36e13]"
+                        className="font-bold text-[#034ea2] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#034ea2]"
                       >
                         {record.title}
                       </a>
@@ -268,7 +269,7 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
                         {record.slug} · {record.locale}
                       </p>
                       {record.summary && (
-                        <p className="mt-2 max-w-xl text-xs leading-5 text-[#777781]">
+                        <p className="mt-2 max-w-xl text-xs leading-5 text-[#6b7080]">
                           {record.summary}
                         </p>
                       )}
@@ -284,9 +285,9 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
                     <td className="px-5 py-4 text-right">
                       <a
                         href={`/admin/catalog/content/${encodeURIComponent(record.id)}`}
-                        className="text-xs font-extrabold text-[#c85d08] hover:underline"
+                        className="text-xs font-extrabold text-[#034ea2] hover:underline"
                       >
-                        Inspect
+                        Xem chi tiết
                       </a>
                     </td>
                   </tr>
@@ -296,9 +297,9 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
           </div>
         ) : (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm font-bold">No editorial records found</p>
-            <p className="mt-1 text-xs text-[#777781]">
-              Try a different content type, locale, or publication filter.
+            <p className="text-sm font-bold">Không tìm thấy nội dung nào</p>
+            <p className="mt-1 text-xs text-[#6b7080]">
+              Hãy thử loại nội dung, ngôn ngữ hoặc bộ lọc trạng thái khác.
             </p>
           </div>
         )}
@@ -312,7 +313,7 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
               setPreviousCursors(previous)
             }}
           >
-            Previous
+            Trang trước
           </button>
           <button
             className="admin-button admin-button-secondary"
@@ -324,7 +325,7 @@ function ContentQueue({ canEdit }: { canEdit: boolean }) {
               }
             }}
           >
-            Next page
+            Trang sau
           </button>
         </div>
       </div>
@@ -362,7 +363,7 @@ function ContentDetailView({
         setError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'The editorial record could not be loaded.',
+            : 'Không thể tải nội dung.',
         )
       })
       .finally(() => {
@@ -383,7 +384,7 @@ function ContentDetailView({
       setComparisonError(
         reason instanceof PublicApiError
           ? reason.message
-          : 'The selected editorial version could not be loaded.',
+          : 'Không thể tải phiên bản nội dung đã chọn.',
       )
     } finally {
       setComparisonLoading(false)
@@ -394,9 +395,9 @@ function ContentDetailView({
     <section aria-labelledby="editorial-detail-heading">
       <a
         href="/admin/catalog/content"
-        className="text-xs font-extrabold text-[#c85d08] hover:underline"
+        className="text-xs font-extrabold text-[#034ea2] hover:underline"
       >
-        ← Back to editorial content
+        ← Quay lại nội dung biên tập
       </a>
       {error && (
         <div
@@ -408,28 +409,28 @@ function ContentDetailView({
             className="font-extrabold underline"
             onClick={() => setReloadKey((key) => key + 1)}
           >
-            Try again
+            Thử lại
           </button>
         </div>
       )}
       {loading ? (
-        <p className="py-16 text-center text-sm text-[#777781]" role="status">
-          Loading editorial record…
+        <p className="py-16 text-center text-sm text-[#6b7080]" role="status">
+          Đang tải nội dung…
         </p>
       ) : !content ? (
-        <div className="mt-6 rounded-2xl border border-[#e4e4e8] bg-white p-8 text-center">
+        <div className="mt-6 rounded-2xl border border-[#e3e7ef] bg-white p-8 text-center">
           <h1 id="editorial-detail-heading" className="text-lg font-black">
-            Record unavailable
+            Không có bản ghi
           </h1>
-          <p className="mt-2 text-sm text-[#777781]">
-            The record may have been removed or your access may have changed.
+          <p className="mt-2 text-sm text-[#6b7080]">
+            Bản ghi có thể đã bị xóa hoặc quyền truy cập của bạn đã thay đổi.
           </p>
         </div>
       ) : (
         <>
           <div className="mt-5 flex flex-wrap items-start justify-between gap-5">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
+              <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
                 {kindLabel(content.kind)} · {content.locale}
               </p>
               <h1
@@ -438,8 +439,8 @@ function ContentDetailView({
               >
                 {content.title}
               </h1>
-              <p className="mt-2 font-mono text-xs text-[#777781]">
-                {content.slug} · version {content.version}
+              <p className="mt-2 font-mono text-xs text-[#6b7080]">
+                {content.slug} · phiên bản {content.version}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -448,7 +449,7 @@ function ContentDetailView({
                   className="admin-button admin-button-secondary"
                   href={`/admin/catalog/content/${encodeURIComponent(content.id)}/edit`}
                 >
-                  Edit draft
+                  Sửa bản nháp
                 </a>
               )}
               <StatusBadge status={content.status} />
@@ -465,33 +466,33 @@ function ContentDetailView({
                 permissions={permissions}
                 onRefresh={() => setReloadKey((key) => key + 1)}
               />
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-sm font-extrabold">Markdown body</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="text-sm font-extrabold">Nội dung (Markdown)</h2>
                 <pre className="mt-4 max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-[#f8f8f9] p-4 font-mono text-xs leading-6 text-[#4d4d57]">
-                  {content.bodyMarkdown || 'No body has been provided.'}
+                  {content.bodyMarkdown || 'Chưa có nội dung.'}
                 </pre>
               </section>
             </div>
             <aside className="space-y-5">
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-extrabold">Publication details</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm">
+                <h2 className="text-sm font-extrabold">Thông tin xuất bản</h2>
                 <dl className="mt-4 space-y-3 text-xs">
-                  <InfoRow label="Kind" value={content.kind} />
-                  <InfoRow label="Category" value={content.category || 'Not set'} />
+                  <InfoRow label="Loại" value={kindLabel(content.kind)} />
+                  <InfoRow label="Chuyên mục" value={content.category || 'Chưa đặt'} />
                   <InfoRow
-                    label="Effective"
-                    value={content.effectiveAt ? formatDate(content.effectiveAt) : 'Not set'}
+                    label="Hiệu lực từ"
+                    value={content.effectiveAt ? formatDate(content.effectiveAt) : 'Chưa đặt'}
                   />
                   <InfoRow
-                    label="Valid until"
-                    value={content.validUntil ? formatDate(content.validUntil) : 'No end date'}
+                    label="Hiệu lực đến"
+                    value={content.validUntil ? formatDate(content.validUntil) : 'Không có ngày kết thúc'}
                   />
                   <InfoRow
-                    label="Published"
-                    value={content.publishedAt ? formatDate(content.publishedAt) : 'Not published'}
+                    label="Xuất bản"
+                    value={content.publishedAt ? formatDate(content.publishedAt) : 'Chưa xuất bản'}
                   />
-                  <InfoRow label="Created" value={formatDate(content.createdAt)} />
-                  <InfoRow label="Updated" value={formatDate(content.updatedAt)} />
+                  <InfoRow label="Ngày tạo" value={formatDate(content.createdAt)} />
+                  <InfoRow label="Cập nhật" value={formatDate(content.updatedAt)} />
                 </dl>
               </section>
               <CatalogVersionHistory
@@ -501,8 +502,8 @@ function ContentDetailView({
                 onCompare={(id) => void compareVersion(id)}
               />
               {comparisonLoading && (
-                <p className="text-xs text-[#777781]" role="status">
-                  Loading version comparison…
+                <p className="text-xs text-[#6b7080]" role="status">
+                  Đang tải so sánh phiên bản…
                 </p>
               )}
               {comparisonError && (
@@ -510,11 +511,11 @@ function ContentDetailView({
                   {comparisonError}
                 </p>
               )}
-              <section className="rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm">
-                <h2 className="text-sm font-extrabold">Source attribution</h2>
+              <section className="rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm">
+                <h2 className="text-sm font-extrabold">Nguồn dữ liệu</h2>
                 <dl className="mt-4 space-y-3 text-xs">
-                  <InfoRow label="Owner" value={content.sourceOwner || 'Not recorded'} />
-                  <InfoRow label="Reference" value={content.sourceReference || 'Not recorded'} />
+                  <InfoRow label="Chủ sở hữu" value={content.sourceOwner || 'Chưa ghi nhận'} />
+                  <InfoRow label="Tham chiếu" value={content.sourceReference || 'Chưa ghi nhận'} />
                 </dl>
               </section>
               <CatalogWorkflowActions
@@ -549,29 +550,29 @@ function contentVersionDiff(
   const text = (value: unknown) =>
     typeof value === 'string' ? value : value == null ? '' : JSON.stringify(value, null, 2)
   return [
-    { label: 'Kind', previous: previous.kind, current: current.kind },
+    { label: 'Loại', previous: kindLabel(previous.kind), current: kindLabel(current.kind) },
     { label: 'Slug', previous: previous.slug, current: current.slug },
-    { label: 'Title', previous: previous.title, current: current.title },
-    { label: 'Summary', previous: text(previous.summary), current: text(current.summary) },
-    { label: 'Body', previous: previous.bodyMarkdown, current: current.bodyMarkdown },
-    { label: 'Category', previous: text(previous.category), current: text(current.category) },
+    { label: 'Tiêu đề', previous: previous.title, current: current.title },
+    { label: 'Tóm tắt', previous: text(previous.summary), current: text(current.summary) },
+    { label: 'Nội dung', previous: previous.bodyMarkdown, current: current.bodyMarkdown },
+    { label: 'Chuyên mục', previous: text(previous.category), current: text(current.category) },
     {
-      label: 'Source owner',
+      label: 'Chủ sở hữu nguồn',
       previous: text(previous.sourceOwner),
       current: text(current.sourceOwner),
     },
     {
-      label: 'Source reference',
+      label: 'Tham chiếu nguồn',
       previous: text(previous.sourceReference),
       current: text(current.sourceReference),
     },
     {
-      label: 'Effective date',
+      label: 'Ngày hiệu lực',
       previous: text(previous.effectiveAt),
       current: text(current.effectiveAt),
     },
     {
-      label: 'Valid until',
+      label: 'Hiệu lực đến',
       previous: text(previous.validUntil),
       current: text(current.validUntil),
     },
@@ -644,7 +645,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
         setLoadError(
           reason instanceof PublicApiError
             ? reason.message
-            : 'The editorial draft could not be loaded.',
+            : 'Không thể tải bản nháp nội dung.',
         )
       })
       .finally(() => {
@@ -694,7 +695,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
         })
         setContent(result.data)
         setDirty(false)
-        setNotice('Draft changes saved.')
+        setNotice('Đã lưu thay đổi bản nháp.')
       } else {
         const result = await createAdminCatalogContentDraft(input)
         window.location.href = `/admin/catalog/content/${encodeURIComponent(result.data.id)}`
@@ -703,7 +704,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
       setError(
         reason instanceof PublicApiError
           ? reason
-          : 'The editorial draft could not be saved. Check the fields and try again.',
+          : 'Không thể lưu bản nháp nội dung. Hãy kiểm tra các trường và thử lại.',
       )
     } finally {
       setPending(false)
@@ -716,14 +717,14 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
         className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
         role="alert"
       >
-        Your staff permissions do not allow Catalog draft changes.
+        Quyền nhân viên của bạn không cho phép chỉnh sửa bản nháp danh mục.
       </p>
     )
   }
   if (loading)
     return (
-      <p className="py-16 text-center text-sm text-[#777781]" role="status">
-        Loading editorial draft…
+      <p className="py-16 text-center text-sm text-[#6b7080]" role="status">
+        Đang tải bản nháp nội dung…
       </p>
     )
   if (loadError)
@@ -734,13 +735,13 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
     )
   if (contentId && (!content || !['draft', 'changes_requested'].includes(content.status))) {
     return (
-      <div className="rounded-2xl border border-[#e4e4e8] bg-white p-6">
-        <p className="text-sm font-bold">This editorial record is not an editable draft.</p>
+      <div className="rounded-2xl border border-[#e3e7ef] bg-white p-6">
+        <p className="text-sm font-bold">Nội dung này không phải là bản nháp có thể chỉnh sửa.</p>
         <a
-          className="mt-4 inline-flex text-xs font-extrabold text-[#c85d08] hover:underline"
+          className="mt-4 inline-flex text-xs font-extrabold text-[#034ea2] hover:underline"
           href={`/admin/catalog/content/${encodeURIComponent(contentId)}`}
         >
-          Return to editorial record
+          Quay lại nội dung
         </a>
       </div>
     )
@@ -754,20 +755,20 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
             ? `/admin/catalog/content/${encodeURIComponent(contentId)}`
             : '/admin/catalog/content'
         }
-        className="text-xs font-extrabold text-[#c85d08] hover:underline"
+        className="text-xs font-extrabold text-[#034ea2] hover:underline"
       >
-        ← Back to editorial content
+        ← Quay lại nội dung biên tập
       </a>
-      <div className="mt-5 rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-7">
-        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#e36e13]">
-          Catalog operations
+      <div className="mt-5 rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-7">
+        <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#034ea2]">
+          Quản lý danh mục
         </p>
         <h1 id="editorial-draft-heading" className="mt-2 text-2xl font-black tracking-tight">
-          {contentId ? 'Edit editorial draft' : 'Create editorial draft'}
+          {contentId ? 'Sửa bản nháp nội dung' : 'Tạo bản nháp nội dung'}
         </h1>
-        <p className="mt-2 text-sm leading-6 text-[#6d6d77]">
-          Saving keeps this record in draft. Review, publication, and retirement use separate staff
-          permissions.
+        <p className="mt-2 text-sm leading-6 text-[#6b7080]">
+          Khi lưu, bản ghi vẫn ở trạng thái nháp. Việc duyệt, xuất bản và ngừng phát hành dùng các quyền
+          nhân viên riêng biệt.
         </p>
 
         <div className="mt-6">
@@ -775,7 +776,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
             onSubmit={save}
             isDirty={dirty}
             isPending={pending}
-            saveLabel={contentId ? 'Save draft' : 'Create draft'}
+            saveLabel={contentId ? 'Lưu bản nháp' : 'Tạo bản nháp'}
             error={error}
             notice={notice}
             cancelHref={
@@ -785,7 +786,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
             }
           >
             <div className="grid gap-5 md:grid-cols-2">
-              <ContentField label="Content type">
+              <ContentField label="Loại nội dung">
                 <select
                   className={contentInputClass}
                   value={value.kind}
@@ -808,17 +809,17 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
                   ))}
                 </select>
               </ContentField>
-              <ContentField label="Locale">
+              <ContentField label="Ngôn ngữ">
                 <select
                   className={contentInputClass}
                   value={value.locale}
                   onChange={(event) => updateField('locale', event.target.value)}
                 >
-                  <option value="vi">Vietnamese (vi)</option>
-                  <option value="en">English (en)</option>
+                  <option value="vi">Tiếng Việt (vi)</option>
+                  <option value="en">Tiếng Anh (en)</option>
                 </select>
               </ContentField>
-              <ContentField label="Title">
+              <ContentField label="Tiêu đề">
                 <input
                   className={contentInputClass}
                   maxLength={240}
@@ -837,7 +838,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
                   onChange={(event) => updateField('slug', event.target.value)}
                 />
               </ContentField>
-              <ContentField label="Category">
+              <ContentField label="Chuyên mục">
                 <input
                   className={contentInputClass}
                   maxLength={120}
@@ -846,7 +847,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
                 />
               </ContentField>
               {value.kind === 'policy' && (
-                <ContentField label="Effective at">
+                <ContentField label="Hiệu lực từ">
                   <input
                     className={contentInputClass}
                     type="datetime-local"
@@ -855,7 +856,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
                   />
                 </ContentField>
               )}
-              <ContentField label="Valid until">
+              <ContentField label="Hiệu lực đến">
                 <input
                   className={contentInputClass}
                   type="datetime-local"
@@ -863,7 +864,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
                   onChange={(event) => updateField('validUntil', event.target.value)}
                 />
               </ContentField>
-              <ContentField label="Source owner">
+              <ContentField label="Chủ sở hữu nguồn">
                 <input
                   className={contentInputClass}
                   maxLength={160}
@@ -871,7 +872,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
                   onChange={(event) => updateField('sourceOwner', event.target.value)}
                 />
               </ContentField>
-              <ContentField label="Source reference">
+              <ContentField label="Tham chiếu nguồn">
                 <input
                   className={contentInputClass}
                   maxLength={1000}
@@ -880,7 +881,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
                 />
               </ContentField>
             </div>
-            <ContentField label="Summary">
+            <ContentField label="Tóm tắt">
               <textarea
                 className={`${contentInputClass} min-h-24 py-3`}
                 maxLength={2000}
@@ -888,7 +889,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
                 onChange={(event) => updateField('summary', event.target.value)}
               />
             </ContentField>
-            <ContentField label="Body (Markdown)">
+            <ContentField label="Nội dung (Markdown)">
               <textarea
                 className={`${contentInputClass} min-h-72 py-3 font-mono text-xs leading-6`}
                 maxLength={100000}
@@ -904,7 +905,7 @@ function CatalogContentDraftForm({ contentId, canEdit }: { contentId?: string; c
 }
 
 const contentInputClass =
-  'mt-1.5 block h-11 w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#e36e13] focus:ring-2 focus:ring-[#e36e13]/15'
+  'mt-1.5 block h-11 w-full rounded-xl border border-[#d9d9de] bg-white px-3 text-sm outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15'
 
 function ContentField({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -940,17 +941,24 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   )
 }
 
+const kindLabels: Record<CatalogContentKind, string> = {
+  article: 'Bài viết',
+  policy: 'Chính sách',
+  faq: 'Câu hỏi thường gặp',
+  service: 'Dịch vụ',
+}
+
 function kindLabel(kind: CatalogContentKind): string {
-  return kind[0]!.toUpperCase() + kind.slice(1)
+  return kindLabels[kind] ?? kind[0]!.toUpperCase() + kind.slice(1)
 }
 
 function statusLabel(status: string): string {
-  return status.replaceAll('_', ' ')
+  return statusLabels[status] ?? status.replaceAll('_', ' ')
 }
 
 function formatDate(value: string): string {
   const date = new Date(value)
   return Number.isNaN(date.valueOf())
     ? value
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+    : new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }

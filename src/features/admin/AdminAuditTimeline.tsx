@@ -29,7 +29,7 @@ export function CatalogAuditHistory({
         if (!active) return
         setEvents([])
         setError(
-          reason instanceof PublicApiError ? reason.message : 'Staff activity could not be loaded.',
+          reason instanceof PublicApiError ? reason.message : 'Không thể tải lịch sử thao tác của nhân viên.',
         )
       })
       .finally(() => {
@@ -41,11 +41,11 @@ export function CatalogAuditHistory({
   }, [entityType, recordId, reloadKey])
 
   return (
-    <section className="mt-5 rounded-2xl border border-[#e4e4e8] bg-white p-5 shadow-sm sm:p-6">
-      <h2 className="text-sm font-extrabold">Staff activity</h2>
+    <section className="mt-5 rounded-2xl border border-[#e3e7ef] bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="text-sm font-extrabold">Lịch sử thao tác</h2>
       {loading ? (
-        <p className="mt-4 text-sm text-[#777781]" role="status">
-          Loading staff activity…
+        <p className="mt-4 text-sm text-[#6b7080]" role="status">
+          Đang tải lịch sử thao tác…
         </p>
       ) : error ? (
         <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
@@ -64,8 +64,8 @@ export function CatalogAuditHistory({
 export function AdminAuditTimeline({ events }: { events: AdminCatalogAuditEvent[] }) {
   if (!events.length) {
     return (
-      <p className="rounded-xl border border-dashed border-[#d7d7dc] px-4 py-6 text-sm text-[#777781]">
-        No staff actions have been recorded for this item.
+      <p className="rounded-xl border border-dashed border-[#d7d7dc] px-4 py-6 text-sm text-[#6b7080]">
+        Chưa có thao tác nào của nhân viên được ghi nhận cho mục này.
       </p>
     )
   }
@@ -81,12 +81,12 @@ export function AdminAuditTimeline({ events }: { events: AdminCatalogAuditEvent[
             </span>
           </div>
           <p className="mt-1 text-xs text-[#696973]">
-            {event.target} · {event.actorLabel} · {event.permission ?? 'Permission not recorded'}
+            {event.target} · {event.actorLabel} · {event.permission ?? 'Không ghi nhận quyền'}
           </p>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#85858e]">
             <time dateTime={event.occurredAt}>{formatAuditTime(event.occurredAt)}</time>
-            {event.reasonCode && <span>Reason: {event.reasonCode}</span>}
-            {event.requestId && <span>Request: {event.requestId}</span>}
+            {event.reasonCode && <span>Lý do: {event.reasonCode}</span>}
+            {event.requestId && <span>Mã yêu cầu: {event.requestId}</span>}
           </div>
         </li>
       ))}
@@ -96,5 +96,5 @@ export function AdminAuditTimeline({ events }: { events: AdminCatalogAuditEvent[
 
 function formatAuditTime(value: string): string {
   const date = new Date(value)
-  return Number.isNaN(date.valueOf()) ? value : date.toLocaleString()
+  return Number.isNaN(date.valueOf()) ? value : date.toLocaleString('vi-VN')
 }
