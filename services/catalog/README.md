@@ -42,11 +42,12 @@ The Catalog staff API can create and revise movie and editorial drafts for a ver
 `catalog.content.edit`. Draft writes use column-scoped database grants, optimistic timestamps, idempotency keys, and
 transaction-local actor/request metadata. Submit, request-changes, publish, return-to-draft, archive, and create-version
 commands validate permission at Identity and again at the database transition trigger. The runtime role cannot directly
-update publication status; its only status path is a restricted security-definer command. Review, publish, archive, and
-media-rights permissions have no staff role mapping by default. The append-only audit log stores action, actor,
-permission, reason code, and request ID without copying content or PII. Owner-controlled seed/import tooling must set
-`cineverse.permission` for each workflow transition and may set `cineverse.actor_id` when the action has a human
-reviewer. Legal and commercial copy still requires its owner before publication.
+update publication status; its only status path is a restricted security-definer command. The explicit `platform_admin`
+allow-list grants the complete movie/editorial lifecycle and catalog media upload/rights review; other roles retain only
+their mapped permissions. The append-only audit log stores action, actor, permission, reason code, and request ID without
+copying content or PII. Owner-controlled seed/import tooling must set `cineverse.permission` for each workflow transition
+and may set `cineverse.actor_id` when the action has a human reviewer. Legal and commercial copy still requires its owner
+before publication.
 
 ## Local startup
 
