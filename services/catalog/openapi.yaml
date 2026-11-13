@@ -24,11 +24,15 @@ paths:
         - name: releaseStatus
           in: query
           schema: { type: string, enum: [now_showing, coming_soon, ended] }
+        - name: includeCredits
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
-          description: Published movie summaries in stable slug order.
+          description: Published movie summaries in stable slug order; includeCredits adds cast and director records.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Page' }
@@ -97,8 +101,12 @@ paths:
         - $ref: '#/components/parameters/Locale'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
+        - name: includeBody
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
       responses:
-        '200': { description: Published content summaries in stable slug order. }
+        '200': { description: Published content in stable slug order; includeBody adds Markdown bodies. }
         '400': { $ref: '#/components/responses/InvalidQuery' }
         '401': { $ref: '#/components/responses/ServiceAuthRequired' }
   /internal/v1/catalog/content/{kind}/{slug}:

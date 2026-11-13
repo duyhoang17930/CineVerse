@@ -15,12 +15,14 @@ staff routes through explicit admin allow-list entries.
 OpenAPI contract: [openapi.yaml](openapi.yaml).
 
 - `GET /internal/v1/catalog/movies`: published movie summaries; supports `locale`, `genre`, `ageRating`,
-  `releaseStatus`, `limit`, and `cursor`.
+  `releaseStatus`, `limit`, and `cursor`. Set `includeCredits=true` when a screen needs cast and director records in the
+  same paginated response.
 - `GET /internal/v1/catalog/search`: published movie search using PostgreSQL full-text search; supports `q`, `locale`,
   `genre`, `ageRating`, `limit`, and `cursor`.
 - `GET /internal/v1/catalog/movies/{slug}`: a published movie detail record with credits.
 - `GET /internal/v1/catalog/shelves/{slug}`: a published, ordered movie shelf.
-- `GET /internal/v1/catalog/content?kind=...`: published article, policy, FAQ, or service-copy summaries.
+- `GET /internal/v1/catalog/content?kind=...`: published article, policy, FAQ, or service-copy summaries. Set
+  `includeBody=true` when a screen needs the Markdown bodies in the same paginated response.
 - `GET /internal/v1/catalog/content/{kind}/{slug}`: published content with Markdown body text.
 
 All lists are bounded to 1–50 records and use slug/position ordering. Cursors include the catalog publication revision;

@@ -28,6 +28,7 @@ export interface MovieFilters {
   genre?: string
   ageRating?: CatalogAgeRating
   releaseStatus?: CatalogReleaseStatus
+  includeCredits?: boolean
   query?: string
   after?: string
   limit: number
@@ -52,6 +53,7 @@ interface MovieRow {
     sourcePageUrl: string
     rightsStatus: 'reference_only' | 'licensed' | 'rejected'
   }>
+  credits?: Array<{ displayName: string; role: string }>
 }
 
 interface ContentRow {
@@ -1832,7 +1834,18 @@ export async function listMovies(pool: Pool, filters: MovieFilters): Promise<Mov
           and ($7::text is null or m.slug > $7)
         order by m.slug, (m.locale = $2) desc, m.published_at desc, m.version desc
       )
-      select ${movieFields}
+      select ${movieFields}${filters.includeCredits ? `,
+        (
+          select coalesce(
+            jsonb_agg(
+              jsonb_build_object('displayName', credit.display_name, 'role', credit.role)
+              order by credit.role, credit.position, credit.id
+            ),
+            '[]'::jsonb
+          )
+          from catalog.movie_credits credit
+          where credit.movie_id = m.id
+        ) as credits` : ''}
       from selected m
       order by m.slug
       limit $8
@@ -2108,6 +2121,7 @@ export function toMovieSummary(
     sourceMedia,
     trailerUrl,
     genres: movie.genres,
+    ...(movie.credits ? { credits: movie.credits } : {}),
     ...(movie.score === null ? {} : { score: movie.score }),
     ...(movie.age_rating === null ? {} : { age: movie.age_rating }),
   }

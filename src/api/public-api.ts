@@ -10,6 +10,14 @@ export interface Page<T> {
 export interface MovieDto extends MovieSummary {
   locale: string
   genres: Array<{ slug: string; name: string }>
+  credits?: Array<{ displayName: string; role: string; characterName?: string | null }>
+}
+
+export type MovieCreditDto = {
+  id?: string
+  displayName: string
+  role: string
+  characterName?: string | null
 }
 
 export interface MovieDetailDto extends MovieDto {
@@ -17,7 +25,7 @@ export interface MovieDetailDto extends MovieDto {
   releaseDate: string | null
   durationMinutes: number | null
   releaseStatus: 'now_showing' | 'coming_soon' | 'ended'
-  credits: Array<Record<string, unknown>>
+  credits: MovieCreditDto[]
 }
 
 export interface CinemaVenueDto {

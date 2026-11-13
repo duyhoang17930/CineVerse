@@ -204,6 +204,7 @@ paths:
             in: query,
             schema: { type: string, enum: [now_showing, coming_soon, ended] },
           }
+        - { name: includeCredits, in: query, schema: { type: boolean, default: false } }
         - {
             name: limit,
             in: query,
@@ -260,6 +261,7 @@ paths:
         - { name: locale, in: query, schema: { type: string, default: vi } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
         - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+        - { name: includeBody, in: query, schema: { type: boolean, default: false } }
       responses:
         '200': { $ref: '#/components/responses/ListResponse' }
   /api/v1/catalog/content/{kind}/{slug}:

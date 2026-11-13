@@ -1,4 +1,5 @@
-import { publicApi, type MovieDetailDto } from './public-api'
+import type { MovieDto } from './public-api'
+import { listAllCatalogMovies } from './catalog-data'
 
 export type CatalogPerson = {
   slug: string
@@ -17,27 +18,10 @@ export function personSlug(name: string): string {
 }
 
 export async function listCatalogPeople(role: 'cast' | 'director'): Promise<CatalogPerson[]> {
-  const movies: Array<{ slug: string; title: string; artwork?: { poster: string | null } }> = []
-  let cursor: string | undefined
-  do {
-    const page = await publicApi.catalog.listMovies({ limit: 50, ...(cursor ? { cursor } : {}) })
-    movies.push(...page.data)
-    cursor = page.page.nextCursor ?? undefined
-  } while (cursor)
-
-  let nextDetail = 0
-  const details: MovieDetailDto[] = []
-  const readDetails = async () => {
-    while (nextDetail < movies.length) {
-      const movie = movies[nextDetail++]!
-      const result = await publicApi.catalog.getMovie(movie.slug)
-      details.push(result.data)
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(8, movies.length) }, readDetails))
+  const movies = await listAllCatalogMovies({ includeCredits: 'true' }) as MovieDto[]
   const people = new Map<string, CatalogPerson>()
-  for (const movie of details) {
-    for (const credit of movie.credits) {
+  for (const movie of movies) {
+    for (const credit of movie.credits ?? []) {
       const name = typeof credit.displayName === 'string' ? credit.displayName : ''
       if (!name || credit.role !== role) continue
       const slug = personSlug(name)

@@ -18,42 +18,57 @@ async function collectPages<T>(readPage: (cursor?: string) => Promise<Page<T>>):
   return rows
 }
 
+const movieRequestsInFlight = new Map<string, Promise<MovieDto[]>>()
+const contentRequestsInFlight = new Map<string, Promise<Record<string, unknown>[]>>()
+
 export function listAllCatalogMovies(
   query: Record<string, string | number | undefined> = {},
 ): Promise<MovieDto[]> {
-  return collectPages((cursor) =>
+  const key = JSON.stringify(Object.entries(query).sort(([left], [right]) => left.localeCompare(right)))
+  const active = movieRequestsInFlight.get(key)
+  if (active) return active
+  const request = collectPages((cursor) =>
     publicApi.catalog.listMovies({ ...query, limit: 50, ...(cursor ? { cursor } : {}) }),
   )
+  movieRequestsInFlight.set(key, request)
+  request.then(
+    () => movieRequestsInFlight.delete(key),
+    () => movieRequestsInFlight.delete(key),
+  )
+  return request
 }
 
 export function listAllCatalogContent(
   kind: 'article' | 'policy' | 'faq' | 'service',
+  includeBody = false,
 ): Promise<Record<string, unknown>[]> {
-  return collectPages((cursor) =>
-    publicApi.catalog.listContent({ kind, limit: 50, ...(cursor ? { cursor } : {}) }),
+  const key = kind + ':' + (includeBody ? 'body' : 'summary')
+  const active = contentRequestsInFlight.get(key)
+  if (active) return active
+  const request = collectPages((cursor) =>
+    publicApi.catalog.listContent({
+      kind,
+      ...(includeBody ? { includeBody: 'true' } : {}),
+      limit: 50,
+      ...(cursor ? { cursor } : {}),
+    }),
   )
+  contentRequestsInFlight.set(key, request)
+  request.then(
+    () => contentRequestsInFlight.delete(key),
+    () => contentRequestsInFlight.delete(key),
+  )
+  return request
 }
 
 export async function listCatalogContentDetails(
   kind: 'article' | 'policy' | 'faq' | 'service',
   categories?: readonly string[],
 ): Promise<Record<string, unknown>[]> {
-  const summaries = await listAllCatalogContent(kind)
-  const selected = summaries.filter((item) =>
+  const entries = await listAllCatalogContent(kind, true)
+  return entries.filter((item) =>
     !categories || (typeof item.category === 'string' && categories.includes(item.category)),
   )
-  const details: Record<string, unknown>[] = []
-  const batchSize = 8
-  for (let offset = 0; offset < selected.length; offset += batchSize) {
-    const batch = selected.slice(offset, offset + batchSize)
-    const loaded = await Promise.all(
-      batch.map((item) =>
-        publicApi.catalog.getContent(kind, String(item.slug)).then(({ data }) => data),
-      ),
-    )
-    details.push(...loaded)
-  }
-  return details
 }
 
 export function listAllSchedules(

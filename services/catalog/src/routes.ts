@@ -83,6 +83,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       genre: query.genre,
       ageRating: query.ageRating,
       releaseStatus: query.releaseStatus,
+      includeCredits: query.includeCredits,
       after,
       limit: query.limit + 1,
     })
@@ -185,7 +186,7 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       ? encodeCursor({ revision, key: pageRows[pageRows.length - 1]!.slug })
       : null
     sendCatalogResponse(request, response, revision, {
-      data: pageRows.map((entry) => toContent(entry, false, signedUrls)),
+      data: pageRows.map((entry) => toContent(entry, query.includeBody, signedUrls)),
       page: { limit: query.limit, nextCursor },
     })
   })

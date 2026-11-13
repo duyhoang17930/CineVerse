@@ -93,6 +93,10 @@ export const catalogListQuerySchema = z
     releaseStatus: z.enum(['now_showing', 'coming_soon', 'ended']).optional(),
     limit: z.coerce.number().int().min(1).max(50).default(20),
     cursor: catalogCursorSchema,
+    includeCredits: z.preprocess(
+      (value) => value === 'true' ? true : value === 'false' ? false : value,
+      z.boolean().default(false),
+    ),
   })
   .strict()
 
@@ -113,6 +117,10 @@ export const catalogContentListQuerySchema = z
     locale: catalogLocaleSchema,
     limit: z.coerce.number().int().min(1).max(50).default(20),
     cursor: catalogCursorSchema,
+    includeBody: z.preprocess(
+      (value) => value === 'true' ? true : value === 'false' ? false : value,
+      z.boolean().default(false),
+    ),
   })
   .strict()
 
