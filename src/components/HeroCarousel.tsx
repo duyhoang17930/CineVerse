@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 export function HeroCarousel({ images }: { images: readonly { src: string; alt: string }[] }) {
   const [active, setActive] = useState(0)
+  if (!images.length) return null
   const move = (delta: number) => setActive((active + delta + images.length) % images.length)
   return (
     <section className="hero-carousel" aria-label="Phim và sự kiện nổi bật">

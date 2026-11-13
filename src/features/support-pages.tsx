@@ -1,19 +1,16 @@
 ﻿import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from '../components'
 import { EditorialLayout } from '../components/EditorialLayout'
-import { cinemaDetails } from '../fixtures/cinemas'
-import { nowShowing } from '../fixtures/movies'
 import { MoviePoster } from '../components/MoviePoster'
-import { faqItems } from './faq-content'
-import { apiMode } from '../api/mode'
 import { createIdempotencyKey, publicApi } from '../api/public-api'
+import { listAllCatalogContent, listAllVenues, searchAllCatalogMovies } from '../api/catalog-data'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 export function CinemaDirectoryPage() {
   const [city, setCity] = useState('')
   const api = useApiResource(
     'cinema-directory',
     async () => {
-      const venues = (await publicApi.cinema.listVenues({ limit: 20 })).data
+      const venues = await listAllVenues()
       const details = await Promise.all(
         venues.map((venue) => publicApi.cinema.getVenue(venue.slug)),
       )
@@ -25,20 +22,9 @@ export function CinemaDirectoryPage() {
         cover: data.gallery[0]?.url ?? null,
       }))
     },
-    apiMode,
   )
-  const cards = apiMode
-    ? (api.data ?? [])
-    : cinemaDetails.map((venue) => ({
-        slug: venue.slug,
-        name: venue.name,
-        city: venue.city,
-        address: venue.address,
-        cover: venue.gallery[0] ?? null,
-      }))
-  const cities = apiMode
-    ? [...new Set(cards.map((venue) => venue.city))]
-    : ['TP Hồ Chí Minh', 'Đà Nẵng']
+  const cards = api.data ?? []
+  const cities = [...new Set(cards.map((venue) => venue.city))]
   return (
     <div className="container-page py-10">
       <h1 className="section-title">Rạp / Giá vé</h1>
@@ -53,7 +39,7 @@ export function CinemaDirectoryPage() {
           <option key={name}>{name}</option>
         ))}
       </select>
-      {apiMode && <ApiResourceMessage state={api} isEmpty={cards.length === 0} />}
+      <ApiResourceMessage state={api} isEmpty={api.status === 'ready' && cards.length === 0} />
       <div className="grid gap-6 md:grid-cols-3">
         {cards
           .filter((venue) => !city || venue.city === city)
@@ -61,7 +47,7 @@ export function CinemaDirectoryPage() {
             <Link key={c.slug} to={'/cinemas/' + c.slug}>
               {c.cover && (
                 <img
-                  src={apiMode ? c.cover : '/assets/reference/' + c.cover}
+                  src={c.cover}
                   alt={c.name}
                   className="aspect-video w-full rounded object-cover"
                 />
@@ -99,7 +85,12 @@ function SupportTabs({ active }: { active: string }) {
 }
 export function SupportPage() {
   const [open, setOpen] = useState('')
-  const [more, setMore] = useState(false)
+  const faq = useApiResource('published-faq', () =>
+    listAllCatalogContent('faq').then((data) =>
+      data as Array<{ slug: string; title: string; bodyMarkdown: string }>,
+    ),
+  )
+  const questions = faq.data ?? []
   return (
     <EditorialLayout>
       <nav className="mb-7 text-sm text-muted">
@@ -107,45 +98,38 @@ export function SupportPage() {
       </nav>
       <h1 className="section-title">Hỗ trợ</h1>
       <SupportTabs active="/support" />
+      <ApiResourceMessage state={faq} isEmpty={faq.status === 'ready' && questions.length === 0} empty="Chưa có câu hỏi được công bố." />
       <div className="space-y-3">
-        {faqItems.map((q) => (
-          <section key={q.id} data-testid="faq">
+        {questions.map((q) => (
+          <section key={q.slug} data-testid="faq">
             <button
               className="flex w-full items-center justify-between gap-5 rounded bg-[#f7f7f7] p-4 text-left text-sm font-semibold"
-              aria-expanded={open === q.id}
-              aria-controls={'faq-' + q.id}
-              onClick={() => setOpen(open === q.id ? '' : q.id)}
+              aria-expanded={open === q.slug}
+              aria-controls={'faq-' + q.slug}
+              onClick={() => setOpen(open === q.slug ? '' : q.slug)}
             >
-              {q.question}
-              <span>{open === q.id ? '−' : '+'}</span>
+              {q.title}
+              <span>{open === q.slug ? '−' : '+'}</span>
             </button>
-            {open === q.id && (
-              <div id={'faq-' + q.id} className="authored-prose px-5">
-                {q.answer}
+            {open === q.slug && (
+              <div id={'faq-' + q.slug} className="authored-prose px-5">
+                {q.bodyMarkdown.split(/\n\s*\n/).map((part, index) => (
+                  <p key={index} className="whitespace-pre-wrap">{part.replace(/^[-*]\s+/gm, '• ')}</p>
+                ))}
               </div>
             )}
           </section>
         ))}
       </div>
-      <div className="mt-6 text-center">
-        <button
-          onClick={() => setMore(true)}
-          className="rounded border border-brand px-8 py-2 text-sm text-brand"
-        >
-          Xem thêm
-        </button>
-        {more && (
-          <p role="status" className="mt-4 text-sm text-muted">
-            Các câu hỏi khác đang cập nhật.
-          </p>
-        )}
-      </div>
     </EditorialLayout>
   )
 }
 export function FeedbackPage() {
-  const [state, setState] = useState<'idle' | 'pending' | 'demo' | 'sent'>('idle')
+  const [state, setState] = useState<'idle' | 'pending' | 'sent'>('idle')
   const [error, setError] = useState('')
+  const contact = useApiResource('contact-info', () =>
+    publicApi.catalog.getContent('service', 'contact-info').then(({ data }) => data as { bodyMarkdown?: string }),
+  )
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
@@ -155,28 +139,23 @@ export function FeedbackPage() {
     }
     setError('')
     setState('pending')
-    if (apiMode) {
-      try {
-        await publicApi.support.submitCase(
-          {
-            name: String(f.get('name')).trim(),
-            email: String(f.get('email')).trim(),
-            phone: String(f.get('phone')).trim() || undefined,
-            message: String(f.get('message')).trim(),
-            consentAccepted: true,
-            website: String(f.get('website') ?? ''),
-          },
-          createIdempotencyKey(),
-        )
-        setState('sent')
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : 'Không thể gửi góp ý lúc này.')
-        setState('idle')
-      }
-      return
+    try {
+      await publicApi.support.submitCase(
+        {
+          name: String(f.get('name')).trim(),
+          email: String(f.get('email')).trim(),
+          phone: String(f.get('phone')).trim() || undefined,
+          message: String(f.get('message')).trim(),
+          consentAccepted: true,
+          website: String(f.get('website') ?? ''),
+        },
+        createIdempotencyKey(),
+      )
+      setState('sent')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Không thể gửi góp ý lúc này.')
+      setState('idle')
     }
-    await new Promise((r) => setTimeout(r, 500))
-    setState('demo')
   }
   return (
     <EditorialLayout>
@@ -186,17 +165,8 @@ export function FeedbackPage() {
       <h1 className="section-title">Góp Ý</h1>
       <SupportTabs active="/feedback" />
       <h2 className="my-8 text-xl font-semibold">Góp ý</h2>
-      <p className="text-sm leading-7">
-        HOTLINE hỗ trợ:{' '}
-        <a className="font-semibold text-blue-700" href="tel:19002224">
-          19002224 (9:00 - 22:00)
-        </a>
-        <br />
-        Email:{' '}
-        <a className="font-semibold text-blue-700" href="mailto:hotro@galaxystudio.vn">
-          hotro@galaxystudio.vn
-        </a>
-      </p>
+      <ApiResourceMessage state={contact} />
+      {contact.data?.bodyMarkdown && <p className="text-sm leading-7">{contact.data.bodyMarkdown}</p>}
       <form onSubmit={submit} className="mt-7">
         <div className="grid gap-3 sm:grid-cols-3">
           {[
@@ -225,18 +195,10 @@ export function FeedbackPage() {
           rows={6}
           className="ui-input mt-4 text-sm"
         />
-        {apiMode && (
-          <label className="mt-4 flex items-start gap-3 text-sm leading-6">
-            <input className="mt-1" name="consent" type="checkbox" required />
-            <span>
-              Tôi đồng ý với{' '}
-              <Link className="text-brand underline" to="/legal/privacy">
-                chính sách bảo mật
-              </Link>{' '}
-              khi gửi góp ý này.
-            </span>
-          </label>
-        )}
+        <label className="mt-4 flex items-start gap-3 text-sm leading-6">
+          <input className="mt-1" name="consent" type="checkbox" required />
+          <span>Tôi đồng ý với <Link className="text-brand underline" to="/legal/privacy">chính sách bảo mật</Link> khi gửi góp ý này.</span>
+        </label>
         <input
           aria-hidden="true"
           autoComplete="off"
@@ -258,11 +220,6 @@ export function FeedbackPage() {
             {state === 'pending' ? 'Đang xử lý…' : 'Gửi góp ý'}
           </button>
         </div>
-        {state === 'demo' && (
-          <p role="status" className="mt-5 rounded bg-blue-50 p-4 text-sm">
-            Đã kiểm tra góp ý trong bản demo. Nội dung chưa được gửi ra ngoài.
-          </p>
-        )}
         {state === 'sent' && (
           <p role="status" className="mt-5 rounded bg-blue-50 p-4 text-sm">
             Góp ý đã được tiếp nhận.
@@ -275,82 +232,25 @@ export function FeedbackPage() {
 export function SearchPage({ initialQuery }: { initialQuery: string }) {
   const [query, setQuery] = useState(initialQuery)
   const [submitted, setSubmitted] = useState(initialQuery)
-  const [captured, setCaptured] = useState(
-    () => new URLSearchParams(location.search).get('scenario') === 'empty',
-  )
-  useEffect(() => {
-    setQuery(initialQuery)
-    setSubmitted(initialQuery)
-    setCaptured(new URLSearchParams(location.search).get('scenario') === 'empty')
-  }, [initialQuery])
+  useEffect(() => { setQuery(initialQuery); setSubmitted(initialQuery) }, [initialQuery])
   const api = useApiResource(
     'movie-search:' + submitted,
     async () =>
       submitted.trim().length < 2
         ? []
-        : (await publicApi.catalog.searchMovies({ q: submitted, limit: 50 })).data,
-    apiMode,
+        : await searchAllCatalogMovies({ q: submitted }),
   )
-  const movies = apiMode
-    ? (api.data ?? [])
-    : captured
-      ? []
-      : nowShowing.filter(
-          (m) => submitted && m.title.toLocaleLowerCase().includes(submitted.toLocaleLowerCase()),
-        )
+  const movies = api.data ?? []
   return (
     <div className="mx-auto min-h-[230px] w-[min(900px,calc(100%-40px))] py-7">
-      {captured && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            setCaptured(false)
-            setSubmitted(query)
-          }}
-          className="flex border-b border-gray-200"
-        >
-          <input
-            aria-label="Từ khóa tìm kiếm"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="min-w-0 flex-1 py-3 text-sm outline-none"
-          />
-          <button
-            type="button"
-            aria-label="Xóa từ khóa"
-            onClick={() => {
-              setQuery('')
-              setSubmitted('')
-            }}
-            className="px-4 text-xl text-gray-400"
-          >
-            ×
-          </button>
-        </form>
-      )}
       <h1 className="mt-4 text-sm">
         {movies.length} Kết quả tìm kiếm cho từ khoá : {submitted}
       </h1>
-      {apiMode && submitted.trim().length >= 2 && (
-        <ApiResourceMessage state={api} isEmpty={movies.length === 0} />
-      )}
-      {!captured && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            setSubmitted(query)
-          }}
-          className="my-8 flex max-w-xl gap-3"
-        >
-          <input
-            aria-label="Từ khóa tìm kiếm"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="ui-input"
-          />
-          <button className="shrink-0 rounded bg-brand px-5 text-white">Tìm kiếm</button>
-        </form>
-      )}
+      <form onSubmit={(e) => { e.preventDefault(); setSubmitted(query) }} className="my-8 flex max-w-xl gap-3">
+        <input aria-label="Từ khóa tìm kiếm" value={query} onChange={(e) => setQuery(e.target.value)} className="ui-input" />
+        <button className="shrink-0 rounded bg-brand px-5 text-white">Tìm kiếm</button>
+      </form>
+      {submitted.trim().length >= 2 && <ApiResourceMessage state={api} isEmpty={api.status === 'ready' && movies.length === 0} />}
       <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
         {movies.map((m) => (
           <MoviePoster key={m.slug} movie={m} />

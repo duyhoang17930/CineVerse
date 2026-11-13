@@ -1,48 +1,75 @@
-import { blogEntries } from '../fixtures/editorial'
 import { useRef, useState } from 'react'
 import { Link } from '../components'
 import { HeroCarousel } from '../components/HeroCarousel'
 import { QuickBooking } from '../components/QuickBooking'
 import { MoviePoster } from '../components/MoviePoster'
-import { nowShowing, bookingCatalog } from '../fixtures/movies'
-import { upcoming, imaxMovies } from '../fixtures/upcoming'
-import { heroBanners, reviewHighlights, offers } from '../fixtures/home'
-import { apiMode } from '../api/mode'
-import { publicApi } from '../api/public-api'
+import { listAllCatalogContent, listAllCatalogMovies } from '../api/catalog-data'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 import { AppDownloadSection, CinemaIntroduction } from './home-content'
 
+type ContentCard = {
+  slug: string
+  title: string
+  summary?: string | null
+  category?: string | null
+  sourceMedia?: Array<{ kind: string; url: string }>
+}
+
+function cardImage(item: ContentCard): string | null {
+  return item.sourceMedia?.find((media) => media.kind === 'cover' || media.kind === 'landscape')?.url ?? null
+}
+
 export function HomePage() {
-  const [tab, setTab] = useState('now-showing')
-  const [region, setRegion] = useState('Toàn quốc')
-  const [editorial, setEditorial] = useState('reviews')
+  const [tab, setTab] = useState('now_showing')
+  const [editorial, setEditorial] = useState<'reviews' | 'blog'>('reviews')
   const carousel = useRef<HTMLDivElement>(null)
-  const api = useApiResource(
-    'home-movies:' + tab,
-    async () => {
-      const query =
-        tab === 'imax'
-          ? { genre: 'imax', limit: 50 }
-          : { releaseStatus: tab === 'now-showing' ? 'now_showing' : 'coming_soon', limit: 50 }
-      return (await publicApi.catalog.listMovies(query)).data
-    },
-    apiMode,
+  const movieResource = useApiResource('home-movies:' + tab, async () => {
+    const query =
+      tab === 'imax'
+        ? { genre: 'imax' }
+        : { releaseStatus: tab }
+    return listAllCatalogMovies(query)
+  })
+  const contentResource = useApiResource('home-editorial-and-promotions', () =>
+    listAllCatalogContent('article').then((rows) => rows as ContentCard[]),
   )
-  const fixtureMovies =
-    tab === 'now-showing' ? nowShowing : tab === 'coming-soon' ? upcoming : imaxMovies
-  const movies = apiMode ? (api.data ?? []) : fixtureMovies
+  const movies = movieResource.data ?? []
+  const entries = contentResource.data ?? []
+  const articles = entries.filter((entry) => entry.category === editorial && cardImage(entry))
+  const promotions = entries.filter((entry) => entry.category === 'promotion')
+  const heroImages = [
+    ...movies
+      .filter((movie) => movie.artwork.hero || movie.artwork.landscape || movie.artwork.poster)
+      .slice(0, 5)
+      .map((movie) => ({
+        src: movie.artwork.hero ?? movie.artwork.landscape ?? movie.artwork.poster!,
+        alt: movie.title,
+      })),
+    ...promotions
+      .filter((entry) => cardImage(entry))
+      .slice(0, 3)
+      .map((entry) => ({ src: cardImage(entry)!, alt: entry.title })),
+  ]
+
   return (
     <>
       <div className="pt-7">
-        <HeroCarousel images={heroBanners} />
+        {heroImages.length ? (
+          <HeroCarousel images={heroImages} />
+        ) : (
+          <div className="container-page py-6">
+            <ApiResourceMessage state={movieResource} />
+            <ApiResourceMessage state={contentResource} />
+          </div>
+        )}
       </div>
       <QuickBooking />
       <section className="container-page py-14">
         <nav className="mb-10 flex flex-wrap items-center gap-7" aria-label="Danh mục phim">
           <h1 className="section-title">Phim</h1>
           {[
-            ['now-showing', 'Đang chiếu'],
-            ['coming-soon', 'Sắp chiếu'],
+            ['now_showing', 'Đang chiếu'],
+            ['coming_soon', 'Sắp chiếu'],
             ['imax', 'Phim IMAX'],
           ].map(([id, label]) => (
             <button
@@ -59,32 +86,14 @@ export function HomePage() {
               {label}
             </button>
           ))}
-          <select
-            disabled={apiMode}
-            className="text-sm text-[#034ea2]"
-            aria-label="Khu vực phim"
-            value={region}
-            onChange={(e) => setRegion(e.target.value)}
-          >
-            <option value="Toàn quốc">◇ Toàn quốc</option>
-            <option>Đà Nẵng</option>
-          </select>
         </nav>
-        {apiMode && <ApiResourceMessage state={api} isEmpty={movies.length === 0} />}
+        <ApiResourceMessage state={movieResource} isEmpty={movieResource.status === 'ready' && !movies.length} />
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
-          {movies
-            .filter(
-              (movie) =>
-                apiMode ||
-                region === 'Toàn quốc' ||
-                bookingCatalog.some((item) => item.slug === movie.slug),
-            )
-            .slice(0, 8)
-            .map((m) => (
-              <MoviePoster key={m.slug} movie={m} />
-            ))}
+          {movies.slice(0, 8).map((movie) => (
+            <MoviePoster key={movie.slug} movie={movie} />
+          ))}
         </div>
-        <Link to={'/movies/' + tab} className="more-link">
+        <Link to={tab === 'imax' ? '/movies/imax' : tab === 'now_showing' ? '/movies/now-showing' : '/movies/coming-soon'} className="more-link">
           Xem thêm ›
         </Link>
       </section>
@@ -92,101 +101,53 @@ export function HomePage() {
         <div className="container-page">
           <div className="mb-8 flex flex-wrap items-center gap-7">
             <h2 className="section-title">Góc điện ảnh</h2>
-            <button
-              onClick={() => setEditorial('reviews')}
-              aria-pressed={editorial === 'reviews'}
-              className={editorial === 'reviews' ? 'text-[#034ea2]' : 'text-muted'}
-            >
-              Bình luận phim
-            </button>
-            <button
-              onClick={() => setEditorial('blog')}
-              aria-pressed={editorial === 'blog'}
-              className={editorial === 'blog' ? 'text-[#034ea2]' : 'text-muted'}
-            >
-              Blog điện ảnh
-            </button>
+            {(['reviews', 'blog'] as const).map((kind) => (
+              <button
+                key={kind}
+                onClick={() => setEditorial(kind)}
+                aria-pressed={editorial === kind}
+                className={editorial === kind ? 'text-[#034ea2]' : 'text-muted'}
+              >
+                {kind === 'reviews' ? 'Bình luận phim' : 'Blog điện ảnh'}
+              </button>
+            ))}
           </div>
-          {
-            <div className="grid gap-7 md:grid-cols-2">
-              {(editorial === 'reviews'
-                ? reviewHighlights
-                : blogEntries
-                    .slice(0, 4)
-                    .map((e) => ({ ...e, image: '/assets/reference/' + e.image }))
-              ).map((item, i) => (
-                <article key={item.slug} className={i === 0 ? 'md:row-span-3' : 'flex gap-5'}>
-                  <Link
-                    to={'/' + editorial + '/' + item.slug}
-                    className={i === 0 ? 'block' : 'w-2/5 shrink-0'}
-                  >
-                    <img
-                      src={item.image}
-                      alt=""
-                      className="aspect-[3/2] w-full rounded object-cover"
-                    />
+          <ApiResourceMessage state={contentResource} isEmpty={contentResource.status === 'ready' && !articles.length} />
+          <div className="grid gap-7 md:grid-cols-2">
+            {articles.slice(0, 4).map((item, index) => (
+              <article key={item.slug} className={index === 0 ? 'md:row-span-3' : 'flex gap-5'}>
+                <Link to={`/${editorial}/${item.slug}`} className={index === 0 ? 'block' : 'w-2/5 shrink-0'}>
+                  <img src={cardImage(item)!} alt={item.title} className="aspect-[3/2] w-full rounded object-cover" />
+                </Link>
+                <div>
+                  <Link to={`/${editorial}/${item.slug}`} className="mt-3 block font-semibold leading-6">
+                    {item.title}
                   </Link>
-                  <div>
-                    <Link
-                      to={'/' + editorial + '/' + item.slug}
-                      className="mt-3 block font-semibold leading-6"
-                    >
-                      {item.title}
-                    </Link>
-                    <div className="mt-3 flex gap-3 text-xs">
-                      <button
-                        className="rounded bg-blue-600 px-2 py-1 text-white"
-                        onClick={(e) => {
-                          e.currentTarget.textContent = 'Đã thích'
-                          e.currentTarget.disabled = true
-                        }}
-                      >
-                        Thích
-                      </button>
-                      <span className="rounded bg-gray-100 px-2 py-1">◉ {item.views}</span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          }
-          <Link to={'/' + editorial} className="more-link">
-            Xem thêm ›
-          </Link>
+                  {item.summary && <p className="mt-2 line-clamp-3 text-sm text-muted">{item.summary}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+          <Link to={`/${editorial}`} className="more-link">Xem thêm ›</Link>
         </div>
       </section>
       <section className="container-page py-12">
         <div className="mb-8 flex items-center justify-between">
           <h2 className="section-title">Tin khuyến mãi</h2>
           <div>
-            <button
-              aria-label="Ưu đãi trước"
-              className="size-10"
-              onClick={() => carousel.current?.scrollBy({ left: -600, behavior: 'smooth' })}
-            >
-              ‹
-            </button>
-            <button
-              aria-label="Ưu đãi tiếp theo"
-              className="size-10"
-              onClick={() => carousel.current?.scrollBy({ left: 600, behavior: 'smooth' })}
-            >
-              ›
-            </button>
+            <button aria-label="Ưu đãi trước" className="size-10" onClick={() => carousel.current?.scrollBy({ left: -600, behavior: 'smooth' })}>‹</button>
+            <button aria-label="Ưu đãi tiếp theo" className="size-10" onClick={() => carousel.current?.scrollBy({ left: 600, behavior: 'smooth' })}>›</button>
           </div>
         </div>
+        <ApiResourceMessage state={contentResource} isEmpty={contentResource.status === 'ready' && !promotions.length} />
         <div ref={carousel} className="flex snap-x gap-6 overflow-x-auto scrollbar-none">
-          {offers.map((offer) => (
-            <Link
-              key={offer.slug}
-              to={'/promotions/' + offer.slug}
-              className="w-[75%] shrink-0 snap-start md:w-[calc((100%-72px)/4)]"
-            >
-              <img
-                src={offer.image}
-                alt=""
-                className="aspect-[255/148] w-full rounded object-cover"
-              />
+          {promotions.map((offer) => (
+            <Link key={offer.slug} to={'/promotions/' + offer.slug} className="w-[75%] shrink-0 snap-start md:w-[calc((100%-72px)/4)]">
+              {cardImage(offer) ? (
+                <img src={cardImage(offer)!} alt={offer.title} className="aspect-[255/148] w-full rounded object-cover" />
+              ) : (
+                <div className="grid aspect-[255/148] place-items-center rounded bg-gray-100 p-4 text-center text-sm font-semibold">{offer.title}</div>
+              )}
               <h3 className="mt-3 text-center text-sm font-semibold">{offer.title}</h3>
             </Link>
           ))}

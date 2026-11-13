@@ -8,7 +8,7 @@ import {
   type RetailCartDto,
 } from '../api/public-api'
 import { useApiResource, ApiResourceMessage } from '../api/use-resource'
-import { merchandiseCategories } from '../fixtures/merchandise'
+import { listAllProducts } from '../api/catalog-data'
 
 const money = (n: number, currency = 'VND') =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
@@ -30,15 +30,15 @@ export function ApiCineTagPage({ category }: { category: string }) {
   } | null>(null)
   const orderKey = useRef<string | null>(null)
   const account = useApiResource('retail-account-session', () => publicApi.auth.session())
-  const productsResource = useApiResource('retail-products', () =>
-    publicApi.retail.listProducts({ limit: 50 }).then(({ data }) => data),
-  )
+  const productsResource = useApiResource('retail-products', listAllProducts)
   const cartResource = useApiResource(
     'retail-cart:' + Boolean(account.data?.user),
     () => publicApi.retail.getCart().then(({ data }) => data),
     Boolean(account.data?.user),
   )
   const products = productsResource.data?.filter((product) => product.category === category) ?? []
+  const categories = [...new Set((productsResource.data ?? []).map((product) => product.category))]
+  const categoryLabel = (value: string) => value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toLocaleUpperCase())
   const cartValue = cart ?? cartResource.data ?? null
   const quantity = cartValue?.items.reduce((total, item) => total + item.quantity, 0) ?? 0
 
@@ -113,24 +113,24 @@ export function ApiCineTagPage({ category }: { category: string }) {
     <div className="container-page py-8">
       <nav aria-label="Đường dẫn" className="mb-10 text-sm text-muted">
         <Link to="/">Trang chủ</Link> / CineTag# /{' '}
-        {merchandiseCategories.find((item) => item.id === category)?.label || category}
+        {categoryLabel(category)}
       </nav>
       <div className="mb-8 flex flex-wrap items-center gap-8">
         <h1 className="section-title">CineTag#</h1>
         <nav aria-label="Danh mục CineTag" className="flex flex-wrap items-center gap-6 text-sm">
-          {merchandiseCategories.map((item) => (
+          {categories.map((item) => (
             <Link
-              key={item.id}
-              to={'/cinetag/' + item.id}
-              aria-current={category === item.id ? 'page' : undefined}
+              key={item}
+              to={'/cinetag/' + item}
+              aria-current={category === item ? 'page' : undefined}
               className={
                 'border-b-2 py-2 ' +
-                (category === item.id
+                (category === item
                   ? 'border-blue-700 font-bold text-blue-700'
                   : 'border-transparent text-gray-500')
               }
             >
-              {item.label}
+              {categoryLabel(item)}
             </Link>
           ))}
         </nav>

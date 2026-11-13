@@ -62,7 +62,11 @@ try {
 
 async function migrateOne(row) {
   const source = new URL(row.source_url)
-  if (source.protocol !== 'https:' || source.hostname !== 'cdn.galaxycine.vn') {
+  if (
+    source.protocol !== 'https:' ||
+    !['cdn.galaxycine.vn', 'www.galaxycine.vn'].includes(source.hostname) ||
+    !source.pathname.startsWith('/media/')
+  ) {
     throw new Error('Unexpected source host')
   }
 

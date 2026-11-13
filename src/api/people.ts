@@ -17,13 +17,26 @@ export function personSlug(name: string): string {
 }
 
 export async function listCatalogPeople(role: 'cast' | 'director'): Promise<CatalogPerson[]> {
-  const movies = await publicApi.catalog.listMovies({ limit: 20 })
-  const details = await Promise.all(
-    movies.data.map((movie) => publicApi.catalog.getMovie(movie.slug)),
-  )
+  const movies: Array<{ slug: string; title: string; artwork?: { poster: string | null } }> = []
+  let cursor: string | undefined
+  do {
+    const page = await publicApi.catalog.listMovies({ limit: 50, ...(cursor ? { cursor } : {}) })
+    movies.push(...page.data)
+    cursor = page.page.nextCursor ?? undefined
+  } while (cursor)
+
+  let nextDetail = 0
+  const details: MovieDetailDto[] = []
+  const readDetails = async () => {
+    while (nextDetail < movies.length) {
+      const movie = movies[nextDetail++]!
+      const result = await publicApi.catalog.getMovie(movie.slug)
+      details.push(result.data)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(8, movies.length) }, readDetails))
   const people = new Map<string, CatalogPerson>()
-  for (const response of details) {
-    const movie = response.data as MovieDetailDto
+  for (const movie of details) {
     for (const credit of movie.credits) {
       const name = typeof credit.displayName === 'string' ? credit.displayName : ''
       if (!name || credit.role !== role) continue

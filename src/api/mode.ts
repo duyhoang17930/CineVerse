@@ -1,5 +1,3 @@
-const dataMode = import.meta.env.VITE_CINEVERSE_DATA_MODE
-
-export const fixtureMode =
-  import.meta.env.DEV && (dataMode === undefined || dataMode === 'fixtures')
-export const apiMode = dataMode === 'api'
+// Public screens are always backed by the configured Gateway API.
+export const fixtureMode = false
+export const apiMode = true

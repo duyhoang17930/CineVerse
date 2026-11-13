@@ -4,71 +4,23 @@ import { Button, Icon, Link, useNavigate, useToast } from '../components'
 import { Dialog } from '../components/Dialog'
 import { apiMode } from '../api/mode'
 import { publicApi } from '../api/public-api'
+import { listAllCatalogContent } from '../api/catalog-data'
+import { useApiResource } from '../api/use-resource'
 
-const groups = [
-  {
-    title: 'Phim',
-    to: '/movies/now-showing',
-    links: [
-      ['Đang chiếu', '/movies/now-showing'],
-      ['Sắp chiếu', '/movies/coming-soon'],
-      ['Phim IMAX', '/movies/imax'],
-    ],
-  },
-  {
-    title: 'CineTag#',
-    to: '/cinetag/movie-verse',
-    links: [
-      ['Movie-verse', '/cinetag/movie-verse'],
-      ['Fan Wibu', '/cinetag/fan-wibu'],
-      ['Inner Child', '/cinetag/inner-child'],
-      ['#Yolo', '/cinetag/yolo'],
-      ['Hè Đa Sắc', '/cinetag/he-da-sac'],
-    ],
-  },
-  {
-    title: 'Góc điện ảnh',
-    to: '/blog',
-    links: [
-      ['Thư viện điện ảnh', '/movies/library'],
-      ['Diễn viên', '/people/actors'],
-      ['Đạo diễn', '/people/directors'],
-      ['Bình luận phim', '/reviews'],
-      ['Blog điện ảnh', '/blog'],
-      ['Phim hay tháng', '/movies/monthly'],
-    ],
-  },
-  {
-    title: 'Sự kiện',
-    to: '/promotions',
-    links: [
-      ['Ưu đãi', '/promotions'],
-      ['Thành viên', '/membership/rules'],
-    ],
-  },
-  {
-    title: 'Rạp/Giá vé',
-    to: '/cinemas',
-    links: [
-      ['Hệ thống rạp', '/cinemas'],
-      ['Giá vé U22', '/ticket-prices/u22'],
-      ['Phim IMAX', '/ticket-prices/imax'],
-      ['Sale & Service', '/services'],
-    ],
-  },
-  {
-    title: 'Rạp đặc biệt',
-    to: '/special-cinemas',
-    links: [
-      ['Rạp đặc biệt', '/special-cinemas'],
-      ['Galaxy Parc Mall', '/amenities/parc-mall'],
-      ['Boulevard Lounge', '/amenities/boulevard-lounge'],
-      ['Cine de Play', '/amenities/cine-de-play'],
-      ['Cinemunch Eatery', '/amenities/cinemunch-eatery'],
-      ['Didim Playground', '/amenities/didim-playground'],
-    ],
-  },
-]
+type NavigationItem = { slug: string; title: string; summary: string; bodyMarkdown: string }
+type NavigationGroup = { title: string; to: string; links: Array<[string, string]> }
+
+function buildNavigationGroups(items: NavigationItem[]): NavigationGroup[] {
+  const groups = new Map<string, NavigationGroup>()
+  for (const item of [...items].sort((left, right) => left.slug.localeCompare(right.slug))) {
+    const path = item.bodyMarkdown.trim().split(/\s+/)[0]
+    if (!path?.startsWith('/')) continue
+    const group = groups.get(item.summary)
+    if (group) group.links.push([item.title, path])
+    else groups.set(item.summary, { title: item.summary, to: path, links: [[item.title, path]] })
+  }
+  return [...groups.values()]
+}
 type AuthMode = 'login' | 'register' | 'reset'
 
 function AuthDialog({
@@ -270,6 +222,8 @@ export function Header({ path }: { path: string }) {
     () => !apiMode && sessionStorage.getItem('cineverse-demo-member') === 'true',
   )
   const [query, setQuery] = useState('')
+  const navigationResource = useApiResource('site-navigation', () => listAllCatalogContent('service'))
+  const menuGroups = buildNavigationGroups((navigationResource.data ?? []) as NavigationItem[])
   const navigate = useNavigate()
   const toast = useToast()
   useEffect(() => {
@@ -317,7 +271,7 @@ export function Header({ path }: { path: string }) {
           aria-label="Điều hướng chính"
           className="hidden flex-1 items-center justify-center gap-4 xl:flex"
         >
-          {groups.map((group) => (
+          {menuGroups.map((group) => (
             <details
               key={group.title}
               className="relative"
@@ -351,12 +305,6 @@ export function Header({ path }: { path: string }) {
             </details>
           ))}
         </nav>
-        <Link
-          to="/ticket-prices/u22"
-          className="hidden text-sm font-black italic text-[#034ea2] xl:block"
-        >
-          <img src="/assets/reference/u22-5a1b5dd1.webp" alt="CineG" className="w-[62px]" />
-        </Link>
         <button aria-label="Tìm kiếm" onClick={() => navigate('/search')} className="ml-auto p-2">
           <Icon name="search" />
         </button>
@@ -402,12 +350,6 @@ export function Header({ path }: { path: string }) {
             Đăng nhập
           </button>
         )}
-        <Link
-          to="/membership/rules"
-          className="hidden items-center gap-2 text-center text-xs text-[#034ea2] xl:flex"
-        >
-          <img src="/assets/reference/gstar-join.svg" alt="Tham gia G Star" className="w-28" />
-        </Link>
         <button
           aria-label={mobile ? 'Đóng menu' : 'Mở menu'}
           aria-expanded={mobile}
@@ -433,7 +375,7 @@ export function Header({ path }: { path: string }) {
             <Button type="submit">Tìm</Button>
           </form>
           <div className="grid gap-3 sm:grid-cols-2">
-            {groups.map((group) => (
+            {menuGroups.map((group) => (
               <details key={group.title} className="border-b border-line pb-3">
                 <summary className="cursor-pointer font-bold">{group.title}</summary>
                 <div className="mt-2 space-y-2 pl-3">

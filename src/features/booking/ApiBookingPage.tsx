@@ -7,6 +7,7 @@ import {
   type SeatLayoutDto,
 } from '../../api/public-api'
 import { useApiResource, ApiResourceMessage } from '../../api/use-resource'
+import { listAllCatalogMovies, listAllSchedules } from '../../api/catalog-data'
 
 type SeatState = 'available' | 'held' | 'sold' | 'blocked'
 type Availability = {
@@ -61,11 +62,9 @@ export function ApiBookingPage({ search }: { search: string }) {
     Boolean(sessionId),
   )
   const scheduleResource = useApiResource('booking-schedules:' + date, () =>
-    publicApi.cinema.listSchedules({ date, limit: 50 }).then((result) => result.data),
+    listAllSchedules({ date }),
   )
-  const movieResource = useApiResource('booking-movie-titles', () =>
-    publicApi.catalog.listMovies({ limit: 50 }).then(({ data }) => data),
-  )
+  const movieResource = useApiResource('booking-movie-titles', listAllCatalogMovies)
   const authResource = useApiResource('booking-account-session', () => publicApi.auth.session())
   const layoutResource = useApiResource(
     'booking-layout:' + sessionId,
