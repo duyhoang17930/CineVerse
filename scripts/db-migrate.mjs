@@ -33,6 +33,7 @@ const migrationSets = {
     '20261114000014_catalog_accent_insensitive_search.sql',
     '20261114000016_galaxy_article_bodies.sql',
     '20261114000017_galaxy_movie_genres_durations.sql',
+    '20261114000018_catalog_footer_company_social.sql',
   ],
   cinema: [
     '20261028000003_cinema_schedule_pricing.sql',
