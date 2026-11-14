@@ -465,6 +465,53 @@ export async function getVenueBySlug(
   return result.rows[0] ?? null
 }
 
+/**
+ * What can still be booked for the given filters: venue-local dates, venue slugs and movie slugs
+ * that have at least one open, published, future session. Powers the step-by-step pickers.
+ */
+export async function listScheduleAvailability(
+  pool: Pool,
+  filters: { citySlug?: string; movieSlug?: string; venueSlug?: string; date?: string },
+): Promise<{ dates: string[]; venues: string[]; movies: string[] }> {
+  const result = await pool.query<{
+    dates: string[] | null
+    venues: string[] | null
+    movies: string[] | null
+  }>(
+    `with open_sessions as (
+       select to_char(session.starts_at at time zone city.timezone, 'YYYY-MM-DD') as local_date,
+         venue.slug as venue_slug, session.movie_slug
+       from cinema.sessions session
+       join cinema.venues venue on venue.id = session.venue_id and venue.status = 'published'
+       join cinema.cities city on city.id = venue.city_id and city.status = 'published'
+       join cinema.auditoriums auditorium on auditorium.id = session.auditorium_id
+         and auditorium.venue_id = venue.id and auditorium.status = 'published'
+       where session.status = 'published' and session.sales_state = 'open'
+         and session.starts_at > now()
+         and ($1::text is null or city.slug = $1)
+         and ($2::text is null or session.movie_slug = $2)
+         and ($3::text is null or venue.slug = $3)
+         and ($4::date is null or (session.starts_at at time zone city.timezone)::date = $4::date)
+     )
+     select
+       (select array_agg(local_date order by local_date) from (select distinct local_date from open_sessions) d) as dates,
+       (select array_agg(venue_slug order by venue_slug) from (select distinct venue_slug from open_sessions) v) as venues,
+       (select array_agg(movie_slug order by movie_slug) from (select distinct movie_slug from open_sessions) m) as movies`,
+    [
+      filters.citySlug ?? null,
+      filters.movieSlug ?? null,
+      filters.venueSlug ?? null,
+      filters.date ?? null,
+    ],
+  )
+  const row = result.rows[0]
+  return {
+    dates: (row?.dates ?? []).slice(0, 120),
+    venues: row?.venues ?? [],
+    movies: row?.movies ?? [],
+  }
+}
+
 export async function listSchedules(pool: Pool, filters: ScheduleFilters): Promise<ScheduleRow[]> {
   const result = await pool.query<ScheduleRow>(
     `
@@ -482,6 +529,9 @@ export async function listSchedules(pool: Pool, filters: ScheduleFilters): Promi
           and session.sales_state = 'open'
           and session.starts_at > now()
           and (session.starts_at at time zone city.timezone)::date = $1::date
+          -- Index-friendly bound that covers every timezone; the exact local-date test is above.
+          and session.starts_at >= $1::date - interval '1 day'
+          and session.starts_at < $1::date + interval '2 days'
           and ($2::text is null or city.slug = $2)
           and ($3::text is null or session.movie_slug = $3)
           and ($4::text is null or venue.slug = $4)

@@ -42,6 +42,7 @@ import {
   catalogSlugParamsSchema,
   cinemaQuoteRequestSchema,
   cinemaScheduleQuerySchema,
+  cinemaScheduleAvailabilityQuerySchema,
   cinemaVenueListQuerySchema,
   createOrderRequestSchema,
   seatHoldRequestSchema,
@@ -764,6 +765,16 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
       config,
       'cinema',
       `/internal/v1/cinema/venues/${encodeURIComponent(slug)}${encodeQuery(query)}`,
+    )
+  })
+  app.get('/api/v1/cinema/schedule-availability', async (request, response) => {
+    const query = parseQuery(cinemaScheduleAvailabilityQuerySchema, request)
+    await proxyDomainRequest(
+      request,
+      response,
+      config,
+      'cinema',
+      '/internal/v1/cinema/schedule-availability' + encodeQuery(query),
     )
   })
   app.get('/api/v1/cinema/schedules', async (request, response) => {

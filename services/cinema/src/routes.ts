@@ -6,6 +6,7 @@ import {
   adminCinemaPricingQuerySchema,
   cinemaQuoteRequestSchema,
   cinemaScheduleQuerySchema,
+  cinemaScheduleAvailabilityQuerySchema,
   cinemaVenueListQuerySchema,
   catalogSlugParamsSchema,
   seatLayoutSchema,
@@ -27,6 +28,7 @@ import {
   getVenueBySlug,
   listCities,
   listSchedules,
+  listScheduleAvailability,
   listStaffVenues,
   listStaffSchedules,
   listStaffPricingRules,
@@ -177,6 +179,19 @@ export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaCon
     if (!venue) throw new HttpError(404, 'VENUE_NOT_FOUND', 'The requested cinema was not found.')
     const signedUrls = await signGallery(config.mediaStore, venue.gallery)
     sendCached(request, response, revision, { data: toVenueDetail(venue, signedUrls) })
+  })
+
+  app.get('/internal/v1/cinema/schedule-availability', async (request, response) => {
+    const query = parseQuery(cinemaScheduleAvailabilityQuerySchema, request)
+    if (query.date) assertCalendarDate(query.date)
+    const revision = await readCinemaRevision(pool)
+    const data = await listScheduleAvailability(pool, {
+      citySlug: query.citySlug,
+      movieSlug: query.movieSlug,
+      venueSlug: query.venueSlug,
+      date: query.date,
+    })
+    sendCached(request, response, revision, { data })
   })
 
   app.get('/internal/v1/cinema/schedules', async (request, response) => {

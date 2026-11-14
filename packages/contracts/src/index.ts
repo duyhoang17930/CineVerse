@@ -871,6 +871,20 @@ export const cinemaScheduleQuerySchema = z
   })
   .strict()
 
+/** Filters for the dates / venues / movies that still have bookable sessions. */
+export const cinemaScheduleAvailabilityQuerySchema = z
+  .object({
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+    citySlug: catalogSlugSchema.optional(),
+    movieSlug: catalogSlugSchema.optional(),
+    venueSlug: catalogSlugSchema.optional(),
+    locale: catalogLocaleSchema,
+  })
+  .strict()
+
 export const cinemaQuoteRequestSchema = z
   .object({
     sessionId: z.string().uuid(),

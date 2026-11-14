@@ -2234,6 +2234,7 @@ export function toMovieSummary(
     artwork,
     sourceMedia,
     trailerUrl,
+    releaseDate: movie.release_date,
     genres: movie.genres,
     ...(movie.credits ? { credits: movie.credits } : {}),
     ...(movie.score === null ? {} : { score: movie.score }),

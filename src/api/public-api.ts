@@ -9,6 +9,7 @@ export interface Page<T> {
 
 export interface MovieDto extends MovieSummary {
   locale: string
+  releaseDate?: string | null
   genres: Array<{ slug: string; name: string }>
   credits?: Array<{ displayName: string; role: string; characterName?: string | null }>
 }
@@ -259,6 +260,16 @@ export const publicApi = {
       ),
     listSchedules: (query: Record<string, string | number | undefined>) =>
       publicApiRequest<Page<ScheduleDto>>('/api/v1/cinema/schedules' + queryString(query)),
+    /** Dates (YYYY-MM-DD, venue-local), venue slugs and movie slugs that still have bookable sessions. */
+    getScheduleAvailability: (query: {
+      movieSlug?: string
+      venueSlug?: string
+      citySlug?: string
+      date?: string
+    }) =>
+      publicApiRequest<{ data: { dates: string[]; venues: string[]; movies: string[] } }>(
+        '/api/v1/cinema/schedule-availability' + queryString(query),
+      ),
     getSession: (id: string) =>
       publicApiRequest<{ data: ScheduleDto }>(`/api/v1/cinema/sessions/${segment(id)}`),
     getSeatLayout: (id: string) =>
