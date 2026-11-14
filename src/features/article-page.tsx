@@ -56,7 +56,19 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
             </figure>
           ))}
           <article className="policy-copy space-y-4">
-            {body.map((part, index) => <p key={index} className="whitespace-pre-wrap">{part.replace(/^#{1,6}\s+/, '')}</p>)}
+            {body.map((part, index) => {
+              const image = part.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/)
+              if (image) {
+                return (
+                  <figure key={index} className="my-6">
+                    <img src={image[2]} alt={image[1]} loading="lazy" className="mx-auto h-auto max-w-full rounded-lg" />
+                  </figure>
+                )
+              }
+              const heading = part.match(/^#{1,6}\s+([\s\S]+)$/)
+              if (heading) return <h2 key={index} className="pt-2 text-xl font-semibold leading-snug">{heading[1]}</h2>
+              return <p key={index} className="whitespace-pre-wrap">{part}</p>
+            })}
           </article>
           {(() => {
             const stills = (data.sourceMedia ?? []).filter((media) => media.kind === 'still').sort((a, b) => (a.position ?? 0) - (b.position ?? 0))

@@ -31,6 +31,8 @@ const migrationSets = {
     '20261114000010_galaxy_imax.sql',
     '20261114000011_catalog_cineverse_brand.sql',
     '20261114000014_catalog_accent_insensitive_search.sql',
+    '20261114000016_galaxy_article_bodies.sql',
+    '20261114000017_galaxy_movie_genres_durations.sql',
   ],
   cinema: [
     '20261028000003_cinema_schedule_pricing.sql',
@@ -53,6 +55,7 @@ const migrationSets = {
     '20261113000012_retail_staff_management.sql',
     '20261114000006_retail_cloudinary_image_urls.sql',
     '20261114000013_retail_cineverse_brand.sql',
+    '20261114000015_retail_demo_stock.sql',
   ],
   support: [
     '20261028000010_support_cases.sql',

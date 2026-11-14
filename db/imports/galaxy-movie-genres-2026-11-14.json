@@ -1,0 +1,1006 @@
+{
+  "source": "Galaxy Cinema movie pages (galaxycine.vn/dat-ve/<slug>/), movieDetail.categories and duration",
+  "capturedAt": "2026-11-14",
+  "sourceOwner": "Galaxy Cinema",
+  "note": "Genres and running times for movies CineVerse already lists from the same source. A duration of 0 on the source is recorded as null (unknown).",
+  "movies": [
+    {
+      "slug": "a-man-of-his-time",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/a-man-of-his-time/",
+      "galaxyTitle": "Người Gặp Thời/ A Man Of His Time (EUFF)",
+      "durationMinutes": 155,
+      "genres": [
+        {
+          "slug": "history",
+          "name": "Lịch sử",
+          "galaxySlug": "lich-su"
+        }
+      ]
+    },
+    {
+      "slug": "all-of-a-sudden",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/all-of-a-sudden/",
+      "galaxyTitle": "Thốt Nhiên/ All Of A Sudden (EUFF)",
+      "durationMinutes": 196,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "amrum",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/amrum/",
+      "galaxyTitle": "Amrum (EUFF)",
+      "durationMinutes": 93,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        },
+        {
+          "slug": "history",
+          "name": "Lịch sử",
+          "galaxySlug": "lich-su"
+        }
+      ]
+    },
+    {
+      "slug": "avengers-doomsday",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/avengers-doomsday/",
+      "galaxyTitle": "Avengers: Ngày Tận Thế",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        },
+        {
+          "slug": "fantasy",
+          "name": "Giả tưởng",
+          "galaxySlug": "gia-tuong"
+        },
+        {
+          "slug": "adventure",
+          "name": "Phiêu lưu",
+          "galaxySlug": "phieu-luu"
+        }
+      ]
+    },
+    {
+      "slug": "bat-ca-ba-tay",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/bat-ca-ba-tay/",
+      "galaxyTitle": "Bắt Cá Ba Tay",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "romance",
+          "name": "Tình cảm",
+          "galaxySlug": "tinh-cam"
+        },
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        }
+      ]
+    },
+    {
+      "slug": "because-i-love-bad-weather",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/because-i-love-bad-weather/",
+      "galaxyTitle": "Vì Tôi Yêu Những Ngày Mưa/ Because I Love Bad Weather (EUFF)",
+      "durationMinutes": 110,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        },
+        {
+          "slug": "romance",
+          "name": "Tình cảm",
+          "galaxySlug": "tinh-cam"
+        }
+      ]
+    },
+    {
+      "slug": "bo-sua-bay",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/bo-sua-bay/",
+      "galaxyTitle": "Bò Sữa Bay",
+      "durationMinutes": 108,
+      "genres": [
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        },
+        {
+          "slug": "romance",
+          "name": "Tình cảm",
+          "galaxySlug": "tinh-cam"
+        },
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        }
+      ]
+    },
+    {
+      "slug": "chi-chi-em-em-3",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/chi-chi-em-em-3/",
+      "galaxyTitle": "Chị Chị Em Em 3",
+      "durationMinutes": 122,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        },
+        {
+          "slug": "romance",
+          "name": "Tình cảm",
+          "galaxySlug": "tinh-cam"
+        }
+      ]
+    },
+    {
+      "slug": "chuyen-di-nho-doi",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/chuyen-di-nho-doi/",
+      "galaxyTitle": "Chuyến Đi Nhờ Đời",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "clayface",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/clayface/",
+      "galaxyTitle": "Clayface",
+      "durationMinutes": 108,
+      "genres": [
+        {
+          "slug": "horror",
+          "name": "Kinh dị",
+          "galaxySlug": "kinh-di"
+        },
+        {
+          "slug": "thriller",
+          "name": "Giật gân",
+          "galaxySlug": "giat-gan"
+        }
+      ]
+    },
+    {
+      "slug": "con-mat-thu-ba",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/con-mat-thu-ba/",
+      "galaxyTitle": "Con Mắt Thứ Ba",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "horror",
+          "name": "Kinh dị",
+          "galaxySlug": "kinh-di"
+        }
+      ]
+    },
+    {
+      "slug": "deaf",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/deaf/",
+      "galaxyTitle": "Điếc/ Deaf (EUFF)",
+      "durationMinutes": 99,
+      "genres": [
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        }
+      ]
+    },
+    {
+      "slug": "drowning-dry",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/drowning-dry/",
+      "galaxyTitle": "Đuối Cạn/ Drowning Dry (EUFF)",
+      "durationMinutes": 86,
+      "genres": [
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        }
+      ]
+    },
+    {
+      "slug": "dune",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/dune/",
+      "galaxyTitle": "Dune: Hành Tinh Cát",
+      "durationMinutes": 165,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        },
+        {
+          "slug": "adventure",
+          "name": "Phiêu lưu",
+          "galaxySlug": "phieu-luu"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "dune-2",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/dune-2/",
+      "galaxyTitle": "Dune: Hành Tinh Cát - Phần Hai",
+      "durationMinutes": 166,
+      "genres": [
+        {
+          "slug": "fantasy",
+          "name": "Giả tưởng",
+          "galaxySlug": "gia-tuong"
+        },
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        }
+      ]
+    },
+    {
+      "slug": "dune-3",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/dune-3/",
+      "galaxyTitle": "Dune: Hành Tinh Cát - Phần 3",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "fantasy",
+          "name": "Giả tưởng",
+          "galaxySlug": "gia-tuong"
+        },
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        }
+      ]
+    },
+    {
+      "slug": "fatherland",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/fatherland/",
+      "galaxyTitle": "Quê Nhà/ Fatherland (EUFF)",
+      "durationMinutes": 82,
+      "genres": [
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        },
+        {
+          "slug": "history",
+          "name": "Lịch sử",
+          "galaxySlug": "lich-su"
+        }
+      ]
+    },
+    {
+      "slug": "five-seconds",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/five-seconds/",
+      "galaxyTitle": "Năm Giây/ Five Seconds (EUFF)",
+      "durationMinutes": 105,
+      "genres": [
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        }
+      ]
+    },
+    {
+      "slug": "focker-in-law",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/focker-in-law/",
+      "galaxyTitle": "Gặp Gỡ Thông Gia: Dâu Mới Trình Làng",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        },
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        }
+      ]
+    },
+    {
+      "slug": "four-mothers",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/four-mothers/",
+      "galaxyTitle": "Bốn Bà Mẹ/ Four Mothers (EUFF)",
+      "durationMinutes": 89,
+      "genres": [
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        },
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        }
+      ]
+    },
+    {
+      "slug": "gatto",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/gatto/",
+      "galaxyTitle": "Gatto: Cuộc Phiêu Lưu Của Mèo Nero",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        },
+        {
+          "slug": "adventure",
+          "name": "Phiêu lưu",
+          "galaxySlug": "phieu-luu"
+        },
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        }
+      ]
+    },
+    {
+      "slug": "godzilla-minus-zero",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/godzilla-minus-zero/",
+      "galaxyTitle": "Godzilla Trừ Không",
+      "durationMinutes": 135,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        }
+      ]
+    },
+    {
+      "slug": "hexed",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/hexed/",
+      "galaxyTitle": "Hexed: Thế Giới Phép Thuật",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        },
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        },
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        }
+      ]
+    },
+    {
+      "slug": "how-to-rob-a-bank",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/how-to-rob-a-bank/",
+      "galaxyTitle": "Bí Kíp Luyện Cướp",
+      "durationMinutes": 122,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        }
+      ]
+    },
+    {
+      "slug": "huyet-thong",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/huyet-thong/",
+      "galaxyTitle": "Huyết Thống",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "horror",
+          "name": "Kinh dị",
+          "galaxySlug": "kinh-di"
+        }
+      ]
+    },
+    {
+      "slug": "ice-age-boiling-point",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/ice-age-boiling-point/",
+      "galaxyTitle": "Kỷ Băng Hà: Điểm Bùng Nổ",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        },
+        {
+          "slug": "adventure",
+          "name": "Phiêu lưu",
+          "galaxySlug": "phieu-luu"
+        },
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        }
+      ]
+    },
+    {
+      "slug": "in-waves",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/in-waves/",
+      "galaxyTitle": "Trong Từng Con Sóng/ In Waves (EUFF)",
+      "durationMinutes": 91,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        },
+        {
+          "slug": "romance",
+          "name": "Lãng mạn",
+          "galaxySlug": "lang-man"
+        }
+      ]
+    },
+    {
+      "slug": "it-could-have-been-us",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/it-could-have-been-us/",
+      "galaxyTitle": "Nếu Là Chúng Ta/ It Could Have Been Us (EUFF)",
+      "durationMinutes": 91,
+      "genres": [
+        {
+          "slug": "documentary",
+          "name": "Tài liệu",
+          "galaxySlug": "tai-lieu"
+        },
+        {
+          "slug": "history",
+          "name": "Lịch sử",
+          "galaxySlug": "lich-su"
+        }
+      ]
+    },
+    {
+      "slug": "kings-of-the-road",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/kings-of-the-road/",
+      "galaxyTitle": "Những Ông Hoàng Xa Lộ/ Kings Of The Road (EUFF)",
+      "durationMinutes": 175,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "la-dolce-vita",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/la-dolce-vita/",
+      "galaxyTitle": "Cuộc Sống Ngọt Ngào/ La Dolce Vita (EUFF)",
+      "durationMinutes": 174,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "mavka-the-true-myth",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/mavka-the-true-myth/",
+      "galaxyTitle": "Mavka: Thần Thoại Chưa Kể/ Mavka: The True Myth (EUFF)",
+      "durationMinutes": 90,
+      "genres": [
+        {
+          "slug": "fantasy",
+          "name": "Giả tưởng",
+          "galaxySlug": "gia-tuong"
+        },
+        {
+          "slug": "romance",
+          "name": "Lãng mạn",
+          "galaxySlug": "lang-man"
+        }
+      ]
+    },
+    {
+      "slug": "me-min",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/me-min/",
+      "galaxyTitle": "Mẹ Mìn",
+      "durationMinutes": 112,
+      "genres": [
+        {
+          "slug": "thriller",
+          "name": "Giật gân",
+          "galaxySlug": "giat-gan"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "mother-for-a-little-mammoth",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/mother-for-a-little-mammoth/",
+      "galaxyTitle": "Ma Mút Con Vượt Kỷ Băng Hà",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        },
+        {
+          "slug": "adventure",
+          "name": "Phiêu lưu",
+          "galaxySlug": "phieu-luu"
+        }
+      ]
+    },
+    {
+      "slug": "nepela",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/nepela/",
+      "galaxyTitle": "Nepela (EUFF)",
+      "durationMinutes": 100,
+      "genres": [
+        {
+          "slug": "history",
+          "name": "Lịch sử",
+          "galaxySlug": "lich-su"
+        },
+        {
+          "slug": "sports",
+          "name": "Thể thao",
+          "galaxySlug": "the-thao"
+        }
+      ]
+    },
+    {
+      "slug": "ngay-con-con-me",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/ngay-con-con-me/",
+      "galaxyTitle": "Ngày Con Còn Mẹ",
+      "durationMinutes": 107,
+      "genres": [
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "nguoi-me-xau",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/nguoi-me-xau/",
+      "galaxyTitle": "Người Mẹ Xấu",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "romance",
+          "name": "Tình cảm",
+          "galaxySlug": "tinh-cam"
+        },
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        }
+      ]
+    },
+    {
+      "slug": "nhat-quy-nhi-ma",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/nhat-quy-nhi-ma/",
+      "galaxyTitle": "Nhất Quỷ Nhì Ma",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "horror",
+          "name": "Kinh dị",
+          "galaxySlug": "kinh-di"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "ordet",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/ordet/",
+      "galaxyTitle": "Thánh Ngôn/ Ordet (EUFF)",
+      "durationMinutes": 126,
+      "genres": [
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "peacock",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/peacock/",
+      "galaxyTitle": "Chim Công/ Peacock (EUFF)",
+      "durationMinutes": 102,
+      "genres": [
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "pickpocket",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/pickpocket/",
+      "galaxyTitle": "Kẻ Móc Túi/ Pickpocket (EUFF)",
+      "durationMinutes": 76,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "ramayana-rise-of-a-legend",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/ramayana-rise-of-a-legend/",
+      "galaxyTitle": "Ramayana: Khởi Nguồn Một Huyền Thoại",
+      "durationMinutes": 168,
+      "genres": [
+        {
+          "slug": "fantasy",
+          "name": "Giả tưởng",
+          "galaxySlug": "gia-tuong"
+        },
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        }
+      ]
+    },
+    {
+      "slug": "reawaken-man-the-red",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/reawaken-man-the-red/",
+      "galaxyTitle": "Kẻ Hồi Sinh",
+      "durationMinutes": 101,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        }
+      ]
+    },
+    {
+      "slug": "rose",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/rose/",
+      "galaxyTitle": "Rose",
+      "durationMinutes": 94,
+      "genres": [
+        {
+          "slug": "biography",
+          "name": "Tiểu sử",
+          "galaxySlug": "tieu-su"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "rosetta",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/rosetta/",
+      "galaxyTitle": "Rosetta (EUFF)",
+      "durationMinutes": 95,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "scarborn",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/scarborn/",
+      "galaxyTitle": "Kos/ Scarborn (EUFF)",
+      "durationMinutes": 119,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        },
+        {
+          "slug": "history",
+          "name": "Lịch sử",
+          "galaxySlug": "lich-su"
+        }
+      ]
+    },
+    {
+      "slug": "shaun-the-sheep-the-beast-of-mossy-bottom",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/shaun-the-sheep-the-beast-of-mossy-bottom/",
+      "galaxyTitle": "Shaun The Sheep: \"Quái Lạ\" Ghé Nhà",
+      "durationMinutes": 91,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        }
+      ]
+    },
+    {
+      "slug": "stormskerry-maja",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/stormskerry-maja/",
+      "galaxyTitle": "Maja Ở Đảo Bão/ Stormskerry Maja (EUFF)",
+      "durationMinutes": 163,
+      "genres": [
+        {
+          "slug": "history",
+          "name": "Lịch sử",
+          "galaxySlug": "lich-su"
+        },
+        {
+          "slug": "romance",
+          "name": "Lãng mạn",
+          "galaxySlug": "lang-man"
+        }
+      ]
+    },
+    {
+      "slug": "the-admiral",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/the-admiral/",
+      "galaxyTitle": "Đô Đốc Michiel De Ruyter/ Admiral (Michiel De Ruyter) (EUFF)",
+      "durationMinutes": 138,
+      "genres": [
+        {
+          "slug": "history",
+          "name": "Lịch sử",
+          "galaxySlug": "lich-su"
+        },
+        {
+          "slug": "adventure",
+          "name": "Phiêu lưu",
+          "galaxySlug": "phieu-luu"
+        }
+      ]
+    },
+    {
+      "slug": "the-angry-birds-movie-3",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/the-angry-birds-movie-3/",
+      "galaxyTitle": "Phim Angry Birds 3",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        }
+      ]
+    },
+    {
+      "slug": "the-cat-in-the-hat",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/the-cat-in-the-hat/",
+      "galaxyTitle": "Chàng Mèo Mang Mũ",
+      "durationMinutes": 107,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        },
+        {
+          "slug": "adventure",
+          "name": "Phiêu lưu",
+          "galaxySlug": "phieu-luu"
+        }
+      ]
+    },
+    {
+      "slug": "the-hunger-games-sunrise-on-the-reaping",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/the-hunger-games-sunrise-on-the-reaping/",
+      "galaxyTitle": "Đấu Trường Sinh Tử: Bình Minh Ngày Chiêu Quân",
+      "durationMinutes": 158,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        },
+        {
+          "slug": "fantasy",
+          "name": "Giả tưởng",
+          "galaxySlug": "gia-tuong"
+        }
+      ]
+    },
+    {
+      "slug": "the-last-whale-singer",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/the-last-whale-singer/",
+      "galaxyTitle": "Tiếng Hát Cá Voi",
+      "durationMinutes": 79,
+      "genres": [
+        {
+          "slug": "animation",
+          "name": "Hoạt hình",
+          "galaxySlug": "hoat-hinh"
+        }
+      ]
+    },
+    {
+      "slug": "the-rope-curse-4-kuntilanak",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/the-rope-curse-4-kuntilanak/",
+      "galaxyTitle": "Thòng Lọng Ma: Quỷ Cái Đòi Mạng",
+      "durationMinutes": 105,
+      "genres": [
+        {
+          "slug": "horror",
+          "name": "Kinh dị",
+          "galaxySlug": "kinh-di"
+        }
+      ]
+    },
+    {
+      "slug": "three-kilometres-to-the-end-of-the-world",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/three-kilometres-to-the-end-of-the-world/",
+      "galaxyTitle": "Ba Cây Số Từ Nơi Tận Cùng Thế Giới/ Three Kilometres To The End Of The World (EUFF)",
+      "durationMinutes": 105,
+      "genres": [
+        {
+          "slug": "thriller",
+          "name": "Giật gân",
+          "galaxySlug": "giat-gan"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "trai-buon-nguoi",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/trai-buon-nguoi/",
+      "galaxyTitle": "Trại Buôn Người",
+      "durationMinutes": 135,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        },
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    },
+    {
+      "slug": "trai-giam-hanh-phuc",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/trai-giam-hanh-phuc/",
+      "galaxyTitle": "Trại Giam Hạnh Phúc",
+      "durationMinutes": 127,
+      "genres": [
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        },
+        {
+          "slug": "romance",
+          "name": "Tình cảm",
+          "galaxySlug": "tinh-cam"
+        },
+        {
+          "slug": "family",
+          "name": "Gia đình",
+          "galaxySlug": "gia-dinh"
+        }
+      ]
+    },
+    {
+      "slug": "violent-night-2",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/violent-night-2/",
+      "galaxyTitle": "Đêm Hung Tàn 2",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "action",
+          "name": "Hành động",
+          "galaxySlug": "hanh-dong"
+        },
+        {
+          "slug": "comedy",
+          "name": "Hài",
+          "galaxySlug": "hai"
+        }
+      ]
+    },
+    {
+      "slug": "werwulf",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/werwulf/",
+      "galaxyTitle": "Werwulf Ma Sói",
+      "durationMinutes": null,
+      "genres": [
+        {
+          "slug": "horror",
+          "name": "Kinh dị",
+          "galaxySlug": "kinh-di"
+        }
+      ]
+    },
+    {
+      "slug": "without-air",
+      "sourceUrl": "https://www.galaxycine.vn/dat-ve/without-air/",
+      "galaxyTitle": "Âm Thanh Của Im Lặng/ Without Air (EUFF)",
+      "durationMinutes": 105,
+      "genres": [
+        {
+          "slug": "psychological",
+          "name": "Tâm lý",
+          "galaxySlug": "tam-ly"
+        }
+      ]
+    }
+  ],
+  "missing": []
+}

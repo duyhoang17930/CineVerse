@@ -528,6 +528,37 @@ export async function updateSession(
   return { entityType: 'sessions', entityId: id }
 }
 
+/**
+ * A session can only be sold when at least one published price rule covers it, using the same
+ * match as the price quote: venue, local weekday, format (or any format), validity dates and the
+ * local start time. Without it customers could hold seats that can never be priced.
+ */
+async function assertSessionPriced(client: PoolClient, id: string): Promise<void> {
+  const priced = await exists(
+    client,
+    `select 1
+     from cinema.sessions session
+     join cinema.venues venue on venue.id = session.venue_id
+     join cinema.cities city on city.id = venue.city_id
+     join cinema.pricing_rules rule on rule.venue_id = session.venue_id and rule.status = 'published'
+     join cinema.ticket_classes ticket on ticket.id = rule.ticket_class_id and ticket.status = 'published'
+     where session.id = $1
+       and rule.day_of_week = extract(dow from session.starts_at at time zone city.timezone)::int
+       and (rule.format_slug is null or rule.format_slug = session.format_slug)
+       and rule.valid_from <= (session.starts_at at time zone city.timezone)::date
+       and (rule.valid_until is null or rule.valid_until >= (session.starts_at at time zone city.timezone)::date)
+       and rule.starts_local_time <= (session.starts_at at time zone city.timezone)::time
+       and rule.ends_local_time > (session.starts_at at time zone city.timezone)::time`,
+    [id],
+  )
+  if (!priced) {
+    throw conflict(
+      'SESSION_PRICE_MISSING',
+      'Chưa có bảng giá vé áp dụng cho suất chiếu này (theo rạp, ngày trong tuần, khung giờ và định dạng). Hãy tạo và xuất bản giá vé trước khi mở bán.',
+    )
+  }
+}
+
 export async function commandSession(
   context: MutationContext,
   id: string,
@@ -557,6 +588,7 @@ export async function commandSession(
           : 'Không thể đổi trạng thái bán vé ở trạng thái hiện tại.',
       )
     }
+    if (target === 'open') await assertSessionPriced(context.client, id)
     await context.client.query(
       `update cinema.sessions set sales_state = $2, updated_at = clock_timestamp() where id = $1`,
       [id, target],
@@ -597,6 +629,7 @@ export async function commandSession(
           'Thành phố, rạp, phòng chiếu và sơ đồ ghế phải được xuất bản trước.',
         )
       }
+      await assertSessionPriced(context.client, id)
       await context.client.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [
         `cinema-auditorium:${session.auditorium_id}`,
       ])
