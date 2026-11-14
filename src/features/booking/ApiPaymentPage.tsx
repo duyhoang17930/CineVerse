@@ -2,6 +2,29 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Link, useNavigate } from '../../components'
 import { createIdempotencyKey, publicApi } from '../../api/public-api'
 import { useApiResource, ApiResourceMessage } from '../../api/use-resource'
+import { customerErrorMessage } from '../../api/customer-errors'
+import { AuthDialog } from '../SiteHeader'
+
+const orderStatusLabels: Record<string, string> = {
+  awaiting_payment: 'Chờ thanh toán',
+  paid: 'Đã thanh toán',
+  confirmed: 'Đã xác nhận',
+  expired: 'Đã hết hạn',
+  cancelled: 'Đã hủy',
+  reconciliation: 'Đang đối soát',
+}
+const attemptStatusLabels: Record<string, string> = {
+  provider_unconfigured: 'Chưa kết nối cổng thanh toán',
+  pending: 'Đang chờ thanh toán',
+  succeeded: 'Thanh toán thành công',
+  failed: 'Thanh toán thất bại',
+  cancelled: 'Đã hủy',
+  late_success: 'Thanh toán trễ, đang xử lý',
+  refund_pending: 'Đang hoàn tiền',
+  refunded: 'Đã hoàn tiền',
+  reconciliation_required: 'Đang đối soát',
+}
+const label = (labels: Record<string, string>, value: string) => labels[value] ?? 'Đang cập nhật'
 
 const money = (amount: number, currency: string) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
@@ -15,6 +38,7 @@ export function ApiPaymentPage({ search }: { search: string }) {
   const navigate = useNavigate()
   const [attemptBusy, setAttemptBusy] = useState(false)
   const [error, setError] = useState('')
+  const [loginOpen, setLoginOpen] = useState(false)
   const attemptKey = useRef<string | null>(null)
   const account = useApiResource('payment-account-session', () => publicApi.auth.session())
   const order = useApiResource(
@@ -54,7 +78,7 @@ export function ApiPaymentPage({ search }: { search: string }) {
           encodeURIComponent(result.data.id),
       )
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Payment is unavailable.')
+      setError(customerErrorMessage(cause, 'Chưa thể bắt đầu thanh toán. Vui lòng thử lại sau.'))
     } finally {
       setAttemptBusy(false)
     }
@@ -82,7 +106,9 @@ export function ApiPaymentPage({ search }: { search: string }) {
               </div>
               <div>
                 <dt className="text-gray-500">Trạng thái</dt>
-                <dd className="mt-1 font-semibold">{order.data.status}</dd>
+                <dd className="mt-1 font-semibold">
+                  {label(orderStatusLabels, order.data.status)}
+                </dd>
               </div>
               <div>
                 <dt className="text-gray-500">Số tiền</dt>
@@ -101,11 +127,7 @@ export function ApiPaymentPage({ search }: { search: string }) {
             <>
               <h2 className="text-xl font-bold">Đăng nhập để tiếp tục</h2>
               <p className="mt-4 text-sm">Giao dịch thanh toán được gắn với tài khoản của bạn.</p>
-              <button
-                type="button"
-                className="mt-5 underline"
-                onClick={() => window.dispatchEvent(new Event('cine-login'))}
-              >
+              <button type="button" className="mt-5 underline" onClick={() => setLoginOpen(true)}>
                 Đăng nhập
               </button>
               {account.status === 'error' && (
@@ -125,7 +147,8 @@ export function ApiPaymentPage({ search }: { search: string }) {
                     mã QR thanh toán.
                   </p>
                   <p className="mt-5 rounded bg-white/15 p-4 text-sm">
-                    Trạng thái thanh toán: <strong>{attempt.data.data.status}</strong>
+                    Trạng thái thanh toán:{' '}
+                    <strong>{label(attemptStatusLabels, attempt.data.data.status)}</strong>
                   </p>
                 </>
               )}
@@ -153,6 +176,16 @@ export function ApiPaymentPage({ search }: { search: string }) {
           )}
         </section>
       </div>
+      {loginOpen && (
+        <AuthDialog
+          mode="login"
+          close={() => setLoginOpen(false)}
+          signedIn={() => {
+            setLoginOpen(false)
+            window.dispatchEvent(new Event('cine-auth-changed'))
+          }}
+        />
+      )}
       <footer className="mt-auto border-t bg-[#f8f8f8] px-5 py-6 text-center text-sm text-gray-500">
         Khả năng thanh toán phụ thuộc vào nhà cung cấp đã cấu hình.
       </footer>

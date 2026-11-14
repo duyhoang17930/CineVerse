@@ -9,6 +9,7 @@ import {
 } from '../api/public-api'
 import { useApiResource, ApiResourceMessage } from '../api/use-resource'
 import { listAllProducts } from '../api/catalog-data'
+import { customerErrorMessage } from '../api/customer-errors'
 
 const money = (n: number, currency = 'VND') =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
@@ -63,7 +64,7 @@ export function ApiCineTagPage({ category }: { category: string }) {
       setCart(result.data)
       orderKey.current = null
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The cart could not be updated.')
+      setError(customerErrorMessage(cause, 'Không thể cập nhật giỏ hàng. Vui lòng thử lại.'))
     } finally {
       setBusyVariant('')
     }
@@ -89,7 +90,7 @@ export function ApiCineTagPage({ category }: { category: string }) {
         .catch(() => undefined)
       setCartOpen(true)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The order could not be created.')
+      setError(customerErrorMessage(cause, 'Không thể tạo đơn hàng. Vui lòng thử lại.'))
     } finally {
       setBusy(false)
     }
@@ -103,7 +104,7 @@ export function ApiCineTagPage({ category }: { category: string }) {
       const result = await publicApi.retail.cancelOrder(order.id)
       setOrder(result.data as { id: string; status: string; totalAmount: number; currency: string })
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The order could not be cancelled.')
+      setError(customerErrorMessage(cause, 'Không thể hủy đơn hàng. Vui lòng thử lại.'))
     } finally {
       setBusy(false)
     }

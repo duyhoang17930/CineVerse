@@ -25,6 +25,7 @@ import {
   createCheckoutQuote,
   existingCheckoutQuote,
   existingOrder,
+  listAvailableConcessions,
   orderRequestFingerprint,
   publishedConcessionPrices,
   readCheckoutQuoteForOrder,
@@ -71,6 +72,16 @@ export function registerBookingRoutes(app: Express, pool: Pool, config: BookingC
       data,
       page: { limit: query.limit, nextCursor: hasMore ? (data.at(-1)?.id ?? null) : null },
     })
+  })
+
+  app.get('/internal/v1/booking/concessions', async (request, response) => {
+    const locale =
+      typeof request.query.locale === 'string' &&
+      /^[a-z]{2}(-[A-Z]{2})?$/.test(request.query.locale)
+        ? request.query.locale
+        : 'vi'
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: await listAvailableConcessions(pool, locale) })
   })
 
   app.get('/internal/v1/booking/sessions/:id/seats', async (request, response) => {

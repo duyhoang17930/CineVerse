@@ -186,6 +186,37 @@ export async function readHoldForCheckout(
   return { ...hold, seat_ids: owned.seatIds }
 }
 
+/** Customer-facing list of concessions that checkout can currently price (one row per code). */
+export async function listAvailableConcessions(
+  pool: Pool,
+  locale: string,
+): Promise<Array<{ code: string; label: string; amount: number; currency: string }>> {
+  const result = await pool.query<{
+    code: string
+    label: string
+    amount: string
+    currency: string
+  }>(
+    `select distinct on (code) code, label, amount::text as amount, currency::text as currency
+     from booking.concession_prices
+     where status = 'published' and locale = any($1::text[])
+       and valid_from <= clock_timestamp()
+       and (valid_until is null or valid_until > clock_timestamp())
+     order by code, (locale = $2) desc, version desc`,
+    [[...new Set([locale, 'vi'])], locale],
+  )
+  return result.rows
+    .map((row) => ({
+      code: row.code,
+      label: row.label,
+      amount: Number(row.amount),
+      currency: row.currency.trim(),
+    }))
+    .sort(
+      (left, right) => left.amount - right.amount || left.label.localeCompare(right.label, 'vi'),
+    )
+}
+
 export async function publishedConcessionPrices(
   pool: Pool,
   codes: string[],

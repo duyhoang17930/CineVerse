@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { PublicApiError } from './client'
+import { Link } from '../components'
 
 export type ResourceState<T> =
   | { status: 'loading'; data: T | null; error: null }
@@ -72,6 +74,24 @@ export function ApiResourceMessage({
       <p role="status" className="py-8 text-center text-muted">
         Đang tải…
       </p>
+    )
+  }
+  if (
+    state.status === 'error' &&
+    state.error instanceof PublicApiError &&
+    state.error.status === 404
+  ) {
+    return (
+      <div
+        role="status"
+        className="my-6 rounded border border-line bg-[#f7f7f7] p-6 text-center text-sm"
+      >
+        <p className="text-base font-semibold">Nội dung không tồn tại hoặc đã ngừng hiển thị.</p>
+        <p className="mt-2 text-muted">Liên kết có thể đã cũ hoặc nội dung đã hết hạn.</p>
+        <Link to="/" className="mt-4 inline-block font-semibold text-brand">
+          Về trang chủ
+        </Link>
+      </div>
     )
   }
   if (state.status === 'error') {

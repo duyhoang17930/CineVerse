@@ -23,10 +23,10 @@ function ApiUnavailable() {
           CineVerse Cinema
         </p>
         <h1 className="mt-3 text-2xl font-black sm:text-3xl">
-          Dá»‹ch vá»¥ Ä‘ang Ä‘Æ°á»£c káº¿t ná»‘i
+          Dịch vụ đang được kết nối
         </h1>
         <p className="mt-3 text-sm leading-6 text-[#65656e]">
-          CineVerse chÆ°a thá»ƒ táº£i dá»¯ liá»‡u ráº¡p. Vui lÃ²ng thá»­ láº¡i sau.
+          CineVerse chưa thể tải dữ liệu rạp. Vui lòng thử lại sau.
         </p>
       </section>
     </main>

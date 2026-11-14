@@ -30,7 +30,8 @@ export function CinemaFooter({ flush = false }: { flush?: boolean }) {
   }
   const company = entries.find((item) => item.category === 'footer-company')
   const social = entries.filter((item) => item.category === 'footer-social')
-  const companyLines = (company?.bodyMarkdown ?? '').split(/\n\s*\n/).filter(Boolean)
+  // Tolerate authored "\n" escape sequences so they never render as literal text.
+  const companyLines = (company?.bodyMarkdown ?? '').replace(/\\n/g, '\n').split(/\n\s*\n/).filter(Boolean)
 
   return (
     <footer className={(flush ? '' : 'mt-16 ') + 'bg-[#333] py-10 text-[#ccc]'}>
@@ -49,8 +50,8 @@ export function CinemaFooter({ flush = false }: { flush?: boolean }) {
             </section>
           ))}
           <div className="space-y-6">
-            <Brand inverse />
-            <nav aria-label="Social media" className="flex flex-wrap gap-4 text-sm">
+            <div className="flex"><Brand inverse /></div>
+            <nav aria-label="Mạng xã hội" className="flex flex-wrap gap-4 text-sm">
               {social.map((item) => (
                 <a key={item.slug} href={item.bodyMarkdown} target="_blank" rel="noreferrer" className="hover:text-brand">
                   {item.title}

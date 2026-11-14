@@ -4,6 +4,7 @@ import { Button, Icon, Link, useNavigate, useToast } from '../components'
 import { Dialog } from '../components/Dialog'
 import { apiMode } from '../api/mode'
 import { publicApi } from '../api/public-api'
+import { customerErrorMessage } from '../api/customer-errors'
 import { listCatalogContentDetails } from '../api/catalog-data'
 import { useApiResource } from '../api/use-resource'
 
@@ -21,9 +22,9 @@ function buildNavigationGroups(items: NavigationItem[]): NavigationGroup[] {
   }
   return [...groups.values()]
 }
-type AuthMode = 'login' | 'register' | 'reset'
+export type AuthMode = 'login' | 'register' | 'reset'
 
-function AuthDialog({
+export function AuthDialog({
   mode: initialMode,
   close,
   signedIn,
@@ -69,7 +70,7 @@ function AuthDialog({
           close()
         }
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : 'The request could not be completed.')
+        setError(customerErrorMessage(cause, 'Không thể xử lý yêu cầu. Vui lòng thử lại.'))
       } finally {
         setSubmitting(false)
       }
@@ -331,7 +332,7 @@ export function Header({ path }: { path: string }) {
                         toast('Signed out.')
                       },
                       (cause: unknown) =>
-                        toast(cause instanceof Error ? cause.message : 'Could not sign out.'),
+                        toast(customerErrorMessage(cause, 'Không thể đăng xuất. Vui lòng thử lại.')),
                     )
                     return
                   }

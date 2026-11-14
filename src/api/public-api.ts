@@ -54,6 +54,13 @@ export interface ScheduleDto extends Session {
   layoutVersion: number
 }
 
+export interface ConcessionOfferDto {
+  code: string
+  label: string
+  amount: number
+  currency: string
+}
+
 export interface SeatLayoutDto {
   sessionId: string
   sessionVersion: number
@@ -273,6 +280,10 @@ export const publicApi = {
       publicApiRequest<{ data: TicketQuoteDto }>(`/api/v1/cinema/quotes/${segment(id)}`),
   },
   booking: {
+    listConcessions: (locale = 'vi') =>
+      publicApiRequest<{ data: ConcessionOfferDto[] }>(
+        '/api/v1/booking/concessions' + queryString({ locale }),
+      ),
     getSeats: (sessionId: string) =>
       publicApiRequest<{ data: Record<string, unknown> }>(
         `/api/v1/booking/sessions/${segment(sessionId)}/seats`,

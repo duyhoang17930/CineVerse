@@ -2,6 +2,17 @@ import { useEffect, useState } from 'react'
 import { Button, Link } from '../components'
 import { publicApi } from '../api/public-api'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
+import { customerErrorMessage } from '../api/customer-errors'
+
+const consentPurposeLabels: Record<string, string> = {
+  terms: 'Điều khoản sử dụng',
+  privacy: 'Chính sách bảo mật',
+  marketing: 'Nhận thông tin khuyến mãi',
+}
+const membershipStatusLabels: Record<string, string> = {
+  active: 'Đang hoạt động',
+  suspended: 'Tạm khóa',
+}
 
 export function MembershipPage({ tab }: { tab: string }) {
   return <ApiMembershipPage tab={tab} />
@@ -59,18 +70,18 @@ function ApiMembershipPage({ tab }: { tab: string }) {
           {memberCopy.data?.summary && <p className="mb-5 text-center text-sm text-muted">{memberCopy.data.summary}</p>}
           <div className="my-6 flex justify-center gap-3">
             <Button onClick={() => window.dispatchEvent(new Event('cine-register'))}>
-              Register
+              Đăng ký
             </Button>
             <Button variant="outline" onClick={() => window.dispatchEvent(new Event('cine-login'))}>
-              Sign in
+              Đăng nhập
             </Button>
           </div>
         </aside>
         <section className="min-w-0">
           <div className="mb-4 grid grid-cols-2 border-b border-gray-300">
             {[
-              ['account', 'Account'],
-              ['policy', 'Policy'],
+              ['account', 'Tài khoản'],
+              ['policy', 'Chính sách'],
             ].map(([value, label]) => (
               <button
                 key={value}
@@ -91,12 +102,12 @@ function ApiMembershipPage({ tab }: { tab: string }) {
               {!enabled ? (
                 <>
                   <ApiResourceMessage state={session} />
-                  <p>Sign in to view your profile, membership balance and consent history.</p>
+                  <p>Đăng nhập để xem hồ sơ, điểm Stars và lịch sử đồng ý điều khoản của bạn.</p>
                   <button
                     className="mt-4 font-semibold text-brand"
                     onClick={() => window.dispatchEvent(new Event('cine-login'))}
                   >
-                    Sign in
+                    Đăng nhập
                   </button>
                 </>
               ) : (
@@ -112,21 +123,19 @@ function ApiMembershipPage({ tab }: { tab: string }) {
                         setMessage('')
                         try {
                           const result = await publicApi.auth.updateProfile(
-                            name || profile.data.profile.displayName || 'Member',
+                            name || profile.data.profile.displayName || 'Thành viên',
                           )
                           setName(result.profile.displayName || '')
-                          setMessage('Profile saved.')
+                          setMessage('Đã lưu hồ sơ.')
                         } catch (cause) {
-                          setMessage(
-                            cause instanceof Error ? cause.message : 'Profile could not be saved.',
-                          )
+                          setMessage(customerErrorMessage(cause, 'Không thể lưu hồ sơ. Vui lòng thử lại.'))
                         } finally {
                           setSaving(false)
                         }
                       }}
                     >
                       <label className="ui-label">
-                        Display name
+                        Tên hiển thị
                         <input
                           className="ui-input mt-2"
                           value={name || profile.data.profile.displayName || ''}
@@ -136,20 +145,20 @@ function ApiMembershipPage({ tab }: { tab: string }) {
                         />
                       </label>
                       <Button type="submit" disabled={saving}>
-                        {saving ? 'Savingâ€¦' : 'Save profile'}
+                        {saving ? 'Đang lưu…' : 'Lưu hồ sơ'}
                       </Button>
                     </form>
                   )}
                   {membership.status === 'ready' && (
                     <dl className="mt-6 flex flex-wrap gap-8 rounded bg-blue-50 p-4 text-sm">
                       <div>
-                        <dt className="text-muted">Membership</dt>
+                        <dt className="text-muted">Thành viên</dt>
                         <dd className="font-semibold">
-                          {String(membershipData?.status ?? 'unknown')}
+                          {membershipStatusLabels[String(membershipData?.status)] ?? 'Đang cập nhật'}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-muted">Stars balance</dt>
+                        <dt className="text-muted">Điểm Stars</dt>
                         <dd className="font-semibold">
                           {String(membershipData?.starsBalance ?? '0')}
                         </dd>
@@ -159,18 +168,18 @@ function ApiMembershipPage({ tab }: { tab: string }) {
                   <ApiResourceMessage state={consents} />
                   {consents.status === 'ready' && (
                     <section className="mt-6">
-                      <h2 className="font-semibold">Consent history</h2>
+                      <h2 className="font-semibold">Lịch sử đồng ý</h2>
                       {consents.data.consents.length ? (
                         <ul className="mt-2 space-y-2 text-sm">
                           {consents.data.consents.map((consent, index) => (
                             <li key={index}>
-                              {String(consent.purpose)} Â· {String(consent.policyVersion)} Â·{' '}
-                              {String(consent.accepted)}
+                              {consentPurposeLabels[String(consent.purpose)] ?? 'Điều khoản'} · phiên bản{' '}
+                              {String(consent.policyVersion)} · {consent.accepted ? 'Đã đồng ý' : 'Đã rút lại'}
                             </li>
                           ))}
                         </ul>
                       ) : (
-                        <p className="mt-2 text-sm text-muted">No consent records are available.</p>
+                        <p className="mt-2 text-sm text-muted">Chưa có lịch sử đồng ý.</p>
                       )}
                     </section>
                   )}
@@ -179,11 +188,11 @@ function ApiMembershipPage({ tab }: { tab: string }) {
             </div>
           ) : (
             <article className="member-policy rounded bg-white p-5 sm:p-7">
-              <nav aria-label="Membership policy" className="mb-6 flex justify-evenly gap-2">
+              <nav aria-label="Chính sách thành viên" className="mb-6 flex justify-evenly gap-2">
                 {[
-                  ['rules', 'Thá»ƒ lá»‡'],
-                  ['benefits', 'Quyá»n lá»£i'],
-                  ['guide', 'HÆ°á»›ng dáº«n'],
+                  ['rules', 'Thể lệ'],
+                  ['benefits', 'Quyền lợi'],
+                  ['guide', 'Hướng dẫn'],
                 ].map(([value, label]) => (
                   <Link
                     key={value}

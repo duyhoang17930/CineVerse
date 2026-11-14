@@ -815,6 +815,21 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
     )
   })
 
+  app.get('/api/v1/booking/concessions', async (request, response) => {
+    const locale =
+      typeof request.query.locale === 'string' &&
+      /^[a-z]{2}(-[A-Z]{2})?$/.test(request.query.locale)
+        ? request.query.locale
+        : 'vi'
+    await proxyDomainRequest(
+      request,
+      response,
+      config,
+      'booking',
+      '/internal/v1/booking/concessions?locale=' + encodeURIComponent(locale),
+    )
+  })
+
   app.get('/api/v1/booking/sessions/:id/seats', async (request, response) => {
     const id = parseUuid(request.params.id, 'session')
     await proxyDomainRequest(

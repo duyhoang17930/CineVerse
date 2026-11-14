@@ -6,6 +6,7 @@ import { createIdempotencyKey, publicApi } from '../api/public-api'
 import { listAllCatalogContent, listAllVenues, listCatalogContentDetails, searchAllCatalogMovies } from '../api/catalog-data'
 import { coverImage, type CinemaContent } from './cinema-content'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
+import { customerErrorMessage } from '../api/customer-errors'
 export function CinemaDirectoryPage() {
   const [city, setCity] = useState('')
   const api = useApiResource(
@@ -159,7 +160,7 @@ export function FeedbackPage() {
       )
       setState('sent')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể gửi góp ý lúc này.')
+      setError(customerErrorMessage(cause, 'Không thể gửi góp ý lúc này. Vui lòng thử lại.'))
       setState('idle')
     }
   }
@@ -180,7 +181,7 @@ export function FeedbackPage() {
             ['email', 'Email', 'email'],
             ['phone', 'Số điện thoại', 'tel'],
           ].map(([name, label, type]) => (
-            <label key={name} className="text-[10px]">
+            <label key={name} className="text-sm font-semibold">
               {label}
               <input
                 required
