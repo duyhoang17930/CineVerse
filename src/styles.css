@@ -60,6 +60,14 @@
   aspect-ratio: 2048 / 682;
   object-fit: cover;
 }
+.hero-slide {
+  display: block;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
 .hero-current {
   border-radius: 3px;
 }
@@ -122,10 +130,8 @@
   z-index: 10;
   margin: -28px auto 0;
   max-width: 1150px;
-  padding: 10px;
   background: white;
   box-shadow: 0 8px 24px #0002;
-  border-radius: 4px;
 }
 .quick-booking .ui-input {
   border: 0;

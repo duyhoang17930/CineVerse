@@ -1,4 +1,5 @@
 import { Brand } from '../components/Brand'
+import { MovieMegaMenu } from './MovieMegaMenu'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button, Icon, Link, useNavigate, useToast } from '../components'
 import { Dialog } from '../components/Dialog'
@@ -227,6 +228,7 @@ export function Header({ path }: { path: string }) {
     'site-navigation',
     () => listCatalogContentDetails('service', ['navigation']),
   )
+  const [openMenu, setOpenMenu] = useState<string | null>(null)
   const menuGroups = buildNavigationGroups((navigationResource.data ?? []) as NavigationItem[])
   const navigate = useNavigate()
   const toast = useToast()
@@ -255,7 +257,18 @@ export function Header({ path }: { path: string }) {
       window.removeEventListener('cine-register', register)
     }
   }, [])
-  useEffect(() => setMobile(false), [path])
+  useEffect(() => {
+    setMobile(false)
+    setOpenMenu(null)
+  }, [path])
+  useEffect(() => {
+    if (!openMenu) return
+    const closeOutside = (event: MouseEvent) => {
+      if (!(event.target as Element).closest?.('header details')) setOpenMenu(null)
+    }
+    document.addEventListener('mousedown', closeOutside)
+    return () => document.removeEventListener('mousedown', closeOutside)
+  }, [openMenu])
   function search(event: FormEvent) {
     event.preventDefault()
     navigate('/search?q=' + encodeURIComponent(query.trim()))
@@ -279,33 +292,50 @@ export function Header({ path }: { path: string }) {
             <details
               key={group.title}
               className="relative"
+              open={openMenu === group.title}
+              // Galaxy-style: menus open on hover as well as click / keyboard.
+              onMouseEnter={() => setOpenMenu(group.title)}
+              onMouseLeave={() => setOpenMenu((current) => (current === group.title ? null : current))}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
-                  e.currentTarget.open = false
+                  setOpenMenu(null)
                   e.currentTarget.querySelector('summary')?.focus()
                 }
               }}
             >
-              <summary className="flex cursor-pointer list-none items-center gap-1 py-4 text-[13px] hover:text-brand">
+              <summary
+                onClick={(event) => {
+                  event.preventDefault()
+                  setOpenMenu((current) =>
+                    current === group.title && event.detail === 0 ? null : group.title,
+                  )
+                }}
+                className={
+                  'flex cursor-pointer list-none items-center gap-1 py-4 text-[13px] hover:text-brand ' +
+                  (openMenu === group.title ? 'text-brand' : '')
+                }
+              >
                 {group.title}
                 <Icon name="chevron" size={11} className="rotate-90" />
               </summary>
-              <div className="absolute left-0 top-full w-56 border border-line bg-white p-2 shadow-lg">
-                {group.links.map(([name, to]) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    onClick={() => {
-                      document
-                        .querySelectorAll('header details[open]')
-                        .forEach((d) => d.removeAttribute('open'))
-                    }}
-                    className="block rounded px-3 py-2.5 text-sm hover:bg-orange-50 hover:text-brand"
-                  >
-                    {name}
-                  </Link>
-                ))}
-              </div>
+              {group.title === 'Phim' ? (
+                <div className="absolute left-1/2 top-full -translate-x-1/2 border border-line bg-white shadow-[0_12px_32px_rgba(0,0,0,0.14)]">
+                  <MovieMegaMenu open={openMenu === group.title} onNavigate={() => setOpenMenu(null)} />
+                </div>
+              ) : (
+                <div className="absolute left-0 top-full w-56 border border-line bg-white p-2 shadow-lg">
+                  {group.links.map(([name, to]) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      onClick={() => setOpenMenu(null)}
+                      className="block rounded px-3 py-2.5 text-sm hover:bg-orange-50 hover:text-brand"
+                    >
+                      {name}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </details>
           ))}
         </nav>

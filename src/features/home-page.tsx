@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from '../components'
-import { HeroCarousel } from '../components/HeroCarousel'
+import { HeroCarousel, type HeroSlide } from '../components/HeroCarousel'
 import { QuickBooking } from '../components/QuickBooking'
 import { MoviePoster } from '../components/MoviePoster'
 import { listAllCatalogContent, listAllCatalogMovies } from '../api/catalog-data'
@@ -37,25 +37,38 @@ export function HomePage() {
   const entries = contentResource.data ?? []
   const articles = entries.filter((entry) => entry.category === editorial && cardImage(entry))
   const promotions = entries.filter((entry) => entry.category === 'promotion')
-  const heroImages = [
-    ...movies
-      .filter((movie) => movie.artwork.hero || movie.artwork.landscape || movie.artwork.poster)
-      .slice(0, 5)
-      .map((movie) => ({
-        src: movie.artwork.hero ?? movie.artwork.landscape ?? movie.artwork.poster!,
-        alt: movie.title,
-      })),
+  // Banners, like Galaxy's: current promotions first, then the newest released films. Each slide
+  // opens its page. Independent of the movie tab below.
+  const heroMovies = useApiResource('home-hero-movies', () =>
+    listAllCatalogMovies({ releaseStatus: 'now_showing' }),
+  )
+  const today = new Date().toISOString().slice(0, 10)
+  const heroImages: HeroSlide[] = [
     ...promotions
       .filter((entry) => cardImage(entry))
-      .slice(0, 3)
-      .map((entry) => ({ src: cardImage(entry)!, alt: entry.title })),
+      .slice(0, 6)
+      .map((entry) => ({
+        src: cardImage(entry)!,
+        alt: entry.title,
+        href: '/promotions/' + entry.slug,
+      })),
+    ...(heroMovies.data ?? [])
+      .filter((movie) => (movie.releaseDate ?? '') <= today)
+      .filter((movie) => movie.artwork.hero || movie.artwork.landscape)
+      .sort((left, right) => (right.releaseDate ?? '').localeCompare(left.releaseDate ?? ''))
+      .slice(0, 4)
+      .map((movie) => ({
+        src: movie.artwork.hero ?? movie.artwork.landscape!,
+        alt: movie.title,
+        href: '/movies/' + movie.slug,
+      })),
   ]
 
   return (
     <>
       <div className="pt-7">
         {heroImages.length ? (
-          <HeroCarousel images={heroImages} />
+          <HeroCarousel images={heroImages} autoplay />
         ) : (
           <div className="container-page py-6">
             <ApiResourceMessage state={movieResource} />

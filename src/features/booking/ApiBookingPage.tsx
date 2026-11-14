@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from '../../components'
-import {
-  publicApi,
-  createIdempotencyKey,
-  type ScheduleDto,
-  type SeatLayoutDto,
-} from '../../api/public-api'
+import { publicApi, createIdempotencyKey, type SeatLayoutDto } from '../../api/public-api'
 import { useApiResource, ApiResourceMessage } from '../../api/use-resource'
-import { listAllCatalogMovies, listAllSchedules } from '../../api/catalog-data'
+import { listAllCatalogMovies } from '../../api/catalog-data'
+import { ShowtimePicker } from './ShowtimePicker'
+import { AgeBadge } from '../../components/CinemaControls'
 import { customerErrorMessage } from '../../api/customer-errors'
 
 type SeatState = 'available' | 'held' | 'sold' | 'blocked'
@@ -56,19 +53,6 @@ function today() {
   return isoDate(new Date())
 }
 
-function nextDays(count: number) {
-  return Array.from({ length: count }, (_, offset) => {
-    const date = new Date()
-    date.setDate(date.getDate() + offset)
-    const weekday = new Intl.DateTimeFormat('vi-VN', { weekday: 'long' }).format(date)
-    return {
-      value: isoDate(date),
-      label: offset === 0 ? 'Hôm nay' : weekday.charAt(0).toUpperCase() + weekday.slice(1),
-      short: `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`,
-    }
-  })
-}
-
 function formatMoney(amount: number, currency = 'VND') {
   return new Intl.NumberFormat('vi-VN', {
     style: 'currency',
@@ -92,6 +76,7 @@ export function ApiBookingPage({ search }: { search: string }) {
   const params = new URLSearchParams(search)
   const movieFilter = params.get('movie') || ''
   const cinemaFilter = params.get('cinema') || ''
+  const cityParam = params.get('city') || ''
   const [date, setDate] = useState(params.get('date') || params.get('day') || today())
   const [sessionId, setSessionId] = useState(params.get('sessionId') || '')
   const [selected, setSelected] = useState<string[]>([])
@@ -113,9 +98,6 @@ export function ApiBookingPage({ search }: { search: string }) {
     () => publicApi.cinema.getSession(sessionId).then(({ data }) => data),
     Boolean(sessionId),
   )
-  const scheduleResource = useApiResource('booking-schedules:' + date, () =>
-    listAllSchedules({ date }),
-  )
   const movieResource = useApiResource('booking-movie-titles', listAllCatalogMovies)
   const authResource = useApiResource('booking-account-session', () => publicApi.auth.session())
   const concessionResource = useApiResource('booking-concessions', () =>
@@ -131,8 +113,7 @@ export function ApiBookingPage({ search }: { search: string }) {
     () => publicApi.booking.getSeats(sessionId).then(({ data }) => data as Availability),
     Boolean(sessionId) && Boolean(authResource.data?.user),
   )
-  const schedule =
-    sessionResource.data ?? scheduleResource.data?.find((item) => item.id === sessionId)
+  const schedule = sessionResource.data
   const movies = movieResource.data ?? []
   const movieOf = (slug: string) => movies.find((movie) => movie.slug === slug)
   const ageRating = schedule ? movieOf(schedule.movieId)?.age : undefined
@@ -167,7 +148,9 @@ export function ApiBookingPage({ search }: { search: string }) {
 
   useEffect(() => {
     if (sessionId && params.get('sessionId') !== sessionId) {
-      navigate(bookingUrl({ sessionId, date, movie: movieFilter, cinema: cinemaFilter }))
+      navigate(
+        bookingUrl({ sessionId, date, city: cityParam, movie: movieFilter, cinema: cinemaFilter }),
+      )
     }
   }, [sessionId, date, navigate])
 
@@ -199,21 +182,15 @@ export function ApiBookingPage({ search }: { search: string }) {
     setError('')
   }
 
-  const changeDate = (value: string) => {
-    setDate(value)
+  /** Picker changes go through the URL so links, refresh and the back button keep the choice. */
+  const changeSelection = (
+    next: Partial<{ city: string; movie: string; cinema: string; date: string }>,
+  ) => {
+    const values = { city: cityParam, movie: movieFilter, cinema: cinemaFilter, date, ...next }
+    if (next.date) setDate(next.date)
     setSessionId('')
     resetSelection()
-    navigate(bookingUrl({ date: value, movie: movieFilter, cinema: cinemaFilter }))
-  }
-
-  const clearFilter = (key: 'movie' | 'cinema') => {
-    navigate(
-      bookingUrl({
-        date,
-        movie: key === 'movie' ? '' : movieFilter,
-        cinema: key === 'cinema' ? '' : cinemaFilter,
-      }),
-    )
+    navigate(bookingUrl(values))
   }
 
   const toggleGroup = (group: SeatGroup) => {
@@ -321,30 +298,6 @@ export function ApiBookingPage({ search }: { search: string }) {
     }
   }
 
-  const visibleSessions = (scheduleResource.data ?? []).filter(
-    (item) =>
-      (!movieFilter || item.movieId === movieFilter) &&
-      (!cinemaFilter || item.cinemaId === cinemaFilter),
-  )
-  const sessionsByMovie = [...new Set(visibleSessions.map((item) => item.movieId))].map(
-    (movie) => ({
-      movie,
-      cinemas: [
-        ...new Set(
-          visibleSessions.filter((item) => item.movieId === movie).map((item) => item.cinemaId),
-        ),
-      ].map((cinema) => ({
-        cinema,
-        sessions: visibleSessions
-          .filter((item) => item.movieId === movie && item.cinemaId === cinema)
-          .sort((left, right) => left.startsAt.localeCompare(right.startsAt)),
-      })),
-    }),
-  )
-  const filterCinemaName =
-    scheduleResource.data?.find((item) => item.cinemaId === cinemaFilter)?.cinemaName ||
-    cinemaFilter
-
   return (
     <main className="bg-[#f8f8f8]">
       <nav
@@ -374,127 +327,23 @@ export function ApiBookingPage({ search }: { search: string }) {
       <div className="mx-auto grid w-[min(1390px,calc(100%-32px))] items-start gap-4 py-8 pb-20 lg:grid-cols-[minmax(0,2.1fr)_minmax(320px,1fr)]">
         <div className="min-w-0">
           {step === 0 && (
-            <section className="bg-white p-5 shadow-sm">
-              <h1 className="mb-4 text-xl font-semibold">Chọn phim / Rạp / Suất</h1>
-              <div
-                role="group"
-                aria-label="Ngày chiếu"
-                className="relative flex gap-2 overflow-x-auto pb-2"
-              >
-                {nextDays(7).map((day) => (
-                  <button
-                    key={day.value}
-                    type="button"
-                    aria-pressed={date === day.value}
-                    onClick={() => changeDate(day.value)}
-                    className={
-                      'min-w-[84px] shrink-0 rounded border px-3 py-2 text-sm ' +
-                      (date === day.value
-                        ? 'border-[#034ea2] bg-[#034ea2] text-white'
-                        : 'border-line bg-white')
-                    }
-                  >
-                    <span className="block">{day.label}</span>
-                    <span className="block font-semibold">{day.short}</span>
-                  </button>
-                ))}
-                <label className="flex shrink-0 items-center gap-2 text-sm text-muted">
-                  <input
-                    aria-label="Chọn ngày khác"
-                    className="ui-input w-40"
-                    type="date"
-                    value={date}
-                    min={today()}
-                    onChange={(event) => event.target.value && changeDate(event.target.value)}
-                  />
-                </label>
-              </div>
-              {(movieFilter || cinemaFilter) && (
-                <div className="mt-3 flex flex-wrap gap-2 text-sm" aria-label="Bộ lọc đang áp dụng">
-                  {movieFilter && (
-                    <button
-                      type="button"
-                      onClick={() => clearFilter('movie')}
-                      className="rounded-full border border-brand px-3 py-1 text-brand"
-                    >
-                      Phim: {movieTitle(movieFilter)} <span aria-hidden="true">✕</span>
-                      <span className="sr-only">(bỏ lọc phim)</span>
-                    </button>
-                  )}
-                  {cinemaFilter && (
-                    <button
-                      type="button"
-                      onClick={() => clearFilter('cinema')}
-                      className="rounded-full border border-brand px-3 py-1 text-brand"
-                    >
-                      Rạp: {filterCinemaName} <span aria-hidden="true">✕</span>
-                      <span className="sr-only">(bỏ lọc rạp)</span>
-                    </button>
-                  )}
-                </div>
-              )}
-              <ApiResourceMessage
-                state={scheduleResource}
-                isEmpty={scheduleResource.status === 'ready' && visibleSessions.length === 0}
-                empty={
-                  movieFilter || cinemaFilter
-                    ? 'Chưa có suất chiếu phù hợp vào ngày này. Hãy chọn ngày khác hoặc bỏ bộ lọc.'
-                    : 'Chưa có suất chiếu được công bố cho ngày này.'
-                }
+            <>
+              <ShowtimePicker
+                selection={{ city: cityParam, movie: movieFilter, cinema: cinemaFilter, date }}
+                sessionId={sessionId}
+                onChange={changeSelection}
+                onPickSession={(item) => {
+                  resetSelection()
+                  setDate(item.date)
+                  setSessionId(item.id)
+                }}
               />
               {sessionId && sessionResource.status === 'error' && (
-                <ApiResourceMessage state={sessionResource} />
+                <div className="mt-4">
+                  <ApiResourceMessage state={sessionResource} />
+                </div>
               )}
-              <div className="mt-5 space-y-6">
-                {sessionsByMovie.map(({ movie, cinemas }) => (
-                  <article
-                    key={movie}
-                    className="flex gap-4 border-b border-line pb-5 last:border-0"
-                  >
-                    {movieOf(movie)?.artwork.poster && (
-                      <img
-                        src={movieOf(movie)!.artwork.poster!}
-                        alt=""
-                        className="hidden aspect-[2/3] w-20 shrink-0 rounded object-cover sm:block"
-                      />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <h2 className="font-semibold">{movieTitle(movie)}</h2>
-                      {cinemas.map(({ cinema, sessions }) => (
-                        <div key={cinema} className="mt-3">
-                          <p className="text-sm text-muted">
-                            {sessions[0]!.cinemaName} · {sessions[0]!.city.name}
-                          </p>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {sessions.map((item: ScheduleDto) => (
-                              <button
-                                key={item.id}
-                                type="button"
-                                aria-pressed={sessionId === item.id}
-                                aria-label={`${movieTitle(movie)}, ${item.cinemaName}, ${formatTime(item.startsAt)}, ${item.format.toUpperCase()}`}
-                                onClick={() => {
-                                  setSessionId(item.id)
-                                  resetSelection()
-                                }}
-                                className={
-                                  'rounded border px-4 py-2 text-sm ' +
-                                  (sessionId === item.id
-                                    ? 'border-brand bg-brand text-white'
-                                    : 'border-[#ccc] bg-white hover:border-brand hover:text-brand')
-                                }
-                              >
-                                {formatTime(item.startsAt)}{' '}
-                                <span className="text-xs uppercase opacity-80">{item.format}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+            </>
           )}
           {step === 1 && sessionId && (
             <section className="bg-white p-5 shadow-sm">
@@ -661,18 +510,39 @@ export function ApiBookingPage({ search }: { search: string }) {
         <aside className="lg:sticky lg:top-4 lg:pt-4">
           <section className="rounded-t-md border-t-[6px] border-brand bg-white p-4">
             <div className="flex gap-3">
-              {schedule && movieOf(schedule.movieId)?.artwork.poster && (
+              {schedule && movieOf(schedule.movieId)?.artwork.poster ? (
                 <img
                   src={movieOf(schedule.movieId)!.artwork.poster!}
                   alt=""
-                  className="aspect-[2/3] w-20 shrink-0 rounded object-cover"
+                  className="aspect-[2/3] w-28 shrink-0 rounded object-cover"
                 />
+              ) : (
+                // Galaxy-style placeholder until a showtime is chosen.
+                <div
+                  aria-hidden="true"
+                  className="grid aspect-[2/3] w-28 shrink-0 place-items-center rounded bg-[#ececec] text-[#9a9a9a]"
+                >
+                  <svg
+                    viewBox="0 0 48 48"
+                    className="h-14 w-14"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  >
+                    <rect x="6" y="20" width="36" height="20" rx="2" />
+                    <path d="M6 20 40 11l2 6-36 3" />
+                    <path d="m14 18.5 5-7M24 16l5-7M34 13.5l4-5.5M6 27h36" />
+                  </svg>
+                </div>
               )}
-              <div>
-                <h2 className="font-semibold">
-                  {schedule ? movieTitle(schedule.movieId) : 'Thông tin vé'}
-                </h2>
-                {schedule && <p className="mt-1 text-xs uppercase text-muted">{schedule.format}</p>}
+              <div className="min-w-0">
+                <h2 className="font-semibold">{schedule ? movieTitle(schedule.movieId) : '-'}</h2>
+                {schedule && (
+                  <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                    <span className="uppercase">{schedule.format}</span>
+                    {ageRating && <AgeBadge age={ageRating} />}
+                  </p>
+                )}
               </div>
             </div>
             {schedule && (
