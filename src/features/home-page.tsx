@@ -37,7 +37,7 @@ export function HomePage() {
   const entries = contentResource.data ?? []
   const articles = entries.filter((entry) => entry.category === editorial && cardImage(entry))
   const promotions = entries.filter((entry) => entry.category === 'promotion')
-  // Banners, like Galaxy's: current promotions first, then the newest released films. Each slide
+  // Banners, like CineVerse's: current promotions first, then the newest released films. Each slide
   // opens its page. Independent of the movie tab below.
   const heroMovies = useApiResource('home-hero-movies', () =>
     listAllCatalogMovies({ releaseStatus: 'now_showing' }),

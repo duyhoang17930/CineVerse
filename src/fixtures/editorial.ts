@@ -185,7 +185,7 @@ export const blogEntries: EditorialEntry[] = [
     image: 'moveek-la-gi-tong-quan-ve-nen-tang-moveek-9e5d5a46.webp',
     views: 54,
     excerpt:
-      'Cũng như website Galaxy Cinema (galaxycine.vn), Moveek là trang web dành cho cộng đồng yêu phim tìm kiếm thông tin, tra cứu lịch, đánh giá bình luận những bộ phim trong và ngoài nước…',
+      'Cũng như website CineVerse Cinema (galaxycine.vn), Moveek là trang web dành cho cộng đồng yêu phim tìm kiếm thông tin, tra cứu lịch, đánh giá bình luận những bộ phim trong và ngoài nước…',
   },
   {
     slug: 'dune-3',
@@ -292,7 +292,7 @@ export const monthlyEntries: EditorialEntry[] = [
     image: 'phim-hay-thang-05-2026-the-gioi-ong-vat-5996de79.jpg',
     views: 0,
     excerpt:
-      'Mùa lễ đi qua cùng cơn ác mộng mang tên công việc đang rục rịch xâm chiếm thị trường. Để những nô lệ tư bản có một chút gì đó thoải mái sau khi bị hành xác thì Galaxy Cinema rất thương cảm mời mọi người thưởng thức những tác phẩm dễ thương, nhẹ nhàng để bù đắp lại mọi thứ.',
+      'Mùa lễ đi qua cùng cơn ác mộng mang tên công việc đang rục rịch xâm chiếm thị trường. Để những nô lệ tư bản có một chút gì đó thoải mái sau khi bị hành xác thì CineVerse Cinema rất thương cảm mời mọi người thưởng thức những tác phẩm dễ thương, nhẹ nhàng để bù đắp lại mọi thứ.',
   },
   {
     slug: '2026-04',
@@ -300,7 +300,7 @@ export const monthlyEntries: EditorialEntry[] = [
     image: 'phim-hay-thang-04-2026-ai-tiec-phim-viet-372b7099.jpg',
     views: 0,
     excerpt:
-      'Để nhu cầu được nâng cao, dịp nghỉ lễ này Galaxy Cinema sẽ mang đến một bữa tiệc thịnh soạn đầy phim Việt chất lượng. Cùng tìm hiểu nha.',
+      'Để nhu cầu được nâng cao, dịp nghỉ lễ này CineVerse Cinema sẽ mang đến một bữa tiệc thịnh soạn đầy phim Việt chất lượng. Cùng tìm hiểu nha.',
   },
   {
     slug: '2026-03',
@@ -308,7 +308,7 @@ export const monthlyEntries: EditorialEntry[] = [
     image: 'phim-hay-thang-3-thang-phim-giat-gan-1faaedb8.jpg',
     views: 0,
     excerpt:
-      'Để xóa tan đi bầu không khí "u ám" dịp đi làm của năm mới, Galaxy Cinema chiêu đãi các Stars mấy tác phẩm có thể coi là xịn xò nè.',
+      'Để xóa tan đi bầu không khí "u ám" dịp đi làm của năm mới, CineVerse Cinema chiêu đãi các Stars mấy tác phẩm có thể coi là xịn xò nè.',
   },
   {
     slug: 'phim-hay-mui-tet',
@@ -316,7 +316,7 @@ export const monthlyEntries: EditorialEntry[] = [
     image: 'phim-hay-mui-tet-2f4741ca.jpg',
     views: 0,
     excerpt:
-      'Bước qua năm thanh lọc sẽ là một năm mới đáng mong chờ, để mở bát cho một năm siêu "bùng lổ" Galaxy Cinema mang đến hàng loạt tác phẩm sang xịn mịn với đủ thể loại cho các Stars thỏa sức lựa chọn.',
+      'Bước qua năm thanh lọc sẽ là một năm mới đáng mong chờ, để mở bát cho một năm siêu "bùng lổ" CineVerse Cinema mang đến hàng loạt tác phẩm sang xịn mịn với đủ thể loại cho các Stars thỏa sức lựa chọn.',
   },
   {
     slug: '2026-01',
@@ -348,7 +348,7 @@ export const monthlyEntries: EditorialEntry[] = [
     image: 'phim-hay-thang-10-2025-mua-ma-quy-317dd950.webp',
     views: 0,
     excerpt:
-      'Galaxy Cinema mang đến những thước phim kinh dị đầy ám ảnh. Đan xen vẫn có những tác phẩm nhẹ nhàng hay những phim gia đình để mọi lựa chọn của khán giả đều có thể đáp ứng.',
+      'CineVerse Cinema mang đến những thước phim kinh dị đầy ám ảnh. Đan xen vẫn có những tác phẩm nhẹ nhàng hay những phim gia đình để mọi lựa chọn của khán giả đều có thể đáp ứng.',
   },
   {
     slug: '2025-09',
@@ -356,7 +356,7 @@ export const monthlyEntries: EditorialEntry[] = [
     image: 'phim-hay-thang-09-2025-nhung-cuoc-chien-nghet-tho-d12588b6.jpg',
     views: 0,
     excerpt:
-      'Sau một kì nghỉ dài, năm học mới cũng bắt đầu, Galaxy Cinema sẽ chiêu đãi những tác phẩm nặng đô nhằm thay đổi không khí cho khán giả. Điều này sẽ giúp khán giả có thêm động lực để đi học, đi làm sau những giờ xem phim căng thẳng. Cùng tìm hiểu nha.',
+      'Sau một kì nghỉ dài, năm học mới cũng bắt đầu, CineVerse Cinema sẽ chiêu đãi những tác phẩm nặng đô nhằm thay đổi không khí cho khán giả. Điều này sẽ giúp khán giả có thêm động lực để đi học, đi làm sau những giờ xem phim căng thẳng. Cùng tìm hiểu nha.',
   },
   {
     slug: '2025-08',
@@ -364,6 +364,6 @@ export const monthlyEntries: EditorialEntry[] = [
     image: 'phim-hay-thang-08-2025-tri-an-nhung-nguoi-hung-0c57d0b9.webp',
     views: 0,
     excerpt:
-      'Một mùa hè sắp đi qua, để giúp khối nghỉ hè có sự chuẩn bị chất lượng nhất cho một năm học mới, Galaxy Cinema quyết định chiêu đãi hàng loạt tác phẩm giải trí thú vị. Không những thế, một tác phẩm tri ân để chào đón ngày lễ Quốc Khánh sắp tới cũng sẽ được ra mắt.',
+      'Một mùa hè sắp đi qua, để giúp khối nghỉ hè có sự chuẩn bị chất lượng nhất cho một năm học mới, CineVerse Cinema quyết định chiêu đãi hàng loạt tác phẩm giải trí thú vị. Không những thế, một tác phẩm tri ân để chào đón ngày lễ Quốc Khánh sắp tới cũng sẽ được ra mắt.',
   },
 ]

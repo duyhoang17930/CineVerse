@@ -6,7 +6,7 @@ export interface StepOption {
 }
 
 /**
- * Galaxy-style numbered picker ("① Chọn Phim ▾"): a button with an orange step badge that opens a
+ * CineVerse-style numbered picker ("① Chọn Phim ▾"): a button with an orange step badge that opens a
  * white list panel. Keyboard: Enter/Space/↓ opens, ↑/↓ moves, Enter selects, Esc closes.
  */
 export function StepSelect({

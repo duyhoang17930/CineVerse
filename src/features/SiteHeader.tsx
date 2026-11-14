@@ -293,7 +293,7 @@ export function Header({ path }: { path: string }) {
               key={group.title}
               className="relative"
               open={openMenu === group.title}
-              // Galaxy-style: menus open on hover as well as click / keyboard.
+              // CineVerse-style: menus open on hover as well as click / keyboard.
               onMouseEnter={() => setOpenMenu(group.title)}
               onMouseLeave={() => setOpenMenu((current) => (current === group.title ? null : current))}
               onKeyDown={(e) => {

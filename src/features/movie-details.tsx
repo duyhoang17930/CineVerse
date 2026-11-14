@@ -38,7 +38,7 @@ export function MovieDetailPage({ slug }: { slug: string }) {
             {!!cast.length && <p><span className="text-muted">Diễn viên:</span>　{cast.map((credit, index) => <span key={String(credit.id ?? credit.displayName)}>{index > 0 ? ', ' : ''}<Link className="text-brand" to={'/people/actors/' + personSlug(String(credit.displayName))}>{String(credit.displayName)}</Link></span>)}</p>}
           </div>
         </div>
-        {imageSource?.sourcePageUrl && <p className="mt-3 text-xs text-muted">Ảnh phim: <a href={imageSource.sourcePageUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
+        {imageSource?.sourcePageUrl && <p className="mt-3 text-xs text-muted">Ảnh phim: <a href={imageSource.sourcePageUrl} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></p>}
         <section className="mt-10 space-y-5 text-sm leading-7"><h2 className="section-title">Nội dung phim</h2>{movie.synopsis ? <p className="whitespace-pre-line">{movie.synopsis}</p> : <p className="text-muted">Nội dung đang được cập nhật.</p>}</section>
         {stills.length > 0 && <section className="mt-10"><h2 className="section-title">Hình ảnh phim</h2><div className="mt-5 flex snap-x gap-3 overflow-x-auto pb-2">{stills.map((still, index) => <a key={still.url} href={still.url} target="_blank" rel="noreferrer" className="shrink-0 snap-start"><img src={still.url} alt={`${movie.title} - ảnh ${index + 1}`} loading="lazy" className="h-40 w-auto max-w-[280px] rounded object-cover md:h-48" /></a>)}</div></section>}
         <CinemaSchedule movie={movie.slug} />

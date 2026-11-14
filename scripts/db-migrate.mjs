@@ -29,12 +29,14 @@ const migrationSets = {
     '20261114000007_galaxy_movie_metadata.sql',
     '20261114000009_galaxy_promotions.sql',
     '20261114000010_galaxy_imax.sql',
+    '20261114000011_catalog_cineverse_brand.sql',
   ],
   cinema: [
     '20261028000003_cinema_schedule_pricing.sql',
     '20261113000010_cinema_staff_management.sql',
     '20261114000002_galaxy_cinema_directory.sql',
     '20261114000008_demo_schedule_to_2027.sql',
+    '20261114000012_cinema_cineverse_brand.sql',
   ],
   booking: [
     '20261028000004_seat_inventory_holds.sql',
@@ -49,6 +51,7 @@ const migrationSets = {
     '20261028000011_retail_event_delivery.sql',
     '20261113000012_retail_staff_management.sql',
     '20261114000006_retail_cloudinary_image_urls.sql',
+    '20261114000013_retail_cineverse_brand.sql',
   ],
   support: [
     '20261028000010_support_cases.sql',

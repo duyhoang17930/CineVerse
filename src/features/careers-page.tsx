@@ -34,7 +34,7 @@ export function CareersPage() {
     <div className="min-h-screen bg-[#f1f1f1] text-[#444]">
       <header className="bg-white">
         <div className="mx-auto flex max-w-[1170px] flex-wrap items-center justify-between gap-5 px-4 py-3">
-          <Link to="/" aria-label="Về Galaxy Cinema"><span className="text-xl font-bold">Galaxy Cinema</span></Link>
+          <Link to="/" aria-label="Về CineVerse Cinema"><span className="text-xl font-bold">CineVerse Cinema</span></Link>
           <nav className="flex flex-wrap gap-6 text-sm font-semibold sm:gap-12">
             <a href="#jobs">Jobs</a><Link to="/feedback">Feedback</Link><Link to="/feedback">Contact Us</Link>
           </nav>
@@ -49,7 +49,7 @@ export function CareersPage() {
             <select aria-label="Ngành nghề" value={category} onChange={(event) => setCategory(event.target.value)} className="ui-input"><option value="">Tất cả ngành nghề</option>{categories.map((item) => <option key={item}>{item}</option>)}</select>
             <select aria-label="Loại công việc" value={type} onChange={(event) => setType(event.target.value)} className="ui-input"><option value="">Tất cả loại hình</option>{types.map((item) => <option key={item}>{item}</option>)}</select>
           </form>
-          <ApiResourceMessage state={resource} isEmpty={resource.status === 'ready' && jobs.length === 0} empty="Galaxy Cinema chưa công bố vị trí tuyển dụng." />
+          <ApiResourceMessage state={resource} isEmpty={resource.status === 'ready' && jobs.length === 0} empty="CineVerse Cinema chưa công bố vị trí tuyển dụng." />
           {resource.status === 'ready' && visible.map((item) => {
             const [jobCity, jobType, jobCategory] = meta(item)
             return (

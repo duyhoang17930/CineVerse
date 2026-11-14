@@ -22,7 +22,7 @@ export function CinemaIntroduction() {
             <p key={index}>{part.replace(/^#{1,6}\s+/, '')}</p>
           ))}
           {copy.sourceUrl && (
-            <p><a className="text-brand underline" href={copy.sourceUrl} target="_blank" rel="noreferrer">Nguồn Galaxy Cinema</a></p>
+            <p><a className="text-brand underline" href={copy.sourceUrl} target="_blank" rel="noreferrer">Nguồn CineVerse Cinema</a></p>
           )}
         </>
       )}
@@ -46,7 +46,7 @@ export function AppDownloadSection() {
         </div>
         {copy.sourceUrl && (
           <a className="mt-6 inline-block rounded bg-brand px-5 py-3 text-white" href={copy.sourceUrl} target="_blank" rel="noreferrer">
-            Mở trang ứng dụng Galaxy Cinema
+            Mở trang ứng dụng CineVerse Cinema
           </a>
         )}
       </div>

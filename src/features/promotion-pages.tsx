@@ -21,7 +21,7 @@ function cover(item: ContentItem): string | null {
   return item.sourceMedia?.find((media) => media.kind === 'cover' || media.kind === 'landscape')?.url ?? null
 }
 
-// Galaxy promotions carry both a portrait cover (used in the grid) and a landscape banner;
+// CineVerse promotions carry both a portrait cover (used in the grid) and a landscape banner;
 // the detail page shows one image, preferring the banner.
 function heroMedia(item: ContentItem) {
   const media = item.sourceMedia ?? []
@@ -81,12 +81,12 @@ export function PromotionDetailPage({ slug }: { slug: string }) {
             {heroMedia(data).map((media) => (
               <figure key={media.kind}>
                 <img src={media.url} alt={data.title} />
-                {media.sourcePageUrl && <figcaption>Ảnh: <a href={media.sourcePageUrl} target="_blank" rel="noreferrer">Galaxy Cinema</a></figcaption>}
+                {media.sourcePageUrl && <figcaption>Ảnh: <a href={media.sourcePageUrl} target="_blank" rel="noreferrer">Trang nguồn</a></figcaption>}
               </figure>
             ))}
             {splitBody(data.bodyMarkdown).filter((part, index) => index > 0 || part !== data.summary?.trim()).map((part, index) => <p key={index} className="whitespace-pre-wrap">{part.replace(/^#{1,6}\s+/, '')}</p>)}
           </div>
-          {data.sourceUrl && <p className="mt-6 text-sm">Nguồn: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
+          {data.sourceUrl && <p className="mt-6 text-sm">Nguồn: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></p>}
           <section className="mt-10">
             <h2 className="section-title mb-6">Ưu đãi khác</h2>
             <ApiResourceMessage state={related} isEmpty={related.status === 'ready' && related.data.length === 0} />

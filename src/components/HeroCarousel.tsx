@@ -48,7 +48,7 @@ export function HeroCarousel({
         {[-1, 0, 1].map((offset) => {
           const slide = images[(active + offset + count) % count]!
           if (offset) {
-            // Side banners behave like Galaxy's: clicking one brings it to the centre.
+            // Side banners behave like CineVerse's: clicking one brings it to the centre.
             return (
               <button
                 key={offset}

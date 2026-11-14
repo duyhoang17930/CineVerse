@@ -405,8 +405,8 @@ export function AdminApp({ pathname }: { pathname: string }) {
               aria-label="Trang chủ quản trị CineVerse"
             >
               <img
-                src="/assets/reference/galaxy-cinema-dc3db847.png"
-                alt="Galaxy Cinema"
+                src="/assets/cineverse-logo.svg"
+                alt="CineVerse Cinema"
                 className="h-auto w-[92px]"
               />
               <span className="hidden h-7 w-px bg-[#e3e7ef] sm:block" />
@@ -548,8 +548,8 @@ function AdminLogin({ onSignedIn, notice }: { onSignedIn: () => Promise<void>; n
     <main className="grid min-h-screen bg-[#f4f6fa] text-[#1f2433] lg:grid-cols-[1.1fr_1fr]">
       <section className="app-download relative hidden flex-col justify-between overflow-hidden p-12 lg:flex">
         <img
-          src="/assets/reference/galaxy-cinema-d6507e38.svg"
-          alt="Galaxy Cinema"
+          src="/assets/cineverse-logo-inverse.svg"
+          alt="CineVerse Cinema"
           className="h-auto w-36"
         />
         <div className="relative max-w-md">
@@ -569,8 +569,8 @@ function AdminLogin({ onSignedIn, notice }: { onSignedIn: () => Promise<void>; n
       <section className="grid place-items-center px-5 py-12">
         <div className="w-full max-w-md rounded-2xl border border-[#e3e7ef] bg-white p-7 shadow-xl sm:p-9">
           <img
-            src="/assets/reference/galaxy-cinema-dc3db847.png"
-            alt="Galaxy Cinema"
+            src="/assets/cineverse-logo.svg"
+            alt="CineVerse Cinema"
             className="h-auto w-28"
           />
           <p className="mt-8 text-[11px] font-extrabold uppercase tracking-[.2em] text-[#f58020]">
@@ -657,8 +657,8 @@ function AdminMessage({
         aria-busy={busy}
       >
         <img
-          src="/assets/reference/galaxy-cinema-dc3db847.png"
-          alt="Galaxy Cinema"
+          src="/assets/cineverse-logo.svg"
+          alt="CineVerse Cinema"
           className="mx-auto h-auto w-28"
         />
         <p className="mt-6 text-[11px] font-extrabold uppercase tracking-[.2em] text-[#f58020]">

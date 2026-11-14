@@ -1,46 +1,46 @@
 ﻿export const premiumVenues = [
   {
     slug: 'thiso-phan-huy-ich',
-    name: 'Galaxy Thiso Mall Phan Huy Ích',
+    name: 'CineVerse Thiso Mall Phan Huy Ích',
     address:
       'Tầng 4, TTTM Thiso Mall Trường Chinh - Phan Huy Ích - 385 Phan Huy Ích, Phường An Hội Tây, TP.HCM',
     image: 'galaxy-thiso-mall-phan-huy-ich-cfe4829f.jpg',
   },
   {
     slug: 'gold-coast',
-    name: 'Galaxy Cine+ Gold Coast Nha Trang',
+    name: 'CineVerse Cine+ Gold Coast Nha Trang',
     address: 'Tầng 8, TTTM Gold Coast - Số 1 Trần Hưng Đạo, Phường Nha Trang, Tỉnh Khánh Hòa',
     image: 'cinemunch-eatery-8-a09f1dd2.jpg',
   },
   {
     slug: 'vincom-vinh',
-    name: 'Galaxy Vincom Plaza Vinh',
+    name: 'CineVerse Vincom Plaza Vinh',
     address:
       'Tầng L5, Tòa nhà Vincom Plaza Vinh, đường Quang Trung, Phường Thành Vinh, Tỉnh Nghệ An, Việt Nam',
     image: 'galaxy-vincom-plaza-vinh-3cd71b15.jpg',
   },
   {
     slug: 'aeon-hue',
-    name: 'Galaxy Aeon Mall Huế',
+    name: 'CineVerse Aeon Mall Huế',
     address: 'Tầng 4, TTTM AEON Mall Huế, Số 8 Đường Võ Nguyên Giáp, Phường An Cựu, TP.Huế',
     image: 'galaxy-aeon-mall-hue-ae1235f5.jpg',
   },
   {
     slug: 'hanoi-centre',
-    name: 'Galaxy CineX - Hanoi Centre',
+    name: 'CineVerse CineX - Hanoi Centre',
     address:
       'Tầng 3, tòa Nam, Trung tâm thương mại Hanoi Centre (Tiến Bộ plaza) – Số 175 Nguyễn Thái Học, phường Ô Chợ Dừa, Hà Nội',
     image: 'galaxy-cinex-hanoi-centre-44f2bf33.jpg',
   },
   {
     slug: 'cinex-thiso-mall-sala',
-    name: 'Galaxy CineX - Sala',
+    name: 'CineVerse CineX - Sala',
     address: 'Tầng 3, TTTM Thiso Mall Sala - Số 10 Đường Mai Chí Thọ, Phường An Khánh, TP.HCM',
     image: 'galaxy-cinex-sala-2e5620ef.jpg',
   },
   {
     slug: 'parc-mall',
-    name: 'Galaxy Parc Mall',
+    name: 'CineVerse Parc Mall',
     address: 'Tầng 4, TTTM Parc Mall - 547-549 Tạ Quang Bửu, Phường Chánh Hưng, TP.HCM',
     image: 'galaxy-parc-mall-419bccb1.jpg',
   },
@@ -179,7 +179,7 @@ export const amenities: Amenity[] = [
     description: [
       'Sẵn sàng đánh thức mọi giác quan tại CineMunch Eatery — nơi ẩm thực giao thoa cùng điện ảnh, kiến tạo một hành trình trải nghiệm trọn vẹn và đầy cảm hứng ngay trong lòng rạp chiếu.',
       'Thực đơn được tuyển chọn phong phú, cân bằng giữa sự tiện lợi và tinh tế, từ những lựa chọn nhẹ nhàng với các loại bánh ngọt đến các món ăn vặt với công thức riêng mang dấu ấn đặc biệt — tất cả được thiết kế để chiều lòng mọi khẩu vị, trong mọi khoảnh khắc trước giờ chiếu.',
-      'Với sự tiện nghi tối ưu và lựa chọn đa dạng phù hợp cho mọi đối tượng, CineMunch Eatery không chỉ là điểm dừng chân ẩm thực, mà còn là mảnh ghép hoàn hảo cho trải nghiệm giải trí “all-in-one” tại các hệ thống rạp chiếu phim của Galaxy.',
+      'Với sự tiện nghi tối ưu và lựa chọn đa dạng phù hợp cho mọi đối tượng, CineMunch Eatery không chỉ là điểm dừng chân ẩm thực, mà còn là mảnh ghép hoàn hảo cho trải nghiệm giải trí “all-in-one” tại các hệ thống rạp chiếu phim của CineVerse.',
     ],
     benefits: [
       {
@@ -192,7 +192,7 @@ export const amenities: Amenity[] = [
       },
       {
         title: 'Trải nghiệm giải trí all-in-one hoàn hảo',
-        body: 'Với sự tiện nghi tối ưu và lựa chọn phù hợp mọi đối tượng, CineMunch không chỉ là điểm ăn uống mà còn là mảnh ghép lý tưởng cho hành trình giải trí trọn vẹn tại Galaxy.',
+        body: 'Với sự tiện nghi tối ưu và lựa chọn phù hợp mọi đối tượng, CineMunch không chỉ là điểm ăn uống mà còn là mảnh ghép lý tưởng cho hành trình giải trí trọn vẹn tại CineVerse.',
       },
     ],
   },

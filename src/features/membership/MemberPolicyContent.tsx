@@ -3,8 +3,8 @@
     <div className="authored-prose">
       <h2>THỂ LỆ</h2>
       <p>
-        Chương trình khách hàng thân thiết Galaxy là chương trình ưu đãi dựa trên điểm tích lũy của
-        các thành viên gồm Star, G-star, X-star. Với mỗi giao dịch tại hệ thống rạp Galaxy, bạn sẽ
+        Chương trình khách hàng thân thiết CineVerse là chương trình ưu đãi dựa trên điểm tích lũy của
+        các thành viên gồm Star, G-star, X-star. Với mỗi giao dịch tại hệ thống rạp CineVerse, bạn sẽ
         nhận được điểm thưởng tương ứng. Hình thức tích lũy như sau:
       </p>
       <img
@@ -30,7 +30,7 @@
         - Từ 0.1 đến 0.4: làm tròn xuống (Ví dụ: 3.2 điểm sẽ được tích vào tài khoản 3 điểm)
         <br />- Từ 0.5 đến 0.9: làm tròn lên (Ví dụ: 3.5 điểm sẽ được tích vào tài khoản 4 điểm)
         <br />1 điểm tích lũy sẽ được quy đổi thành 1.000 đồng và được sử dụng cho việc thanh toán
-        vé/bắp nước tại hệ thống Galaxy Cinema. Điểm tích lũy không có giá trị quy đổi thành tiền
+        vé/bắp nước tại hệ thống CineVerse Cinema. Điểm tích lũy không có giá trị quy đổi thành tiền
         mặt hoặc hoàn lại khi giao dịch đã được ghi nhận thành công.
       </p>
       <h2>Cấp độ thành viên:</h2>
@@ -54,26 +54,26 @@
       <ul>
         <li>Thông tin định danh thành viên gồm có email và số điện thoại bắt buộc phải hợp lệ.</li>
         <li>
-          Email không hợp lệ là email không có thực tại thời điểm Galaxy Cinema rà soát dữ liệu
+          Email không hợp lệ là email không có thực tại thời điểm CineVerse Cinema rà soát dữ liệu
           thành viên.
         </li>
         <li>
           Số điện thoại không hợp lệ là số điện thoại không liên lạc được hoặc số điện thoại không
-          thuộc sở hữu của chủ tài khoản thành viên ở thời điểm Galaxy Cinema rà soát dữ liệu thành
+          thuộc sở hữu của chủ tài khoản thành viên ở thời điểm CineVerse Cinema rà soát dữ liệu thành
           viên.
         </li>
         <li>
-          Với các trường hợp không hợp lệ, Galaxy Cinema có quyền xóa tài khoản thành viên mà không
+          Với các trường hợp không hợp lệ, CineVerse Cinema có quyền xóa tài khoản thành viên mà không
           cần thông báo trước.
         </li>
         <li>
           Tài khoản thành viên không có đủ thông tin định danh gồm email và số điện thoại hợp lệ,
-          Galaxy Cinema có quyền xóa tài khoản thành viên mà không cần thông báo trước.
+          CineVerse Cinema có quyền xóa tài khoản thành viên mà không cần thông báo trước.
         </li>
-        <li>Điểm tích lũy có giá trị áp dụng tại tất cả các rạp Galaxy Cinema trên toàn quốc.</li>
+        <li>Điểm tích lũy có giá trị áp dụng tại tất cả các rạp CineVerse Cinema trên toàn quốc.</li>
         <li>Điểm tích lũy có thời hạn sử dụng là 01 năm</li>
         <li>
-          Bạn có thể dễ dàng kiểm tra điểm tích lũy của mình trên Website Galaxy Cinema hoặc Ứng
+          Bạn có thể dễ dàng kiểm tra điểm tích lũy của mình trên Website CineVerse Cinema hoặc Ứng
           dụng GLX trên điện thoại (Mobile App).
         </li>
       </ul>
@@ -86,7 +86,7 @@ export function BenefitsContent() {
       <h2>Quyền lợi chính:</h2>
       <img
         src="/assets/reference/image-3d06e13d.jpg"
-        alt="Bảng quyền lợi thành viên Galaxy Cinema"
+        alt="Bảng quyền lợi thành viên CineVerse Cinema"
       />
       <ul>
         <li>Combo U22 sẽ được tích lũy điểm ở mức 3% cho mọi hạng thành viên.</li>
@@ -97,7 +97,7 @@ export function BenefitsContent() {
           12 tháng trở lại.
         </li>
         <li>
-          Quà tặng sinh nhật combo 2 trẻ em áp dụng khi trẻ em đi kèm người lớn là thành viên Galaxy
+          Quà tặng sinh nhật combo 2 trẻ em áp dụng khi trẻ em đi kèm người lớn là thành viên CineVerse
           Cinema. Thành viên phải có ít nhất 1 giao dịch (vé/ bắp nước) với chi tiêu &gt; 0 trong
           vòng 12 tháng trở lại. Áp dụng cho trẻ em có chiều cao dưới 1m3 &amp; ảnh chụp khai sinh/
           thẻ học sinh hợp lệ trong tháng sinh nhật trẻ em.
@@ -127,10 +127,10 @@ export function GuideContent() {
         <br />+ App iOS: <a href="https://apple.co/2JA4sDl">https://apple.co/2JA4sDl</a>
       </p>
       <p>+ Scan QR để tải app</p>
-      <img src="/assets/reference/image-515bb088.jpg" alt="QR tải ứng dụng Galaxy Cinema" />
+      <img src="/assets/reference/image-515bb088.jpg" alt="QR tải ứng dụng CineVerse Cinema" />
       <h2>Hướng dẫn tích lũy điểm:</h2>
       <p>
-        Thành viên mua bất kỳ sản phẩm đang được bán tại các rạp Galaxy Cinema trên toàn quốc hoặc
+        Thành viên mua bất kỳ sản phẩm đang được bán tại các rạp CineVerse Cinema trên toàn quốc hoặc
         thanh toán trực tuyến sẽ được tích lũy điểm thưởng tương ứng vào tài khoản.
       </p>
       <p>
@@ -139,9 +139,9 @@ export function GuideContent() {
         quyền tích điểm hợp lệ.
       </p>
       <h2>Hướng dẫn đổi điểm thanh toán trực tiếp tại rạp:</h2>
-      <p>Thành viên đổi điểm trực tiếp tại các cụm rạp Galaxy Cinema theo các bước sau:</p>
+      <p>Thành viên đổi điểm trực tiếp tại các cụm rạp CineVerse Cinema theo các bước sau:</p>
       <p>
-        Bước 1: Thành viên trình barcode (mã thành viên) trên ứng dụng Galaxy Cinema tại quầy vé
+        Bước 1: Thành viên trình barcode (mã thành viên) trên ứng dụng CineVerse Cinema tại quầy vé
         hoặc quầy bắp nước
       </p>
       <p>
@@ -152,9 +152,9 @@ export function GuideContent() {
         Bước 3: Nhân viên kiểm tra số điểm tích lũy của thành viên. Nếu hợp lệ sẽ tiến hành đổi điểm
         thanh toán cho khách hàng thành viên
       </p>
-      <h2>Hướng dẫn đổi điểm thanh toán trực tiếp trên ứng dụng Galaxy Cinema</h2>
-      <p>Thành viên đổi điểm trực tiếp trên ứng dụng Galaxy Cinema theo các bước sau:</p>
-      <p>Bước 1: Khách hàng đăng nhập vào ứng dụng Galaxy Cinema, đặt vé bình thường</p>
+      <h2>Hướng dẫn đổi điểm thanh toán trực tiếp trên ứng dụng CineVerse Cinema</h2>
+      <p>Thành viên đổi điểm trực tiếp trên ứng dụng CineVerse Cinema theo các bước sau:</p>
+      <p>Bước 1: Khách hàng đăng nhập vào ứng dụng CineVerse Cinema, đặt vé bình thường</p>
       <p>Bước 2: Ở mục Thanh toán, chọn Áp dụng điểm Star muốn đổi</p>
       <img src="/assets/reference/image-40ad97fc.png" alt="Bước 2 chọn áp dụng điểm Stars" />
       <p>Bước 3: Nhập số điểm Stars muốn đổi (tối thiểu 20 điểm, tối đa 100 điểm):</p>

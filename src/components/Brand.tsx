@@ -2,14 +2,10 @@ import { Link } from '../components'
 
 export function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
-    <Link to="/" aria-label="Galaxy Cinema trang chủ" className="shrink-0">
+    <Link to="/" aria-label="CineVerse Cinema trang chủ" className="shrink-0">
       <img
-        src={
-          inverse
-            ? '/assets/reference/galaxy-cinema-d6507e38.svg'
-            : '/assets/reference/galaxy-cinema-dc3db847.png'
-        }
-        alt="Galaxy Cinema"
+        src={inverse ? '/assets/cineverse-logo-inverse.svg' : '/assets/cineverse-logo.svg'}
+        alt="CineVerse Cinema"
         className="h-auto w-24 lg:w-[115px]"
       />
     </Link>

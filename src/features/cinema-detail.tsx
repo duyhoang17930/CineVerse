@@ -76,7 +76,7 @@ export function CinemaDetailPage({ slug }: { slug: string }) {
             </div>
             <a href={'https://www.google.com/maps/search/?api=1&query=' + mapQuery} target="_blank" rel="noreferrer" className="inline-block text-sm text-[#034ea2] underline">Mở trong Google Maps</a>
             {description.body && <CinemaContentBody value={description.body} className="text-justify text-sm leading-6 text-[#4a4a4a]" />}
-            {description.sources.length > 0 && <p className="text-xs text-muted">Nguồn: {description.sources.map((url, index) => <a key={url} href={url} target="_blank" rel="noreferrer" className="underline">{index ? ', ' : ''}Galaxy Cinema</a>)}</p>}
+            {description.sources.length > 0 && <p className="text-xs text-muted">Nguồn: {description.sources.map((url, index) => <a key={url} href={url} target="_blank" rel="noreferrer" className="underline">{index ? ', ' : ''}CineVerse Cinema</a>)}</p>}
           </div>
         </div>
       </section>

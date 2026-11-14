@@ -1,7 +1,7 @@
 /**
  * Shared CineVerse staff-console UI kit.
  *
- * Visual language follows the public Galaxy site: Nunito Sans, brand blue (#034ea2) for
+ * Visual language follows the public CineVerse site: Nunito Sans, brand blue (#034ea2) for
  * navigation/links/headings with the blue left-bar section title, orange (#f58020) for
  * primary actions. Every admin workspace should build from these pieces so lists, forms,
  * and charts look and behave the same.

@@ -181,7 +181,7 @@ export function QuickBooking({ sidebar = false }: { sidebar?: boolean }) {
 }
 
 /**
- * Galaxy order: films already released, newest first; then films not open yet (festival screenings
+ * CineVerse order: films already released, newest first; then films not open yet (festival screenings
  * dated later, coming soon) by opening date.
  */
 export function orderForBooking(showing: MovieDto[], coming: MovieDto[]): MovieDto[] {

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="70" viewBox="0 0 230 70" role="img" aria-label="CineVerse">
+  <path fill="#f58020" d="M16 4h45a7 7 0 0 1 7 7v9a9 9 0 0 0 0 18v9a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7v-9a9 9 0 0 0 0-18v-9a7 7 0 0 1 7-7Z"/>
+  <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M49 18a16 16 0 1 0 0 22"/>
+  <text x="78" y="38" font-family="Arial,sans-serif" font-weight="800" font-size="28" fill="#034ea2">CineVerse</text>
+  <text x="80" y="55" font-family="Arial,sans-serif" font-weight="600" font-size="10" letter-spacing="3" fill="#034ea2">CINEMA</text>
+</svg>

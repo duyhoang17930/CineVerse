@@ -2,39 +2,39 @@
   return (
     <div className="authored-prose">
       <p>
-        Chào mừng bạn đã đến với website của Galaxy Cinema. Galaxy Cinema cung cấp các sản phẩm và
+        Chào mừng bạn đã đến với website của CineVerse Cinema. CineVerse Cinema cung cấp các sản phẩm và
         dịch vụ dựa trên những điều kiện dưới đây.
       </p>
       <p>
-        Khi bạn sử dụng sản phẩm và dịch vụ do Galaxy Cinema cung cấp, bạn đồng ý với những điều
+        Khi bạn sử dụng sản phẩm và dịch vụ do CineVerse Cinema cung cấp, bạn đồng ý với những điều
         khoản sử dụng sau. Vui lòng đọc kỹ các điều khoản dưới đây.
       </p>
       <h2>1. BẢN QUYỀN</h2>
       <p>
-        Tất cả nội dung được hiển thị trên website và các sản phẩm liên quan Galaxy Cinema dưới bất
-        kỳ hình thức nào như ký tự, hình ảnh, logo, video clip… là tài sản của Galaxy Cinema hoặc
-        các đối tác cung cấp nội dung của Galaxy Cinema, được bảo vệ bởi luật pháp Việt Nam và các
-        quy định bản quyền quốc tế. Sự biên soạn và hiển thị các nội dung này thông qua Galaxy
-        Cinema là tài sản riêng của Galaxy Cinema.
+        Tất cả nội dung được hiển thị trên website và các sản phẩm liên quan CineVerse Cinema dưới bất
+        kỳ hình thức nào như ký tự, hình ảnh, logo, video clip… là tài sản của CineVerse Cinema hoặc
+        các đối tác cung cấp nội dung của CineVerse Cinema, được bảo vệ bởi luật pháp Việt Nam và các
+        quy định bản quyền quốc tế. Sự biên soạn và hiển thị các nội dung này thông qua CineVerse
+        Cinema là tài sản riêng của CineVerse Cinema.
       </p>
       <h2>2. QUYỀN TRUY CẬP</h2>
       <p>
         Với điều kiện bạn tuân theo các Thỏa thuận sử dụng và các khoản thanh toán cho các dịch vụ
-        bổ sung, bạn có quyền truy cập và sử dụng các dịch vụ của Galaxy Cinema. Quyền truy cập này
+        bổ sung, bạn có quyền truy cập và sử dụng các dịch vụ của CineVerse Cinema. Quyền truy cập này
         không bao gồm bất kỳ giao dịch mua đi bán lại hoặc sử dụng vì mục đích thương mại các dịch
-        vụ và nội dung của Galaxy Cinema; các thông tin mô tả, đánh giá, bình luận; bất kỳ sự sao
+        vụ và nội dung của CineVerse Cinema; các thông tin mô tả, đánh giá, bình luận; bất kỳ sự sao
         chép hoặc download thông tin để phục vụ lợi ích của bên thứ ba; hoặc việc sử dụng các công
-        cụ khai thác dữ liệu. Galaxy Cinema có quyền khiếu nại tất cả các hành động sao chép, sử
-        dụng với mục đích thương mại mà không được sự đồng ý từ Galaxy Cinema. Bạn có thể bị tước
-        quyền truy cập vào Galaxy Cinema nếu bạn không tuân theo các Thỏa thuận sử dụng này.
+        cụ khai thác dữ liệu. CineVerse Cinema có quyền khiếu nại tất cả các hành động sao chép, sử
+        dụng với mục đích thương mại mà không được sự đồng ý từ CineVerse Cinema. Bạn có thể bị tước
+        quyền truy cập vào CineVerse Cinema nếu bạn không tuân theo các Thỏa thuận sử dụng này.
       </p>
       <h2>3. TÀI KHOẢN CỦA BẠN</h2>
       <p>
-        Nếu bạn sử dụng dịch vụ của Galaxy Cinema, bạn có trách nhiệm duy trì sự bảo mật tài khoản
+        Nếu bạn sử dụng dịch vụ của CineVerse Cinema, bạn có trách nhiệm duy trì sự bảo mật tài khoản
         và mật khẩu của bạn, cũng như hạn chế sự truy cập vào máy tính cá nhân. Bạn cũng đồng ý chịu
         trách nhiệm cho tất cả các hoạt động phát sinh dưới tài khoản và mật khẩu của bạn. Bạn có
-        trách nhiệm đảm bảo các bộ phim hoặc sản phẩm bạn mua từ Galaxy Cinema phù hợp với độ tuổi
-        của bạn. Galaxy Cinema có quyền đơn phương từ chối cung cấp dịch vụ, đóng tài khoản cá nhân,
+        trách nhiệm đảm bảo các bộ phim hoặc sản phẩm bạn mua từ CineVerse Cinema phù hợp với độ tuổi
+        của bạn. CineVerse Cinema có quyền đơn phương từ chối cung cấp dịch vụ, đóng tài khoản cá nhân,
         xóa bỏ hoặc thay đổi nội dung, hoặc hủy đơn hàng của bạn.
       </p>
       <h2>4. BÌNH LUẬN, ĐÁNH GIÁ, VÀ NHỮNG NỘI DUNG KHÁC</h2>
@@ -47,65 +47,65 @@
         dung mang tính thương mại hoặc bất kỳ hình thức thư rác nào.
       </p>
       <p>
-        Khi bạn đăng tải thông tin hoặc gửi các loại tài liệu cho Galaxy Cinema thì Galaxy Cinema có
+        Khi bạn đăng tải thông tin hoặc gửi các loại tài liệu cho CineVerse Cinema thì CineVerse Cinema có
         toàn quyền sử dụng, sao chép, thay đổi, biên dịch, công bố, hiển thị nội dung đó cho tất cả
-        mọi người dưới bất kỳ hình thức nào trừ trường hợp có thỏa thuận khác giữa Galaxy Cinema và
-        người dùng. Đồng thời, bạn cũng cho phép Galaxy Cinema có quyền được sử dụng tên đi kèm với
+        mọi người dưới bất kỳ hình thức nào trừ trường hợp có thỏa thuận khác giữa CineVerse Cinema và
+        người dùng. Đồng thời, bạn cũng cho phép CineVerse Cinema có quyền được sử dụng tên đi kèm với
         nội dung mà bạn gửi hoặc đăng tải. Bạn đảm bảo rằng bạn sở hữu và có toàn quyền sử dụng nội
         dung mà bạn đăng tải; rằng nội dung được đăng tải là chính xác; rằng việc sử dụng các nội
         dung bạn cung cấp không vi phạm Thỏa thuận sử dụng này và không gây hại cho bên thứ ba nào
-        và rằng bạn sẽ bồi thường cho Galaxy Cinema nếu như có bất kỳ khiếu kiện nào phát sinh từ
-        những nội dung mà bạn cung cấp. Galaxy Cinema có quyền nhưng không phải là nghĩa vụ kiểm
-        soát và thay đổi hoặc xóa bỏ bất kỳ nội dung nào. Galaxy Cinema không chịu bất kỳ trách
+        và rằng bạn sẽ bồi thường cho CineVerse Cinema nếu như có bất kỳ khiếu kiện nào phát sinh từ
+        những nội dung mà bạn cung cấp. CineVerse Cinema có quyền nhưng không phải là nghĩa vụ kiểm
+        soát và thay đổi hoặc xóa bỏ bất kỳ nội dung nào. CineVerse Cinema không chịu bất kỳ trách
         nhiệm pháp lý nào cho những nội dung được đăng tải từ người dùng hoặc bất kỳ bên thứ 3 nào.
       </p>
       <h2>5. THÔNG TIN PHIM, CHƯƠNG TRÌNH, SỰ KIỆN</h2>
       <p>
-        Galaxy Cinema luôn cố gắng cung cấp cho bạn những thông tin chính xác và đa chiều về các bộ
-        phim có hệ thống phân phối vé thông qua Galaxy Cinema. Nếu vé bạn nhận được không tương ứng
+        CineVerse Cinema luôn cố gắng cung cấp cho bạn những thông tin chính xác và đa chiều về các bộ
+        phim có hệ thống phân phối vé thông qua CineVerse Cinema. Nếu vé bạn nhận được không tương ứng
         với chỗ ngồi bạn chọn khi đặt, bạn vui lòng liên hệ với nhân viên chăm sóc khách hàng của
-        Galaxy Cinema để có thêm chi tiết theo email supports@galaxy.com.vn hoặc fanpage Galaxy
+        CineVerse Cinema để có thêm chi tiết theo email supports@galaxy.com.vn hoặc fanpage CineVerse
         Cinema.
       </p>
       <p>
-        Tuy nhiên, Galaxy Cinema không chịu bất kỳ trách nhiệm nào liên quan đến mức độ yêu thích
+        Tuy nhiên, CineVerse Cinema không chịu bất kỳ trách nhiệm nào liên quan đến mức độ yêu thích
         của bạn đối với bộ phim.
       </p>
       <h2>6. GIÁ CẢ</h2>
       <p>
         Trừ phi có ghi chú khác bằng văn bản, mức giá được hiển thị cho mỗi loại sản phẩm trên
-        Galaxy Cinema là mức giá bán lẻ cuối cùng của sản phẩm.
+        CineVerse Cinema là mức giá bán lẻ cuối cùng của sản phẩm.
       </p>
       <p>
         Chúng tôi không cam kết mức giá của chỗ ngồi bạn đặt sẽ không thay đổi cho đến khi bạn đặt
         vé. Tuy nhiên, đối với những chỗ ngồi bị sai giá, nếu như mức giá của chỗ ngồi trên thực tế
-        cao hơn mức giá hiển thị trên Galaxy Cinema, thì chúng tôi sẽ liên lạc trực tiếp với bạn về
+        cao hơn mức giá hiển thị trên CineVerse Cinema, thì chúng tôi sẽ liên lạc trực tiếp với bạn về
         vấn đề này.
       </p>
       <h2>7. TÌNH TRẠNG CHỖ NGỒI</h2>
       <p>
-        Galaxy Cinema không cam kết chỗ ngồi bạn đang chọn chưa được khách hàng khác đặt cho đến khi
+        CineVerse Cinema không cam kết chỗ ngồi bạn đang chọn chưa được khách hàng khác đặt cho đến khi
         bạn bắt đầu thanh toán cho đơn hàng của mình. Tuy nhiên, nếu bạn không nhận được đúng số ghế
         mà bạn đã đặt vì bất kỳ lý do gì, bạn vui lòng liên lạc với chúng tôi email
-        supports@galaxy.com.vn hoặc fanpage Galaxy Cinema.
+        supports@galaxy.com.vn hoặc fanpage CineVerse Cinema.
       </p>
       <h2>8. TRÁCH NHIỆM PHÁP LÝ</h2>
       <p>
         Trừ phi có ghi chú khác bằng văn bản, tất cả dịch vụ, thông tin, nội dung, công cụ, sản phẩm
-        (bao gồm cả phần mềm) của Galaxy Cinema hoặc được hiển thị trên website và các sản phẩm liên
-        quan của Galaxy Cinema được cung cấp dựa trên các quy chế hoạt động của Galaxy Cinema và các
+        (bao gồm cả phần mềm) của CineVerse Cinema hoặc được hiển thị trên website và các sản phẩm liên
+        quan của CineVerse Cinema được cung cấp dựa trên các quy chế hoạt động của CineVerse Cinema và các
         nhà cung cấp.
       </p>
       <p>
         Bạn đồng ý rằng việc sử dụng các dịch vụ, thông tin, nội dung, công cụ và sản phẩm của
-        Galaxy Cinema hoặc được hiển thị trên website và các sản phẩm liên quan của Galaxy Cinema
-        thuộc phạm trù rủi ro riêng của bạn. Galaxy Cinema không bảo đảm cho bất kỳ dịch vụ, thông
-        tin, nội dung, công cụ của Galaxy Cinema hoặc được hiển thị trên website và các sản phẩm
-        liên quan của Galaxy Cinema. Galaxy Cinema server và các thông điệp truyền thông được gửi đi
-        từ Galaxy Cinema không chứa virus hay bất kỳ tác nhân gây hại nào cho bạn. Trừ phi có ghi
-        chú khác bằng văn bản, Galaxy Cinema từ chối trách nhiệm pháp lý cho bất kỳ thiệt hại nào
-        phát sinh từ việc sử dụng các dịch vụ, thông tin, nội dung, công cụ và sản phẩm của Galaxy
-        Cinema hoặc được hiển thị trên website và các sản phẩm liên quan của Galaxy Cinema.
+        CineVerse Cinema hoặc được hiển thị trên website và các sản phẩm liên quan của CineVerse Cinema
+        thuộc phạm trù rủi ro riêng của bạn. CineVerse Cinema không bảo đảm cho bất kỳ dịch vụ, thông
+        tin, nội dung, công cụ của CineVerse Cinema hoặc được hiển thị trên website và các sản phẩm
+        liên quan của CineVerse Cinema. CineVerse Cinema server và các thông điệp truyền thông được gửi đi
+        từ CineVerse Cinema không chứa virus hay bất kỳ tác nhân gây hại nào cho bạn. Trừ phi có ghi
+        chú khác bằng văn bản, CineVerse Cinema từ chối trách nhiệm pháp lý cho bất kỳ thiệt hại nào
+        phát sinh từ việc sử dụng các dịch vụ, thông tin, nội dung, công cụ và sản phẩm của CineVerse
+        Cinema hoặc được hiển thị trên website và các sản phẩm liên quan của CineVerse Cinema.
       </p>
       <p>
         Nếu các bộ luật, và quy định pháp luật được ban hành bởi Nhà Nước có bất kỳ nội dung nào mâu

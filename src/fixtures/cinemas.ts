@@ -11,7 +11,7 @@
 export const cinemaDetails: CinemaDetail[] = [
   {
     slug: 'nguyen-du',
-    name: 'Galaxy Cinema Nguyễn Du',
+    name: 'CineVerse Cinema Nguyễn Du',
     city: 'TP Hồ Chí Minh',
     address: '116 Nguyễn Du, Phường Bến Thành, TP.HCM',
     gallery: [
@@ -25,7 +25,7 @@ export const cinemaDetails: CinemaDetail[] = [
   },
   {
     slug: 'cinex-thiso-mall-sala',
-    name: 'Galaxy CineX Thiso Mall Sala',
+    name: 'CineVerse CineX Thiso Mall Sala',
     city: 'TP Hồ Chí Minh',
     address: 'Tầng 3, TTTM Thiso Mall Sala - Số 10 Đường Mai Chí Thọ, Phường An Khánh, TP.HCM',
     gallery: [
@@ -47,7 +47,7 @@ export const cinemaDetails: CinemaDetail[] = [
   },
   {
     slug: 'aeon-mall-thanh-khe',
-    name: 'Galaxy CineX AEON Mall Thanh Khê',
+    name: 'CineVerse CineX AEON Mall Thanh Khê',
     city: 'Đà Nẵng',
     address:
       'Tầng 4, Trung tâm thương mại Aeon Mall Thanh Khê - 46 đường Điện Biên Phủ, Thanh Khê, Đà Nẵng',

@@ -7,7 +7,7 @@ import { useApiResource } from '../api/use-resource'
 
 const PER_ROW = 4
 
-/** Galaxy-style "Phim" mega menu: Đang chiếu / Sắp chiếu / IMAX, four posters each. */
+/** CineVerse-style "Phim" mega menu: Đang chiếu / Sắp chiếu / IMAX, four posters each. */
 export function MovieMegaMenu({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   // Loaded the first time the menu opens, then cached by the resource layer.
   const rows = useApiResource(

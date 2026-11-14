@@ -2,8 +2,8 @@ import { artwork as a } from '../assets/catalog'
 import type { CinemaSummary, Concession, Session, TicketQuote } from '../domain/catalog'
 
 export const bookingVenues: readonly CinemaSummary[] = [
-  { slug: 'aeon-mall-thanh-khe', name: 'Galaxy CineX AEON Mall Thanh Khê', city: 'Đà Nẵng' },
-  { slug: 'coop-da-nang', name: 'Galaxy Cinema Coop Đà Nẵng', city: 'Đà Nẵng' },
+  { slug: 'aeon-mall-thanh-khe', name: 'CineVerse CineX AEON Mall Thanh Khê', city: 'Đà Nẵng' },
+  { slug: 'coop-da-nang', name: 'CineVerse Cinema Coop Đà Nẵng', city: 'Đà Nẵng' },
 ]
 
 // Only these captured sessions are verified; unknown auditorium identities stay null.

@@ -31,7 +31,7 @@ function dayParts(value: string) {
   }
 }
 
-/** Galaxy-style accordion: Chọn vị trí → Chọn phim → Chọn suất. */
+/** CineVerse-style accordion: Chọn vị trí → Chọn phim → Chọn suất. */
 export function ShowtimePicker({
   selection,
   sessionId,
@@ -48,7 +48,9 @@ export function ShowtimePicker({
   const venues = venuesApi.data ?? []
   const cinemaVenue = venues.find((venue) => venue.slug === cinema)
   // A cinema in the link fixes the city.
-  const activeCity = cinemaVenue?.city.slug ?? city
+  const activeCity =
+    cinemaVenue?.city.slug ?? venues.find((venue) => venue.city.name === city)?.city.slug ?? city
+  const cityReady = venuesApi.status === 'ready' && (!cinema || Boolean(cinemaVenue))
   const cities = [
     ...new Map(venues.map((venue) => [venue.city.slug, venue.city.name])).entries(),
   ].sort(([leftSlug, leftName], [rightSlug, rightName]) => {
@@ -74,7 +76,7 @@ export function ShowtimePicker({
       ])
       return orderForBooking(showing, coming).filter((item) => available.has(item.slug))
     },
-    Boolean(activeCity),
+    Boolean(activeCity && cityReady),
   )
   const movies = moviesApi.data ?? []
   const movieInfo = movies.find((item) => item.slug === movie)
@@ -97,7 +99,7 @@ export function ShowtimePicker({
           ...(cinema ? { venueSlug: cinema } : {}),
         })
         .then(({ data }) => data.dates),
-    Boolean(activeCity && movie),
+    Boolean(activeCity && cityReady && movie),
   )
   const dates = datesApi.data ?? []
   const activeDate = dates.includes(date) ? date : (dates[0] ?? '')
@@ -111,7 +113,7 @@ export function ShowtimePicker({
         date: activeDate,
         ...(cinema ? { venueSlug: cinema } : {}),
       }),
-    Boolean(activeCity && movie && activeDate),
+    Boolean(activeCity && cityReady && movie && activeDate),
   )
   const byCinema = [
     ...(sessionsApi.data ?? [])
@@ -236,7 +238,7 @@ export function ShowtimePicker({
         )}
       </Panel>
 
-      <Panel title="Chọn suất" open={Boolean(movie)} disabled={!movie}>
+      <Panel title="Chọn suất" open={Boolean(movie && activeCity)} disabled={!movie || !activeCity}>
         <ApiResourceMessage
           state={datesApi}
           isEmpty={datesApi.status === 'ready' && dates.length === 0}

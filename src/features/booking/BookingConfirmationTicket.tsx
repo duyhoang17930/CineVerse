@@ -78,7 +78,7 @@ export function BookingConfirmationTicket({
             <Link to="/legal/privacy" className="text-brand">
               Chính sách bảo mật &amp; Chia sẻ thông tin
             </Link>{' '}
-            của Galaxy Cinema.
+            của CineVerse Cinema.
           </span>
           <input
             aria-label="Xác nhận thông tin và đồng ý điều khoản"

@@ -5,18 +5,18 @@ export const heroBanners = [
   { src: '/assets/reference/hybe-cheering-party-a3d6dc4a.png', alt: 'Hybe Cheering Party' },
   { src: '/assets/reference/sunworld-hero.jpg', alt: 'Sunworld' },
   { src: '/assets/reference/momo-rewards-hero.webp', alt: 'MoMo Hoàn 2% Mỗi Thứ 3-4-5' },
-  { src: '/assets/reference/joydrops-hero.jpg', alt: 'Galaxy x Joydrops' },
+  { src: '/assets/reference/joydrops-hero.jpg', alt: 'CineVerse x Joydrops' },
   {
     src: '/assets/reference/shopeepay-hero.webp',
     alt: 'Voucher ShopeePay Giảm 50K Dành Tặng Các Stars!',
   },
   {
     src: '/assets/reference/combo-gift-hero.jpg',
-    alt: 'Mua 1 Tặng 1 Bắp Nước Tại Galaxy CineO Coop Quang Trung',
+    alt: 'Mua 1 Tặng 1 Bắp Nước Tại CineVerse CineO Coop Quang Trung',
   },
   {
     src: '/assets/reference/an-lac-hero.webp',
-    alt: 'Ưu Đãi Độc Quyền Chỉ Có Tại Galaxy CineO GO! An Lạc',
+    alt: 'Ưu Đãi Độc Quyền Chỉ Có Tại CineVerse CineO GO! An Lạc',
   },
   { src: '/assets/reference/cineg-927129b2.jpg', alt: 'CineG' },
   { src: '/assets/reference/premium-cinema-hero.jpg', alt: 'Rạp Đặc Biệt' },
@@ -61,13 +61,13 @@ export const reviewHighlights = [
 export const offers = [
   {
     slug: 'ngay-tri-an',
-    title: 'Ngày Tri Ân Của Galaxy Cinema - Ngày Thứ Hai ĐẦU TIÊN Mỗi Tháng',
+    title: 'Ngày Tri Ân Của CineVerse Cinema - Ngày Thứ Hai ĐẦU TIÊN Mỗi Tháng',
     image: '/assets/reference/appreciation-offer.jpg',
   },
   {
     slug: 'hanoi-centre',
     title:
-      'Galaxy CineX - Hanoi Centre: Mãn Nhãn Với Không Gian, "Mãn Vị" Với Menu Tiệc Khai Trương Đẳng Cấp!',
+      'CineVerse CineX - Hanoi Centre: Mãn Nhãn Với Không Gian, "Mãn Vị" Với Menu Tiệc Khai Trương Đẳng Cấp!',
     image: '/assets/reference/hanoi-opening-offer.jpg',
   },
   {
@@ -77,13 +77,13 @@ export const offers = [
   },
   {
     slug: 'ovaltine',
-    title: 'Tín Đồ Sô-cô-la: "Bắt Sóng" Vị Ngọt Ovaltine, Nâng Tầm Trải Nghiệm Xem Phim Tại Galaxy',
+    title: 'Tín Đồ Sô-cô-la: "Bắt Sóng" Vị Ngọt Ovaltine, Nâng Tầm Trải Nghiệm Xem Phim Tại CineVerse',
     image:
       '/assets/reference/tin-o-so-co-la-bat-song-vi-ngot-ovaltine-nang-tam-trai-nghie-a9f7fcf3.jpg',
   },
   {
     slug: 'mua-1-tang-1-bap-nuoc',
-    title: 'Mua 1 Tặng 1 Bắp Nước Tại Galaxy CineO Coop Quang Trung',
+    title: 'Mua 1 Tặng 1 Bắp Nước Tại CineVerse CineO Coop Quang Trung',
     image: '/assets/reference/coop-offer-landscape.webp',
   },
   {
@@ -103,7 +103,7 @@ export const offers = [
   },
   {
     slug: 'thanh-vien',
-    title: 'Ưu Đãi Thành Viên Galaxy Cinema 2026',
+    title: 'Ưu Đãi Thành Viên CineVerse Cinema 2026',
     image: '/assets/reference/membership-offer-landscape.webp',
   },
 ]

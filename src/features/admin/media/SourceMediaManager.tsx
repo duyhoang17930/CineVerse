@@ -748,7 +748,7 @@ function MediaEditor({
           <Field
             label="Chủ sở hữu / nguồn"
             required
-            hint="Ví dụ: Galaxy Cinema, hãng phát hành, CineVerse."
+            hint="Ví dụ: CineVerse Cinema, hãng phát hành, CineVerse."
           >
             <input
               className={inputClass}

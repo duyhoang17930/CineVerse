@@ -2,7 +2,7 @@
 export function LibraryIntroduction({ kind }: { kind: DirectoryKind }) {
   return (
     <section className="container-page space-y-5 py-12 text-sm leading-7">
-      <h2 className="section-title">GALAXY CINEMA</h2>
+      <h2 className="section-title">CineVerse CINEMA</h2>
       {kind === 'actors' ? (
         <ActorIntroduction />
       ) : kind === 'directors' ? (
@@ -37,7 +37,7 @@ export function LibraryIntroduction({ kind }: { kind: DirectoryKind }) {
           </p>
           <p>
             Đắn đo khi lựa chọn phim để xem, hoặc muốn hiểu rõ hơn về các thông điệp ẩn mà đạo diễn
-            cài cắm. Galaxy Cinema sẽ cho bạn vài gợi ý với những bài bình luận phim mới nhất, đi
+            cài cắm. CineVerse Cinema sẽ cho bạn vài gợi ý với những bài bình luận phim mới nhất, đi
             cùng các đánh giá kèm sự phân tích mang tính chuyên môn đối với những tác phẩm đang ra
             mắt tại rạp chiếu phim. Được viết bởi những cây bút có kinh nghiệm và chuyên sâu về kiến
             thức điện ảnh, bạn sẽ dễ dàng tìm được những bài bình luận hoặc phân tích với đa dạng
@@ -76,9 +76,9 @@ export function LibraryIntroduction({ kind }: { kind: DirectoryKind }) {
             này lại có thể đóng đạt như vậy? Tìm câu trả lời ở đâu bây giờ?
           </p>
           <p>
-            Chào mừng bạn đến thư viện điện ảnh Galaxy Cinema, nơi cung cấp các bài viết về những
+            Chào mừng bạn đến thư viện điện ảnh CineVerse Cinema, nơi cung cấp các bài viết về những
             thước phim kinh điển, thông tin hậu trường thú vị của những phim hay và các bom tấn đang
-            chiếu tại Galaxy Cinema.
+            chiếu tại CineVerse Cinema.
           </p>
         </>
       )}
@@ -111,7 +111,7 @@ export function ActorIntroduction() {
       </p>
       <p>
         Yêu thích một diễn viên nào đó, mê mệt bởi vai diễn nào đấy bấy lâu. Thế nhưng quá nhiều
-        nguồn thông tin khiến bạn bị rối. Không sao cả, Galaxy Cinema sẽ đem đến những thông tin
+        nguồn thông tin khiến bạn bị rối. Không sao cả, CineVerse Cinema sẽ đem đến những thông tin
         khái quát chuẩn xác nhất về các diễn viên nổi tiếng xuất hiện trong những thước phim hay
         đang công phá rạp chiếu.
       </p>
@@ -141,7 +141,7 @@ export function DirectorIntroduction() {
       </p>
       <p>
         Say mê với những góc máy tuyệt hảo, rùng mình bởi những câu chuyện đầy tính sáng tạo, thành
-        công của một cuốn phim hay phần nào đến từ tài năng của người đạo diễn. Đây là nơi Galaxy
+        công của một cuốn phim hay phần nào đến từ tài năng của người đạo diễn. Đây là nơi CineVerse
         Cinema tôn vinh và tri ân những vị đạo diễn tài ba, tất cả thông tin và tiểu sử của các nhà
         làm phim lừng danh cũng được cập nhật đầy đủ và chính xác nhất.
       </p>
@@ -167,13 +167,13 @@ export function CinemaLibraryIntroduction() {
         bình luận với hạng mục Phim Kinh Điển.
       </p>
       <p>
-        Đối với những ai có hứng thú tìm hiểu đời tư của các minh tinh hạng A, Galaxy Cinema cũng
+        Đối với những ai có hứng thú tìm hiểu đời tư của các minh tinh hạng A, CineVerse Cinema cũng
         luôn cập nhật các tin tức nóng hổi từ họ. Bên cạnh đó còn bao gồm các bài phân tích mang
         tính chuyên môn, các chủ đề giúp nâng cao kiến thức điện ảnh cũng được giới thiệu qua loạt
         bài Ký Sự Điện Ảnh.
       </p>
       <p>
-        Galaxy Cinema – rạp chiếu được trang bị hệ thống âm thanh và hình ảnh hàng đầu Việt Nam, tự
+        CineVerse Cinema – rạp chiếu được trang bị hệ thống âm thanh và hình ảnh hàng đầu Việt Nam, tự
         hào là Trạm Điện Ảnh sẵn sàng đưa bạn vào thế giới Phim Như Sống – Sống Như Phim, cùng những
         chuyến tàu với trải nghiệm thú vị tuyệt vời nhất trên màn ảnh.
       </p>

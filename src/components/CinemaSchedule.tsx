@@ -13,7 +13,7 @@ export function CinemaSchedule({ movie, cinemaOnly }: { movie: string; cinemaOnl
   )
   const sessions = api.data ?? []
   const cities = [...new Set(sessions.map((session) => session.city.name))]
-  const venues = [...new Map(sessions.map((session) => [session.cinemaId, { slug: session.cinemaId, name: session.cinemaName, city: session.city.name }])).values()]
+  const venues = [...new Map(sessions.map((session) => [session.cinemaId, { slug: session.cinemaId, name: session.cinemaName, city: session.city.name, citySlug: session.city.slug }])).values()]
   const filteredVenues = venues.filter((venue) => (!city || venue.city === city) && (!cinema || venue.slug === cinema))
   const filteredSessions = sessions.filter((session) => (!city || session.city.name === city) && (!cinema || session.cinemaId === cinema))
   return <section className="my-10">
@@ -26,7 +26,7 @@ export function CinemaSchedule({ movie, cinemaOnly }: { movie: string; cinemaOnl
     <ApiResourceMessage state={api} isEmpty={api.status === 'ready' && filteredSessions.length === 0} empty="Chưa có suất chiếu được công bố cho ngày này." />
     {filteredVenues.filter((venue) => filteredSessions.some((session) => session.cinemaId === venue.slug)).map((venue) => <article key={venue.slug} className="border-b border-line py-5">
       <h3 className="mb-5 font-semibold">{venue.name}</h3>
-      {[...new Set(filteredSessions.filter((session) => session.cinemaId === venue.slug).map((session) => session.format))].map((format) => <div key={format} className="mb-4 flex flex-wrap items-center gap-4"><span className="w-40 text-sm">{format}</span>{filteredSessions.filter((session) => session.cinemaId === venue.slug && session.format === format).map((session) => <Link key={session.id} to={'/booking?' + new URLSearchParams({ movie, cinema: venue.slug, city: venue.city, day: date, time: session.time, sessionId: session.id })} className="rounded border border-[#ccc] px-5 py-2 text-sm hover:border-brand hover:text-brand">{session.time}</Link>)}</div>)}
+      {[...new Set(filteredSessions.filter((session) => session.cinemaId === venue.slug).map((session) => session.format))].map((format) => <div key={format} className="mb-4 flex flex-wrap items-center gap-4"><span className="w-40 text-sm">{format}</span>{filteredSessions.filter((session) => session.cinemaId === venue.slug && session.format === format).map((session) => <Link key={session.id} to={'/booking?' + new URLSearchParams({ movie, cinema: venue.slug, city: venue.citySlug, day: date, time: session.time, sessionId: session.id })} className="rounded border border-[#ccc] px-5 py-2 text-sm hover:border-brand hover:text-brand">{session.time}</Link>)}</div>)}
     </article>)}
   </section>
 }

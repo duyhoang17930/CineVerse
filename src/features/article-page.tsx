@@ -51,8 +51,8 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
           ))}
           {data.sourceMedia?.filter((media) => media.kind === 'cover' || media.kind === 'landscape').map((media) => (
             <figure key={media.kind} className="my-6">
-              <img src={media.url} alt={data.title ?? 'Galaxy Cinema'} className="max-h-[560px] w-full rounded-lg object-cover" />
-              {media.sourcePageUrl && <figcaption className="mt-2 text-xs text-muted">Ảnh: <a href={media.sourcePageUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></figcaption>}
+              <img src={media.url} alt={data.title ?? 'CineVerse Cinema'} className="max-h-[560px] w-full rounded-lg object-cover" />
+              {media.sourcePageUrl && <figcaption className="mt-2 text-xs text-muted">Ảnh: <a href={media.sourcePageUrl} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></figcaption>}
             </figure>
           ))}
           <article className="policy-copy space-y-4">
@@ -70,7 +70,7 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
               </div>
             )
           })()}
-          {data.sourceUrl && <p className="mt-6 text-sm text-muted">Nguồn: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
+          {data.sourceUrl && <p className="mt-6 text-sm text-muted">Nguồn: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></p>}
           <section className="mt-10">
             <h2 className="section-title mb-6">Bài viết liên quan</h2>
             <ApiResourceMessage state={related} isEmpty={related.status === 'ready' && related.data.length === 0} />

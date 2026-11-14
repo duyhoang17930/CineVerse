@@ -100,7 +100,7 @@ export function PaymentOptions({
           <Link to="/legal/terms" className="text-[#034ea2]">
             Quy Định Giao Dịch Trực Tuyến
           </Link>{' '}
-          của Galaxy Cinema.
+          của CineVerse Cinema.
         </p>
       </section>
     </div>

@@ -136,7 +136,7 @@ export function SpecialCinemaDetailPage({ slug }: { slug: string }) {
         <h2 id="special-description" className="mb-5 text-2xl uppercase">Mô tả</h2>
         {description.body ? <CinemaContentBody value={description.body} className="text-justify text-[15px] leading-7" />
           : content.status === 'ready' && <p className="text-sm text-muted">Thông tin rạp đang được cập nhật.</p>}
-        {description.sources.length > 0 && <p className="mt-4 text-xs text-muted">Nguồn: <a href={description.sources.at(-1)} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
+        {description.sources.length > 0 && <p className="mt-4 text-xs text-muted">Nguồn: <a href={description.sources.at(-1)} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></p>}
       </section>
       <div className="my-10 flex flex-col items-center gap-4">
         <Link to={'/booking?cinema=' + venue.slug} className="rounded bg-brand px-16 py-4 text-lg font-semibold uppercase text-white hover:bg-brand-dark md:text-xl">Đặt vé ngay</Link>
@@ -165,7 +165,7 @@ export function AmenityDetailPage({ slug }: { slug: string }) {
           : contentImage(item) && <img src={contentImage(item)!} alt={item.title} className="mx-auto my-8 max-h-[540px] w-full rounded-2xl object-cover" />}
         {item.summary && !body.body && <p className="mx-auto mb-6 max-w-5xl text-lg leading-8">{item.summary}</p>}
         <CinemaContentBody value={body.body} className="mx-auto max-w-5xl text-justify text-[15px] leading-7" />
-        {body.sources.length > 0 && <p className="mx-auto mt-4 max-w-5xl text-xs text-muted">Nguồn: <a href={body.sources[0]} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
+        {body.sources.length > 0 && <p className="mx-auto mt-4 max-w-5xl text-xs text-muted">Nguồn: <a href={body.sources[0]} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></p>}
       </>}
       {others.length > 0 && <section className="my-12">
         <h2 className="mb-6 text-2xl font-semibold uppercase">Trải nghiệm khác</h2>
@@ -190,7 +190,7 @@ export function U22Page() {
         {item.summary && <p className="mb-7 max-w-3xl text-lg leading-8">{item.summary}</p>}
         {contentImage(item) && <img src={contentImage(item)!} alt={item.title} className="mb-8 w-full rounded-xl object-cover" />}
         <Body value={item.bodyMarkdown} />
-        {item.sourceUrl && <p className="mt-6 text-sm">Nguồn: <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
+        {item.sourceUrl && <p className="mt-6 text-sm">Nguồn: <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></p>}
       </>}
       <Link to="/promotions/cineg-u22" className="mt-8 inline-block rounded bg-brand px-6 py-3 text-white">Xem ưu đãi CineG</Link>
     </main>

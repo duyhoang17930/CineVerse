@@ -29,7 +29,7 @@ export function MoviePoster({ movie }: { movie: MovieSummary }) {
             rel="noreferrer"
             className="absolute left-2 top-2 rounded bg-black/65 px-2 py-1 text-[10px] text-white"
           >
-            Nguồn: Galaxy Cinema
+            Nguồn tham khảo
           </a>
         )}
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black/60 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">

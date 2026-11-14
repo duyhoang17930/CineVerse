@@ -517,7 +517,7 @@ export function ApiBookingPage({ search }: { search: string }) {
                   className="aspect-[2/3] w-28 shrink-0 rounded object-cover"
                 />
               ) : (
-                // Galaxy-style placeholder until a showtime is chosen.
+                // CineVerse-style placeholder until a showtime is chosen.
                 <div
                   aria-hidden="true"
                   className="grid aspect-[2/3] w-28 shrink-0 place-items-center rounded bg-[#ececec] text-[#9a9a9a]"

@@ -14,7 +14,7 @@
         </p>
         <p>
           Bạn có thể xuất trình mã barcode trong App thành viên để đổi vé 2D tại rạp hoặc sử dụng
-          online bằng cách đăng nhập thông tin trên App/Website của Galaxy để sử dụng trong quá
+          online bằng cách đăng nhập thông tin trên App/Website của CineVerse để sử dụng trong quá
           trình đặt vé online (Chọn mục Khuyến Mãi → Chọn mục Ticket Voucher)
         </p>
         <p>
@@ -37,7 +37,7 @@
         </p>
         <p>
           Bạn có thể xuất trình mã barcode trong App thành viên để đổi vé tặng 2D tại rạp hoặc sử
-          dụng online bằng cách đăng nhập thông tin trên App/Website của Galaxy để sử dụng trong quá
+          dụng online bằng cách đăng nhập thông tin trên App/Website của CineVerse để sử dụng trong quá
           trình đặt vé online (Chọn mục Khuyến Mãi → Chọn mục Ticket Voucher)
         </p>
         <p>
@@ -69,7 +69,7 @@
     answer: (
       <>
         <p>
-          Bước 1: Bạn truy cập vào Website/App của Galaxy, đăng nhập tài khoản thành viên trước khi
+          Bước 1: Bạn truy cập vào Website/App của CineVerse, đăng nhập tài khoản thành viên trước khi
           mua vé để hệ thống tích điểm vào tài khoản thành viên của bạn.
         </p>
         <p>
@@ -92,7 +92,7 @@
         </p>
         <p>
           Bước 4: Sau 15-20 phút bạn vẫn chưa nhận được thông tin xác nhận đặt vé được gửi đến SĐT
-          đặt vé/Email đặt vé, bạn vui lòng liên hệ với hotline của Galaxy theo số: 19002224 hoặc
+          đặt vé/Email đặt vé, bạn vui lòng liên hệ với hotline của CineVerse theo số: 19002224 hoặc
           gửi thông tin (thông tin bao gồm: Tên, SĐT đặt vé, Tên phim – Suất chiếu – Cụm rạp, Cổng
           thanh toán và Số tiền thanh toán) đến địa chỉ Email: hotro@galaxystudio.vn để được hỗ trợ
           bạn nhé.
@@ -102,12 +102,12 @@
   },
   {
     id: 'feedback',
-    question: 'Làm sao để khiếu nại hoặc góp ý với Galaxy?',
+    question: 'Làm sao để khiếu nại hoặc góp ý với CineVerse?',
     answer: (
       <p>
-        Khi có bất kỳ khiếu nại, hoặc vấn đề phát sinh với dịch vụ của Galaxy Cinema, quý khách vui
+        Khi có bất kỳ khiếu nại, hoặc vấn đề phát sinh với dịch vụ của CineVerse Cinema, quý khách vui
         lòng gọi hotline 19002224 hoặc gửi thông tin đến email: hotro@galaxystudio.vn hoặc gửi tin
-        nhắn đến fanpage Facebook chính thức của Galaxy Cinema tại địa chỉ:{' '}
+        nhắn đến fanpage Facebook chính thức của CineVerse Cinema tại địa chỉ:{' '}
         <a href="https://facebook.com/galaxycine.vn">https://facebook.com/galaxycine.vn</a>
       </p>
     ),
@@ -118,7 +118,7 @@
     answer: (
       <ul>
         <li>
-          Bạn có thể inbox qua fanpage Facebook chính thức của Galaxy Cinema tại địa chỉ
+          Bạn có thể inbox qua fanpage Facebook chính thức của CineVerse Cinema tại địa chỉ
           https://facebook.com/galaxycine.vn hoặc liên hệ với hotline 19002224 để được hỗ trợ bạn
           nhé (Thời gian làm việc từ 9:00 đến 22:00 hàng ngày)
         </li>
@@ -134,7 +134,7 @@
     question: 'Tôi có thể hủy hoặc thay đổi thông tin của vé đã mua online được không?',
     answer: (
       <p>
-        Theo quy định của Galaxy vé đã mua thành công rồi thì không thể hủy/thay đổi thông tin được
+        Theo quy định của CineVerse vé đã mua thành công rồi thì không thể hủy/thay đổi thông tin được
         ạ. Tuy nhiên, trong trường hợp bạn không thể sắp xếp xem đúng suất chiếu mà bạn đã đặt nhầm,
         bạn vui lòng mang mã đặt vé đến trực tiếp tại rạp trước suất chiếu và liên hệ Ban quản lý để
         được hỗ trợ bạn nhé.
@@ -147,7 +147,7 @@
     answer: (
       <ul>
         <li>
-          Trên Website của Galaxy tại mục Rạp/Giá vé thể hiện tất cả các loại giá vé của Rạp, do mỗi
+          Trên Website của CineVerse tại mục Rạp/Giá vé thể hiện tất cả các loại giá vé của Rạp, do mỗi
           Rạp có mỗi giá vé khác nhau nên bạn vui lòng chọn Rạp để tham khảo giá vé nhé.
         </li>
         <li>
@@ -165,8 +165,8 @@
     answer: (
       <ul>
         <li>
-          Khi bạn mua vé online trên Web/App của Galaxy, bạn vui lòng đăng nhập tài khoản thành viên
-          của Galaxy để hệ thống tích điểm vào tài khoản của bạn nhé. Hệ thống Galaxy sẽ không tích
+          Khi bạn mua vé online trên Web/App của CineVerse, bạn vui lòng đăng nhập tài khoản thành viên
+          của CineVerse để hệ thống tích điểm vào tài khoản của bạn nhé. Hệ thống CineVerse sẽ không tích
           điểm được khi bạn thực hiện mua vé online tại Web/App của 123Phim, Momo….
         </li>
       </ul>
