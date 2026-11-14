@@ -520,8 +520,10 @@ export async function readRetailOverview(pool: Pool): Promise<AdminRetailOvervie
       low: number
       out: number
     }>(
-      `select coalesce(sum(stock.available_quantity) filter (where variant.status = 'active'), 0)::int as available,
-         coalesce(sum(stock.reserved_quantity), 0)::int as reserved,
+      // Available/reserved/low/out all describe sellable stock: active variants of published
+      // products. Sold is all-time history, so it includes archived products.
+      `select coalesce(sum(stock.available_quantity) filter (where variant.status = 'active' and product.status = 'published'), 0)::int as available,
+         coalesce(sum(stock.reserved_quantity) filter (where variant.status = 'active' and product.status = 'published'), 0)::int as reserved,
          coalesce(sum(stock.sold_quantity), 0)::int as sold,
          count(*) filter (where variant.status = 'active' and product.status = 'published'
            and stock.available_quantity between 1 and $1)::int as low,

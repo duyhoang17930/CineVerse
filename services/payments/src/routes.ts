@@ -73,7 +73,7 @@ export function registerPaymentsRoutes(app: Express, pool: Pool, config: Payment
     await requirePaymentsStaff(request, response, config, 'payments.reconciliation.read')
     const attempt = await readStaffPaymentAttempt(pool, attemptId)
     if (!attempt)
-      throw new HttpError(404, 'PAYMENT_ATTEMPT_NOT_FOUND', 'The payment was not found.')
+      throw new HttpError(404, 'PAYMENT_ATTEMPT_NOT_FOUND', 'Không tìm thấy giao dịch thanh toán.')
     response.json({ data: attempt })
   })
 
@@ -127,7 +127,7 @@ export function registerPaymentsRoutes(app: Express, pool: Pool, config: Payment
     )
     const attempt = result.rows[0]
     if (!attempt)
-      throw new HttpError(404, 'PAYMENT_ATTEMPT_NOT_FOUND', 'The payment was not found.')
+      throw new HttpError(404, 'PAYMENT_ATTEMPT_NOT_FOUND', 'Không tìm thấy giao dịch thanh toán.')
     response.setHeader('Cache-Control', 'no-store')
     response.json({ data: toPublicAttempt(attempt), providerAvailable: false })
   })

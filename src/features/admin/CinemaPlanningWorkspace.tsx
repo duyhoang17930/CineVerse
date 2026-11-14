@@ -101,6 +101,7 @@ const salesStates: AdminCinemaSalesState[] = ['open', 'closed', 'cancelled']
 function SchedulePlanner({ permissions }: { permissions: AdminPermission[] }) {
   const canManage = hasPermission(permissions, 'cinema.sessions.manage')
   const [date, setDate] = useState(localDateValue())
+  const [jumpNotice, setJumpNotice] = useState('')
   const [venueId, setVenueId] = useState('')
   const [status, setStatus] = useState<AdminCinemaStatus | ''>('')
   const [salesState, setSalesState] = useState<AdminCinemaSalesState | ''>('')
@@ -196,6 +197,11 @@ function SchedulePlanner({ permissions }: { permissions: AdminPermission[] }) {
         </Field>
       </Toolbar>
       <ErrorNotice error={sessions.error} />
+      {jumpNotice && (
+        <div className="mb-3">
+          <Notice tone="success">{jumpNotice}</Notice>
+        </div>
+      )}
       <Tabs
         label="Chế độ xem"
         value={view}
@@ -222,8 +228,18 @@ function SchedulePlanner({ permissions }: { permissions: AdminPermission[] }) {
           session={editing === 'new' ? null : editing}
           defaultStart={editing === 'new' ? new Date(`${date}T18:00:00`).toISOString() : undefined}
           onClose={() => setEditing(null)}
-          onSaved={() => {
+          onSaved={(saved) => {
             setEditing(null)
+            // Keep the saved session visible: jump to its day when it falls outside the filter.
+            const savedDate = localDateValue(new Date(saved.startsAt))
+            if (savedDate !== date) {
+              setDate(savedDate)
+              setJumpNotice(
+                `Suất chiếu đã được lưu vào ngày ${new Date(saved.startsAt).toLocaleDateString('vi-VN')} — lịch đã chuyển sang ngày này.`,
+              )
+            } else {
+              setJumpNotice('')
+            }
             refresh()
           }}
         />

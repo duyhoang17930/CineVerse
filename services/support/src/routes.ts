@@ -101,7 +101,7 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
     const staffId = await requireSupportStaff(request, response, config, 'support.cases.read')
     response.setHeader('Cache-Control', 'no-store')
     const supportCase = await readSupportCase(pool, parseUuid(request.params.id), staffId)
-    if (!supportCase) throw new HttpError(404, 'CASE_NOT_FOUND', 'The support case was not found.')
+    if (!supportCase) throw new HttpError(404, 'CASE_NOT_FOUND', 'Không tìm thấy yêu cầu hỗ trợ.')
     response.json({ data: supportCase })
   })
 
@@ -119,7 +119,7 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
       actorId,
       parsed.data.status,
     )
-    if (!supportCase) throw new HttpError(404, 'CASE_NOT_FOUND', 'The support case was not found.')
+    if (!supportCase) throw new HttpError(404, 'CASE_NOT_FOUND', 'Không tìm thấy yêu cầu hỗ trợ.')
     response.setHeader('Cache-Control', 'no-store')
     response.json({ data: supportCase })
   })
@@ -142,7 +142,7 @@ export function registerSupportRoutes(app: Express, pool: Pool, config: SupportC
       config.dataHashSecret,
     )
     if (!result) {
-      throw new HttpError(404, 'CASE_NOT_FOUND', 'The support case was not found.')
+      throw new HttpError(404, 'CASE_NOT_FOUND', 'Không tìm thấy yêu cầu hỗ trợ.')
     }
     if (result === 'replayed') response.setHeader('Idempotent-Replay', 'true')
     response.setHeader('Cache-Control', 'no-store')

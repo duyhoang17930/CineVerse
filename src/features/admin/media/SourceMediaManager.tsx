@@ -512,7 +512,7 @@ function MediaEditor({
   const [sourceOwner, setSourceOwner] = useState(existing?.sourceOwner ?? '')
   const [sourcePageUrl, setSourcePageUrl] = useState(existing?.sourcePageUrl ?? '')
   const [rightsStatus, setRightsStatus] = useState<AdminSourceMediaRightsStatus>(
-    existing?.rightsStatus ?? 'licensed',
+    existing?.rightsStatus ?? 'reference_only',
   )
   const [localError, setLocalError] = useState('')
   const [confirming, setConfirming] = useState(false)
@@ -759,7 +759,7 @@ function MediaEditor({
           </Field>
           <Field
             label="Quyền sử dụng"
-            hint="“Bị từ chối” sẽ ẩn media khỏi trang công khai nhưng vẫn giữ bản ghi."
+            hint="Mặc định là “Chỉ tham chiếu”. Chỉ chọn “Đã cấp phép” khi đã có giấy phép sử dụng — thêm được ảnh từ một URL không có nghĩa là đã được cấp phép. “Bị từ chối” sẽ ẩn media khỏi trang công khai nhưng vẫn giữ bản ghi."
           >
             <select
               className={inputClass}

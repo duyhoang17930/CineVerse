@@ -217,33 +217,64 @@ export function SessionFormDrawer({
 function MoviePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const [q, setQ] = useState('')
   const [debounced, setDebounced] = useState('')
+  const [includeUnpublished, setIncludeUnpublished] = useState(false)
   useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(q.trim()), 300)
     return () => window.clearTimeout(timer)
   }, [q])
   const movies = useAdminResource(
-    () => listAdminCatalogMovies({ locale: 'vi', limit: 20, ...(debounced ? { q: debounced } : {}) }),
-    [debounced],
+    () =>
+      listAdminCatalogMovies({
+        locale: 'vi',
+        limit: 50,
+        ...(includeUnpublished ? {} : { status: 'published' as const }),
+        ...(debounced ? { q: debounced } : {}),
+      }),
+    [debounced, includeUnpublished],
     'Không tải được danh sách phim.',
   )
-  const options = movies.data?.data ?? []
+  // One option per movie slug: keep the newest version, and never offer archived rows.
+  const options = [
+    ...(movies.data?.data ?? [])
+      .filter((movie) => movie.status !== 'archived')
+      .reduce((bySlug, movie) => {
+        const current = bySlug.get(movie.slug)
+        if (!current || movie.version > current.version) bySlug.set(movie.slug, movie)
+        return bySlug
+      }, new Map<string, NonNullable<typeof movies.data>['data'][number]>())
+      .values(),
+  ].sort((left, right) => left.title.localeCompare(right.title, 'vi'))
   const selectedListed = options.some((movie) => movie.slug === value)
   return (
     <div className="grid gap-3 sm:grid-cols-[1fr_1.3fr]">
       <Field label="Tìm phim" hint="Theo tên phim trong danh mục">
         <input className={inputClass} value={q} maxLength={100} placeholder="Nhập tên phim…" onChange={(event) => setQ(event.target.value)} />
       </Field>
-      <Field label="Phim" required error={movies.error || undefined}>
+      <Field
+        label="Phim"
+        required
+        error={movies.error || undefined}
+        hint={includeUnpublished ? 'Đang hiển thị cả phim chưa xuất bản (bản mới nhất của mỗi phim).' : 'Chỉ phim đã xuất bản, mỗi phim một dòng.'}
+      >
         <select className={inputClass} required value={value} onChange={(event) => onChange(event.target.value)}>
           <option value="">{movies.loading ? 'Đang tải…' : 'Chọn phim…'}</option>
           {value && !selectedListed && <option value={value}>{value}</option>}
           {options.map((movie) => (
-            <option key={movie.id} value={movie.slug}>
-              {movie.title} · {movie.slug} ({statusLabel(movie.status)})
+            <option key={movie.slug} value={movie.slug}>
+              {movie.title}
+              {movie.status === 'published' ? '' : ` (${statusLabel(movie.status)})`}
             </option>
           ))}
         </select>
       </Field>
+      <label className="flex items-center gap-2 text-xs font-bold text-[#3b4152] sm:col-span-2">
+        <input
+          type="checkbox"
+          checked={includeUnpublished}
+          onChange={(event) => setIncludeUnpublished(event.target.checked)}
+        />
+        Gồm cả phim chưa xuất bản (bản nháp, chờ duyệt)
+      </label>
     </div>
   )
 }
