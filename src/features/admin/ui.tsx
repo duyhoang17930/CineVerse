@@ -14,6 +14,7 @@ import {
   useState,
   type ReactNode,
   type DependencyList,
+  type RefObject,
 } from 'react'
 import { PublicApiError } from '../../api/client'
 
@@ -174,6 +175,31 @@ export function formatDate(value: string | null | undefined) {
   return date.toLocaleDateString('vi-VN', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
+/**
+ * Strictly parses a whole-number money amount typed by staff (VND has no minor unit).
+ * Accepts plain digits or thousands groups separated by `.`, `,`, space, or `_`
+ * ("120000", "120.000", "120,000"). Never drops a minus sign or decimal part silently:
+ * anything else is rejected with a Vietnamese message.
+ */
+export function parseMoneyInput(
+  raw: string,
+  { allowZero = false }: { allowZero?: boolean } = {},
+): { ok: true; value: string } | { ok: false; error: string } {
+  const text = raw.trim()
+  if (!text) return { ok: false, error: 'Nhập số tiền.' }
+  if (text.includes('-')) return { ok: false, error: 'Số tiền không được âm.' }
+  if (!/^(\d+|\d{1,3}([.,\s_]\d{3})+)$/.test(text)) {
+    return {
+      ok: false,
+      error: 'Số tiền phải là số nguyên (VND), ví dụ 120000 hoặc 120.000 — không có phần thập phân.',
+    }
+  }
+  const digits = text.replace(/[.,\s_]/g, '').replace(/^0+(?=\d)/, '')
+  if (digits.length > 15) return { ok: false, error: 'Số tiền quá lớn.' }
+  if (!allowZero && /^0+$/.test(digits)) return { ok: false, error: 'Số tiền phải lớn hơn 0.' }
+  return { ok: true, value: digits }
+}
+
 /** `datetime-local` input value (local time) from an ISO string. */
 export function toLocalInputValue(iso: string | null | undefined) {
   if (!iso) return ''
@@ -327,7 +353,7 @@ export function Panel({
 }) {
   return (
     <section
-      className={`rounded-2xl border border-[#e3e7ef] bg-white shadow-[0_1px_2px_rgba(16,24,40,.04)] ${className}`}
+      className={`min-w-0 rounded-2xl border border-[#e3e7ef] bg-white shadow-[0_1px_2px_rgba(16,24,40,.04)] ${className}`}
     >
       {(title || actions) && (
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#eef1f6] px-5 py-4">
@@ -651,6 +677,85 @@ export function FormGrid({ children }: { children: ReactNode }) {
 
 /* ------------------------------------------------------------ overlays */
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/** Open modals, topmost last; only the topmost one reacts to Escape and traps Tab. */
+const modalStack: string[] = []
+
+/**
+ * Shared modal keyboard behaviour: moves focus into the dialog when it opens, keeps Tab
+ * inside it, routes Escape to the topmost dialog only, and restores focus on close.
+ */
+function useModalBehaviour(
+  open: boolean,
+  container: RefObject<HTMLElement | null>,
+  onEscape: () => void,
+) {
+  const id = useId()
+  const escapeRef = useRef(onEscape)
+  escapeRef.current = onEscape
+  useEffect(() => {
+    if (!open) return
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    modalStack.push(id)
+    const frame = requestAnimationFrame(() => {
+      const root = container.current
+      if (!root || root.contains(document.activeElement)) return
+      const preferred =
+        root.querySelector<HTMLElement>('[data-autofocus]') ??
+        root.querySelector<HTMLElement>(
+          'input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled])',
+        ) ??
+        root.querySelector<HTMLElement>(FOCUSABLE)
+      ;(preferred ?? root).focus()
+    })
+    const onKey = (event: KeyboardEvent) => {
+      if (modalStack[modalStack.length - 1] !== id) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        escapeRef.current()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const root = container.current
+      if (!root) return
+      const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (element) => element.offsetParent !== null || element === document.activeElement,
+      )
+      if (!items.length) {
+        event.preventDefault()
+        root.focus()
+        return
+      }
+      const first = items[0]!
+      const last = items[items.length - 1]!
+      const inside = root.contains(document.activeElement)
+      if (event.shiftKey && (document.activeElement === first || !inside)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('keydown', onKey)
+      const index = modalStack.lastIndexOf(id)
+      if (index >= 0) modalStack.splice(index, 1)
+      if (previous?.isConnected) previous.focus()
+    }
+  }, [open, id, container])
+}
+
+/**
+ * Side panel for create/edit forms. Typing inside marks the panel as changed; closing it
+ * through Escape, the backdrop, or the × button then asks before discarding the input.
+ * Parents that close it after a successful save (setting `open` false or calling their own
+ * handler) are not interrupted.
+ */
 export function Drawer({
   open,
   title,
@@ -659,6 +764,7 @@ export function Drawer({
   children,
   footer,
   width = 'max-w-xl',
+  confirmDiscard = true,
 }: {
   open: boolean
   title: ReactNode
@@ -667,38 +773,68 @@ export function Drawer({
   children: ReactNode
   footer?: ReactNode
   width?: string
+  /** Ask before closing with unsaved input (default true). */
+  confirmDiscard?: boolean
 }) {
   const titleId = useId()
+  const panel = useRef<HTMLDivElement>(null)
+  const dirty = useRef(false)
+  const [askDiscard, setAskDiscard] = useState(false)
+
+  useEffect(() => {
+    dirty.current = false
+    setAskDiscard(false)
+  }, [open])
+
+  const requestClose = useCallback(() => {
+    if (confirmDiscard && dirty.current) {
+      setAskDiscard(true)
+      return
+    }
+    onClose()
+  }, [confirmDiscard, onClose])
+
+  useModalBehaviour(open, panel, requestClose)
+
   useEffect(() => {
     if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
     const overflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      window.removeEventListener('keydown', onKey)
       document.body.style.overflow = overflow
     }
-  }, [open, onClose])
+  }, [open])
+
   if (!open) return null
+  const markDirty = (event: { target: EventTarget }) => {
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest('input, textarea, select, [contenteditable="true"]')
+    ) {
+      dirty.current = true
+    }
+  }
   return (
     <div className="fixed inset-0 z-40 flex justify-end" role="presentation">
       <button
         type="button"
         aria-label="Đóng bảng"
+        tabIndex={-1}
         className="absolute inset-0 bg-[#0b1530]/45"
-        onClick={onClose}
+        onClick={requestClose}
       />
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative flex h-full w-full ${width} flex-col bg-white shadow-2xl`}
+        tabIndex={-1}
+        onInput={markDirty}
+        onChange={markDirty}
+        className={`relative flex h-full w-full ${width} flex-col bg-white shadow-2xl outline-none`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#e3e7ef] px-6 py-5">
-          <div>
+        <div className="flex items-start justify-between gap-4 border-b border-[#e3e7ef] px-4 py-4 sm:px-6 sm:py-5">
+          <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-extrabold text-[#1f2433]">
               {title}
             </h2>
@@ -706,20 +842,33 @@ export function Drawer({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             className="grid size-9 shrink-0 place-items-center rounded-lg text-xl text-[#6b7080] hover:bg-[#f1f3f7]"
             aria-label="Đóng"
           >
             ×
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">{children}</div>
         {footer && (
-          <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#e3e7ef] bg-[#fafbfd] px-6 py-4">
+          <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#e3e7ef] bg-[#fafbfd] px-4 py-4 sm:px-6">
             {footer}
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={askDiscard}
+        title="Bỏ các thay đổi chưa lưu?"
+        body="Bạn đã nhập dữ liệu trong biểu mẫu này. Nếu đóng bây giờ, các thay đổi chưa lưu sẽ bị mất."
+        confirmLabel="Bỏ thay đổi"
+        cancelLabel="Tiếp tục chỉnh sửa"
+        tone="danger"
+        onCancel={() => setAskDiscard(false)}
+        onConfirm={() => {
+          setAskDiscard(false)
+          onClose()
+        }}
+      />
     </div>
   )
 }
@@ -729,6 +878,7 @@ export function ConfirmDialog({
   title,
   body,
   confirmLabel,
+  cancelLabel = 'Hủy',
   tone = 'primary',
   pending,
   error,
@@ -740,6 +890,7 @@ export function ConfirmDialog({
   title: string
   body?: ReactNode
   confirmLabel: string
+  cancelLabel?: string
   tone?: 'primary' | 'danger'
   pending?: boolean
   error?: string | PublicApiError | null
@@ -748,34 +899,56 @@ export function ConfirmDialog({
   children?: ReactNode
 }) {
   const titleId = useId()
+  const bodyId = useId()
+  const dialog = useRef<HTMLDivElement>(null)
+  // Escape cancels, unless the command is already running.
+  useModalBehaviour(open, dialog, () => {
+    if (!pending) onCancel()
+  })
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="presentation">
       <button
         type="button"
-        aria-label="Hủy"
+        aria-label={cancelLabel}
+        tabIndex={-1}
         className="absolute inset-0 bg-[#0b1530]/45"
-        onClick={onCancel}
+        onClick={() => {
+          if (!pending) onCancel()
+        }}
       />
       <div
+        ref={dialog}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+        aria-describedby={body ? bodyId : undefined}
+        tabIndex={-1}
+        className="relative max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl outline-none"
       >
         <h2 id={titleId} className="text-lg font-extrabold text-[#1f2433]">
           {title}
         </h2>
-        {body && <div className="mt-2 text-sm leading-6 text-[#6b7080]">{body}</div>}
+        {body && (
+          <div id={bodyId} className="mt-2 text-sm leading-6 text-[#6b7080]">
+            {body}
+          </div>
+        )}
         {children && <div className="mt-4">{children}</div>}
         {error && (
           <div className="mt-4">
             <ErrorNotice error={error} />
           </div>
         )}
-        <div className="mt-6 flex justify-end gap-2.5">
-          <button type="button" className="admin-button admin-button-secondary" onClick={onCancel}>
-            Hủy
+        <div className="mt-6 flex flex-wrap justify-end gap-2.5">
+          <button
+            type="button"
+            data-autofocus={children ? undefined : true}
+            className="admin-button admin-button-secondary"
+            disabled={pending}
+            onClick={onCancel}
+          >
+            {cancelLabel}
           </button>
           <button
             type="button"

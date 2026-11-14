@@ -431,3 +431,8 @@ img {
   padding-left: 10px;
   line-height: 1.3;
 }
+/* Absolutely positioned descendants (e.g. `sr-only` table headings) must stay inside
+   their scroll/clip container; otherwise they escape it and widen the page on phones. */
+.admin-shell :is(.overflow-x-auto, .overflow-auto, .overflow-hidden, .overflow-x-hidden) {
+  position: relative;
+}

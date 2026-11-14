@@ -23,6 +23,7 @@ import {
   inputClass,
   textareaClass,
   useAdminMutation,
+  parseMoneyInput,
 } from '../ui'
 import { reasonLabels, slugify, useCommandKey } from './shared'
 
@@ -359,11 +360,12 @@ export function PriceDrawer({
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (!variant) return
-    const digits = amount.replace(/[^\d]/g, '')
-    if (!digits || BigInt(digits) <= 0n) {
-      setError('Nhập giá lớn hơn 0.')
+    const parsed = parseMoneyInput(amount)
+    if (!parsed.ok) {
+      setError(parsed.error)
       return
     }
+    const digits = parsed.value
     setError('')
     const from = validFrom ? fromLocalInputValue(validFrom) : null
     const result = await mutation.run(() =>
@@ -379,7 +381,8 @@ export function PriceDrawer({
     onClose()
   }
 
-  const digits = amount.replace(/[^\d]/g, '')
+  const preview = parseMoneyInput(amount)
+  const digits = preview.ok ? preview.value : ''
   return (
     <Drawer
       open={open}
@@ -500,8 +503,9 @@ export function StockDrawer({
   if (!variant) return null
   const available = variant.inventory?.availableQuantity ?? 0
   const reserved = variant.inventory?.reservedQuantity ?? 0
-  const value = Number.parseInt(quantity, 10)
-  const valid = Number.isInteger(value) && value >= 0
+  // Whole, non-negative quantities only: never truncate "3.7" or "5abc" silently.
+  const valid = /^\d{1,9}$/.test(quantity.trim())
+  const value = valid ? Number(quantity.trim()) : Number.NaN
   const delta = !valid
     ? 0
     : reason === 'count'

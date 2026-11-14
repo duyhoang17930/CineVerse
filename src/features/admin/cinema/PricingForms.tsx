@@ -28,6 +28,7 @@ import {
   useAdminMutation,
   useAdminResource,
   useCursorPager,
+  parseMoneyInput,
 } from '../ui'
 import { formatOptions } from './SessionForm'
 import { CinemaStatusBadge, StatusSelect, WorkflowActions, formatDateTimeVi, slugify, statusLabel, weekdayLabels } from './shared'
@@ -231,6 +232,16 @@ export function PriceRuleDrawer({
       mutation.setError('Chọn ít nhất một ngày trong tuần.')
       return
     }
+    const parsedAmount = parseMoneyInput(amount)
+    if (!parsedAmount.ok) {
+      mutation.setError(`Giá vé: ${parsedAmount.error}`)
+      return
+    }
+    const parsedFee = feeAmount.trim() ? parseMoneyInput(feeAmount, { allowZero: true }) : ({ ok: true, value: '0' } as const)
+    if (!parsedFee.ok) {
+      mutation.setError(`Phí dịch vụ: ${parsedFee.error}`)
+      return
+    }
     const base = (dayOfWeek: number): AdminCinemaPriceRuleInput => ({
       venueId,
       ticketClassId,
@@ -241,8 +252,8 @@ export function PriceRuleDrawer({
       validFrom,
       validUntil: validUntil || null,
       priority: Number(priority),
-      amount: amount.replace(/\D/g, ''),
-      feeAmount: feeAmount.replace(/\D/g, '') || '0',
+      amount: parsedAmount.value,
+      feeAmount: parsedFee.value,
       currency,
     })
     const result = await mutation.run(async () => {

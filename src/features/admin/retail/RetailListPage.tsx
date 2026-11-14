@@ -127,7 +127,7 @@ export function RetailListPage({ abilities }: { abilities: RetailAbilities }) {
         />
       </div>
 
-      <div className="mb-6 grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel title="Doanh thu theo ngày" description="14 ngày gần nhất, giờ Việt Nam (VND).">
           <ColumnChart
             items={revenueDays}
