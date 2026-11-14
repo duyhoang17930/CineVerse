@@ -236,6 +236,21 @@ export function FeedbackPage() {
     </EditorialLayout>
   )
 }
+/** Lower-case and strip Vietnamese diacritics, so "Trai" and "Trại" compare equal. */
+function foldSearchText(value: string) {
+  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase()
+}
+
+/** The API matches title and synopsis; titles containing the query are shown first. */
+function rankByTitle<T extends { title: string }>(movies: T[], query: string): T[] {
+  const folded = foldSearchText(query.trim())
+  const rank = (movie: T) => {
+    const title = foldSearchText(movie.title)
+    return title.startsWith(folded) ? 0 : title.includes(folded) ? 1 : 2
+  }
+  return [...movies].sort((a, b) => rank(a) - rank(b))
+}
+
 export function SearchPage({ initialQuery }: { initialQuery: string }) {
   const [query, setQuery] = useState(initialQuery)
   const [submitted, setSubmitted] = useState(initialQuery)
@@ -245,7 +260,7 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
     async () =>
       submitted.trim().length < 2
         ? []
-        : await searchAllCatalogMovies({ q: submitted }),
+        : rankByTitle(await searchAllCatalogMovies({ q: submitted }), submitted),
   )
   const movies = api.data ?? []
   return (

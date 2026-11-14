@@ -80,6 +80,8 @@ export function ShowtimePicker({
   )
   const movies = moviesApi.data ?? []
   const movieInfo = movies.find((item) => item.slug === movie)
+  // A link can name a film that is not (or no longer) on sale here: let the customer pick another.
+  const movieUnavailable = Boolean(movie) && moviesApi.status === 'ready' && !movieInfo
   const pageCount = Math.max(1, Math.ceil(movies.length / MOVIES_PER_PAGE))
   const [moviePage, setMoviePage] = useState(0)
   useEffect(() => setMoviePage(0), [activeCity, cinema])
@@ -163,7 +165,7 @@ export function ShowtimePicker({
 
       <Panel
         title={'Chọn phim' + (movieInfo ? ' - ' + movieInfo.title : '')}
-        open={Boolean(activeCity) && !movie}
+        open={Boolean(activeCity) && (!movie || movieUnavailable)}
         disabled={!activeCity}
         onToggle={() => onChange({ movie: '' })}
         toggleLabel="Đổi phim"
@@ -178,6 +180,12 @@ export function ShowtimePicker({
             >
               Xem tất cả rạp
             </button>
+          </p>
+        )}
+        {movieUnavailable && movies.length > 0 && (
+          <p role="status" className="mb-4 rounded bg-[#fff4e8] px-4 py-3 text-sm text-[#8a4b0f]">
+            Phim bạn chọn hiện chưa mở bán vé{cityName ? ' tại ' + cityName : ''}. Vui lòng chọn phim
+            khác bên dưới.
           </p>
         )}
         <ApiResourceMessage
@@ -238,7 +246,11 @@ export function ShowtimePicker({
         )}
       </Panel>
 
-      <Panel title="Chọn suất" open={Boolean(movie && activeCity)} disabled={!movie || !activeCity}>
+      <Panel
+        title="Chọn suất"
+        open={Boolean(movie && activeCity) && !movieUnavailable}
+        disabled={!movie || !activeCity || movieUnavailable}
+      >
         <ApiResourceMessage
           state={datesApi}
           isEmpty={datesApi.status === 'ready' && dates.length === 0}

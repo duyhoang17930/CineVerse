@@ -26,6 +26,41 @@ const attemptStatusLabels: Record<string, string> = {
 }
 const label = (labels: Record<string, string>, value: string) => labels[value] ?? 'Đang cập nhật'
 
+/** An order that can no longer be paid: explain why and point to the next step. */
+function ClosedOrder({ status }: { status: string }) {
+  const done = status === 'paid' || status === 'confirmed'
+  const title =
+    status === 'expired'
+      ? 'Đơn hàng đã hết hạn thanh toán'
+      : status === 'cancelled'
+        ? 'Đơn hàng đã bị hủy'
+        : done
+          ? 'Đơn hàng đã được thanh toán'
+          : 'Đơn hàng đang được đối soát'
+  const detail =
+    status === 'expired'
+      ? 'Thời gian giữ ghế đã kết thúc và ghế đã được mở lại cho khách khác. Vui lòng chọn lại suất chiếu và ghế để đặt vé mới.'
+      : status === 'cancelled'
+        ? 'Ghế của đơn hàng này đã được mở lại. Bạn có thể đặt vé mới bất cứ lúc nào.'
+        : done
+          ? 'Vé của bạn đã được ghi nhận. Không cần thanh toán thêm cho đơn hàng này.'
+          : 'Chúng tôi đang kiểm tra giao dịch với cổng thanh toán. Vui lòng không thanh toán lại.'
+  return (
+    <div role="status">
+      <h2 className="text-xl font-bold">{title}</h2>
+      <p className="mt-4 text-sm">{detail}</p>
+      {(status === 'expired' || status === 'cancelled') && (
+        <Link
+          to="/booking"
+          className="mt-6 inline-block rounded bg-white px-6 py-2.5 text-sm font-semibold text-[#a50064] hover:bg-pink-50"
+        >
+          Đặt vé mới
+        </Link>
+      )}
+    </div>
+  )
+}
+
 const money = (amount: number, currency: string) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
     amount,
@@ -153,6 +188,8 @@ export function ApiPaymentPage({ search }: { search: string }) {
                 </>
               )}
             </>
+          ) : order.status === 'ready' && order.data.status !== 'awaiting_payment' ? (
+            <ClosedOrder status={order.data.status} />
           ) : (
             <>
               <h2 className="text-xl font-bold">Sẵn sàng kiểm tra thanh toán</h2>

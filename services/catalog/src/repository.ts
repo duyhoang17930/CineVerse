@@ -1942,7 +1942,10 @@ export async function listMovies(pool: Pool, filters: MovieFilters): Promise<Mov
             join catalog.genres g on g.slug = mg.genre_slug and g.locale = mg.locale
             where mg.movie_id = m.id and mg.genre_slug = $5 and g.status = 'published'
           ))
-          and ($6::text is null or m.search_document @@ websearch_to_tsquery('simple', $6))
+          and ($6::text is null or to_tsvector(
+            'simple',
+            catalog.fold_search_text(coalesce(m.title, '') || ' ' || coalesce(m.synopsis, ''))
+          ) @@ websearch_to_tsquery('simple', catalog.fold_search_text($6)))
           and ($7::text is null or m.slug > $7)
         order by m.slug, (m.locale = $2) desc, m.published_at desc, m.version desc
       )
@@ -1968,7 +1971,7 @@ export async function listMovies(pool: Pool, filters: MovieFilters): Promise<Mov
       filters.ageRating ?? null,
       filters.releaseStatus ?? null,
       filters.genre ?? null,
-      filters.query ?? null,
+      filters.query?.normalize('NFC') ?? null,
       filters.after ?? null,
       filters.limit,
     ],

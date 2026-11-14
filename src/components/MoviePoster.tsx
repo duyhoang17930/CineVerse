@@ -4,6 +4,7 @@ import { Link } from '../components'
 import { Dialog } from './Dialog'
 import { AgeBadge, RatingBadge } from './CinemaControls'
 import { youtubeEmbedUrl } from '../utils/media'
+import { TrailerPlayer } from './TrailerPlayer'
 
 export function MoviePoster({ movie }: { movie: MovieSummary }) {
   const [trailerOpen, setTrailerOpen] = useState(false)
@@ -60,14 +61,7 @@ export function MoviePoster({ movie }: { movie: MovieSummary }) {
       {trailerOpen && (
         <Dialog title={`Trailer · ${movie.title}`} onClose={() => setTrailerOpen(false)} wide>
           {trailerUrl ? (
-            <iframe
-              title={`Trailer ${movie.title}`}
-              src={trailerUrl}
-              className="aspect-video w-full rounded"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
+            <TrailerPlayer src={trailerUrl} title={movie.title} />
           ) : (
             <p>Trailer chưa có trong dữ liệu được cung cấp.</p>
           )}

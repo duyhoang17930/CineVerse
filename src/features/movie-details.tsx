@@ -7,6 +7,7 @@ import { QuickBooking } from '../components/QuickBooking'
 import { publicApi } from '../api/public-api'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 import { youtubeEmbedUrl } from '../utils/media'
+import { TrailerPlayer } from '../components/TrailerPlayer'
 
 export function MovieDetailPage({ slug }: { slug: string }) {
   const [trailerOpen, setTrailerOpen] = useState(false)
@@ -44,7 +45,7 @@ export function MovieDetailPage({ slug }: { slug: string }) {
         <CinemaSchedule movie={movie.slug} />
       </div>
       <aside className="space-y-8 pt-8"><QuickBooking sidebar /><section><h2 className="section-title">Phim đang chiếu</h2><p className="mt-3 text-sm text-muted">Lịch chiếu và giá vé được cung cấp trực tiếp từ hệ thống.</p><Link to="/movies/now-showing" className="mt-3 inline-block text-brand">Xem phim đang chiếu</Link></section></aside>
-      {trailerOpen && trailerUrl && <Dialog title={`Trailer · ${movie.title}`} onClose={() => setTrailerOpen(false)} wide><iframe title={`Trailer ${movie.title}`} src={trailerUrl} className="aspect-video w-full rounded" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></Dialog>}
+      {trailerOpen && trailerUrl && <Dialog title={`Trailer · ${movie.title}`} onClose={() => setTrailerOpen(false)} wide><TrailerPlayer src={trailerUrl} title={movie.title} /></Dialog>}
     </div>
   )
 }

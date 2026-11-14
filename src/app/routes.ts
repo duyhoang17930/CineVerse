@@ -31,8 +31,8 @@ const aliases: Record<string, string> = {
   '/rap-gia-ve/fb233b0f-edb4-4eb1-ade8-7f8b83ab2457': '/cinemas/nguyen-du',
   '/rap-gia-ve/galaxy-sala': '/cinemas/cinex-thiso-mall-sala',
   '/rap-gia-ve/galaxy-cinex-aeon-mall-thanh-khe': '/cinemas/aeon-mall-thanh-khe',
-  '/khuyen-mai/mua-1-tang-1-bap-nuoc-tai-galaxy-cineo-coop-quang-trung':
-    '/promotions/mua-1-tang-1-bap-nuoc',
+  // Retired promotion (no longer published): send old links to the current offers.
+  '/khuyen-mai/mua-1-tang-1-bap-nuoc-tai-galaxy-cineo-coop-quang-trung': '/promotions',
   '/rap-gia-ve/premium-hall': '/special-cinemas',
   '/rap-gia-ve/premium-hall/galaxy-parc-mall': '/special-cinemas/parc-mall',
   '/rap-gia-ve/premium-hall/galaxy-aeon-mall-hue': '/special-cinemas/aeon-hue',
@@ -42,7 +42,8 @@ const aliases: Record<string, string> = {
   '/rap-gia-ve/premium-hall/galaxy-gold-coast-nha-trang': '/special-cinemas/gold-coast-nha-trang',
   '/rap-gia-ve/premium-hall/galaxy-vincom-vinh': '/special-cinemas/vincom-vinh',
   '/phim-hay': '/movies/monthly',
-  '/phim-hay/phim-hay-thang-102026-mua-chet-choc': '/movies/monthly/phim-hay-thang-10',
+  // October's article is archived; the monthly listing shows the current month.
+  '/phim-hay/phim-hay-thang-102026-mua-chet-choc': '/movies/monthly',
   '/phim-sap-chieu': '/movies/coming-soon',
   '/quy-che-hoat-dong': '/legal/operation',
   '/movie-blog/shang-chi-and-the-ten-rings-sieu-anh-hung-chau-a-can-duoc-biet-den-nhieu-hon':

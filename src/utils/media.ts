@@ -19,3 +19,14 @@ export function youtubeEmbedUrl(source: string | null | undefined): string | nul
   }
   return null
 }
+
+/** Watch-page URL for an embed URL, for owners that disable playback on other websites. */
+export function youtubeWatchUrl(embedUrl: string | null | undefined): string | null {
+  if (!embedUrl) return null
+  try {
+    const id = new URL(embedUrl).pathname.split('/embed/')[1]?.split('/')[0]
+    return id ? `https://www.youtube.com/watch?v=${encodeURIComponent(id)}` : null
+  } catch {
+    return null
+  }
+}
