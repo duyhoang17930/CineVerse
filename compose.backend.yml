@@ -117,6 +117,22 @@ services:
       - support-db-data:/var/lib/postgresql/data
       - ./db/init-service-db.sh:/docker-entrypoint-initdb.d/01-init-service-db.sh:ro
 
+  media-init:
+    image: node:22-alpine
+    user: '0:0'
+    # One-shot: media volumes are created root-owned; the services run as node (1000).
+    command:
+      [
+        'sh',
+        '-c',
+        'for d in /media/catalog /media/cinema /media/retail; do chown -R 1000:1000 "$$d" && chmod 0750 "$$d"; done',
+      ]
+    volumes:
+      - catalog-media-data:/media/catalog
+      - cinema-media-data:/media/cinema
+      - retail-media-data:/media/retail
+    networks: [backend]
+
   db-migrate:
     build:
       context: .
@@ -230,6 +246,7 @@ services:
       MEDIA_SIGNING_KEY: ${CATALOG_MEDIA_SIGNING_KEY:-}
     volumes: [catalog-media-data:/var/lib/cineverse/media]
     depends_on:
+      media-init: { condition: service_completed_successfully }
       catalog-db: { condition: service_healthy }
       db-migrate: { condition: service_completed_successfully }
     networks: [backend]
@@ -253,6 +270,7 @@ services:
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
     volumes: [cinema-media-data:/var/lib/cineverse/media]
     depends_on:
+      media-init: { condition: service_completed_successfully }
       cinema-db: { condition: service_healthy }
       db-migrate: { condition: service_completed_successfully }
     networks: [backend]
@@ -323,6 +341,7 @@ services:
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
     volumes: [retail-media-data:/var/lib/cineverse/media]
     depends_on:
+      media-init: { condition: service_completed_successfully }
       retail-db: { condition: service_healthy }
       db-migrate: { condition: service_completed_successfully }
     networks: [backend]

@@ -77,7 +77,7 @@ function applyCors(request: Request, response: Response, allowedOrigins: string[
     response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
     response.setHeader(
       'Access-Control-Allow-Headers',
-      'Accept, Content-Type, Authorization, Idempotency-Key, If-None-Match, X-CSRF-Token',
+      'Accept, Content-Type, Authorization, Idempotency-Key, If-None-Match, X-CSRF-Token, X-Catalog-Media-Metadata, X-Retail-Image-Metadata',
     )
     response.setHeader(
       'Access-Control-Expose-Headers',
