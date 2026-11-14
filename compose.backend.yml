@@ -316,6 +316,14 @@ services:
       BOOKING_SERVICE_TOKEN: ${BOOKING_SERVICE_TOKEN:-}
       IDENTITY_SERVICE_URL: http://identity:3000
       IDENTITY_STAFF_SERVICE_TOKEN: ${IDENTITY_STAFF_SERVICE_TOKEN:-}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_PAYMENT_URL: ${VNPAY_PAYMENT_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      VNPAY_API_URL: ${VNPAY_API_URL:-https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:5173/payment/vnpay}
+      VNPAY_IPN_URL: ${VNPAY_IPN_URL:-}
+      VNPAY_VERSION: ${VNPAY_VERSION:-2.1.0}
+      VNPAY_LOCALE: ${VNPAY_LOCALE:-vn}
     depends_on:
       payments-db: { condition: service_healthy }
       db-migrate: { condition: service_completed_successfully }
