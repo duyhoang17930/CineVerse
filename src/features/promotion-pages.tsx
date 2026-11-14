@@ -21,6 +21,14 @@ function cover(item: ContentItem): string | null {
   return item.sourceMedia?.find((media) => media.kind === 'cover' || media.kind === 'landscape')?.url ?? null
 }
 
+// Galaxy promotions carry both a portrait cover (used in the grid) and a landscape banner;
+// the detail page shows one image, preferring the banner.
+function heroMedia(item: ContentItem) {
+  const media = item.sourceMedia ?? []
+  const hero = media.find((entry) => entry.kind === 'landscape') ?? media.find((entry) => entry.kind === 'cover')
+  return hero ? [hero] : []
+}
+
 function splitBody(value: string | undefined): string[] {
   return (value ?? '').split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean)
 }
@@ -70,13 +78,13 @@ export function PromotionDetailPage({ slug }: { slug: string }) {
           <h1 className="mb-3 text-xl font-semibold">{data.title}</h1>
           {data.summary && <p className="my-5 text-base leading-7 text-muted">{data.summary}</p>}
           <div className="authored-prose">
-            {data.sourceMedia?.filter((media) => media.kind === 'cover' || media.kind === 'landscape').map((media) => (
+            {heroMedia(data).map((media) => (
               <figure key={media.kind}>
                 <img src={media.url} alt={data.title} />
                 {media.sourcePageUrl && <figcaption>Ảnh: <a href={media.sourcePageUrl} target="_blank" rel="noreferrer">Galaxy Cinema</a></figcaption>}
               </figure>
             ))}
-            {splitBody(data.bodyMarkdown).map((part, index) => <p key={index} className="whitespace-pre-wrap">{part.replace(/^#{1,6}\s+/, '')}</p>)}
+            {splitBody(data.bodyMarkdown).filter((part, index) => index > 0 || part !== data.summary?.trim()).map((part, index) => <p key={index} className="whitespace-pre-wrap">{part.replace(/^#{1,6}\s+/, '')}</p>)}
           </div>
           {data.sourceUrl && <p className="mt-6 text-sm">Nguồn: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Galaxy Cinema</a></p>}
           <section className="mt-10">

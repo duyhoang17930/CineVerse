@@ -27,6 +27,7 @@ const migrationSets = {
     '20261114000004_galaxy_cinema_media.sql',
     '20261114000005_catalog_literal_newlines.sql',
     '20261114000007_galaxy_movie_metadata.sql',
+    '20261114000009_galaxy_promotions.sql',
     '20261114000010_galaxy_imax.sql',
   ],
   cinema: [

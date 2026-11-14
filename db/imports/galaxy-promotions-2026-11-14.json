@@ -1,0 +1,572 @@
+{
+  "source": "Galaxy Cinema promotions (galaxycine.vn/khuyen-mai/<slug>)",
+  "capturedAt": "2026-11-14",
+  "method": "Public page data (__NEXT_DATA__ props.pageProps.promotionDetail) fetched once per page, ~700 ms apart. Promotions were discovered from /khuyen-mai/ links on the listing, home page, U22, sale-and-service, premium-hall and all cinema pages, and on each promotion page. Bodies are Galaxy HTML converted to plain text.",
+  "rightsOwner": "Galaxy Cinema",
+  "rightsNote": "Text and images are reference-only Galaxy Cinema material (rights_status reference_only).",
+  "limitations": [
+    "Galaxy publishes no structured validity dates; validUntil is the day after the latest end date written in the body text (validUntilBasis), Vietnam time, and is null when the body states none.",
+    "Galaxy hides older promotions from its listing; hidden ones were found via public page links and the Internet Archive URL index, then read live from Galaxy.",
+    "Promotions whose stated end date has passed are excluded. Without an end date, a promotion is excluded when the latest year it mentions is before the capture year or, for candidates found only via the archive index, its images were uploaded more than 6 months before capture (imagesUploaded).",
+    "Promotion terms (prices, partner vouchers) belong to Galaxy Cinema and its partners and may change."
+  ],
+  "promotions": [
+    {
+      "galaxySlug": "nhap-hoi-cineg--dat-ve-online-di",
+      "galaxyId": "57f7c332-b53d-4fcf-a2d8-a8681eb40586",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/nhap-hoi-cineg--dat-ve-online-di/",
+      "discoveredFrom": "https://www.galaxycine.vn/khuyen-mai/",
+      "onListing": true,
+      "title": "Nhập Hội CineG – Đặt Vé Online Đi!",
+      "seoDescription": "Mừng thành viên U22 tại Galaxy Cinema chính thức được gọi tên - CineG, Galaxy Cinema dành tặng ưu đãi mới – đặc quyền chưa-từng-có dành cho các khách hàng thành viên U22.",
+      "summary": "Mừng thành viên U22 tại Galaxy Cinema chính thức được gọi tên - CineG, Galaxy Cinema dành tặng ưu đãi mới – đặc quyền chưa-từng-có dành cho các khách hàng thành viên U22.",
+      "validUntil": null,
+      "validUntilBasis": null,
+      "imagesUploaded": "2026-11-09",
+      "body": "Mừng thành viên U22 tại Galaxy Cinema chính thức được gọi tên - CineG, Galaxy Cinema dành tặng ưu đãi mới – đặc quyền chưa-từng-có dành cho các khách hàng thành viên U22.\n\n• Mua Vé Online Chỉ Từ 45K\n• Mua Bắp Nước Online Chỉ Từ 59K\n\nChỉ với các bước đơn giản sau:\n\n• Bước 1: Khách hàng U22 đăng nhập Web/App Galaxy Cinema\n• Bước 2: Lựa chọn phim – suất chiếu – chỗ ngồi\n• Bước 3: Nhận ưu đãi dành cho CineG\n• Bước 4: Chọn bắp, nước (nếu có)\n• Bước 5: Xác nhận đồng ý xuất trình xuất trình giấy tờ tùy thân hợp lệ có thông tin năm sinh để xác minh độ tuổi tại rạp\n• Bước 6: Kiểm tra và hoàn tất giao dịch\n\nLưu ý: Hiện ưu đãi mua vé U22 online chỉ áp dụng tại Galaxy CineO Coop Quang Trung.\n\nĐiều Kiện Và Điều Khoản Của Chương Trình Đặt Vé Trực Tuyến – TẠI ĐÂY\n\nChi tiết về CineG – Ưu Đãi U22 – TẠI ĐÂY\n\nMùa cuối năm với hàng chục bom tấn trong và ngoài nước, đăng kí thành viên U22 – CineG ngay, nhận ưu đãi và ra rạp thưởng thức Godzilla Minus Zero, Ngày Con Còn Mẹ, Trại Giam Hạnh Phúc, Avengers: Doomsday, Dune 3, Jumanji: Open World…",
+      "images": [
+        {
+          "kind": "cover",
+          "url": "https://cdn.galaxycine.vn/media/2026/11/9/nhap-hoi-cineg-4_1794217630609.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 952886
+        },
+        {
+          "kind": "landscape",
+          "url": "https://cdn.galaxycine.vn/media/2026/11/9/nhap-hoi-cineg--dat-ve-online-di-4_1794232471460.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 743471
+        }
+      ]
+    },
+    {
+      "galaxySlug": "mung-khai-truong-galaxy-cine-aeon-mall-ha-long-mien-phi-nuoc--tang-qua-tan-gia",
+      "galaxyId": "e5a687de-0ef2-4550-bad7-83ae0f6d116a",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/mung-khai-truong-galaxy-cine-aeon-mall-ha-long-mien-phi-nuoc--tang-qua-tan-gia/",
+      "discoveredFrom": "https://www.galaxycine.vn/khuyen-mai/",
+      "onListing": true,
+      "title": "Mừng Khai Trương Galaxy Cine+ AEON Mall Hạ Long: Miễn Phí Nước – Tặng Quà “Tân Gia”",
+      "seoDescription": "Galaxy Cine+ AEON Mall Hạ Long chính thức khai trương, Galaxy Cinema đem đến chương trình Miễn Phí Nước – Tặng Quà Tân Gia.",
+      "summary": "Galaxy Cine+ AEON Mall Hạ Long chính thức khai trương, để chào mừng Stars đến tham quan và trải nghiệm rạp mới, Galaxy Cinema đem đến chương trình Miễn Phí Nước – Tặng Quà Tân Gia.",
+      "validUntil": "2027-01-01T00:00:00+07:00",
+      "validUntilBasis": "Thời gian: 11.11.2026 – 31.12.2026",
+      "imagesUploaded": "2026-11-05",
+      "body": "Galaxy Cine+ AEON Mall Hạ Long chính thức khai trương, để chào mừng Stars đến tham quan và trải nghiệm rạp mới, Galaxy Cinema đem đến chương trình Miễn Phí Nước – Tặng Quà Tân Gia.\n\nSẵn sàng chưa nào? Đến Galaxy Cine+ AEON Mall Hạ Long để chill xi-nê và tận hưởng ưu đãi ngay Stars ơi!\n\n• CHECK-IN PHOTOBOOTH\n\nThời gian: 11.11.2026 – 13.11.2026 (3 ngày)\n\nThể lệ:\n\nKhách hàng phát sinh giao dịch bất kỳ có Combo bắp nước bao gồm sản phẩm Pepsi sẽ được nhận 01 lượt chụp photobooth MIỄN PHÍ tại Galaxy Cine+ AEON Mall Hạ Long.\n\nĐiều kiện:\n\n• Áp dụng cho tất cả khách hàng có giao dịch trực tiếp tại rạp hoặc thông qua web/ app Galaxy Cinema.\n• Chương trình có thể kết thúc sớm khi số lượng lượt chụp đã hết.\n• Trong mọi trường hợp, quyết định của Galaxy Cinema là quyết định cuối cùng.\n• CHECK-IN/REVIEW RẠP CINE+ AEON MALL HẠ LONG\n\nThời gian: 11.11.2026 – 11.12.2026 (1 tháng)\n\nThể lệ:\n\nKhách hàng đánh giá trải nghiệm kèm hình ảnh chụp tại Rạp Galaxy Cine+ AEON Mall Hạ Long trên ứng dụng số (Google) hoặc tài khoản Facebook sẽ được TẶNG 01 lon Pepsi (nhận ngay tại quầy).\n\nĐiều kiện:\n\n• Áp dụng cho tất cả khách hàng đến trải nghiệm rạp Galaxy Cine+ AEON Mall Hạ Long.\n• Áp dụng cho mỗi tài khoản Google hoặc tài khoản Facebook nhận 01 lon Pepsi.\n• Ưu đãi không có giá trị chuyển nhượng, không hoàn lại hay quy đổi thành tiền mặt\n• Chương trình có thể kết thúc sớm khi số lượng ưu đãi đã hết mà không cần thông báo trước.\n• Trong mọi trường hợp, quyết định của Galaxy Cinema là quyết định cuối cùng.\n• NHẬN QUÀ TÂN GIA\n\nThời gian: từ 11.11.2026 đến khi hết quà hoặc kết thúc chương trình ngày 11.12.2026\n\nThể lệ:\n\nKhách hàng phát sinh giao dịch với hóa đơn từ 350k trở lên, nhận ngay 01 lượt tham gia trò chơi Lật Là Trúng (lật hình giống nhau) để nhận quà.\n\n*Quà tặng gồm: Gối cổ, Túi trống mini, Túi trống lớn.\n\n• Khách hàng lật các ô hình dưới 30s: nhận 01 Túi Du Hành\n• Khách hàng lật các ô hình từ 30s trở lên và dưới 60s: nhận 01 Túi Du Hành Mini\n• Khách hàng lật các ô hình từ 60s trở lên: nhận 01 Gối Cổ Du Lịch\n\nĐiều kiện:\n\n• Áp dụng cho tất cả khách hàng đến trải nghiệm rạp Galaxy Cine+ AEON Mall Hạ Long.\n• Áp dụng cho tất cả khách hàng có giao dịch trực tiếp tại rạp hoặc thông qua web/ app Galaxy Cinema.\n• Chương trình có thể kết thúc sớm khi số lượng quà đã hết.\n• Trong mọi trường hợp, quyết định của Galaxy Cinema là quyết định cuối cùng.\n• VOYAGE COLLECTION - QUÀ TẶNG ĐẶC BIỆT\n\nThời gian: 11.11.2026 – 31.12.2026\n\nThể lệ:\n\nKhách hàng thành viên có giao dịch mua Vé xem phim + Combo bắp nước có sản phẩm Pepsi bất kỳ để trải nghiệm các định dạng phòng chiếu tại Galaxy Cine+ AEON Mall Hạ Long sẽ được nhận Special Gift (Quà Tặng Đặc Biệt).\n\nChi tiết chương trình:\n\n• Phòng chiếu thường hoặc Cine de Kids: 01 Gối Cổ Du Lịch\n• Phòng chiếu Dolby Vision x Atmos: 01 Túi Du Hành Mini\n• Phòng chiếu X-Harbor (khi mua từ 02 vé): 01 Túi Du Hành\n\nĐiều kiện:\n\n• Áp dụng cho tất cả khách hàng thành viên nhận được Mã Ưu Đãi (E-voucher) tại mục “My Rewards”/ “Ưu đãi của tôi”.\n• Ưu đãi không có giá trị chuyển nhượng, không hoàn lại hay quy đổi thành tiền mặt.\n• Chương trình có thể kết thúc sớm khi số lượng quà tặng đã được phát hết mà không cần thông báo.\n• Galaxy Cinema không giải quyết gia hạn quyền sử dụng ưu đãi trong trường hợp quá hạn sử dụng và khách hàng không sử dụng ưu đãi.\n• Trong mọi trường hợp, quyết định của Galaxy Cinema là quyết định cuối cùng.\n\nHướng dẫn đổi thưởng:\n\n• Vui lòng trình Mã ưu đãi thông qua app Galaxy Cinema khi đến đổi quà tại quầy vé.\n• Galaxy Cinema không giải quyết mọi trường hợp trình ảnh chụp màn hình Mã ưu đãi.\n• Khi đã hoàn thành giao dịch đổi quà, khách hàng không thể thay đổi, trả hoặc yêu cầu hoàn tiền.\n• Khách hàng vui lòng không thao tác vào phần xác nhận bởi nhân viên rạp. Khách hàng tự ý xác nhận xem như đã nhận quà.\n• Galaxy Cinema không hỗ trợ khôi phục quà hoặc quyền lợi đã mất do Quý khách tự xác nhận đổi thưởng trên hệ thống.\n\n*Danh sách Combo bắp nước có sản phẩm Pepsi:\n\nCombo 1 Big\n\nCombo 1 Big Extra\n\nCombo 1 Big Extra Premium\n\nFood 1 Combo\n\nCombo 2 Big\n\nCombo 2 Big Extra\n\nCombo 2 Big Extra Premium\n\nSnacking Combo 2X\n\nFood 2 Combo\n\nCombo 3\n\nCombo 4",
+      "images": [
+        {
+          "kind": "cover",
+          "url": "https://cdn.galaxycine.vn/media/2026/11/5/500_1793862662520.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 75703
+        },
+        {
+          "kind": "landscape",
+          "url": "https://cdn.galaxycine.vn/media/2026/11/5/750_1793862665952.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 77811
+        }
+      ]
+    },
+    {
+      "galaxySlug": "galaxy-cine-aeon-mall-ha-long-man-hinh-dolby-visionatmos-lon-nhat-viet-nam",
+      "galaxyId": "b060f49a-5efc-49bd-aa30-5402bd69a83d",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/galaxy-cine-aeon-mall-ha-long-man-hinh-dolby-visionatmos-lon-nhat-viet-nam/",
+      "discoveredFrom": "https://www.galaxycine.vn/khuyen-mai/",
+      "onListing": true,
+      "title": "Galaxy Cine+ AEON Mall Hạ Long: Màn Hình Dolby Vision+Atmos Lớn Nhất Việt Nam",
+      "seoDescription": "​​​​​​​Vùng đất Quảng Ninh “địa linh nhân kiệt”, vừa có biển vừa có núi. Đây cũng chính là nơi Galaxy Cinema hân hạnh mở cụm rạp thứ 32 - Galaxy Cine+ AEON Mall Hạ Long.",
+      "summary": "Vùng đất Quảng Ninh “địa linh nhân kiệt”, vừa có biển vừa có núi. Đây cũng chính là nơi Galaxy Cinema hân hạnh mở cụm rạp thứ 32 - Galaxy Cine+ AEON Mall Hạ Long.",
+      "validUntil": null,
+      "validUntilBasis": null,
+      "imagesUploaded": "2026-11-04",
+      "body": "Vùng đất Quảng Ninh “địa linh nhân kiệt”, vừa có biển vừa có núi. Đây cũng chính là nơi Galaxy Cinema hân hạnh mở cụm rạp thứ 32 - Galaxy Cine+ AEON Mall Hạ Long.\n\nTọa lạc ở Tầng 3 – TTTM AEON Mall Hạ Long – Số 288 Đường Cái Lân, phường Bãi Cháy, Thành phố Quảng Ninh. Galaxy Cine+ AEON Mall Hạ Long sở hữu vị trí đắc địa, dễ dàng trở thành điểm tụ tập yêu thích của giới trẻ. Dễ dàng ghé thăm, check in và thưởng thức những tác phẩm điện ảnh tuyệt vời.\n\nVới phong cách kiến trúc đậm chất cổ điển, Galaxy Cine+ AEON Mall Hạ Long được mô phỏng theo hình ảnh cảng biển sang trọng. Trần rạp là những cánh buồm căng gió ngoài khơi, không gian tựa bãi cát vàng đầy nắng còn quầy bắp nước thiết kế tối giản và ấn tượng dễ dàng gợi nhớ bãi cọc cầu cảng.\n\nSở hữu công nghệ trình chiếu tối tân, Galaxy Cine+ AEON Mall Hạ Long đầu tư 7 phòng chiếu hiện đại, với mức giá phải chăng, sẵn sàng phục vụ quý khách hàng.\n\nNếu Stars đi cùng gia đình, Galaxy Cine+ AEON Mall Hạ Long có rạp Cine de Kids – phòng chiếu ưu tiên khán giả nhí với thiết kế bắt mắt cùng khu Cine de Play tha hồ cho các bé vui đùa trước giờ xem phim. Nếu chỉ đơn thuần muốn thưởng thức phim hay phim mới, Galaxy Cine+ AEON Mall Hạ Long có các phòng chiếu sở hữu màn hình sắc nét, công nghệ trình chiếu tiên tiến và ghế phủ da êm ái. Phim dài đến đâu cũng chẳng sợ đau lưng. Những chiếc ghế “ngồi bao lâu cũng chẳng sợ đau lưng” tại Galaxy Cine+ AEON Mall Hạ Long sẽ vô cùng cần thiết cho Stars, bởi từ nay đến cuối năm nhiều bom tấn như Avengers: Doomsday hay Dune 3 đều có thời lượng dự kiến gần 3 tiếng.\n\nNgoài ra, nếu muốn nâng tầm trải nghiệm, hãy thử ghé thăm hai phòng X-Harbor của Galaxy Cine+ AEON Mall Hạ Long để thử ghế công thái học êm ái, thoải mái “phiêu” theo từng khoảnh khắc điện ảnh trong không gian vô cùng sang trọng.\n\nĐặc biệt, khi công nghệ hình ảnh toàn cầu ngày càng phát triển, yêu cầu thưởng thức những tác phẩm bom tấn của công chúng ngày càng nâng cấp. Chất lượng hình ảnh, độ trầm bổng của âm thanh cũng là yếu tố quan trọng, được khách hàng cân nhắc khi chọn rạp chiếu phim. Hiểu được điều đó, Galaxy Cine+ AEON Mall Hạ Long mạnh dạn đầu tư phòng chiếu Dolby Vision+Atmos, tối ưu công nghệ hình ảnh và âm thanh với độ sáng vượt trội, độ tương phản tiệm cận vô hạn & Âm thanh đa kênh, đa đối tượng. Màn hình Dolby Vision+Atmos tại Galaxy Cine+ AEON Mall Hạ Long cũng là màn hình Dolby Vision+Atmos lớn nhì Đông Nam Á.\n\nVới đội ngũ nhân viên được đào tạo kĩ lưỡng, chất lượng phuc vụ nổi tiếng “vui lòng khách đến vừa lòng khách đi” cùng quy trình mua vé nhanh chóng từ online tới offline - “1 bước vào rạp”, Galaxy Cine+ AEON Mall Hạ Long chắc chắn sẽ đem đến cho quý khách thành phố Hạ Long nói riêng và khu vực Quảng Ninh nói chung trải nghiệm mới “vượt tầm điện ảnh”.\n\nGalaxy Cine+ AEON Mall Hạ Long dự kiến đón khách ngày 11.11.2026 với hàng chục ngàn phần quà hấp dẫn….\n\nĐến Galaxy Cine+ AEON Mall Hạ Long – Tầng 3 – TTTM AEON Mall Hạ Long – Số 288 Đường Cái Lân, phường Bãi Cháy, Thành phố Quảng Ninh thưởng thức bom tấn trong và ngoài nước Ngày Con Còn Mẹ, Godzilla Trừ Không, Chàng Mèo Mang Mũ, Trại Giam Hạnh Phúc, Con Mắt Thứ Ba, Avengers: Doomsday, Dune 3… và nhận quà thôi nào!",
+      "images": [
+        {
+          "kind": "cover",
+          "url": "https://cdn.galaxycine.vn/media/2026/11/4/galaxy-cine--aeon-mall-ha-long-3_1793774889508.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 795848
+        },
+        {
+          "kind": "landscape",
+          "url": "https://cdn.galaxycine.vn/media/2026/11/4/galaxy-cine--aeon-mall-ha-long-4_1793774901089.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 429458
+        }
+      ]
+    },
+    {
+      "galaxySlug": "momo-hoan-2-moi-thu-3-4-5",
+      "galaxyId": "5600b21e-8fde-4723-946b-645b851169cb",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/momo-hoan-2-moi-thu-3-4-5/",
+      "discoveredFrom": "https://www.galaxycine.vn/khuyen-mai/",
+      "onListing": true,
+      "title": "MoMo Hoàn 2% Mỗi Thứ 3-4-5",
+      "seoDescription": "Nhập mã \"MOMODAY\" - Nhận voucher hoàn tiền 2% khi thanh toán hóa đơn bắp/ nước trực tiếp tại quầy bằng MoMo vào thứ 3, 4, 5 hàng tuần.",
+      "summary": "Nhập mã \"MOMODAY\" - Nhận voucher hoàn tiền 2% khi thanh toán hóa đơn bắp/ nước trực tiếp tại quầy bằng MoMo vào thứ 3, 4, 5 hàng tuần từ 12.05.2026.",
+      "validUntil": null,
+      "validUntilBasis": null,
+      "imagesUploaded": "2026-05-11",
+      "body": "Nhập mã \"MOMODAY\" - Nhận voucher hoàn tiền 2% khi thanh toán hóa đơn bắp/ nước trực tiếp tại quầy bằng MoMo vào thứ 3, 4, 5 hàng tuần từ 12.05.2026.\n\nĐối tượng áp dụng: Tất cả mọi khách hàng có sử dụng MoMo\n\nƯu đãi: Hoàn 2% tổng hóa đơn - tối đa 50.000đ/ giao dịch\n\nĐiều kiện: Tối đa 1 voucher/khách hàng/ngày và 3 voucher/khách hàng/tuần đối với 1 SĐT/CMND hoặc CCCD/ khách hàng.\n\nHướng dẫn sử dụng:\n\n1. Sau khi lựa chọn mua Combo bắp/ nước trực tiếp tại quầy hoặc trên web/app, lựa chọn MoMo làm phương thức thanh toán.\n\n2. Tại màn hình chính của MoMo chọn ô quét mã QR để quét mã thanh toán của cửa hàng\n\n3. Tại màn hình thanh toán an toàn của MoMo, chọn mục \"Ưu đãi\" và nhập MOMODAY, khách hàng sẽ nhận được thông báo đã nhận thẻ quà hoàn 2% -> Nhấn áp dụng thẻ quà\n\n4. Kiểm tra thông tin hoá đơn sau khi đã áp dụng thẻ quà\n\n5. Xác nhận thanh toán\n\nQuy định:\n\n• Chỉ áp dụng Khi thanh toán combo bắp/ nước trực tiếp tại quầy hoặc trên web/app rạp và sử dụng MoMo để thanh toán.\n• Áp dụng cho hóa đơn từ 65.000đ\n• Không áp dụng đồng thời các CTKM khác của MoMo, trừ một số trường hợp được quy định trước.\n• CTKM có thể kết thúc sớm hơn dự kiến nếu hết ngân sách.\n• Khách hàng nhận tối đa 1 voucher/ ngày và 3 voucher/ tuần",
+      "images": [
+        {
+          "kind": "cover",
+          "url": "https://cdn.galaxycine.vn/media/2026/5/11/momo-4_1778483959934.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 392154
+        },
+        {
+          "kind": "landscape",
+          "url": "https://cdn.galaxycine.vn/media/2026/5/11/momo-3_1778483969584.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 328402
+        }
+      ]
+    },
+    {
+      "galaxySlug": "voucher-giam-khung-danh-tang-cac-stars",
+      "galaxyId": "c159d12b-5446-4b46-aac0-2de90c0ab002",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/voucher-giam-khung-danh-tang-cac-stars/",
+      "discoveredFrom": "https://www.galaxycine.vn/khuyen-mai/",
+      "onListing": true,
+      "title": "Voucher ShopeePay Giảm Đến 30K Dành Tặng Các Stars!",
+      "seoDescription": "Galaxy Cinema x ShopeePay Giảm Đến 50K từ 01/11/2026 - 30/11/2026",
+      "summary": "Galaxy Cinema x ShopeePay Giảm Đến 30K từ 01/11/2026 - 30/11/2026",
+      "validUntil": "2026-12-01T00:00:00+07:00",
+      "validUntilBasis": "Đến 30K từ 01/11/2026 - 30/11/2026",
+      "imagesUploaded": "2026-10-08",
+      "body": "Galaxy Cinema x ShopeePay Giảm Đến 30K từ 01/11/2026 - 30/11/2026\n\nChi tiết khuyến mãi:\n\nBạn mới: Giảm 20% tối đa 30.000Đ, áp dụng cho khách hàng lần đầu thanh toán dịch vụ Galaxy bằng ví ShopeePay, mỗi khách hàng được hưởng ưu đãi tối đa 1 lần trong thời gian chương trình khuyến mãi;\n\nBạn thân: Giảm 10% tối đa 20.000Đ, áp dụng cho khách hàng hiện tại, mỗi khách hàng được hưởng ưu đãi tối đa 3 lần trong thời gian chương trình khuyến mãi tại các đối tác có chấp nhận thanh toán ShopeePay.\n\nLưu ý: Khách hàng cần đăng nhập vào App ShopeePay và claim voucher tại mục \"Mã Giảm giá\"\n\nĐiều khoản chương trình:\n\n• Mỗi tài khoản Ví ShopeePay tương ứng với 01 (một) tài khoản ngân hàng/ 01 (một) thiết bị di động/ 01 (một) số điện thoại.\n• Thông tin tài khoản Ví ShopeePay (Họ tên, số điện thoại) phải trùng khớp với thông tin đăng ký tài khoản ngân hàng liên kết. Trong trường hợp nghi ngờ gian lận, ShopeePay có quyền yêu cầu khách hàng cung cấp thông tin Chứng minh Nhân dân/ Căn cước Công dân để xác thực.\n• Chương trình sẽ kết thúc khi hết ngân sách khuyến mại hoặc vào hạn cuối của chương trình, tùy vào điều kiện nào đến trước nhất.\n• Các khiếu nại liên quan đến chương trình phải được gửi tới Công ty Cổ phần ShopeePay trong vòng 60 ngày kể từ khi phát sinh lỗi. Sau thời hạn này, Công ty không tiếp nhận các khiếu nại.\n• Điều khoản chung của chương trình khuyến mại này là 01 phần thống nhất với Điều khoản sử dụng ví ShopeePay.\n• Chương trình có thể kết thúc khi ngân sách khuyến mại đã được sử dụng hết. Mọi thông tin sẽ được cập nhật tại trang \"Khuyến Mãi\" của ShopeePay. Khi có bất kỳ thắc mắc nào liên quan đến chương trình, vui lòng liên hệ tổng đài ShopeePay Việt Nam qua số điện thoại 1900 6906.\n• Nếu có tranh chấp phát sinh trong toàn bộ chương trình sẽ được xử lý theo quy định của pháp luật. Công ty Cổ phần ShopeePay có quyền từ chối áp dụng ưu đãi cho những người dùng không đáp ứng đủ các điều kiện tham gia chương trình hoặc gian lận để được hưởng ưu đãi.\n• ShopeePay là đối tác cung cấp dịch vụ trung gian thanh toán. Người dùng tự quyết định và chịu trách nhiệm về các quyết định đặt hàng khi sử dụng các dịch vụ tại Galaxy Cinema.",
+      "images": [
+        {
+          "kind": "cover",
+          "url": "https://cdn.galaxycine.vn/media/2026/10/8/shopee-x-galaxy-1_1791447020413.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 212953
+        },
+        {
+          "kind": "landscape",
+          "url": "https://cdn.galaxycine.vn/media/2026/10/8/shopee-x-galaxy-2_1791447028992.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 211177
+        }
+      ]
+    },
+    {
+      "galaxySlug": "happy-day---ve-chi-tu-45k",
+      "galaxyId": "4aa6d305-f93e-4249-9a1a-f664fbd57284",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/happy-day---ve-chi-tu-45k/",
+      "discoveredFrom": "https://www.galaxycine.vn/khuyen-mai/",
+      "onListing": true,
+      "title": "Happy Day - Vé Chỉ Từ 45K",
+      "seoDescription": "Vào thứ 3 hàng tuần – Happy Day, giá vé CHỈ TỪ 45K!",
+      "summary": "Vào thứ 3 hàng tuần – Happy Day, giá vé CHỈ TỪ 45K.",
+      "validUntil": null,
+      "validUntilBasis": null,
+      "imagesUploaded": "2026-01-12",
+      "body": "Vào thứ 3 hàng tuần – Happy Day, giá vé CHỈ TỪ 45K.\n\nThưởng thức bom tấn cả ngày không lo về giá.\n\n• Ưu đãi 50.000đ/vé 2D áp dụng tại cụm rạp: Galaxy Linh Trung, Galaxy Quang Trung, Galaxy Long Xuyên, Galaxy Đà Nẵng, Galaxy Vinh, Galaxy Cà Mau, Galaxy CineO GO! An Lạc.\n• Ưu đãi 55.000đ/vé 2D áp dụng tại cụm rạp: Galaxy Tân Bình, Galaxy Nguyễn Du, Galaxy Kinh Dương Vương, Galaxy Trung Chánh, Galaxy Huỳnh Tấn Phát, Galaxy Nguyễn Văn Quá, Galaxy Trường Chinh, Galaxy Bến Tre, Galaxy Hải Phòng, Galaxy Buôn Ma Thuột, Galaxy Nha Trang, Galaxy GO!Mall Bà Rịa.\n• Ưu đãi 70.000đ/vé 2D áp dụng tại rạp: Galaxy Sala, Galaxy CineX AEON Mall Thanh Khê.\n• Ưu đãi 75.000đ/vé 2D áp dụng tại rạp: Galaxy CineX - Hanoi Centre.\n• Ưu đãi 45.000đ/vé 2D áp dụng tại rạp: Galaxy Aeon Huế, Galaxy Aeon Tân An, Galaxy CineO Vincom Đan Phượng.\n• Ưu đãi 60.000đ/vé 2D áp dụng tại rạp: Galaxy Mipec Long Biên, Galaxy Parc Mall Q8, Galaxy Cine+ Gold Coast Nha Trang, Galaxy Cine+ Vincom Plaza Vinh, Galaxy CineO GO! Bến Tre.\n• Ưu đãi 65.000đ/vé 2D áp dụng tại rạp: Galaxy Cine+ Thiso Phan Huy Ích.\n\nĐiều kiện áp dụng:\n\n• Áp dụng Thứ Ba hàng tuần cho tất cả khách hàng.\n• Giá vé Happy Day không áp dụng vào các ngày Lễ/Tết (giá vé Lễ Tết sẽ áp dụng theo bảng giá niêm yết của từng rạp), suất chiếu đặc biệt và định dạng IMAX Laser, phòng chiếu đặc biệt.\n• Giá vé Happy Day không áp dụng cho các chương trình giảm giá khác.\n• Trong mọi trường hợp, quyết định của Galaxy Cinema là quyết định cuối cùng.\n\nĐến Galaxy Cinema ngay và tận hưởng Happy Day nhé các Stars!",
+      "images": [
+        {
+          "kind": "cover",
+          "url": "https://cdn.galaxycine.vn/media/2026/1/12/500_1768184251718.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 91929
+        },
+        {
+          "kind": "landscape",
+          "url": "https://cdn.galaxycine.vn/media/2026/1/12/750_1768184255674.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 92495
+        }
+      ]
+    },
+    {
+      "galaxySlug": "uu-dai-thanh-vien-galaxy-cinema-2026",
+      "galaxyId": "e3587484-13a6-4cd6-bd55-31c90061d2c2",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/uu-dai-thanh-vien-galaxy-cinema-2026/",
+      "discoveredFrom": "https://www.galaxycine.vn/khuyen-mai/",
+      "onListing": true,
+      "title": "Ưu Đãi Thành Viên Galaxy Cinema 2026",
+      "seoDescription": "Chỉ cần là thành viên Galaxy Cinema, nhận ngay 1 bắp 2 nước!",
+      "summary": "Chỉ cần là thành viên Galaxy Cinema, nhận ngay 1 bắp 2 nước!",
+      "validUntil": "2027-01-01T00:00:00+07:00",
+      "validUntilBasis": "suốt năm 2026 (tới hết 31.12.2026",
+      "imagesUploaded": "2025-01-22",
+      "body": "Chỉ cần là thành viên Galaxy Cinema, nhận ngay 1 bắp 2 nước!\n\nNăm 2026, Galaxy Cinema tiếp tục duy trì chính sách tích lũy điểm thưởng và sử dụng thanh toán vé/ bắp nước.\n\n1. Điểm tích lũy còn lại của năm 2025 (tính tới 31.12.2025) sẽ không còn hiệu lực sử dụng từ 28.01.2026.\n\n2. Điểm tích lũy từ 01.01.2026 tới hết 27.01.2026 sẽ được bảo lưu và khách hàng có thể sử dụng tiếp tục trong năm 2026.\n\n3. Vé thăng hạng thành viên VIP 2025 vẫn còn hiệu lực nếu chưa được sử dụng.\n\nKhách hàng thành viên có sinh nhật trong tháng sẽ được TẶNG COMBO 2: 01 bắp 02 nước. G-Star và X-Star vừa nhận combo vừa có thêm vé mừng sinh nhật.\n\nĐặc biệt, quà tặng sinh nhật combo 2 trẻ em áp dụng khi trẻ em đi kèm người lớn là thành viên Galaxy Cinema. Thành viên phải có ít nhất 1 giao dịch (vé/ bắp nước) với chi tiêu > 0 trong vòng 12 tháng trở lại. Áp dụng cho trẻ em có chiều cao dưới 1m3 & ảnh chụp khai sinh/ thẻ học sinh hợp lệ trong tháng sinh nhật trẻ em.\n\nLưu ý:\n\n• Vé sinh nhật có thể sử dụng trong tháng tương ứng.\n• Quà tặng sinh nhật (combo 2, vé xem phim 2D dành cho thành viên hạng G-Star, X-Star) được thả vào tài khoản thành viên & có giá trị sử dụng hiệu lực trong tháng sinh nhật thành viên.\n• Thành viên phải có ít nhất 1 giao dịch (vé/ bắp nước) với chi tiêu > 0 trong vòng 12 tháng trở lại.\n• Thành viên tiếp tục được tặng vé khi nâng hạng thành viên VIP G-Star và X-Star.\n• Số vé tặng hạng thành viên G-Star 02 vé/năm. Khi thành viên G-Star thoả điều kiện nâng hạng thành X-Star, số vé tặng thêm là 02 vé. Tổng số vé tặng hạng thành viên X-Star là 04 vé/năm.\n• Khi đổi quà tặng sinh nhật (vé/ combo bắp nước), quý khách vui lòng mang giấy tờ tùy thân (CCCD/ CMND...)\n• Trong mọi trường hợp, quyết định của Galaxy Cinema là quyết định cuối cùng.\n\nLink QR Code tải app đăng ký thành viên:\n\nĐiều kiện sử dụng điểm tích lũy thanh toán:\n\n• Khách hàng thành viên tích lũy điểm dựa trên giá trị chi tiêu tại Galaxy Cinema (qua ứng dụng Galaxy Cinema & tại rạp), cho cả chi tiêu vé & bắp nước tùy theo hạng thành viên.\n• Thành viên có thể sử dụng điểm tích lũy để thanh toán vé, bắp nước cho các lần giao dịch kế tiếp.\n• Điểm tích lũy được gọi là Star. 1 điểm đổi được 1.000 đồng – áp dụng được cho việc thanh toán vé, bắp nước tại Galaxy Cinema.\n• Điểm tích lũy sẽ được cộng vào tài khoản vào ngay sau khi giao dịch vé, bắp nước xảy ra.\n• Thành viên có thể kiểm tra & đổi điểm để thực hiện vào việc thanh toán vé, bắp nước trên website/ ứng dụng Galaxy Cinema, hoặc trực tiếp ngay tại rạp tại quầy vé, bắp nước.\n• Mỗi giao dịch có thể áp dụng đổi điểm tối thiểu 20 điểm và tối đa 100 điểm.\n• Điểm tích lũy sẽ bị trừ ngay sau khi đổi điểm thành công.\n• Điểm tích lũy có hạn sử dụng trong suốt năm 2026 (tới hết 31.12.2026).",
+      "images": [
+        {
+          "kind": "cover",
+          "url": "https://cdn.galaxycine.vn/media/2025/1/22/bangqltv-digital-1200x1800_1737516321041.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 145670
+        },
+        {
+          "kind": "landscape",
+          "url": "https://cdn.galaxycine.vn/media/2025/1/22/bangqltv-digital-1350x900_1737516330683.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 142753
+        }
+      ]
+    },
+    {
+      "galaxySlug": "ngay-tri-an-cua-galaxy-cinema---ngay-thu-hai-dau-tien-moi-thang",
+      "galaxyId": "fce7431b-beb8-4147-abf4-e3d588c664e6",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/ngay-tri-an-cua-galaxy-cinema---ngay-thu-hai-dau-tien-moi-thang/",
+      "discoveredFrom": "https://www.galaxycine.vn/khuyen-mai/",
+      "onListing": true,
+      "title": "Ngày Tri Ân Của Galaxy Cinema - Ngày Thứ Hai ĐẦU TIÊN Mỗi Tháng",
+      "seoDescription": "Xem phim bom tấn chỉ từ 45k/vé 2D, hết bắp nước còn được châm thêm miễn phí. Xem ngay!",
+      "summary": "Từ lâu, chương trình Ngày Tri Ân Nhằm tạo điều kiện thuận lợi hơn cho các khách hàng thả ga xem phim đã trở nên quen thuộc với các khách hàng thân yêu của Galaxy Cinema.",
+      "validUntil": null,
+      "validUntilBasis": null,
+      "imagesUploaded": "2026-10-30",
+      "body": "Từ lâu, chương trình Ngày Tri Ân Nhằm tạo điều kiện thuận lợi hơn cho các khách hàng thả ga xem phim đã trở nên quen thuộc với các khách hàng thân yêu của Galaxy Cinema.\n\nVậy là, ngày 02/11/2026, các Stars sẽ được xem phim thả ga với giá vé chỉ từ 45.000đ cho tất cả các phim 2D. Ngoài ra, trong Ngày Tri Ân này, khách hàng còn được nhận một ưu đãi đặc biệt - thoải mái thưởng thức bắp nước khi được 01 lần Refill / châm miễn phí với tất cả các phần bắp và nước ngọt dạng ly (Pepsi, 7Up, Mirinda Cam/Mirinda Sarsi), Lipton Trà Chanh 22oz và Combo đang bán tại rạp.\n\nĐiều kiện chương trình:\n\n• Áp dụng cho ngày thứ 2 ĐẦU TIÊN của mỗi tháng\n• Áp dụng cho mọi loại ghế & suất chiếu (Không áp dụng cho suất chiếu đặc biệt & suất chiếu sớm)\n• Trong mọi trường hợp, quyết định của Galaxy Cinema là quyết định cuối cùng\n• Movie Voucher không áp dụng cho suất chiếu sớm (nếu có)\n• Áp dụng refill / châm miễn phí 01 lần bắp ngọt/ nước ngọt ly đối với các hóa đơn:\n• Bắp\n• Nước ngọt ly (Pepsi/ 7 Up/ Mirinda cam/ Mirinda Sarsi)\n• Lipton Trà Chanh\n• Combo 1, Combo 2 & Combo phim\n\nVui lòng xuất trình hóa đơn và hộp bắp/ ly nước khi yêu cầu refill, chỉ áp dụng refill bắp nước trước 22:00.\n\nĐừng bỏ lỡ Ngày Tri Ân tại Galaxy Cinema - Ngày thứ Hai ĐẦU TIÊN của mỗi tháng. Với Ngày Tri Ân, các Stars chắc chắn sẽ có thêm nhiều trải nghiệm tuyệt vời và một buổi xem phim thú vị tại Galaxy Cinema. Đặt vé ngay vào ngày 02/11/2026 này nhé!",
+      "images": [
+        {
+          "kind": "cover",
+          "url": "https://cdn.galaxycine.vn/media/2026/10/30/500_1793332426327.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 82464
+        },
+        {
+          "kind": "landscape",
+          "url": "https://cdn.galaxycine.vn/media/2026/10/30/750_1793332432645.jpg",
+          "contentType": "image/jpeg",
+          "byteSize": 78644
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "galaxySlug": "tie-chi-phan-loai-phim-theo-lua-tuoi-cap-nhat-moi-tu-cuc-dien-anh",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/tie-chi-phan-loai-phim-theo-lua-tuoi-cap-nhat-moi-tu-cuc-dien-anh/",
+      "title": "Tiêu Chí Phân Loại Phim Theo Lứa Tuổi",
+      "reason": "notice/policy post, not an offer"
+    },
+    {
+      "galaxySlug": "quy-dinh-giao-dich-truc-tuyen-tai-galaxy-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/quy-dinh-giao-dich-truc-tuyen-tai-galaxy-cinema/",
+      "title": "Điều Kiện Và Điều Khoản Của Chương Trình Đặt Vé Trực Tuyến",
+      "reason": "notice/policy post, not an offer"
+    },
+    {
+      "galaxySlug": "imax-treasure-hunt-khoi-hanh--san-lung--chinh-phuc",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/imax-treasure-hunt-khoi-hanh--san-lung--chinh-phuc/",
+      "title": "IMAX Treasure Hunt: Khởi Hành – Săn Lùng – Chinh Phục",
+      "reason": "expired (re And Ash!\n\nTừ nay đến 31.12.2025)"
+    },
+    {
+      "galaxySlug": "back-to-school-tuu-truong-nhan-qua-hoc-duong",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/back-to-school-tuu-truong-nhan-qua-hoc-duong/",
+      "title": "Back To School: Tựu Trường Nhận Quà Học Đường",
+      "reason": "stale (no end date, latest year mentioned 2023)"
+    },
+    {
+      "galaxySlug": "bai-bai-galaxy-nguyen-trai",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/bai-bai-galaxy-nguyen-trai/",
+      "title": "Bái Bai Nguyễn Trãi",
+      "reason": "expired (để sử dụng từ 15/08 đến 31/08/2016)"
+    },
+    {
+      "galaxySlug": "ben-nhau-gan-ket---tet-trung-qua-to",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/ben-nhau-gan-ket---tet-trung-qua-to/",
+      "title": "Bên Nhau Gắn Kết - Tết Trúng Quà To",
+      "reason": "expired (29.01.2025 đến hết ngày 14.02.2025)"
+    },
+    {
+      "galaxySlug": "ben-nhau-gan-ket---tet-vui-tron-vi",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/ben-nhau-gan-ket---tet-vui-tron-vi/",
+      "title": "Bên Nhau Gắn Kết - Tết Vui Trọn Vị",
+      "reason": "stale (no end date, images uploaded 2025-01-09)"
+    },
+    {
+      "galaxySlug": "chao-2023-don-mua-qua-tang-thanh-vien-tu-galaxy-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/chao-2023-don-mua-qua-tang-thanh-vien-tu-galaxy-cinema/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "co-hoi-tai-galaxy-hanoi-centre",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/co-hoi-tai-galaxy-hanoi-centre/",
+      "title": "Tuyển Dụng Nhân Viên Phục Vụ Khách Hàng",
+      "reason": "stale (no end date, images uploaded 2025-05-29)"
+    },
+    {
+      "galaxySlug": "co-malto-x2-combo",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/co-malto-x2-combo/",
+      "title": "Có Malto, X2 Combo",
+      "reason": "stale (no end date, latest year mentioned 2025)"
+    },
+    {
+      "galaxySlug": "dang-ky-thanh-vien-nhan-ngay-uu-dai-chao-mung-galaxy-pham-van-chi",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/dang-ky-thanh-vien-nhan-ngay-uu-dai-chao-mung-galaxy-pham-van-chi/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "den-galaxy-cinema-nham-nhi-bap-socola",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/den-galaxy-cinema-nham-nhi-bap-socola/",
+      "title": "Đến Galaxy Cinema Nhâm Nhi Bắp Socola",
+      "reason": "stale (no end date, images uploaded 2019-01-30)"
+    },
+    {
+      "galaxySlug": "fundiin-da-co-mat-tai-galaxy-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/fundiin-da-co-mat-tai-galaxy-cinema/",
+      "title": "Fundiin Đã Có Mặt Tại Galaxy Cinema",
+      "reason": "stale (no end date, images uploaded 2025-06-25)"
+    },
+    {
+      "galaxySlug": "galaxy-cineo-quang-trung-dong-gia-ve-45k",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/galaxy-cineo-quang-trung-dong-gia-ve-45k/",
+      "title": "Galaxy CineO Quang Trung Đồng Giá Vé 45k",
+      "reason": "expired (12/2025 và 17/12/2025 – 22/12/2025)"
+    },
+    {
+      "galaxySlug": "gia-han-thoi-gian-su-dung-doi-diem-star-",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/gia-han-thoi-gian-su-dung-doi-diem-star-/",
+      "title": "Gia Hạn Thời Gian Sử Dụng/ Đổi Điểm Star ​",
+      "reason": "expired (hoản (từ 01/01/2024 đến 31/12/2024)"
+    },
+    {
+      "galaxySlug": "gia-ve-u22---dong-gia-45k",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/gia-ve-u22---dong-gia-45k/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "giang-sinh-ron-ra---phim-hay-qua-da",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/giang-sinh-ron-ra---phim-hay-qua-da/",
+      "title": "Giáng Sinh Rộn Rã - Phim Hay Quà Đã",
+      "reason": "expired (ng từ ngày 01/12/2024 – 31/12/2024)"
+    },
+    {
+      "galaxySlug": "goi-phim-nam-moi",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/goi-phim-nam-moi/",
+      "title": "[HTP] Gói Phim Năm Mới",
+      "reason": "expired (o sau giao dịch đến hết 14/2/2018)"
+    },
+    {
+      "galaxySlug": "hai-loc-tet-rong-cung-galaxy-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/hai-loc-tet-rong-cung-galaxy-cinema/",
+      "title": "Công Bố Kết Quả Hái Lộc Tết Rồng Cùng Galaxy Cinema",
+      "reason": "stale (no end date, latest year mentioned 2024)"
+    },
+    {
+      "galaxySlug": "happy-day",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/happy-day/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "hot-deal-xi-ne---thuong-thuc-bom-tan-sieu-phe",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/hot-deal-xi-ne---thuong-thuc-bom-tan-sieu-phe/",
+      "title": "VNPAY Giảm Đến 10K!",
+      "reason": "expired (i gian áp dụng: đến hết 31.07.2025)"
+    },
+    {
+      "galaxySlug": "khoi-ngoan-xinh-yeu--qua-cute-de-kids",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/khoi-ngoan-xinh-yeu--qua-cute-de-kids/",
+      "title": "Khối Ngoan Xinh Yêu – Quà Cute De Kids",
+      "reason": "expired (Thời gian: 01.06.2025 – 30.06.2025)"
+    },
+    {
+      "galaxySlug": "meo-tiet-kiem-di-du-vui-cuc-lon--di-dong-duoc-khuyen-mai",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/meo-tiet-kiem-di-du-vui-cuc-lon--di-dong-duoc-khuyen-mai/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "mien-phi-pepsi-va-lien-hoan-uu-dai-tai-galaxy-cinex--hanoi-centre",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/mien-phi-pepsi-va-lien-hoan-uu-dai-tai-galaxy-cinex--hanoi-centre/",
+      "title": "Miễn Phí Pepsi Và Liên Hoàn Ưu Đãi Tại Galaxy CineX – Hanoi Centre",
+      "reason": "expired (ỆN ẢNH\n\nTừ 12.12.2025 – 08.01.2026)"
+    },
+    {
+      "galaxySlug": "milo-dynamind-thanh-mat-cung-khuyen-mai-khung",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/milo-dynamind-thanh-mat-cung-khuyen-mai-khung/",
+      "title": "Milo Dynamind Thanh Mát Cùng Khuyến Mãi Khủng",
+      "reason": "stale (no end date, images uploaded 2023-06-02)"
+    },
+    {
+      "galaxySlug": "mua-qua-tang-cho-thanh-vien-galaxy-cinema-2024",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/mua-qua-tang-cho-thanh-vien-galaxy-cinema-2024/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "pepsi-lon-chi-tu-6k-cho-fan-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/pepsi-lon-chi-tu-6k-cho-fan-cinema/",
+      "title": "Pepsi Lon Chỉ Từ 6k Cho Fan Cinema",
+      "reason": "stale (no end date, latest year mentioned 2024)"
+    },
+    {
+      "galaxySlug": "pham-van-chi",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/pham-van-chi/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "quy-che-su-dung-website-app-galaxy-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/quy-che-su-dung-website-app-galaxy-cinema/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "rap-quen-goi-ten-kinh-duong-vuong",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/rap-quen-goi-ten-kinh-duong-vuong/",
+      "title": "Rạp Quen Gọi Tên: Kinh Dương Vương",
+      "reason": "stale (no end date, latest year mentioned 2024)"
+    },
+    {
+      "galaxySlug": "ron-rang-dong-gia-45k",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/ron-rang-dong-gia-45k/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "sale-soc--rinh-combo-phim-cuc-boc",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/sale-soc--rinh-combo-phim-cuc-boc/",
+      "title": "Sale “Sốc” – Rinh Combo Phim “Cực Bốc”",
+      "reason": "stale (no end date, images uploaded 2023-10-13)"
+    },
+    {
+      "galaxySlug": "sieu-uu-dai---dong-gia-movie-combo-chi-199k",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/sieu-uu-dai---dong-gia-movie-combo-chi-199k/",
+      "title": "Siêu Ưu Đãi - Đồng Giá Movie Combo Chỉ 199K",
+      "reason": "stale (no end date, latest year mentioned 2024)"
+    },
+    {
+      "galaxySlug": "snack-du-vi---xem-phim-hay-het-y",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/snack-du-vi---xem-phim-hay-het-y/",
+      "title": "Snack Đủ Vị - Xem Phim Hay Hết Ý",
+      "reason": "stale (no end date, latest year mentioned 2025)"
+    },
+    {
+      "galaxySlug": "snack-nong-hoi-vua-xem-phim-vua-thoi",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/snack-nong-hoi-vua-xem-phim-vua-thoi/",
+      "title": "Snack Nóng Hổi, Vừa Xem Phim Vừa Thổi",
+      "reason": "stale (no end date, images uploaded 2025-05-21)"
+    },
+    {
+      "galaxySlug": "tai-momo--nhap-ma-momogalaxy-nhan-qua-mua-bap-nuoc-mien-phi",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/tai-momo--nhap-ma-momogalaxy-nhan-qua-mua-bap-nuoc-mien-phi/",
+      "title": "Galaxy Cinema Và MoMo Tặng Bắp Nước Miễn Phí",
+      "reason": "expired (trình:\n\nTừ 28/01/2026 - 31/03/2026)"
+    },
+    {
+      "galaxySlug": "tat-for-you---feliz-navidad--xem-phim-hay-nhan-qua-lien-tay",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/tat-for-you---feliz-navidad--xem-phim-hay-nhan-qua-lien-tay/",
+      "title": "Tất For You - Feliz Navidad – Xem Phim Hay Nhận Quà Liền Tay",
+      "reason": "expired (nhận quà: đến hết ngày 10/01/2026)"
+    },
+    {
+      "galaxySlug": "tat-for-you--mua-ngay-cho-chi",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/tat-for-you--mua-ngay-cho-chi/",
+      "title": "“Tất” For You – Mua Ngay Chờ Chi",
+      "reason": "expired (ơng trình: 01.12.2025 – 31.12.2025)"
+    },
+    {
+      "galaxySlug": "thang-3-ngot-ngao-quyen-ru-manh-me---sweet-sexy-lady",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/thang-3-ngot-ngao-quyen-ru-manh-me---sweet-sexy-lady/",
+      "title": "Tháng 3: Ngọt Ngào, Quyến Rũ, Mạnh Mẽ - Sweet Sexy Lady",
+      "reason": "stale (no end date, images uploaded 2025-03-06)"
+    },
+    {
+      "galaxySlug": "thanh-toan-click-to-pay-uu-dai-ngay-50k-tai-galaxy-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/thanh-toan-click-to-pay-uu-dai-ngay-50k-tai-galaxy-cinema/",
+      "title": "Thanh Toán Click To Pay, Ưu Đãi Ngay 50K Tại Galaxy Cinema",
+      "reason": "expired (09/12/2025 đến hết ngày 15/02/2026)"
+    },
+    {
+      "galaxySlug": "them-mon-moi--them-hung-khoi-tai-galaxy-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/them-mon-moi--them-hung-khoi-tai-galaxy-cinema/",
+      "title": "Thêm Món Mới – Thêm Hứng Khởi Tại Galaxy Cinema",
+      "reason": "stale (no end date, latest year mentioned 2017)"
+    },
+    {
+      "galaxySlug": "trieu-hoi-nang-luong-chu-thuat--san-figurine-sieu-dinh-tai-galaxy-cinema",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/trieu-hoi-nang-luong-chu-thuat--san-figurine-sieu-dinh-tai-galaxy-cinema/",
+      "title": "Triệu Hồi Năng Lượng Chú Thuật – Săn Figurine Siêu Đỉnh Tại Galaxy Cinema!",
+      "reason": "stale (no end date, images uploaded 2025-11-25)"
+    },
+    {
+      "galaxySlug": "tron-ven-cam-giac-dien-anh-tu-rap-phim-ve-den-nha",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/tron-ven-cam-giac-dien-anh-tu-rap-phim-ve-den-nha/",
+      "title": "Trọn Vẹn Cảm Giác Điện Ảnh: Từ Rạp Phim Về Đến Nhà",
+      "reason": "expired (gày 25.04.2025 đến ngày 31.05.2025)"
+    },
+    {
+      "galaxySlug": "tung-bung-uu-dai-mung-khai-truong-galaxy-cine-vincom-plaza-vinh",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/tung-bung-uu-dai-mung-khai-truong-galaxy-cine-vincom-plaza-vinh/",
+      "title": "Tưng Bừng Ưu Đãi Mừng Khai Trương Galaxy Cine+ Vincom Plaza Vinh",
+      "reason": "expired (Thời gian: 19/12/2025 – 19/01/2026)"
+    },
+    {
+      "galaxySlug": "u22-vui-ve---bap-nuoc-sieu-hat-de",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/u22-vui-ve---bap-nuoc-sieu-hat-de/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "uu-dai-bap-ve-chi-99k-tai-galaxy-quang-trung",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/uu-dai-bap-ve-chi-99k-tai-galaxy-quang-trung/",
+      "title": "Ưu Đãi Bắp Vé Chỉ 99k Tại Galaxy Quang Trung",
+      "reason": "stale (no end date, images uploaded 2022-07-07)"
+    },
+    {
+      "galaxySlug": "uu-dai-doc-quyen-tai-galaxy-cine-gold-coast-nha-trang",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/uu-dai-doc-quyen-tai-galaxy-cine-gold-coast-nha-trang/",
+      "title": "Ưu Đãi Độc Quyền Tại Galaxy Cine+ Gold Coast Nha Trang",
+      "reason": "expired (n áp dụng: từ 09.05 đến 31.05.2025)"
+    },
+    {
+      "galaxySlug": "uu-dai-doc-quyen-tai-galaxy-cine-thiso-mall-phan-huy-ich",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/uu-dai-doc-quyen-tai-galaxy-cine-thiso-mall-phan-huy-ich/",
+      "title": "Ưu Đãi Độc Quyền Tại Galaxy Cine+ Thiso Mall Phan Huy Ích",
+      "reason": "expired (n áp dụng: từ 09.05 đến 31.05.2025)"
+    },
+    {
+      "galaxySlug": "uu-dai-thanh-vien-galaxy-cinema-2025",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/uu-dai-thanh-vien-galaxy-cinema-2025/",
+      "reason": "no promotion detail on page"
+    },
+    {
+      "galaxySlug": "vui-mua-sam--galaxy-moi-bap-ngot",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/vui-mua-sam--galaxy-moi-bap-ngot/",
+      "title": "Vui Mua Sắm – Galaxy Mời Bắp Ngọt",
+      "reason": "expired (Thời gian: 26.05.2025 – 26.06.2025)"
+    },
+    {
+      "galaxySlug": "vui-xuan-xung-xinh---nhan-qua-sieu-dinh",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/vui-xuan-xung-xinh---nhan-qua-sieu-dinh/",
+      "title": "Vui Xuân Xúng Xính - Nhận Quà Siêu Đỉnh",
+      "reason": "stale (no end date, latest year mentioned 2024)"
+    },
+    {
+      "galaxySlug": "xem-cang-nhieu---qua-cang-to",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/xem-cang-nhieu---qua-cang-to/",
+      "title": "Chúc Mừng Các  Stars Trúng Quà Siêu To!",
+      "reason": "expired (ễn phí:\n\n• 20.11.2022 – 20.01.2023)"
+    },
+    {
+      "galaxySlug": "xem-phim-bach-tuyet---san-lien-qua-khung",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/xem-phim-bach-tuyet---san-lien-qua-khung/",
+      "title": "Xem Phim Bạch Tuyết - Săn Liền Quà Khủng",
+      "reason": "expired (21.03.2025 đến hết ngày 15.04.2025)"
+    },
+    {
+      "galaxySlug": "xem-phim-hay--ngat-ngay-cung-banh-phong-de-rec-rec",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/xem-phim-hay--ngat-ngay-cung-banh-phong-de-rec-rec/",
+      "title": "Bánh Phồng Dế Rec Rec – Snack Dế Giàu Đạm Nhiều Dinh Dưỡng",
+      "reason": "stale (no end date, latest year mentioned 2025)"
+    },
+    {
+      "galaxySlug": "xem-phim-khuya--uu-dai-cheers-cung-pepsi",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/xem-phim-khuya--uu-dai-cheers-cung-pepsi/",
+      "title": "Xem Phim Khuya – Ưu Đãi Cheers Cùng Pepsi",
+      "reason": "expired (Thời gian: 26.05.2025 – 26.06.2025)"
+    },
+    {
+      "galaxySlug": "xem-phim-real-chat--bat-he-rat-chill",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/xem-phim-real-chat--bat-he-rat-chill/",
+      "title": "Xem Phim Real Chất – Bật Hè Rất Chill",
+      "reason": "expired (ử dụng: từ 30.05.2025 - 30.06.2025)"
+    },
+    {
+      "galaxySlug": "zalopay-tang-25k-khi-dat-ve-galaxy",
+      "sourceUrl": "https://www.galaxycine.vn/khuyen-mai/zalopay-tang-25k-khi-dat-ve-galaxy/",
+      "title": "Tháng Phim Việt - Đặt vé Phim Trên Zalopay, Rẻ Hơn 50%",
+      "reason": "expired (i gian: Từ 01/04/2026 - 30/06/2026)"
+    }
+  ]
+}
