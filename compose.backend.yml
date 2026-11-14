@@ -159,6 +159,20 @@ services:
     networks: [backend]
     restart: 'no'
 
+  ngrok:
+    # Public HTTPS tunnel to the gateway for VNPay's IPN (https://${NGROK_DOMAIN}/api/v1/payments/vnpay/ipn).
+    # Inspector: http://localhost:4040
+    image: ngrok/ngrok:3.39.12-alpine
+    command: ['http', '--url=${NGROK_DOMAIN:?Set NGROK_DOMAIN in .env}', 'gateway:3000', '--log=stdout']
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?Set NGROK_AUTHTOKEN in .env}
+    ports:
+      - '4040:4040'
+    depends_on:
+      gateway: { condition: service_started }
+    restart: unless-stopped
+    networks: [backend]
+
   gateway:
     build:
       context: .
