@@ -3,8 +3,9 @@ import { useNavigate } from '../components'
 import { HeroCarousel } from '../components/HeroCarousel'
 import { CinemaSchedule } from '../components/CinemaSchedule'
 import { publicApi } from '../api/public-api'
-import { listAllCatalogMovies, listAllVenues } from '../api/catalog-data'
+import { listAllCatalogContent, listAllCatalogMovies, listAllVenues } from '../api/catalog-data'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
+import { CinemaContentBody, type CinemaContent } from './cinema-content'
 
 export { MovieListPage } from './movie-listing'
 export { MovieDetailPage } from './movie-details'
@@ -15,11 +16,14 @@ export function CinemaDetailPage({ slug }: { slug: string }) {
   const venueApi = useApiResource('cinema-detail:' + slug, () => publicApi.cinema.getVenue(slug).then(({ data }) => data))
   const venuesApi = useApiResource('cinema-venues', listAllVenues)
   const moviesApi = useApiResource('cinema-movies', () => listAllCatalogMovies({ releaseStatus: 'now_showing' }))
+  const contentApi = useApiResource('cinema-editorial', () => listAllCatalogContent('service', true).then(items => items as CinemaContent[]))
   const [movieSlug, setMovieSlug] = useState('')
   useEffect(() => { if (!movieSlug && moviesApi.status === 'ready') setMovieSlug(moviesApi.data[0]?.slug ?? '') }, [movieSlug, moviesApi.status, moviesApi.data])
   if (venueApi.status !== 'ready') return <main className="container-page min-h-[50vh] py-12"><ApiResourceMessage state={venueApi} /></main>
 
   const venue = venueApi.data
+  const profile = contentApi.data?.find(item => item.slug === 'cinema-info-' + slug)
+  const pricing = contentApi.data?.find(item => item.slug === 'cinema-prices-' + slug)
   const venues = venuesApi.data ?? []
   const movies = moviesApi.data ?? []
   const sameCity = venues.filter((item) => item.city.slug === venue.city.slug)
@@ -43,11 +47,12 @@ export function CinemaDetailPage({ slug }: { slug: string }) {
       {movieSlug && <CinemaSchedule movie={movieSlug} cinemaOnly={slug} />}
     </section></div>
     <div className="bg-[#f7f7f7] pb-8"><section className="container-page grid gap-8 bg-white p-4 md:grid-cols-2">
-      <div><h2 className="section-title">Giá vé</h2><p className="my-6 text-sm leading-6">Giá vé được xác định theo suất chiếu và hạng ghế. Giá cuối cùng sẽ hiển thị trong báo giá trước khi giữ chỗ.</p></div>
+      <div><h2 className="section-title">Giá vé</h2><div className="my-6"><ApiResourceMessage state={contentApi} />{pricing ? <CinemaContentBody value={pricing.bodyMarkdown} /> : contentApi.status === 'ready' && <p className="text-sm leading-6">Giá vé được xác định theo suất chiếu và hạng ghế. Giá cuối cùng sẽ hiển thị trong báo giá trước khi giữ chỗ.</p>}</div></div>
       <div><h2 className="section-title">Thông tin chi tiết</h2><div className="mt-4 space-y-4 text-sm leading-6"><p>{venue.address}{phone && <><br />{phone}</>}</p><a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${venue.name} ${venue.address}`)} target="_blank" rel="noreferrer">Xem vị trí trên bản đồ</a>
         {venue.facilities.length > 0 && <div><h3 className="font-semibold">Tiện ích</h3><ul className="mt-2 list-inside list-disc">{venue.facilities.map((facility) => <li key={String(facility.slug)}>{String(facility.name)}</li>)}</ul></div>}
         {venue.auditoriums.length > 0 && <div><h3 className="font-semibold">Phòng chiếu</h3><ul className="mt-2 list-inside list-disc">{venue.auditoriums.map((auditorium, index) => <li key={String(auditorium.id ?? index)}>{String(auditorium.name ?? auditorium.code ?? 'Phòng chiếu')}</li>)}</ul></div>}
         {venue.contacts.length > 0 && <div><h3 className="font-semibold">Liên hệ</h3><ul className="mt-2 list-inside list-disc">{venue.contacts.map((contact, index) => <li key={index}>{String(contact.kind)}: {String(contact.value)}</li>)}</ul></div>}
+        {profile && <CinemaContentBody value={profile.bodyMarkdown} />}
       </div></div>
     </section></div>
   </>

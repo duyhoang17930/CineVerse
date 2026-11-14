@@ -26,8 +26,9 @@ export function SpecialCinemaPage() {
     listAllCatalogContent('service').then((data) => (data as SiteContent[]).filter((item) => item.category === 'experience')),
   )
   const venues = useApiResource('special-venues', async () => {
-    const venues = await listAllVenues()
-    return Promise.all(venues.map(async (venue) => (await publicApi.cinema.getVenue(venue.slug)).data))
+    const [venues, profiles] = await Promise.all([listAllVenues(), listAllCatalogContent('service')])
+    const specialSlugs = new Set(profiles.filter(item => item.category === 'cinema-special').map(item => String(item.slug).replace(/^cinema-info-/, '')))
+    return Promise.all(venues.filter(venue => specialSlugs.has(venue.slug)).map(async (venue) => (await publicApi.cinema.getVenue(venue.slug)).data))
   })
   const experiences = content.data ?? []
   return (
