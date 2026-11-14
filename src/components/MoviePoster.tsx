@@ -9,7 +9,6 @@ import { TrailerPlayer } from './TrailerPlayer'
 export function MoviePoster({ movie }: { movie: MovieSummary }) {
   const [trailerOpen, setTrailerOpen] = useState(false)
   const trailerUrl = youtubeEmbedUrl(movie.trailerUrl)
-  const imageSource = movie.sourceMedia?.find((media) => media.kind === 'poster' && media.sourcePageUrl)
 
   return (
     <article className="movie-poster">

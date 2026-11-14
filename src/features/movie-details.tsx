@@ -19,7 +19,6 @@ export function MovieDetailPage({ slug }: { slug: string }) {
   const cast = movie.credits.filter((credit) => credit.role === 'cast')
   const producers = movie.credits.filter((credit) => credit.role === 'producer')
   const trailerUrl = youtubeEmbedUrl(movie.trailerUrl)
-  const imageSource = movie.sourceMedia?.find((media) => media.kind === 'poster' || media.kind === 'landscape')
   const stills = (movie.sourceMedia ?? []).filter((media) => media.kind === 'still').sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
   return (
     <div className="container-page grid gap-12 pb-12 pt-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(300px,1fr)]">
