@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { NavigationContext, ToastContext, Icon, Link } from './components'
 import { SiteLayout } from './SiteLayout'
+import { PageLoader } from './components/PageLoader'
 
 import { resolveRoute, layoutFor, routes } from './app/routes'
 
@@ -246,13 +247,7 @@ export function App() {
   return (
     <NavigationContext.Provider value={navigate}>
       <ToastContext.Provider value={showToast}>
-        <Suspense
-          fallback={
-            <div className="container-page py-20" role="status">
-              Đang tải…
-            </div>
-          }
-        >
+        <Suspense fallback={<PageLoader />}>
           <RouteView location={locationValue} />
         </Suspense>
         <ToastHost message={toast} onClose={closeToast} />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { PublicApiError } from './client'
 import { Link } from '../components'
+import { InlineLoader } from '../components/PageLoader'
 
 export type ResourceState<T> =
   | { status: 'loading'; data: T | null; error: null }
@@ -70,11 +71,7 @@ export function ApiResourceMessage({
   isEmpty?: boolean
 }) {
   if (state.status === 'loading') {
-    return (
-      <p role="status" className="py-8 text-center text-muted">
-        Đang tải…
-      </p>
-    )
+    return <InlineLoader />
   }
   if (
     state.status === 'error' &&
