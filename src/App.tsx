@@ -86,6 +86,11 @@ const BookingPage = lazy(() =>
 const PaymentPage = lazy(() =>
   import('./features/booking/PaymentPage').then((module) => ({ default: module.PaymentPage })),
 )
+const VnpayReturnPage = lazy(() =>
+  import('./features/booking/VnpayReturnPage').then((module) => ({
+    default: module.VnpayReturnPage,
+  })),
+)
 
 type LocationState = { pathname: string; search: string }
 
@@ -199,6 +204,8 @@ function RouteView({ location }: { location: LocationState }) {
   else if (path === '/booking') page = <BookingPage search={location.search} />
   else if (path === '/payment/momo' || path === '/payment/preview') {
     page = <PaymentPage search={location.search} />
+  } else if (path === '/payment/vnpay') {
+    page = <VnpayReturnPage search={location.search} />
   } else if (path === '/careers') {
     page = <CareersPage />
   } else if (path.startsWith('/movies/'))

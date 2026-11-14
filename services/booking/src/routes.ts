@@ -20,6 +20,7 @@ import {
   buildCheckoutLines,
   cancelOwnedOrder,
   checkoutQuoteExpired,
+  confirmPaidOrder,
   checkoutQuoteFingerprint,
   createBookingOrder,
   createCheckoutQuote,
@@ -286,6 +287,31 @@ export function registerBookingRoutes(app: Express, pool: Pool, config: BookingC
     if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The requested order was not found.')
     response.setHeader('Cache-Control', 'no-store')
     response.json({ data: order })
+  })
+
+  // Called only by the Payments service after it has verified a provider's signed success
+  // result. The actor is the order owner recorded on the payment attempt.
+  app.post('/internal/v1/booking/orders/:id/payment-confirmation', async (request, response) => {
+    const orderId = parseUuid(request.params.id, 'order')
+    const body = request.body as { amount?: unknown; currency?: unknown } | undefined
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      Object.keys(body).some((key) => key !== 'amount' && key !== 'currency') ||
+      !Number.isSafeInteger(body.amount) ||
+      (body.amount as number) <= 0 ||
+      typeof body.currency !== 'string' ||
+      !/^[A-Z]{3}$/.test(body.currency)
+    ) {
+      throw new HttpError(400, 'PAYMENT_CONFIRMATION_INVALID', 'A payment amount is required.')
+    }
+    const result = await confirmPaidOrder(pool, orderId, actorId(request), {
+      amount: body.amount as number,
+      currency: body.currency,
+    })
+    if (!result) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The requested order was not found.')
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: result.order, outcome: result.outcome })
   })
 
   app.post('/internal/v1/booking/holds', async (request, response) => {

@@ -112,6 +112,8 @@ export interface BookingOrderDto {
   totalAmount: number
   currency: string
   createdAt: string
+  expiresAt: string
+  seatIds: string[]
   lines: Array<Record<string, unknown>>
 }
 
@@ -159,6 +161,13 @@ export interface PaymentAttemptDto {
   provider: string
   createdAt: string
   expiresAt: string | null
+}
+
+export interface PaymentAttemptResponse {
+  data: PaymentAttemptDto
+  providerAvailable: boolean
+  /** VNPay payment page for a pending attempt; null when it can no longer be paid. */
+  paymentUrl?: string | null
 }
 
 export function createIdempotencyKey(): string {
@@ -372,18 +381,24 @@ export const publicApi = {
   },
   payments: {
     createAttempt: (orderId: string, idempotencyKey = createIdempotencyKey()) =>
-      publicApiRequest<{ data: PaymentAttemptDto; providerAvailable: boolean }>(
-        '/api/v1/payments/attempts',
-        {
-          method: 'POST',
-          headers: mutationHeaders(idempotencyKey),
-          body: JSON.stringify({ orderId }),
-        },
-      ),
+      publicApiRequest<PaymentAttemptResponse>('/api/v1/payments/attempts', {
+        method: 'POST',
+        headers: mutationHeaders(idempotencyKey),
+        body: JSON.stringify({ orderId }),
+      }),
     getAttempt: (id: string) =>
-      publicApiRequest<{ data: PaymentAttemptDto; providerAvailable: boolean }>(
-        `/api/v1/payments/attempts/${segment(id)}`,
-      ),
+      publicApiRequest<PaymentAttemptResponse>(`/api/v1/payments/attempts/${segment(id)}`),
+    /** Verifies the signed query VNPay appends to the return URL and applies the result. */
+    vnpayReturn: (search: string) => {
+      const params = new URLSearchParams()
+      for (const [key, value] of new URLSearchParams(search)) {
+        if (key.startsWith('vnp_')) params.append(key, value)
+      }
+      return publicApiRequest<{
+        data: PaymentAttemptDto
+        provider: { responseCode: string; transactionNo: string | null }
+      }>('/api/v1/payments/vnpay/return?' + params.toString())
+    },
   },
   support: {
     submitCase: (

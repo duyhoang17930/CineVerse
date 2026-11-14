@@ -7,7 +7,8 @@ export const routes = {
 export type LayoutOwner = 'cinema' | 'payment' | 'careers'
 
 export function layoutFor(path: string): LayoutOwner {
-  if (path === '/payment/momo' || path === '/payment/preview') return 'payment'
+  if (path === '/payment/momo' || path === '/payment/preview' || path === '/payment/vnpay')
+    return 'payment'
   if (path === routes.careers) return 'careers'
   return 'cinema'
 }

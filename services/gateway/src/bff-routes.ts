@@ -1053,7 +1053,29 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
       config,
       'payments',
       '/internal/v1/payments/attempts',
-      { method: 'POST', body, actorRequired: true, idempotency: true },
+      { method: 'POST', body, actorRequired: true, idempotency: true, forwardClientIp: true },
+    )
+  })
+  // VNPay IPN: called server-to-server by VNPay (through the public ngrok/https URL), so it has
+  // no customer session. Payments verifies the HMAC signature before using any value.
+  app.get('/api/v1/payments/vnpay/ipn', async (request, response) => {
+    await proxyDomainRequest(
+      request,
+      response,
+      config,
+      'payments',
+      '/internal/v1/payments/vnpay/ipn' + providerQuery(request),
+    )
+  })
+  // VNPay browser return: the signed result is checked for the signed-in customer.
+  app.get('/api/v1/payments/vnpay/return', async (request, response) => {
+    await proxyDomainRequest(
+      request,
+      response,
+      config,
+      'payments',
+      '/internal/v1/payments/vnpay/return' + providerQuery(request),
+      { actorRequired: true },
     )
   })
   app.get('/api/v1/payments/attempts/:id', async (request, response) => {
@@ -1064,7 +1086,7 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
       config,
       'payments',
       `/internal/v1/payments/attempts/${id}`,
-      { actorRequired: true },
+      { actorRequired: true, forwardClientIp: true },
     )
   })
 
@@ -1099,6 +1121,8 @@ interface ProxyOptions {
   body?: unknown
   actorRequired?: boolean
   idempotency?: boolean
+  /** Forward the customer's IP address (required by payment providers). */
+  forwardClientIp?: boolean
 }
 
 async function proxyDomainRequest(
@@ -1121,6 +1145,9 @@ async function proxyDomainRequest(
       'X-Request-Id': String(response.locals.requestId ?? ''),
     })
     if (actor) headers.set('X-CineVerse-Actor-Id', actor)
+    if (options.forwardClientIp && request.ip) {
+      headers.set('X-CineVerse-Client-Ip', request.ip.replace(/^::ffff:/, ''))
+    }
     if (options.idempotency) {
       const key = request.header('idempotency-key')
       if (!key || key.length < 16 || key.length > 128 || !/^[-A-Za-z0-9_.:]+$/.test(key)) {
@@ -2218,6 +2245,16 @@ function parseValue<T extends z.ZodType>(
   const parsed = schema.safeParse(value)
   if (!parsed.success) throw new HttpError(400, code, message)
   return parsed.data
+}
+
+/** Passes only VNPay's `vnp_*` parameters, re-encoded, to the Payments service. */
+function providerQuery(request: Request): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of new URL(request.originalUrl, 'http://gateway.local').searchParams) {
+    if (/^vnp_[A-Za-z]{1,40}$/.test(key) && value.length <= 512) params.append(key, value)
+  }
+  const query = params.toString()
+  return query ? '?' + query : ''
 }
 
 function readQuery(request: Request): Record<string, string> {

@@ -4,6 +4,7 @@ import { HttpError } from '@cineverse/http'
 import type { CinemaPriceQuote } from './cinema-client.js'
 import {
   promotionDiscountAmount,
+  queueOrderBenefitsCapture,
   releaseOrderStars,
   releasePromotionClaim,
   reservePromotionClaim,
@@ -918,6 +919,120 @@ export async function cancelOwnedOrder(
   })
 }
 
+export interface PaymentConfirmation {
+  amount: number
+  currency: string
+}
+
+/**
+ * Applies a provider-verified successful payment to an order (called only by the Payments
+ * service). While the seat hold is still active the hold is confirmed, its seats become sold,
+ * reserved promotion/Stars benefits are captured and the order is confirmed. If the hold has
+ * already expired or the order was closed, the seats can no longer be guaranteed: the order is
+ * moved to reconciliation so staff can refund or rebook it. Idempotent for repeated callbacks.
+ */
+export async function confirmPaidOrder(
+  pool: Pool,
+  orderId: string,
+  ownerId: string,
+  payment: PaymentConfirmation,
+): Promise<{ outcome: 'confirmed' | 'reconciliation'; order: PersistedOrder } | null> {
+  const visible = await pool.query<{ hold_id: string }>(
+    'select hold_id from booking.orders where id = $1 and owner_id = $2',
+    [orderId, ownerId],
+  )
+  if (!visible.rows[0]) return null
+
+  return inTransaction(pool, async (client) => {
+    // Same lock order as cancellation: hold first, then order.
+    const holdResult = await client.query<{ id: string; status: HoldSnapshot['status'] }>(
+      'select id, status from booking.seat_holds where id = $1 and owner_id = $2 for update',
+      [visible.rows[0]!.hold_id, ownerId],
+    )
+    const hold = holdResult.rows[0]
+    if (!hold) return null
+    const orderResult = await client.query<OrderRow>(
+      'select * from booking.orders where id = $1 and owner_id = $2 for update',
+      [orderId, ownerId],
+    )
+    const order = orderResult.rows[0]
+    if (!order) return null
+    if (
+      BigInt(order.total_amount) !== BigInt(payment.amount) ||
+      order.currency.trim() !== payment.currency
+    ) {
+      throw new HttpError(409, 'PAYMENT_AMOUNT_MISMATCH', 'The payment does not match the order.')
+    }
+
+    if (order.status === 'confirmed' || order.status === 'paid') {
+      return { outcome: 'confirmed' as const, order: await orderResponse(client, orderId, ownerId) }
+    }
+    if (order.status === 'reconciliation') {
+      return {
+        outcome: 'reconciliation' as const,
+        order: await orderResponse(client, orderId, ownerId),
+      }
+    }
+
+    if (order.status === 'awaiting_payment' && hold.status === 'active') {
+      if (!(await databaseHoldExpired(client, hold.id))) {
+        await client.query(
+          "update booking.seat_holds set status = 'confirmed', updated_at = now() " +
+            "where id = $1 and status = 'active'",
+          [hold.id],
+        )
+        await client.query(
+          "update booking.orders set status = 'paid', updated_at = now() where id = $1",
+          [orderId],
+        )
+        const sold = await client.query(
+          "update booking.seat_inventory set state = 'sold', sold_order_id = $2, " +
+            'current_hold_id = null, hold_expires_at = null, updated_at = now() ' +
+            "where current_hold_id = $1 and state = 'held'",
+          [hold.id, orderId],
+        )
+        const linked = await client.query<{ count: number }>(
+          'select count(*)::integer as count from booking.hold_seats where hold_id = $1',
+          [hold.id],
+        )
+        if (!sold.rowCount || sold.rowCount !== linked.rows[0]!.count) {
+          throw new Error('Confirmed hold does not own every linked seat')
+        }
+        await queueOrderBenefitsCapture(client, orderId)
+        await client.query(
+          "update booking.orders set status = 'confirmed', updated_at = now() where id = $1",
+          [orderId],
+        )
+        await insertOrderOutboxEvent(client, orderId, 'order.confirmed')
+        return {
+          outcome: 'confirmed' as const,
+          order: await orderResponse(client, orderId, ownerId),
+        }
+      }
+      // The payment arrived after the hold deadline: expire it (releases seats and benefits).
+      await expireHoldInTransaction(client, hold.id)
+    }
+
+    const current = await client.query<{ status: OrderRow['status'] }>(
+      'select status from booking.orders where id = $1',
+      [orderId],
+    )
+    if (current.rows[0]!.status === 'awaiting_payment') {
+      await releasePromotionClaim(client, orderId)
+      await releaseOrderStars(client, orderId)
+    }
+    await client.query(
+      "update booking.orders set status = 'reconciliation', updated_at = now() where id = $1",
+      [orderId],
+    )
+    await insertOrderOutboxEvent(client, orderId, 'order.reconciliation')
+    return {
+      outcome: 'reconciliation' as const,
+      order: await orderResponse(client, orderId, ownerId),
+    }
+  })
+}
+
 async function lockActiveHold(
   client: PoolClient,
   holdId: string,
@@ -1150,7 +1265,12 @@ async function insertHoldOutboxEvent(
 async function insertOrderOutboxEvent(
   client: PoolClient,
   orderId: string,
-  eventType: 'order.created' | 'order.cancelled' | 'order.expired',
+  eventType:
+    | 'order.created'
+    | 'order.cancelled'
+    | 'order.expired'
+    | 'order.confirmed'
+    | 'order.reconciliation',
 ): Promise<void> {
   await client.query(
     'insert into booking.hold_events_outbox (aggregate_id, event_type, payload) ' +
