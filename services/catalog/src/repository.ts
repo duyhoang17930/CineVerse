@@ -2117,7 +2117,7 @@ export async function listContent(
               and retired.status in ('published', 'archived') and retired.version > entry.version
           )
           and (entry.valid_until is null or entry.valid_until > now())
-          and (entry.kind <> 'policy' or entry.effective_at <= now())
+          and (entry.kind <> 'policy' or coalesce(entry.effective_at, entry.published_at) <= now())
           and ($4::text is null or entry.slug > $4)
         order by entry.slug, (entry.locale = $3) desc,
           entry.effective_at desc nulls last, entry.version desc
@@ -2200,7 +2200,7 @@ export async function getContentBySlug(
             and retired.status in ('published', 'archived') and retired.version > entry.version
         )
         and (entry.valid_until is null or entry.valid_until > now())
-        and (entry.kind <> 'policy' or entry.effective_at <= now())
+        and (entry.kind <> 'policy' or coalesce(entry.effective_at, entry.published_at) <= now())
       order by (entry.locale = $4) desc,
         entry.effective_at desc nulls last, entry.version desc
       limit 1

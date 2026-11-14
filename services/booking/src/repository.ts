@@ -177,10 +177,12 @@ export async function createSeatHold(
       const hold = inserted.rows[0]!
       const held = await client.query(
         "update booking.seat_inventory set state = 'held', current_hold_id = $4, " +
-          'hold_expires_at = $5, updated_at = now() ' +
+          // Keep PostgreSQL microseconds; a JS Date round-trip truncates them and
+          // violates the inventory trigger's exact match with the owning hold.
+          'hold_expires_at = (select expires_at from booking.seat_holds where id = $4), updated_at = now() ' +
           'where session_id = $1 and layout_version = $2 and seat_id = any($3::text[]) ' +
           "and state = 'available' returning seat_id",
-        [session.sessionId, session.layoutVersion, seatIds, hold.id, hold.expires_at],
+        [session.sessionId, session.layoutVersion, seatIds, hold.id],
       )
       if (held.rowCount !== seatIds.length) {
         throw new HttpError(409, 'SEAT_UNAVAILABLE', 'One or more selected seats are unavailable.')

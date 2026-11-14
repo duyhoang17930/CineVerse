@@ -18,6 +18,9 @@ export function registerAuthRoutes(app: Express, config: GatewayConfig): void {
   const authRateLimit = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 30,
+    // Session/CSRF/profile reads happen during normal navigation and must not
+    // consume the small budget protecting login and account mutations.
+    skip: (request) => request.method === 'GET' || request.method === 'HEAD',
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (_request, response) => {
@@ -31,6 +34,25 @@ export function registerAuthRoutes(app: Express, config: GatewayConfig): void {
     },
   })
   app.use(['/api/auth', '/api/account'], authRateLimit)
+  app.use(
+    ['/api/auth', '/api/account'],
+    rateLimit({
+      windowMs: 60_000,
+      limit: 300,
+      skip: (request) => request.method !== 'GET' && request.method !== 'HEAD',
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      handler: (_request, response) => {
+        response.status(429).json({
+          error: {
+            code: 'RATE_LIMITED',
+            message: 'Too many requests. Please try again later.',
+            requestId: String(response.locals.requestId ?? ''),
+          },
+        })
+      },
+    }),
+  )
 
   app.get('/api/auth/csrf', (request, response, next) => {
     const origin = request.header('origin')

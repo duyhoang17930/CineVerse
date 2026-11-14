@@ -46,13 +46,13 @@ const aliases: Record<string, string> = {
   '/phim-sap-chieu': '/movies/coming-soon',
   '/quy-che-hoat-dong': '/legal/operation',
   '/movie-blog/shang-chi-and-the-ten-rings-sieu-anh-hung-chau-a-can-duoc-biet-den-nhieu-hon':
-    '/blog/shang-chi-chau-a',
+    '/blog/shang-chi-and-the-ten-rings-sieu-anh-hung-chau-a-can-duoc-biet-den-nhieu-hon',
   '/thoa-thuan-su-dung': '/legal/terms',
   '/movie-blog': '/blog',
   '/ve-chung-toi': '/about',
   '/phim-dang-chieu': '/movies/now-showing',
   '/binh-luan-phim/review-an-mang-karaoke-thanh-cong-bat-ngo-voi-hai-den':
-    '/reviews/an-mang-karaoke-review',
+    '/reviews/review-an-mang-karaoke-thanh-cong-bat-ngo-voi-hai-den',
   '/booking/an-mang-karaoke': '/booking?movie=an-mang-karaoke',
 }
 
