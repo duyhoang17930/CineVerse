@@ -254,3 +254,23 @@ export const adminSourceMediaUploadQuerySchema = z
     message: 'expectedUpdatedAt is required when replacing',
   })
 export type AdminSourceMediaUploadQuery = z.infer<typeof adminSourceMediaUploadQuerySchema>
+
+/* ------------------------------------------------------- draft discard */
+
+/**
+ * Permanently discards a movie or editorial draft that was never published. Only the
+ * newest version of a version group in `draft` or `changes_requested` qualifies, so a
+ * draft revision of a published record can be dropped while its published version stays.
+ * The catalog audit log keeps a `discarded` event for the removed record.
+ */
+export const adminCatalogDraftDiscardSchema = z
+  .object({ expectedUpdatedAt: expectedUpdatedAtSchema, reasonCode: reasonCodeSchema.optional() })
+  .strict()
+export type AdminCatalogDraftDiscard = z.infer<typeof adminCatalogDraftDiscardSchema>
+
+export const adminCatalogDraftDiscardResponseSchema = z
+  .object({ data: z.object({ id: uuidSchema, discarded: z.literal(true) }).strict() })
+  .strict()
+export type AdminCatalogDraftDiscardResponse = z.infer<
+  typeof adminCatalogDraftDiscardResponseSchema
+>

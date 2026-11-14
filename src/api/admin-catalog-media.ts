@@ -1,4 +1,5 @@
 import type {
+  AdminCatalogDraftDiscard,
   AdminSourceMediaAuditEvent,
   AdminSourceMediaCreate,
   AdminSourceMediaDelete,
@@ -15,6 +16,7 @@ import { createIdempotencyKey } from './public-api'
 import { adminApiRequest, sendAdminMutation } from './admin'
 
 export type {
+  AdminCatalogDraftDiscard,
   AdminSourceMediaAuditEvent,
   AdminSourceMediaCreate,
   AdminSourceMediaDelete,
@@ -99,6 +101,35 @@ export function deleteAdminSourceMedia(
   idempotencyKey?: string,
 ): Promise<{ data: { id: string; deleted: true } }> {
   return sendAdminMutation(`${base}/source-media/${encodeURIComponent(mediaId)}`, {
+    method: 'DELETE',
+    body: input,
+    ...(idempotencyKey ? { idempotencyKey } : {}),
+  })
+}
+
+/**
+ * Permanently discards an unpublished movie draft (or the newest unpublished revision of a
+ * published movie). The catalog keeps a `discarded` audit event.
+ */
+export function discardAdminMovieDraft(
+  movieId: string,
+  input: AdminCatalogDraftDiscard,
+  idempotencyKey?: string,
+): Promise<{ data: { id: string; discarded: true } }> {
+  return sendAdminMutation(`${base}/movies/${encodeURIComponent(movieId)}`, {
+    method: 'DELETE',
+    body: input,
+    ...(idempotencyKey ? { idempotencyKey } : {}),
+  })
+}
+
+/** Permanently discards an unpublished editorial content draft; audit history is kept. */
+export function discardAdminContentDraft(
+  contentId: string,
+  input: AdminCatalogDraftDiscard,
+  idempotencyKey?: string,
+): Promise<{ data: { id: string; discarded: true } }> {
+  return sendAdminMutation(`${base}/content/${encodeURIComponent(contentId)}`, {
     method: 'DELETE',
     body: input,
     ...(idempotencyKey ? { idempotencyKey } : {}),

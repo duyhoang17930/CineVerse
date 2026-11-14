@@ -60,6 +60,23 @@ export function CatalogAuditHistory({
   )
 }
 
+const actionLabels: Record<AdminCatalogAuditEvent['action'], string> = {
+  created: 'Tạo mới',
+  updated: 'Cập nhật',
+  submitted: 'Gửi duyệt',
+  changes_requested: 'Yêu cầu chỉnh sửa',
+  published: 'Xuất bản',
+  archived: 'Lưu trữ',
+  reopened: 'Mở lại bản nháp',
+  discarded: 'Hủy bản nháp',
+  media_linked: 'Gắn ảnh',
+  media_unlinked: 'Gỡ ảnh',
+  media_rights_approved: 'Duyệt bản quyền ảnh',
+  media_rights_rejected: 'Từ chối bản quyền ảnh',
+  media_rights_expired: 'Bản quyền ảnh hết hạn',
+}
+const resultLabels: Record<AdminCatalogAuditEvent['result'], string> = { accepted: 'Đã chấp nhận' }
+
 /** Presents approved audit metadata without raw request or before/after payloads. */
 export function AdminAuditTimeline({ events }: { events: AdminCatalogAuditEvent[] }) {
   if (!events.length) {
@@ -75,9 +92,11 @@ export function AdminAuditTimeline({ events }: { events: AdminCatalogAuditEvent[
       {events.map((event) => (
         <li key={event.id} className="py-4 first:pt-0 last:pb-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-extrabold text-[#292930]">{event.action}</p>
-            <span className="rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-800">
-              {event.result}
+            <p className="text-sm font-extrabold text-[#292930]">
+              {actionLabels[event.action] ?? event.action}
+            </p>
+            <span className="rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-bold text-green-800">
+              {resultLabels[event.result] ?? event.result}
             </span>
           </div>
           <p className="mt-1 text-xs text-[#696973]">

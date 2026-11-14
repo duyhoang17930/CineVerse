@@ -8,6 +8,7 @@ import type {
   AdminCatalogContentDraftUpdate,
   AdminCatalogContentKind,
   AdminCatalogContentQuery,
+  AdminCatalogDraftDiscard,
   AdminCatalogMediaAsset,
   AdminCatalogMediaRightsCommand,
   AdminCatalogMediaUploadMetadata,
@@ -517,7 +518,7 @@ export async function listStaffCatalogAudit(
        )`,
     [input.entityType, input.entityId],
   )
-  const target = input.entityType === 'movie' ? 'Movie' : 'Editorial content'
+  const target = input.entityType === 'movie' ? 'Phim' : 'Nội dung biên tập'
   return [...result.rows, ...artworkEvents.rows, ...rightsEvents.rows]
     .sort((left, right) => Date.parse(right.occurredAt) - Date.parse(left.occurredAt))
     .slice(0, 50)
@@ -525,7 +526,7 @@ export async function listStaffCatalogAudit(
       id: event.id,
       action: event.action,
       target,
-      actorLabel: event.actorId ? 'Staff member' : 'Catalog owner or import workflow',
+      actorLabel: event.actorId ? 'Nhân viên' : 'Chủ sở hữu danh mục hoặc quy trình nhập dữ liệu',
       permission: event.permission,
       result: 'accepted',
       reasonCode: event.reasonCode,
@@ -871,6 +872,7 @@ type StaffIdempotencyAction =
   | 'archived'
   | 'reopened'
   | 'version_created'
+  | 'discarded'
 
 const workflowActionState: Record<StaffCatalogWorkflowAction, AdminCatalogMovieStatus> = {
   submit_for_review: 'in_review',
@@ -1679,6 +1681,110 @@ export async function unlinkStaffMedia(
     throw mapCatalogMutationError(error)
   }
   return { replay }
+}
+
+type DiscardOutcome =
+  'discarded' | 'not_found' | 'stale' | 'not_draft' | 'not_latest' | 'referenced'
+
+/**
+ * Permanently removes a never-published draft (or the newest unpublished revision of a
+ * published record). The database function appends the `discarded` audit event before
+ * deleting the row and its draft-only relations; published and archived rows are never
+ * deletable.
+ */
+export async function discardStaffCatalogDraft(
+  pool: Pool,
+  input: {
+    actorId: string
+    requestId: string
+    idempotencyKey: string
+    entityType: StaffCatalogEntity
+    entityId: string
+    command: AdminCatalogDraftDiscard
+  },
+): Promise<{ data: { id: string; discarded: true }; replay: boolean }> {
+  const keyHash = sha256(input.idempotencyKey)
+  const fingerprint = sha256(
+    JSON.stringify({
+      operation: 'discard',
+      entityType: input.entityType,
+      entityId: input.entityId,
+      command: input.command,
+    }),
+  )
+  let replay = false
+  try {
+    await withStaffCommand(
+      pool,
+      {
+        actorId: input.actorId,
+        requestId: input.requestId,
+        permission: 'catalog.content.edit',
+        reasonCode: input.command.reasonCode,
+      },
+      async (client) => {
+        const previous = await findStaffIdempotency(
+          client,
+          input.actorId,
+          keyHash,
+          fingerprint,
+          input.entityType,
+        )
+        if (previous) {
+          replay = true
+          return
+        }
+        const result = await client.query<{ outcome: DiscardOutcome }>(
+          'select catalog.discard_staff_draft($1, $2, $3::timestamptz) as outcome',
+          [input.entityType, input.entityId, input.command.expectedUpdatedAt],
+        )
+        const outcome = result.rows[0]?.outcome
+        switch (outcome) {
+          case 'discarded':
+            break
+          case 'not_found':
+            throw new HttpError(404, 'CATALOG_RECORD_NOT_FOUND', 'The catalog draft was not found.')
+          case 'stale':
+            throw new HttpError(
+              409,
+              'CATALOG_VERSION_CONFLICT',
+              'Reload this draft before discarding it.',
+            )
+          case 'not_draft':
+            throw new HttpError(
+              409,
+              'CATALOG_DRAFT_NOT_DISCARDABLE',
+              'Only unpublished drafts can be discarded. Archive published records instead.',
+            )
+          case 'not_latest':
+            throw new HttpError(
+              409,
+              'CATALOG_DRAFT_NOT_DISCARDABLE',
+              'A newer version of this record exists, so this draft cannot be discarded.',
+            )
+          case 'referenced':
+            throw new HttpError(
+              409,
+              'CATALOG_DRAFT_REFERENCED',
+              'Remove this movie from editorial shelves before discarding it.',
+            )
+          default:
+            throw new Error('Catalog draft discard returned an unexpected result')
+        }
+        await insertStaffIdempotency(client, {
+          actorId: input.actorId,
+          keyHash,
+          fingerprint,
+          entityType: input.entityType,
+          entityId: input.entityId,
+          action: 'discarded',
+        })
+      },
+    )
+  } catch (error) {
+    throw mapCatalogMutationError(error)
+  }
+  return { data: { id: input.entityId, discarded: true }, replay }
 }
 
 async function findStaffIdempotency(

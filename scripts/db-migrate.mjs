@@ -22,6 +22,7 @@ const migrationSets = {
     '20261113000006_catalog_navigation_content.sql',
     '20261113000007_catalog_archive_missing_art_or_trailer.sql',
     '20261113000013_catalog_media_management.sql',
+    '20261114000001_catalog_draft_discard.sql',
   ],
   cinema: [
     '20261028000003_cinema_schedule_pricing.sql',

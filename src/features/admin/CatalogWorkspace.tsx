@@ -596,6 +596,9 @@ function CatalogMovieDetailView({
                 updatedAt={movie.updatedAt}
                 permissions={permissions}
                 onRefresh={() => setReloadKey((key) => key + 1)}
+                version={movie.version}
+                publishedAt={movie.publishedAt}
+                versionHistory={movie.versionHistory}
               />
             </aside>
           </div>

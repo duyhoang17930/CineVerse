@@ -3,6 +3,7 @@ import type { Pool } from '@cineverse/database'
 import {
   adminCatalogContentDraftCreateSchema,
   adminCatalogContentDraftUpdateSchema,
+  adminCatalogDraftDiscardSchema,
   adminCatalogMediaRightsCommandSchema,
   adminCatalogMediaUploadMetadataSchema,
   adminCatalogMediaUnlinkCommandSchema,
@@ -29,6 +30,7 @@ import {
   createStaffMovieDraft,
   createStaffMovieVersion,
   createStaffMediaUploadGrant,
+  discardStaffCatalogDraft,
   getContentBySlug,
   getMovieBySlug,
   getStaffMovieById,
@@ -286,6 +288,24 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
     response.json({ data: result.data })
   })
 
+  app.delete('/internal/v1/catalog/staff/movies/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid movie ID is required.')
+    const command = parseBody(adminCatalogDraftDiscardSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+    const result = await discardStaffCatalogDraft(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      entityType: 'movie',
+      entityId: id.data,
+      command,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.json({ data: result.data })
+  })
+
   app.post('/internal/v1/catalog/staff/movies/:id/commands', async (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
     const id = z.string().uuid().safeParse(request.params.id)
@@ -467,6 +487,24 @@ export function registerCatalogRoutes(app: Express, pool: Pool, config: CatalogC
       idempotencyKey: idempotencyKey(request),
       contentId: id.data,
       content,
+    })
+    if (result.replay) response.setHeader('Idempotent-Replay', 'true')
+    response.json({ data: result.data })
+  })
+
+  app.delete('/internal/v1/catalog/staff/content/:id', async (request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    const id = z.string().uuid().safeParse(request.params.id)
+    if (!id.success) throw new HttpError(400, 'INVALID_ID', 'A valid content ID is required.')
+    const command = parseBody(adminCatalogDraftDiscardSchema, request)
+    const actorId = await requireCatalogStaff(request, response, config, 'catalog.content.edit')
+    const result = await discardStaffCatalogDraft(pool, {
+      actorId,
+      requestId: requestId(request),
+      idempotencyKey: idempotencyKey(request),
+      entityType: 'content_entry',
+      entityId: id.data,
+      command,
     })
     if (result.replay) response.setHeader('Idempotent-Replay', 'true')
     response.json({ data: result.data })

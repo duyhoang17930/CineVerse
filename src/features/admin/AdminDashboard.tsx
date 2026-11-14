@@ -45,6 +45,7 @@ const auditActionLabels: Record<string, string> = {
   published: 'Xuất bản',
   archived: 'Lưu trữ',
   reopened: 'Mở lại',
+  discarded: 'Hủy bản nháp',
 }
 
 const auditEntityLabels: Record<string, string> = {

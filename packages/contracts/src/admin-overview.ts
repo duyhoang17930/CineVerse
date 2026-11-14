@@ -68,6 +68,7 @@ export const adminCatalogOverviewSchema = z
                   'published',
                   'archived',
                   'reopened',
+                  'discarded',
                 ]),
                 entityType: z.enum(['movie', 'content_entry', 'editorial_shelf']),
                 title: z.string().max(240).nullable(),

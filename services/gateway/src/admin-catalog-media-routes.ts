@@ -1,5 +1,7 @@
 import express, { type Express, type Request, type Response } from 'express'
 import {
+  adminCatalogDraftDiscardResponseSchema,
+  adminCatalogDraftDiscardSchema,
   adminSourceMediaAuditResponseSchema,
   adminSourceMediaCreateSchema,
   adminSourceMediaDeleteResponseSchema,
@@ -50,6 +52,23 @@ export function registerCatalogMediaAdminRoutes(app: Express, config: GatewayCon
   })
 
   for (const { segment, label } of owners) {
+    // Discards a never-published draft (catalog decides eligibility and keeps the audit event).
+    app.delete(`${base}/${segment}/:id`, async (request, response) => {
+      const resolved = guard(response, () => ({
+        path: `${owner}/${segment}/${parseAdminId(param(request, 'id'), label)}`,
+        body: parseAdminBody(adminCatalogDraftDiscardSchema, request),
+      }))
+      if (resolved === undefined) return
+      await proxyOwnerStaffRequest(request, response, config, {
+        service: 'catalog',
+        method: 'DELETE',
+        path: resolved.path,
+        body: resolved.body,
+        idempotency: true,
+        schema: adminCatalogDraftDiscardResponseSchema,
+      })
+    })
+
     const route = `${base}/${segment}/:id/source-media`
     const ownerPath = (request: Request) =>
       `${owner}/${segment}/${parseAdminId(param(request, 'id'), label)}/source-media`

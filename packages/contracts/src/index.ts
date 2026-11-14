@@ -827,6 +827,7 @@ export const adminCatalogAuditEventSchema = z
       'published',
       'archived',
       'reopened',
+      'discarded',
       'media_linked',
       'media_unlinked',
       'media_rights_approved',

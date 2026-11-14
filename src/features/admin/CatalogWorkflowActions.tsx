@@ -6,8 +6,11 @@ import {
   transitionAdminCatalogContent,
   transitionAdminCatalogMovie,
 } from '../../api/admin'
+import { discardAdminContentDraft, discardAdminMovieDraft } from '../../api/admin-catalog-media'
+import { createIdempotencyKey } from '../../api/public-api'
 import type { CatalogMovieStatus, AdminPermission } from '../../api/admin'
 import type { AdminCatalogWorkflowCommand } from '@cineverse/contracts'
+import { ConfirmDialog } from './ui'
 
 type WorkflowAction = AdminCatalogWorkflowCommand['action']
 
@@ -18,6 +21,9 @@ export function CatalogWorkflowActions({
   updatedAt,
   permissions,
   onRefresh,
+  version,
+  publishedAt,
+  versionHistory,
 }: {
   recordId: string
   recordType: 'movie' | 'content'
@@ -25,6 +31,10 @@ export function CatalogWorkflowActions({
   updatedAt: string
   permissions: AdminPermission[]
   onRefresh: () => void
+  /** Version data used to decide whether the draft may be discarded. */
+  version?: number
+  publishedAt?: string | null
+  versionHistory?: Array<{ version: number }>
 }) {
   const [action, setAction] = useState<WorkflowAction | 'create_version' | null>(null)
   const [reasonCode, setReasonCode] = useState('')
@@ -32,12 +42,25 @@ export function CatalogWorkflowActions({
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [discardOpen, setDiscardOpen] = useState(false)
+  const [discardPending, setDiscardPending] = useState(false)
+  const [discardError, setDiscardError] = useState<PublicApiError | string | null>(null)
+  const [discardKey, setDiscardKey] = useState('')
 
   const canEdit = permissions.includes('catalog.content.edit')
   const canReview = permissions.includes('catalog.content.review')
   const canPublish = permissions.includes('catalog.content.publish')
   const canArchive = permissions.includes('catalog.content.archive')
   const options: Array<{ action: WorkflowAction | 'create_version'; label: string }> = []
+  // Mirrors catalog.discard_staff_draft: an unpublished draft that is the newest version of
+  // its group. The server re-checks every rule; this only hides an action that would fail.
+  const canDiscard =
+    canEdit &&
+    (status === 'draft' || status === 'changes_requested') &&
+    !publishedAt &&
+    version !== undefined &&
+    (versionHistory ?? []).every((entry) => entry.version <= version)
+  const listPath = recordType === 'movie' ? '/admin/catalog/movies' : '/admin/catalog/content'
 
   if (status === 'draft' && canReview) {
     options.push({ action: 'submit_for_review', label: 'Gửi duyệt' })
@@ -69,6 +92,25 @@ export function CatalogWorkflowActions({
         : action === 'create_version'
           ? 'Tạo một bản nháp riêng và giữ nguyên phiên bản đã xuất bản này.'
           : 'Tôi hiểu rằng thay đổi quy trình này sẽ được ghi vào lịch sử kiểm tra.'
+
+  async function discardDraft() {
+    setDiscardPending(true)
+    setDiscardError(null)
+    try {
+      const input = { expectedUpdatedAt: updatedAt }
+      if (recordType === 'movie') {
+        await discardAdminMovieDraft(recordId, input, discardKey)
+      } else {
+        await discardAdminContentDraft(recordId, input, discardKey)
+      }
+      window.location.assign(listPath)
+    } catch (reason) {
+      setDiscardError(
+        reason instanceof PublicApiError ? reason : 'Không thể hủy bản nháp. Vui lòng thử lại.',
+      )
+      setDiscardPending(false)
+    }
+  }
 
   async function execute() {
     if (!action || !reasonCode.trim() || !confirmed) return
@@ -153,6 +195,42 @@ export function CatalogWorkflowActions({
           Không có thao tác quy trình nào khả dụng với trạng thái này và quyền hiện tại của bạn.
         </p>
       )}
+      {canDiscard && (
+        <div className="mt-4 border-t border-[#ecdccb] pt-4">
+          <button
+            className="admin-button admin-button-ghost-danger"
+            type="button"
+            onClick={() => {
+              setDiscardKey(createIdempotencyKey())
+              setDiscardError(null)
+              setDiscardOpen(true)
+            }}
+          >
+            Hủy bản nháp
+          </button>
+        </div>
+      )}
+      <ConfirmDialog
+        open={discardOpen}
+        title="Hủy bản nháp này?"
+        body={
+          <>
+            {recordType === 'movie' ? 'Bản nháp phim' : 'Bản nháp nội dung'} này sẽ bị xóa vĩnh viễn
+            cùng thể loại, ê-kíp, liên kết ảnh và tham chiếu media của nó. Thao tác không thể hoàn
+            tác. Lịch sử kiểm tra vẫn được giữ lại và ghi nhận việc hủy bản nháp.
+            {versionHistory && versionHistory.length > 1
+              ? ' Các phiên bản đã xuất bản hoặc đã lưu trữ khác không bị ảnh hưởng.'
+              : ''}
+          </>
+        }
+        confirmLabel="Hủy bản nháp"
+        cancelLabel="Giữ bản nháp"
+        tone="danger"
+        pending={discardPending}
+        error={discardError}
+        onCancel={() => setDiscardOpen(false)}
+        onConfirm={() => void discardDraft()}
+      />
       {action && (
         <div className="mt-4 rounded-xl border border-[#cfe0f5] bg-white p-4">
           <h3 className="text-xs font-extrabold">{intentLabel}</h3>

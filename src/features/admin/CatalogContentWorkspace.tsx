@@ -527,6 +527,9 @@ function ContentDetailView({
                 updatedAt={content.updatedAt}
                 permissions={permissions}
                 onRefresh={() => setReloadKey((key) => key + 1)}
+                version={content.version}
+                publishedAt={content.publishedAt}
+                versionHistory={content.versionHistory}
               />
             </aside>
           </div>
