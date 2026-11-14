@@ -54,7 +54,7 @@ export function CareersPage() {
             const [jobCity, jobType, jobCategory] = meta(item)
             return (
               <article data-testid="career-job" key={item.slug} className="flex flex-wrap items-center justify-between gap-4 border-b px-3 py-7">
-                <div><h2 className="font-semibold">{item.title}</h2><p className="mt-3 text-sm text-gray-500">{[jobCity, jobCategory].filter(Boolean).join(' · ')}</p>{item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-brand underline">Xem yêu cầu và ứng tuyển</a>}</div>
+                <div><h2 className="font-semibold">{item.title}</h2><p className="mt-3 text-sm text-gray-500">{[jobCity, jobCategory].filter(Boolean).join(' · ')}</p>{item.sourceUrl && <a target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-brand underline">Xem yêu cầu và ứng tuyển</a>}</div>
                 {jobType && <span className="rounded border border-[#2ba656] px-4 py-2 text-xs text-[#2ba656]">{jobType}</span>}
               </article>
             )

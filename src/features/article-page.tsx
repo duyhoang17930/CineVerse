@@ -82,7 +82,7 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
               </div>
             )
           })()}
-          {data.sourceUrl && <p className="mt-6 text-sm text-muted">Nguồn: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></p>}
+          
           <section className="mt-10">
             <h2 className="section-title mb-6">Bài viết liên quan</h2>
             <ApiResourceMessage state={related} isEmpty={related.status === 'ready' && related.data.length === 0} />

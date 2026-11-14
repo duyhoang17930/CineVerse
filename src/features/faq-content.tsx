@@ -94,7 +94,7 @@
           Bước 4: Sau 15-20 phút bạn vẫn chưa nhận được thông tin xác nhận đặt vé được gửi đến SĐT
           đặt vé/Email đặt vé, bạn vui lòng liên hệ với hotline của CineVerse theo số: 19002224 hoặc
           gửi thông tin (thông tin bao gồm: Tên, SĐT đặt vé, Tên phim – Suất chiếu – Cụm rạp, Cổng
-          thanh toán và Số tiền thanh toán) đến địa chỉ Email: hotro@galaxystudio.vn để được hỗ trợ
+          thanh toán và Số tiền thanh toán) đến địa chỉ Email: hotro@cineverse.vn để được hỗ trợ
           bạn nhé.
         </p>
       </>
@@ -106,7 +106,7 @@
     answer: (
       <p>
         Khi có bất kỳ khiếu nại, hoặc vấn đề phát sinh với dịch vụ của CineVerse Cinema, quý khách vui
-        lòng gọi hotline 19002224 hoặc gửi thông tin đến email: hotro@galaxystudio.vn hoặc gửi tin
+        lòng gọi hotline 19002224 hoặc gửi thông tin đến email: hotro@cineverse.vn hoặc gửi tin
         nhắn đến fanpage Facebook chính thức của CineVerse Cinema tại địa chỉ:{' '}
         <a href="https://facebook.com/galaxycine.vn">https://facebook.com/galaxycine.vn</a>
       </p>

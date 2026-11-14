@@ -879,9 +879,7 @@ function ChangeSummary({ event }: { event: AdminSourceMediaAuditEvent }) {
     if (before.sourceOwner !== after.sourceOwner) {
       lines.push(`Chủ sở hữu: ${before.sourceOwner ?? '—'} → ${after.sourceOwner ?? '—'}`)
     }
-    if (before.sourcePageUrl !== after.sourcePageUrl) {
-      lines.push(`Trang nguồn: ${before.sourcePageUrl ?? '—'} → ${after.sourcePageUrl ?? '—'}`)
-    }
+    
     if (before.position !== after.position) {
       lines.push(`Vị trí: ${(before.position ?? 0) + 1} → ${(after.position ?? 0) + 1}`)
     }

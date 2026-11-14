@@ -86,7 +86,7 @@ export function PromotionDetailPage({ slug }: { slug: string }) {
             ))}
             {splitBody(data.bodyMarkdown).filter((part, index) => index > 0 || part !== data.summary?.trim()).map((part, index) => <p key={index} className="whitespace-pre-wrap">{part.replace(/^#{1,6}\s+/, '')}</p>)}
           </div>
-          {data.sourceUrl && <p className="mt-6 text-sm">Nguồn: <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="underline">Trang nguồn</a></p>}
+          
           <section className="mt-10">
             <h2 className="section-title mb-6">Ưu đãi khác</h2>
             <ApiResourceMessage state={related} isEmpty={related.status === 'ready' && related.data.length === 0} />

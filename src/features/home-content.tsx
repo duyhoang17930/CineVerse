@@ -21,9 +21,7 @@ export function CinemaIntroduction() {
           {paragraphs(copy).map((part, index) => (
             <p key={index}>{part.replace(/^#{1,6}\s+/, '')}</p>
           ))}
-          {copy.sourceUrl && (
-            <p><a className="text-brand underline" href={copy.sourceUrl} target="_blank" rel="noreferrer">Nguồn CineVerse Cinema</a></p>
-          )}
+          
         </>
       )}
     </section>
@@ -44,11 +42,7 @@ export function AppDownloadSection() {
         <div className="space-y-4 text-sm leading-7">
           {paragraphs(copy).map((part, index) => <p key={index}>{part.replace(/^#{1,6}\s+/, '')}</p>)}
         </div>
-        {copy.sourceUrl && (
-          <a className="mt-6 inline-block rounded bg-brand px-5 py-3 text-white" href={copy.sourceUrl} target="_blank" rel="noreferrer">
-            Mở trang ứng dụng CineVerse Cinema
-          </a>
-        )}
+        
       </div>
     </section>
   )
