@@ -67,6 +67,7 @@ export interface RetailProduct {
   description: string
   category: string
   imagePath: string | null
+  imageUrl: string | null
   variants: Array<{
     id: string
     sku: string
@@ -108,12 +109,17 @@ export async function listRetailProducts(
     description: string
     category: string
     image_path: string | null
+    image_url: string | null
   }>(
     'select product.id, product.slug, product.title, product.description, product.category, ' +
       'case when product.image_path is not null and product.rights_owner is not null and ' +
       'product.rights_reference is not null and (product.rights_expires_at is null or ' +
-      'product.rights_expires_at > clock_timestamp()) then product.image_path else null end as image_path ' +
-      "from retail.products product where product.status = 'published' " +
+      'product.rights_expires_at > clock_timestamp()) then product.image_path else null end as image_path, ' +
+      'primary_image.cloudinary_url as image_url ' +
+      'from retail.products product ' +
+      'left join retail.product_images primary_image on primary_image.storage_path = product.image_path ' +
+      "and primary_image.status = 'active' " +
+      "where product.status = 'published' " +
       'and ($1::text is null or product.slug > $1) ' +
       'and ($2::text is null or product.title ilike $2 or product.description ilike $2) ' +
       'and exists (select 1 from retail.product_variants variant ' +
@@ -145,10 +151,13 @@ export async function readRetailProduct(pool: Pool, slug: string): Promise<Retai
     description: string
     category: string
     image_path: string | null
+    image_url: string | null
   }>(
     'select id, slug, title, description, category, ' +
       'case when image_path is not null and rights_owner is not null and rights_reference is not null ' +
-      'and (rights_expires_at is null or rights_expires_at > clock_timestamp()) then image_path else null end as image_path ' +
+      'and (rights_expires_at is null or rights_expires_at > clock_timestamp()) then image_path else null end as image_path, ' +
+      '(select primary_image.cloudinary_url from retail.product_images primary_image ' +
+      "where primary_image.storage_path = product.image_path and primary_image.status = 'active') as image_url " +
       "from retail.products product where slug = $1 and status = 'published' " +
       'and exists (select 1 from retail.product_variants variant ' +
       'join retail.inventory inventory on inventory.variant_id = variant.id ' +
@@ -458,6 +467,7 @@ function toProduct(product: {
   description: string
   category: string
   image_path: string | null
+  image_url: string | null
   variants: RetailProduct['variants']
 }): RetailProduct {
   return {
@@ -467,6 +477,8 @@ function toProduct(product: {
     description: product.description,
     category: product.category,
     imagePath: product.image_path,
+    // Cloudinary delivery URL of the primary image; only used while imagePath passes the rights check.
+    imageUrl: product.image_path ? product.image_url : null,
     variants: product.variants,
   }
 }

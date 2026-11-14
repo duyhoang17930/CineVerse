@@ -20,6 +20,9 @@ const messages: Record<string, string> = {
   CONCESSION_UNAVAILABLE: 'Một món bắp nước vừa ngừng bán. Vui lòng chọn lại.',
   CONCESSION_PRICE_EXPIRED: 'Giá bắp nước đã thay đổi. Vui lòng chọn lại.',
   CONCESSION_PRICE_AMBIGUOUS: 'Món bắp nước này tạm thời không thể đặt.',
+  PRICE_UNAVAILABLE:
+    'Suất chiếu này chưa có giá vé áp dụng nên chưa thể đặt. Vui lòng chọn suất khác hoặc gọi hotline 1900 2224.',
+  SESSION_UNAVAILABLE: 'Suất chiếu này đã ngừng bán vé. Vui lòng chọn suất khác.',
   ORDER_NOT_FOUND: 'Không tìm thấy đơn hàng.',
   ORDER_CANNOT_CANCEL: 'Đơn hàng này không thể hủy.',
   SUPPORT_CONSENT_UNAVAILABLE:

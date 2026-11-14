@@ -111,11 +111,15 @@ export async function listCatalogProducts(
       minAmount: string | null
       minCurrency: string | null
       imagePath: string | null
+      imageUrl: string | null
     }
   >(
     `with base as (
        select product.id, product.slug, product.title, product.category, product.status,
          product.published_at, product.created_at, product.updated_at, product.image_path,
+         (select primary_image.cloudinary_url from retail.product_images primary_image
+          where primary_image.storage_path = product.image_path
+            and primary_image.status = 'active') as image_url,
          count(variant.id) filter (where variant.status = 'active')::int as active_variants,
          coalesce(sum(stock.available_quantity) filter (where variant.status = 'active'), 0)::int as available,
          coalesce(sum(stock.reserved_quantity), 0)::int as reserved,
@@ -139,6 +143,7 @@ export async function listCatalogProducts(
        base.available as "availableQuantity", base.reserved as "reservedQuantity",
        base.sold as "soldQuantity", base.low_stock as "lowStockVariants",
        base.out_of_stock as "outOfStockVariants", base.image_path as "imagePath",
+       base.image_url as "imageUrl",
        price.amount::text as "minAmount", price.currency::text as "minCurrency"
      from base
      left join lateral (
@@ -162,10 +167,10 @@ export async function listCatalogProducts(
   )
   const rows = result.rows
     .slice(0, query.limit)
-    .map(({ minAmount, minCurrency, imagePath, ...row }) => ({
+    .map(({ minAmount, minCurrency, imagePath, imageUrl, ...row }) => ({
       ...row,
       minPrice: minAmount && minCurrency ? { amount: minAmount, currency: minCurrency } : null,
-      thumbnailUrl: signed(imagePath),
+      thumbnailUrl: imageUrl ?? signed(imagePath),
     }))
   return { data: rows, page: page(query.limit, offset, result.rows.length) }
 }
@@ -242,10 +247,14 @@ export async function readCatalogProduct(
 const imageColumns = `image.id, image.product_id as "productId", image.storage_path as "storagePath",
   image.alt_text as "altText", image.position, image.content_type as "contentType",
   image.byte_size as "byteSize", image.rights_owner as "rightsOwner",
-  image.rights_reference as "rightsReference", ${iso('image.created_at')} as "createdAt",
+  image.rights_reference as "rightsReference", image.cloudinary_url as "cloudinaryUrl",
+  ${iso('image.created_at')} as "createdAt",
   ${iso('image.updated_at')} as "updatedAt"`
 
-type ImageRow = Omit<AdminRetailProductImage, 'url' | 'isPrimary'> & { storagePath: string }
+type ImageRow = Omit<AdminRetailProductImage, 'url' | 'isPrimary'> & {
+  storagePath: string
+  cloudinaryUrl: string | null
+}
 
 async function readProductImages(
   db: Pool | PoolClient,
@@ -257,9 +266,9 @@ async function readProductImages(
      order by image.position, image.created_at, image.id limit 50`,
     [productId],
   )
-  return result.rows.map(({ storagePath, ...row }, index) => ({
+  return result.rows.map(({ storagePath, cloudinaryUrl, ...row }, index) => ({
     ...row,
-    url: signed(storagePath),
+    url: cloudinaryUrl ?? signed(storagePath),
     isPrimary: index === 0,
   }))
 }

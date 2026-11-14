@@ -1220,6 +1220,10 @@ async function proxySignedMedia(
       if (value) response.setHeader(name, value)
     }
     response.setHeader('X-Content-Type-Options', 'nosniff')
+    // Signed images are embedded by the storefront/admin, which run on a different origin from the
+    // gateway (e.g. :5173 vs :3001, or www vs api subdomain). helmet's default `same-origin` made the
+    // browser discard them; `same-site` allows our own site while still blocking third-party embeds.
+    if (upstream.ok) response.setHeader('Cross-Origin-Resource-Policy', 'same-site')
     response.send(Buffer.from(await upstream.arrayBuffer()))
   } catch (error) {
     const timedOut = error instanceof Error && error.name === 'TimeoutError'

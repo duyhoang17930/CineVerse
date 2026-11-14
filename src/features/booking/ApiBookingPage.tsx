@@ -35,6 +35,8 @@ type Quote = {
 }
 
 const MAX_SEATS = 8
+/** Minimum viewer age for restricted ratings; the buyer must confirm it before ordering. */
+const minimumAge: Record<string, number> = { T13: 13, T16: 16, T18: 18 }
 const seatTypeLabels: Record<SeatGroup['type'], string> = {
   single: 'Ghế thường',
   vip: 'Ghế VIP',
@@ -96,6 +98,7 @@ export function ApiBookingPage({ search }: { search: string }) {
   const [food, setFood] = useState<Record<string, number>>({})
   const [step, setStep] = useState(0)
   const [terms, setTerms] = useState(false)
+  const [ageConfirmed, setAgeConfirmed] = useState(false)
   const [hold, setHold] = useState<{ id: string; expiresAt: string } | null>(null)
   const [quote, setQuote] = useState<Quote | null>(null)
   const [quotedFood, setQuotedFood] = useState('')
@@ -132,6 +135,8 @@ export function ApiBookingPage({ search }: { search: string }) {
     sessionResource.data ?? scheduleResource.data?.find((item) => item.id === sessionId)
   const movies = movieResource.data ?? []
   const movieOf = (slug: string) => movies.find((movie) => movie.slug === slug)
+  const ageRating = schedule ? movieOf(schedule.movieId)?.age : undefined
+  const requiredAge = ageRating ? minimumAge[ageRating] : undefined
   const movieTitle = (slug: string) => movieOf(slug)?.title || slug
   const quoteExpired = Boolean(quote && Date.parse(quote.expiresAt) <= now)
   const placeStates = new Map<string, SeatState>()
@@ -182,6 +187,7 @@ export function ApiBookingPage({ search }: { search: string }) {
     setQuote(null)
     setQuotedFood('')
     setTerms(false)
+    setAgeConfirmed(false)
     holdKey.current = null
     quoteKey.current = null
     orderKey.current = null
@@ -242,15 +248,16 @@ export function ApiBookingPage({ search }: { search: string }) {
     if (!schedule || !selected.length) return
     setBusy(true)
     setError('')
+    let newHold: { id: string } | null = null
     try {
       const activeHold =
         hold ??
-        (
+        (newHold = (
           await publicApi.booking.createHold(
             { sessionId: schedule.id, seatIds: selected },
             (holdKey.current ??= createIdempotencyKey()),
           )
-        ).data
+        ).data)
       setHold(activeHold)
       if (!quote || quotedFood !== foodKey) {
         quoteKey.current = null
@@ -258,6 +265,13 @@ export function ApiBookingPage({ search }: { search: string }) {
       }
       setStep(2)
     } catch (cause) {
+      // A hold we just created is useless if it cannot be priced: release it so the seats are not
+      // blocked for other customers until the hold times out.
+      if (newHold) {
+        void publicApi.booking.releaseHold(newHold.id).catch(() => undefined)
+        setHold(null)
+        holdKey.current = null
+      }
       setError(customerErrorMessage(cause, 'Không thể giữ ghế hoặc tính giá. Vui lòng thử lại.'))
       availabilityResource.retry()
     } finally {
@@ -275,6 +289,7 @@ export function ApiBookingPage({ search }: { search: string }) {
       orderKey.current = null
       await requestQuote(hold)
       setTerms(false)
+      setAgeConfirmed(false)
       setStep(3)
     } catch (cause) {
       setError(customerErrorMessage(cause, 'Không thể cập nhật giá bắp nước. Vui lòng thử lại.'))
@@ -619,6 +634,21 @@ export function ApiBookingPage({ search }: { search: string }) {
                     .
                   </span>
                 </label>
+                {requiredAge && (
+                  <label className="mt-3 flex gap-2 rounded border border-orange-200 bg-orange-50 p-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={ageConfirmed}
+                      onChange={(event) => setAgeConfirmed(event.target.checked)}
+                    />
+                    <span>
+                      <strong>Phim {ageRating}:</strong> Tôi xác nhận tất cả người xem từ đủ{' '}
+                      {requiredAge} tuổi trở lên và đồng ý xuất trình giấy tờ tùy thân có ảnh khi
+                      được nhân viên rạp yêu cầu. Rạp có quyền từ chối phục vụ khán giả không đủ độ
+                      tuổi và không hoàn tiền trong trường hợp này.
+                    </span>
+                  </label>
+                )}
               </div>
               {error && (
                 <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">
@@ -735,7 +765,9 @@ export function ApiBookingPage({ search }: { search: string }) {
             ) : (
               <button
                 type="button"
-                disabled={!terms || !quote || quoteExpired || busy}
+                disabled={
+                  !terms || (requiredAge && !ageConfirmed) || !quote || quoteExpired || busy
+                }
                 className="rounded bg-brand py-3 text-white disabled:opacity-40"
                 onClick={createOrder}
               >

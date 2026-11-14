@@ -26,6 +26,7 @@ const migrationSets = {
     '20261114000003_galaxy_cinema_content.sql',
     '20261114000004_galaxy_cinema_media.sql',
     '20261114000005_catalog_literal_newlines.sql',
+    '20261114000007_galaxy_movie_metadata.sql',
   ],
   cinema: [
     '20261028000003_cinema_schedule_pricing.sql',
@@ -44,6 +45,7 @@ const migrationSets = {
     '20261028000009_retail_commerce.sql',
     '20261028000011_retail_event_delivery.sql',
     '20261113000012_retail_staff_management.sql',
+    '20261114000006_retail_cloudinary_image_urls.sql',
   ],
   support: [
     '20261028000010_support_cases.sql',

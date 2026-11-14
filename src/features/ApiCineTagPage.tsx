@@ -16,6 +16,15 @@ const money = (n: number, currency = 'VND') =>
     n,
   )
 
+/** Shop collection names as customers see them (category slugs are ASCII). */
+const categoryLabels: Record<string, string> = {
+  'movie-verse': 'Movie-verse',
+  'fan-wibu': 'Fan Wibu',
+  'inner-child': 'Inner Child',
+  yolo: '#Yolo',
+  'he-da-sac': 'Hè Đa Sắc',
+}
+
 export function ApiCineTagPage({ category }: { category: string }) {
   const [cartOpen, setCartOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -39,7 +48,9 @@ export function ApiCineTagPage({ category }: { category: string }) {
   )
   const products = productsResource.data?.filter((product) => product.category === category) ?? []
   const categories = [...new Set((productsResource.data ?? []).map((product) => product.category))]
-  const categoryLabel = (value: string) => value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toLocaleUpperCase())
+  const categoryLabel = (value: string) =>
+    categoryLabels[value] ??
+    value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toLocaleUpperCase())
   const cartValue = cart ?? cartResource.data ?? null
   const quantity = cartValue?.items.reduce((total, item) => total + item.quantity, 0) ?? 0
 
@@ -113,8 +124,7 @@ export function ApiCineTagPage({ category }: { category: string }) {
   return (
     <div className="container-page py-8">
       <nav aria-label="Đường dẫn" className="mb-10 text-sm text-muted">
-        <Link to="/">Trang chủ</Link> / CineTag# /{' '}
-        {categoryLabel(category)}
+        <Link to="/">Trang chủ</Link> / CineTag# / {categoryLabel(category)}
       </nav>
       <div className="mb-8 flex flex-wrap items-center gap-8">
         <h1 className="section-title">CineTag#</h1>
@@ -186,8 +196,19 @@ export function ApiCineTagPage({ category }: { category: string }) {
                   {variant ? money(variant.price, variant.currency) : 'Tạm hết hàng'}
                 </p>
                 {variant && (
-                  <p className="mb-2 text-xs text-muted">
-                    {variant.label} · còn {variant.availableQuantity}
+                  <p
+                    className={
+                      'mb-2 text-xs ' +
+                      (variant.availableQuantity < 1 ? 'font-semibold text-red-700' : 'text-muted')
+                    }
+                  >
+                    {/* A lone default variant has an internal label; only real options are named. */}
+                    {product.variants.length > 1 ? variant.label + ' · ' : ''}
+                    {variant.availableQuantity < 1
+                      ? 'Tạm hết hàng'
+                      : variant.availableQuantity <= 5
+                        ? `Chỉ còn ${variant.availableQuantity} sản phẩm`
+                        : 'Còn hàng'}
                   </p>
                 )}
                 <button
@@ -200,7 +221,7 @@ export function ApiCineTagPage({ category }: { category: string }) {
                   onClick={() => variant && changeQuantity(variant.id, inCart + 1)}
                   className="rounded bg-brand px-5 py-2 text-sm text-white disabled:opacity-40"
                 >
-                  Thêm vào giỏ
+                  {variant && variant.availableQuantity < 1 ? 'Hết hàng' : 'Thêm vào giỏ'}
                 </button>
               </article>
             )

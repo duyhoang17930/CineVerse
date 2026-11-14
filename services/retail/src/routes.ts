@@ -177,10 +177,14 @@ export function registerRetailRoutes(app: Express, pool: Pool, config: RetailCon
 
 async function signProductImages(
   mediaStore: LocalMediaStore,
-  products: Array<{ imagePath: string | null }>,
+  products: Array<{ imagePath: string | null; imageUrl: string | null }>,
 ): Promise<Map<string, string>> {
   const paths = [
-    ...new Set(products.flatMap((product) => (product.imagePath ? [product.imagePath] : []))),
+    ...new Set(
+      products.flatMap((product) =>
+        product.imagePath && !product.imageUrl ? [product.imagePath] : [],
+      ),
+    ),
   ]
   if (!paths.length) return new Map()
   return new Map(
@@ -205,6 +209,7 @@ function toPublicProduct(
     description: string
     category: string
     imagePath: string | null
+    imageUrl: string | null
     variants: Array<{
       id: string
       sku: string
@@ -217,8 +222,12 @@ function toPublicProduct(
   },
   signedImages: Map<string, string>,
 ) {
-  const { imagePath, ...rest } = product
-  return { ...rest, imageUrl: imagePath ? (signedImages.get(imagePath) ?? null) : null }
+  const { imagePath, imageUrl, ...rest } = product
+  // Cloudinary-hosted images are delivered directly; local-volume images get a signed gateway link.
+  return {
+    ...rest,
+    imageUrl: imagePath ? (imageUrl ?? signedImages.get(imagePath) ?? null) : null,
+  }
 }
 
 function actorId(request: Request): string {
