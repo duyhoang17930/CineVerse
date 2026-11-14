@@ -5,6 +5,7 @@ const root = new URL('../', import.meta.url)
 const imports = [
   ['cinema','20261114000002_galaxy_cinema_directory.sql'],
   ['catalog','20261114000003_galaxy_cinema_content.sql'],
+  ['catalog','20261114000004_galaxy_cinema_media.sql'],
 ]
 const execute = (service, command, input) => {
   const result = spawnSync('docker',['compose','-f','compose.backend.yml','exec','-T',`${service}-db`,...command],{input,maxBuffer:64*1024*1024})

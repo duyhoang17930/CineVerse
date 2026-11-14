@@ -37,6 +37,9 @@ const CineTagPage = lazy(() =>
 const SpecialCinemaPage = lazy(() =>
   import('./features/venue-pages').then((module) => ({ default: module.SpecialCinemaPage })),
 )
+const SpecialCinemaDetailPage = lazy(() =>
+  import('./features/venue-pages').then((module) => ({ default: module.SpecialCinemaDetailPage })),
+)
 const AmenityDetailPage = lazy(() =>
   import('./features/venue-pages').then((module) => ({ default: module.AmenityDetailPage })),
 )
@@ -159,6 +162,8 @@ function RouteView({ location }: { location: LocationState }) {
   else if (path.startsWith('/cinemas/'))
     page = <CinemaDetailPage slug={path.slice('/cinemas/'.length)} />
   else if (path === '/special-cinemas') page = <SpecialCinemaPage />
+  else if (path.startsWith('/special-cinemas/'))
+    page = <SpecialCinemaDetailPage slug={path.slice('/special-cinemas/'.length)} />
   else if (path.startsWith('/amenities/'))
     page = <AmenityDetailPage slug={path.slice('/amenities/'.length)} />
   else if (path === '/ticket-prices/u22') page = <U22Page />
@@ -230,6 +235,7 @@ export function App() {
       '/': 'CineVerse Cinema',
       '/movies/now-showing': 'Phim đang chiếu | CineVerse',
       '/cinemas': 'Hệ thống rạp | CineVerse',
+      '/special-cinemas': 'Rạp đặc biệt | CineVerse',
       '/promotions': 'Ưu đãi | CineVerse',
       '/booking': 'Đặt vé | CineVerse',
     }

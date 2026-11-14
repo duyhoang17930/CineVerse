@@ -3,14 +3,18 @@ import { Link } from '../components'
 import { EditorialLayout } from '../components/EditorialLayout'
 import { MoviePoster } from '../components/MoviePoster'
 import { createIdempotencyKey, publicApi } from '../api/public-api'
-import { listAllVenues, listCatalogContentDetails, searchAllCatalogMovies } from '../api/catalog-data'
+import { listAllCatalogContent, listAllVenues, listCatalogContentDetails, searchAllCatalogMovies } from '../api/catalog-data'
+import { coverImage, type CinemaContent } from './cinema-content'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 export function CinemaDirectoryPage() {
   const [city, setCity] = useState('')
   const api = useApiResource(
     'cinema-directory',
     async () => {
-      const venues = await listAllVenues()
+      const [venues, profiles] = await Promise.all([
+        listAllVenues(),
+        listAllCatalogContent('service').then((items) => items as CinemaContent[]),
+      ])
       const details = await Promise.all(
         venues.map((venue) => publicApi.cinema.getVenue(venue.slug)),
       )
@@ -19,7 +23,9 @@ export function CinemaDirectoryPage() {
         name: data.name,
         city: data.city.name,
         address: data.address,
-        cover: data.gallery[0]?.url ?? null,
+        cover:
+          data.gallery[0]?.url ??
+          coverImage(profiles.find((item) => item.slug === 'cinema-info-' + data.slug)),
       }))
     },
   )

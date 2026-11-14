@@ -1,0 +1,939 @@
+{
+ "capturedAt": "2026-11-14",
+ "method": "Public Galaxy Cinema page data (__NEXT_DATA__) fetched once per page at one request per second; image files are referenced by URL with rights status reference_only and are not copied.",
+ "directoryManifest": "db/imports/galaxy-cinemas-2026-11-14.json",
+ "venues": [
+  {
+   "slug": "nguyen-du",
+   "name": "Galaxy Cinema Nguyễn Du",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-nguyen-du/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Là rạp chiếu đầu tiên và đông khách nhất trong hệ thống, **Galaxy Cinema Nguyễn Du** chính thức đi vào hoạt động từ ngày 20/5/2005 và được xem là một trong những cụm rạp mang tiêu chuẩn quốc tế hiện đại bậc nhất đầu tiên xuất hiện tại Việt Nam. Galaxy Nguyễn Du là một trong những rạp chiếu phim tiên phong mang đến cho khán giả những trải nghiệm phim chiếu rạp tốt nhất.\n\n**Galaxy Cinema Nguyễn Du** gồm 5 phòng chiếu với hơn 1000 chỗ ngồi, trong đó có 1 phòng chiếu phim 3D và 4 phòng chiếu phim 2D, với hơn 1000 chỗ ngồi được thiết kế tinh tế giúp khách hàng có thể xem những bộ phim hay một cách thoải mái và thuận tiện nhất. Chất lượng hình ảnh rõ nét, âm thanh Dolby 7.1 cùng màn hình chiếu kỹ thuật 3D và Digital vô cùng sắc mịn, mang đến một không gian giải trí vô cùng sống động.\n\nBên cạnh đó, với lợi thế gần khu vực sầm uất bậc nhất ở trung tâm thành phố, bãi để xe rộng rãi, có tiệm cafe ngoài trời – đây là nơi cực thu hút bạn trẻ đến xem phim và check-in.",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-nguyen-du-3_1698051874807.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-nguyen-du-3_1698051874807.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-nguyen-du-1_1698051240852.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-nguyen-du-4_1698051246666.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/10/galaxy-nd-1_1775813386195.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/10/galaxy-nd-2_1775813391316.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-nguyen-du_1765787507057.jpg"
+   ]
+  },
+  {
+   "slug": "cinex-thiso-mall-sala",
+   "name": "Galaxy CineX Thiso Mall Sala",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-sala/",
+   "premiumSourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/galaxy-thiso-sala/",
+   "premiumSlug": "galaxy-thiso-sala",
+   "special": true,
+   "specialOrder": 2,
+   "description": "**Galaxy CineX Thiso Mall Sala** tọa lạc tại tầng 3, Tầng 3, TTTM Thiso Mall Sala - Số 10 Đường Mai Chí Thọ, Phường An Khánh, TP.HCM. **Galaxy CineX Thiso Mall Sala** nằm giữa khu đô thị Sala hiện đại bậc nhất thành phố Hồ Chí Minh, là nơi giới trẻ tụ tập giải trí vui chơi sau những giờ học tập và làm việc căng thẳng.\n\nTại tầng 3 khu phức hợp Thiso Mall Sala gồm hàng loạt thương hiệu đình đám, **Galaxy CineX Thiso Mall Sala** sở hữu thiết kế mới lạ, độc đáo chưa-từng-có, là màn lột xác bất ngờ đến từ thương hiệu **Galaxy Cinema** đang bước sang tuổi 20.\n\nĐối với các fan trung thành của **Galaxy Cinema**, **Galaxy CineX Thiso Mall Sala** chắc chắn là mang đến rất nhiều “lần đầu tiên”!\n\n**Galaxy CineX Thiso Mall Sala** là cụm rạp chiếu phim đầu tiên của **Galaxy Cinema** cũng như đầu tiên trên toàn quốc sở hữu phòng chiếu **IMAX Laser**. Sở hữu công nghệ hiện đại, vượt trội hơn hẳn màn hình IMAX thông thường, phòng chiếu **IMAX Laser** có độ sắc nét chuẩn quốc tế cùng hệ thống âm thanh 12 kênh tối ưu, giúp trải nghiệm điện ảnh trở nên vô cùng chân thật. Ngoài ra, ghế ngồi được bọc da mang lại cảm giác thoải mái tuyệt vời, chắc chắn sẽ khiến Stars có một buổi xem phim đáng nhớ. Còn gì hạnh phúc hơn khi thưởng thức các siêu phẩm phim hay phim mới sẽ ra mắt… tại phòng chiếu **IMAX Laser** ở **Galaxy CineX Thiso Mall Sala** .\n\nTheo hướng cầu Ba Son hoặc hầm Thủ Thiêm chỉ mất 5 phút từ trung tâm thành phố Hồ Chí Minh, **Galaxy CineX Thiso Mall Sala**  chắc chắn sẽ trở thành điểm check-in thường trực của giới trẻ Sài Gòn trong năm 2024.",
+   "landscape": "https://cdn.galaxycine.vn/media/2026/6/15/galaxy-sala-750_1781513175391.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Entrance-1776243118462-e3ba716f.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard06-1776243129043-706fcdc3.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Haatopia02-1776243129258-46c719a0.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/imax01-1776243129131-3db8d11d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom01-1776243129647-8b8e647e.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Laurus05-1776243129149-f2787990.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lobby04-1776243129495-4c03957b.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lobby05-1776243129578-6f4fc8b6.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/WalkHall04-1776243129376-f261cc83.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/WalkHall06-1776243129405-c04f1b6a.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/thiso---standard_1765787100185.jpg",
+    "https://cdn.galaxycine.vn/media/2025/12/15/thiso---imax_1765787106212.jpg"
+   ]
+  },
+  {
+   "slug": "aeon-mall-thanh-khe",
+   "name": "Galaxy CineX AEON Mall Thanh Khê",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cinex-aeon-mall-thanh-khe/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Sở hữu công nghệ phòng chiếu tối tân cùng thiết kế lấy cảm hứng từ cảng Đà Nẵng, **Galaxy CineX AEON Mall Thanh Khê** (Trung tâm thương mại Aeon Mall Thanh Khê - 46 đường Điện Biên Phủ, Thanh Khê, Đà Nẵng) là rạp chiếu phim cao cấp đầu tiên của Galaxy Cinema tại khu vực miền Trung.\n\nTọa lạc tại vị trí vô cùng thuận lợi, bốn mặt tiền giáp các trục đường huyết mạch Điện Biên Phủ, Võ Văn Tần và Hải Phòng; **Galaxy CineX AEON Mall Thanh Khê** được thiết kế theo đầy tối giản và sang trọng, với chủ đạo là màu xanh navy mạnh mẽ. Nội thất và thiết bị chiếu sáng mang phong cách metallic sắc nét. Sảnh chờ, bàn vé và quầy bắp nước được cách điệu thành hình mũi tàu hết sức đặc sắc.\n\nKhông chỉ đẹp về phần nhìn, **Galaxy CineX AEON Mall Thanh Khê** sẽ chinh phục công chúng bởi chất lượng các phòng chiếu đúng chuẩn cao cấp!\n\nLần đầu tiên tại Việt Nam, một rạp chiếu phim đồng thời sở hữu cả công nghệ Dolby Vision - trình chiếu HDR cao cấp độc quyền, sử dụng hệ thống máy chiếu laser chuyên biệt với khả năng tái tạo độ tương phản lên đến gần 1.000.000:1 và công nghệ Dolby Atmos - tạo nên môi trường âm thanh đa chiều sống động, giúp cảm nhận điện ảnh trở nên chân thực, giàu cảm xúc hơn bao giờ hết.\n\nNgoài ra, **Galaxy CineX AEON Mall Thanh Khê** còn mở ra trải nghiệm chưa từng có cho quý khách hàng bằng các phòng chiếu theo chủ đề. Đó là phòng chiếu Haatopia trẻ trung với máy chiếu hiện đại, ghế bọc da cao cấp. Nếu đi cùng gia đình, không thể bỏ qua “thiên đường sắc màu” cho các bé - Cine de Kids. Đặc biệt, phòng X-Harbor có sảnh chờ Boulevard Lounge riêng biệt, ghế sofa công thái học kèm chăn và dịch vụ order F&B trực tiếp tại ghế qua QR code. Ngoài ra, **Galaxy CineX AEON Mall Thanh Khê** có thêm khu ẩm thực độc đáo CineMunch, khu vui chơi trẻ em Cine de Play và sân chơi tương tác ảo Didim Playground – giúp trẻ nhỏ thỏa sức giải trí.\n\nDĩ nhiên, thế mạnh về chất lượng dịch vụ cũng như đội ngũ nhân viên được đào tạo chuẩn mực “vui lòng khách đến, vừa lòng khách đi” đã được chứng minh qua nhiều năm của thương hiệu Galaxy Cinema vẫn tiếp tục là điểm cộng không thể bỏ qua tại **Galaxy CineX AEON Mall Thanh Khê**.\n\nNền công nghiệp điện ảnh Việt Nam nói riêng và thế giới nói chung ngày càng phát triển, những nhu cầu về trải nghiệm mới cần được đáp ứng, tiêu chuẩn công chúng ngày càng cao. Sở hữu công nghệ phòng chiếu tối tân cộng thêm concept đa dạng giúp **Galaxy CineX AEON Mall Thanh Khê** tự tin trở thành địa điểm lí tưởng cho gia đình, người thân thưởng thức loạt phim mới phim hay mà còn thích hợp tổ chức sự kiện giao lưu điện ảnh, fan screening hay các Liên hoan phim trong và ngoài nước.\n\n**Galaxy CineX AEON Mall Thanh Khê** (Trung tâm thương mại Aeon Mall Thanh Khê - 46 đường Điện Biên Phủ, Thanh Khê, Đà Nẵng) dự kiến đón khách 01.07.2026.",
+   "landscape": "https://cdn.galaxycine.vn/media/2026/8/25/750-galaxy-aeon-thanh-khe_1787628645468.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/8/25/750-galaxy-aeon-thanh-khe_1787628645468.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/8/25/galaxy-aeon-thanh-khe-1_1787628661086.jpg",
+    "https://cdn.galaxycine.vn/media/2026/8/25/galaxy-aeon-thanh-khe-3_1787628697261.jpg",
+    "https://cdn.galaxycine.vn/media/2026/8/25/galaxy-aeon-thanh-khe-2_1787628706227.jpg",
+    "https://cdn.galaxycine.vn/media/2026/8/25/galaxy-aeon-thanh-khe-4_1787628715188.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2026/6/25/gia-ve---atk_1782354963152.jpg",
+    "https://cdn.galaxycine.vn/media/2026/6/25/gia-ve-dva---atk_1782354971652.jpg"
+   ]
+  },
+  {
+   "slug": "cineo-go-an-lac",
+   "name": "Galaxy CineO GO! An Lạc",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cineo-go-an-lac/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "**Galaxy CineO GO! An Lạc** – TTTM GO! An Lạc, 1231 Quốc Lộ 1A, Phường An Lạc, Thành phố Hồ Chí Minh là rạp chiếu phim mới tọa lạc tại vị trị đắc địa, giao giữa quận Bình Tân và huyện Bình Chánh (cũ). Thiết kế gợi nhớ Bến xe miền Tây, vừa mang tính bền vững nhưng vẫn trẻ trung và giàu năng lượng tích cực, **Galaxy CineO GO! An Lạc** chắc chắn là địa chỉ mới để giới trẻ “check in hết mình”.\n\nSau hơn 20 năm phục vụ khán giả Việt Nam, hệ thống rạp chiếu phim Galaxy Cinema ngày càng phát triển cả về chất lượng lẫn số lượng. Với cụm rạp thứ 29, Galaxy Cinema trang bị cho **Galaxy CineO GO! An Lạc** màn chiếu hiện đại và máy chiếu Laser sắc nét. Bên cạnh đó, dàn ghế ngồi êm ái càng giúp nâng tầm trải nghiệm điện ảnh. Ngoài ra, hệ thống phòng chiếu **Galaxy CineO GO! An Lạc** còn được trang bị hệ thống máy lạnh tiết kiệm năng lượng, chú trọng tiêu chí phát triển bền vững và bảo vệ môi trường.\n\n**Galaxy CineO GO! An Lạc** có 5 phòng chiếu, sẵn sàng phục vụ quý khách hàng hàng ngàn phim mới phim hay từ Anh – Mỹ tới Hàn Quốc - Nhật Bản và dĩ nhiên không thể thiếu những bộ phim chiếu rạp ngày càng chất lượng từ Việt Nam. Dàn nhân viên Galaxy Cinema được đào tạo kĩ càng, đảm bảo chất lượng tốt nhất, “vui lòng khách đến vừa lòng khách đi”.\n\nHẹn gặp quý khách tại **Galaxy CineO GO! An Lạc** – TTTM GO! An Lạc, 1231 Quốc Lộ 1A, Phường An Lạc, Thành phố Hồ Chí Minh.",
+   "landscape": "https://cdn.galaxycine.vn/media/2026/7/21/750-galaxy-an-lac_1784619921048.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/7/21/750-galaxy-an-lac_1784619921048.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/7/21/galaxy-an-lac-1_1784619938307.jpg",
+    "https://cdn.galaxycine.vn/media/2026/7/21/galaxy-an-lac-2_1784619945764.jpg",
+    "https://cdn.galaxycine.vn/media/2026/7/21/galaxy-an-lac-4_1784619953488.jpg",
+    "https://cdn.galaxycine.vn/media/2026/7/21/galaxy-an-lac-3_1784619958314.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2026/9/28/bgv-go-an-lac_1790586347009.jpg"
+   ]
+  },
+  {
+   "slug": "quang-trung",
+   "name": "Galaxy CineO Coop Quang Trung",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-quang-trung/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Đây là cụm rạp chiếu phim thứ 5 của Galaxy Cinema nằm tại con đường trung tâm nhộn nhịp nhất của quận Gò Vấp, kết hợp cùng khu ăn uống và mua sắm của Co.opmart FoodCosa, tạo nên một địa điểm giải trí phức hợp tiện lợi và đầy sôi động.\n\n**Galaxy CineO Coop Quang Trung** - Tầng 3,TTTM Co.opmart Quang Trung - 304A Quang Trung, Phường Thông Tây Hội, TP.HCM mang đến một không gian điện ảnh mới với công nghệ chiếu phim đạt tiêu chuẩn Hollywood. Hệ thống âm thanh Dolby 7.1 sống động kết hợp cùng hiệu ứng hình ảnh Digital sắc nét sẽ mang đến những trải nghiệm điện ảnh trọn vẹn nhất. Ngoài ra, với 7 phòng chiếu gồm hơn 1.000 chỗ ngồi sẽ luôn phục vụ khán giả với mức giá vô cùng hợp lý bởi đội ngũ nhân viên chuyên nghiệp và tận tình. **Galaxy CineO Coop Quang Trung** luôn cập nhật nhanh chóng những bom tấn phim mới nhất, phim hay nhất để phục vụ cho các mọt phim Việt Nam.",
+   "landscape": "https://cdn.galaxycine.vn/media/2026/4/14/750-galaxy-quang-trung_1776163996754.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/14/750-galaxy-quang-trung_1776163996754.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/14/galaxy-quang-trung-1_1776164015124.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/14/galaxy-quang-trung-4_1776164019703.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/14/galaxy-quang-trung-2_1776164026715.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/14/galaxy-quang-trung-3_1776164034361.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/14/galaxy-quang-trung-5_1776164038637.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2026/9/16/bgv-quang-trung_1789529554771.jpg"
+   ]
+  },
+  {
+   "slug": "parc-mall",
+   "name": "Galaxy Cine+ Parc Mall",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-parc-mall-q8/",
+   "premiumSourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/galaxy-parc-mall/",
+   "premiumSlug": "galaxy-parc-mall",
+   "special": true,
+   "specialOrder": 3,
+   "description": "**Galaxy Cine+ Parc Mall – Rạp Phim Xanh Hàng Đầu Việt Nam**\n\nTọa lạc tại **Tầng 4, TTTM Parc Mall - 547-549 Tạ Quang Bửu, Phường Chánh Hưng, TP.HCM** sở hữu thiết kế đầy tâm huyết với môi trường, đem công viên vào mall. Đến với **Galaxy Parc Mall** để đắm chìm vào không gian rạp chiếu phim đậm chất xanh, trải nghiệm vừa thưởng thức điện ảnh vừa chill với thiên nhiên.\n\n**Galaxy Cine+ Parc Mall** mang phong cách tối giản, tinh tế và sang trọng. Hệ thống rạp hiện đại với 7 phòng chiếu và gần 1000 ghế bọc da êm ái. Rạp sở hữu công nghệ trình chiếu tối tân nhất với máy chiếu Laser cùng màn hình sắc nét chuẩn quốc tế, hệ thống âm thanh vòm Dolby 7.1.\n\nĐặc biệt, **Galaxy Cine+ Parc Mall** là cụm rạp đầu tiên của **Galaxy Cinema** và cũng là đầu tiên tại Việt Nam sở hữu phòng chiếu thiết kế dành riêng cho gia đình Cine de Kids cùng khu vực vui chơi trẻ em Cine de Play. Rạp còn có khu ẩm thực CineMunch Eatery phục vụ nhiều combo đặc biệt, hứa hẹn đáp ứng đầy đủ nhu cầu của ba mẹ và các bé.\n\nVới thế mạnh về dịch vụ, đội ngũ nhân viên **Galaxy Cine+ Parc Mall** được **Galaxy Cinema** đào tạo kĩ lưỡng, luôn cố gắng hết sức để mang đến trải nghiệm tốt nhất.\n\n**Galaxy Cine+ Parc Mall Q8** luôn cập nhật nhanh nhất sớm nhất các bộ phim mới, phim hay, phim gia đình… từ Hollywood và châu Á. Mùa bom tấn cuối năm sắp đến, ghé ngay **Galaxy Cine+ Parc Mall** để trải nghiệm điện ảnh trong không gian gia đình đậm chất xanh.\n\n**Galaxy Cine+ Parc Mall - Tầng 4, TTTM Parc Mall - 547-549 Tạ Quang Bửu, Phường Chánh Hưng, TP.HCM**  hân hạnh phục vụ quý khách từ 04.09.2024.",
+   "landscape": "https://cdn.galaxycine.vn/media/2024/7/23/galaxy-parc-mall-q8-2_1721704995799.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lobby1-1776240542276-67aeae79.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Auditorium1-1776240549394-6b06b8b6.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Auditorium4-1776240549700-214db755.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Auditorium6-1776240549584-2a8c6988.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/CinedeKids1-1776240549760-a4c46a95.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/CinedePlay1-1776240549791-87e18c33.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/CinedePlay2-1776240549806-4e52ffd1.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cinemunch1-1776240549616-a6ba5f1e.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cinemunch2-1776240549741-b83efcb0.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Detail4-1776240549895-f3ed6146.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Entrance1-1776240550107-6e4d857d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lobby1-1776240550191-8672a26c.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Ticketstation1-1776240550234-58f6e0ce.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Toilet1-1776240550098-f1205671.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/WalkHall1-1776240550093-17198ca5.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-parc-mall_1765787599378.jpg"
+   ]
+  },
+  {
+   "slug": "thiso-phan-huy-ich",
+   "name": "Galaxy Cine+ Thiso Mall Phan Huy Ích",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cine-thiso-phan-huy-ich/",
+   "premiumSourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/galaxy-thiso-phan-huy-ich/",
+   "premiumSlug": "galaxy-thiso-phan-huy-ich",
+   "special": true,
+   "specialOrder": 4,
+   "description": "**Galaxy Cine+ Thiso Mall Phan Huy Ích** tọa lạc tại Tầng 4, TTTM Thiso Mall Trường Chinh - Phan Huy Ích - 385 Phan Huy Ích, Phường An Hội Tây, TP.HCM. Đây là vị trí cực kì sầm uất, ở một trong những tuyến đường nhộn nhịp nhất quận Gò Vấp.\n\n**Galaxy Cine+ Thiso Mall Phan Huy Ích** được phủ tông be ấm cúng, hành lang lấy cảm hứng từ đường tàu Metro. Với 6 phòng chiếu hiện đại, **Galaxy Cine+ Thiso Mall Phan Huy Ích** được **Galaxy Cinema** đầu tư mạnh tay, trang bị các máy chiếu Laser tối tân nhất hiện nay. Dòng máy chiếu này có màu sắc chính xác, độ tương phản cao, hình ảnh sắc nét. Đặc biệt, đèn Laser tiết kiệm năng lượng và ít ảnh hưởng đến môi trường. Xem phim tại **Galaxy Cine+ Thiso Mall Phan Huy Ích** vừa đã mắt, lại đã tai nhờ hệ thống âm thanh vòm Dolby và còn được trải nghiệm ghế da siêu êm ái, đánh bay mọi cơn đau cổ vai gáy khi thưởng thức các siêu phẩm dài hơi như Avatar hay Oppenheimer.\n\nThuộc chuẩn rạp chiếu phim Cine+ - “vượt chuẩn Ci-nê” của **Galaxy Cinema**, chuyến tàu mang tên **Galaxy Cine+ Thiso Mall Phan Huy Ích** có hàng loạt tiện ích phục vụ quý khách hàng.\n\nĐó là khu ẩm thực Cinemunch đa dạng phong phú, với hàng chục món ăn “ngon mắt ngon miệng”, tha hồ cho giới trẻ check in. Đó là phòng chiếu phim dành cho trẻ em đầu tiên tại khu vực Gò Vấp – Cine de Kids, có đủ cầu trượt và đồ chơi, chắc chắn sẽ khiến các khán giả nhí mê mẩn. Đó là khu vui chơi gia đình Cine de Play, giúp phụ huynh yên lòng để con em vui chơi an toàn với sự quan sát của nhân viên.\n\nPhát huy thế mạnh thương hiệu là đội ngũ nhân viên trẻ trung thân thiện được đào tạo kĩ lưỡng, chắc chắn, **Galaxy Cine+ Thiso Mall Phan Huy Ích** sẽ mang đến cho quý khách hàng những trải nghiệm tuyệt vời nhất.\n\nKhai trương vào 25.04, đúng kỉ niệm 50 năm thống nhất đất nước, **Galaxy Cine+ Thiso Mall Phan Huy Ích** sẽ mang đến cho quý khách hàng loạt phim mới phim hay từ Việt Nam và thế giới sớm nhất, đáp ứng trọn vẹn mọi nhu cầu thưởng thức. Ghé **Galaxy Cine+ Thiso Mall Phan Huy Ích** để đắm chìm vào những thước phim điện ảnh mê hoặc!\n\n**Galaxy Cine+ Thiso Mall Phan Huy Ích** đón khách từ 25.04.2025 tại Tầng 4, TTTM Thiso Mall Trường Chinh - Phan Huy Ích - 385 Phan Huy Ích, Phường An Hội Tây, TP.HCM.",
+   "landscape": "https://cdn.galaxycine.vn/media/2025/6/16/750-phan-huy-ich_1750060827674.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-1-1776242079393-fe8ee4af.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-4-1776242095148-3bb9c6c4.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-5-1776242095310-81cebf90.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-11-1776242095351-319cc06c.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-12-1776242095376-d2e15e2c.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-16-1776242095576-85d9be75.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-23-1776242095448-53a3c806.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-24-1776242095422-8bbbec83.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-25-1776242095250-fa60c596.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-26-1776242095514-65b34824.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-thiso---phan-huy-ich_1765787703597.jpg"
+   ]
+  },
+  {
+   "slug": "kinh-duong-vuong",
+   "name": "Galaxy Cinema Kinh Dương Vương",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-kinh-duong-vuong/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "**Galaxy Cinema Kinh Dương Vương** là cụm rạp chiếu phim đầu tiên và duy nhất tại khu vực quận 6 tính cho đến năm 2016, tọa lạc tại 718 Bis Kinh Dương Vương, Phường Phú Lâm, TP.HCM\n\nNgay từ lúc khai trương vào năm 2013, nơi đây đã có 7 phòng chiếu được thiết kế theo tiêu chuẩn quốc tế với khoảng cách ghế ngồi rộng rãi. Bên cạnh đó, hệ thống âm thanh Dolby 7.1, màn hình chiếu kỹ thuật 3D và Digital vô cùng mịn, sắc nét đến từng phút giây mang đến những trải nghiệm phim hay cực đỉnh.\n\nSự ra đời của **Galaxy Cinema Kinh Dương Vương** thật sự thỏa khao khát từ lâu của các tín đồ điện ảnh!",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700640830550.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700640830550.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2025/4/16/kdv-4_1744775318378.jpg",
+    "https://cdn.galaxycine.vn/media/2025/4/16/kdv-1_1744775323718.jpg",
+    "https://cdn.galaxycine.vn/media/2025/4/16/kdv-3_1744775328968.jpg",
+    "https://cdn.galaxycine.vn/media/2025/4/16/kdv-2_1744775334249.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-kdv_1765787407259.jpg"
+   ]
+  },
+  {
+   "slug": "tan-binh",
+   "name": "Galaxy Cinema Tân Bình",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-tan-binh/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "**Galaxy Cinema Tân Bình**, hay còn được các Stars quen gọi là “Galaxy Nguyễn Hồng Đào” do tọa lạc tại số 246 Nguyễn Hồng Đào, Phường Tân Bình, TP.HCM.\n\nVới diện tích hơn 3000 m2 gồm 5 phòng chiếu, **Galaxy Cinema Tân Bình** được đánh giá như một thế giới Hollywood thu nhỏ của TP.HCM. Cùng sự hỗ trợ tư vấn thiết kế và lắp đặt bởi các chuyên gia của Tập đoàn Warner Bros đến từ Hollywood, các phòng chiếu 2D và 3D với màn hình chiếu sắc nét và dàn âm thanh Dolby 7.1 bậc nhất tại Việt Nam. Đây là cụm rạp chiếu phim đầu tiên của Galaxy được trang bị hệ thống âm thanh Dolby 7.1 và hệ thống chiếu phim Digital khiến chất lượng hình ảnh và âm thanh của những bộ phim hay càng sống động, tuyệt vời bậc nhất. **Galaxy Cinema Tân Bình** là một trong những cụm rạp đông khách nhất của Galaxy Cinema và luôn cập nhật nhanh chóng nhất những bộ phim mới để phục vụ cho nhu cầu của khán giả.",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700639928243.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700639928243.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2019/5/6/rapgiave-hinhrap-tan-binh-1_1557134148145.jpg",
+    "https://cdn.galaxycine.vn/media/2019/5/6/rapgiave-hinhrap-tan-binh-2_1557134155796.jpg",
+    "https://cdn.galaxycine.vn/media/2019/5/6/rapgiave-hinhrap-tan-binh-3_1557133920863.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/1_1700639852832.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-tan-binh_1765787679788.jpg"
+   ]
+  },
+  {
+   "slug": "trung-chanh",
+   "name": "Galaxy Cinema Trung Chánh",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-trung-chanh/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Tọa lạc ở Trung tâm văn hóa Quận 12 – Số 09, Quốc Lộ 22, Phường Trung Mỹ Tây, TP.HCM. Cũng như các rạp Galaxy Cinema khác, **Galaxy Cinema Trung Chánh** có hệ thống rạp chiếu phim được xây dựng theo tiêu chuẩn quốc tế. Các phòng chiếu với hai định dạng 2D & 3D đáp ứng tối đa nhu cầu khán giả. Màn hình sắc nét và hệ thống âm thanh vòm Dolby 7.1 hiện đại sẽ mang đến những trải nghiệm sống động như thật. Ngoài ra, các “đặc sản” đã từng giúp thương hiệu Galaxy Cinema “nổi đình nổi đám” như không gian trẻ trung, dịch vụ thân thiện, giá cả cực kỳ “kinh tế” cũng là ưu điểm không thể bỏ qua.\n\nVới sự xuất hiện của **Galaxy Cinema Trung Chánh**, các fan điện ảnh khu vực Hóc Môn và Quận 12 sẽ có thêm một lựa chọn vui chơi giải trí không-thể-chối-từ. Từ nay, các bạn không phải đi xa hoặc tiếc nuối vì đã lỡ bỏ một bộ phim hay, phim mới nhé.",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700638861544.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700638861544.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2019/5/6/rapgiave-hinhrap-tc-01_1557133665388.jpg",
+    "https://cdn.galaxycine.vn/media/2019/5/6/rapgiave-hinhrap-tc-02_1557133669536.jpg",
+    "https://cdn.galaxycine.vn/media/2019/5/6/rapgiave-hinhrap-tc-03_1557133911768.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/2_1700638871113.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-trung-chanh_1765787736367.jpg"
+   ]
+  },
+  {
+   "slug": "nguyen-van-qua",
+   "name": "Galaxy Cinema Nguyễn Văn Quá",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-nguyen-van-qua/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Tọa lạc ở 119B Nguyễn Văn Quá, Phường Đông Thuận, TP. HCM, **Galaxy Cinema Nguyễn Văn Quá** sở hữu vị trí “vàng” gần cầu Chợ Cầu, hết sức thuận tiện cho việc đi lại và thưởng thức phim hay. Cũng như các rạp **Galaxy Cinema** khác, **Galaxy Cinema Nguyễn Văn Quá** được đầu tư công nghệ hiện đại, thiết bị tân tiến và xây dựng đúng theo tiêu chuẩn quốc tế. Với 7 phòng chiếu, **Galaxy Cinema Nguyễn Văn Quá** trình chiếu đủ hai định dạng 2D & 3D phục vụ tối đa nhu cầu của khách hàng. Màn hình sắc nét và hệ thống âm thanh vòm Dolby 7.1 hiện đại sẽ mang đến những trải nghiệm sống động như thật.\n\nTừ nay, có thêm một địa chỉ để thưởng thức những bộ phim mới xuất sắc trong và ngoài nước rồi nhé. Nhanh chân đến ngay **Galaxy Cinema Nguyễn Văn Quá** - 119B Nguyễn Văn Quá, Phường Đông Hưng Thuận, TP. HCM để nhận ưu đãi nào các bạn!",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-nguyen-van-qua_1698747232088.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-nguyen-van-qua_1698747232088.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-nguyen-van-qua-2_1698747051873.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-nguyen-van-qua-3_1698747056362.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-nguyen-van-qua-4_1698747063538.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-nguyen-van-qua-5_1698747068418.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-nguyen-van-qua_1765787539968.jpg"
+   ]
+  },
+  {
+   "slug": "truong-chinh",
+   "name": "Galaxy Cinema Coop Trường Chinh",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-truong-chinh/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Tọa lạc tại Tầng 3, TTTM Co.opmart Thắng Lợi - Số 02 Trường Chinh, Phường Tây Thạnh, TP.HCM; **Galaxy Cinema Coop Trường Chinh** sở hữu vị trí vô cùng thuận lợi, dễ dàng thu hút các bạn trẻ tại Tân Phú, Tân Bình, Gò Vấp, Quận 12, Hóc Môn…\n\n**Galaxy Cinema Coop Trường Chinh** là rạp chiếu phim đầu tiên trong hệ thống **Galaxy Cinema** thiết kế theo phong cách mới – Movie Station. Chắc chắn, các Stars sẽ bất ngờ và choáng ngợp trước không gian rạp chiếu phim nay biến thành Trạm Tàu Điện Ảnh tiêu chuẩn, đưa khán giả du hành khắp vũ trụ phim hay.\n\nNổi tiếng với giao diện trẻ trung, góc nào cũng có thể “sống ảo”, **Galaxy Cinema Coop Trường Chinh** trình làng hai khu check-in mới cứng! Đó là toa tàu điện ngầm và chiếc đồng hồ siêu khủng - biểu tượng mới của **Galaxy Cinema**. Cầm vé tại Ticket Station, lấy bắp nước ở Popcorn Station và cùng khám phá những xứ sở mới lạ trên đoàn tàu **Galaxy Cinema**.\n\nVới 6 phòng chiếu – Toa Tàu được xây dựng theo chuẩn quốc tế cùng màn hình tối tân và hệ thống âm thanh Dolby 7.1 sống động như thật, **Galaxy Cinema Coop Trường Chinh** sẽ đem đến những trải nghiệm phim hay phim mới vô cùng đặc sắc và thú vị. Rạp cũng nâng cấp sơ đồ ghế ngồi chuẩn – chỉnh hơn, giúp các Stars thoải mái nhất có thể.",
+   "landscape": "https://cdn.galaxycine.vn/media/2022/11/10/1-1_1668066011773.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2022/11/10/1-1_1668066011773.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/11/22/1_1700636429766.JPG",
+    "https://cdn.galaxycine.vn/media/2023/11/22/2_1700636434005.JPG",
+    "https://cdn.galaxycine.vn/media/2023/11/22/3_1700636438090.JPG",
+    "https://cdn.galaxycine.vn/media/2023/11/22/4_1700636442680.JPG"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-truong-chinh_1765787760723.jpg"
+   ]
+  },
+  {
+   "slug": "linh-trung",
+   "name": "Galaxy Cinema Co.opXtra Linh Trung",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-linh-trung/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Nhằm tiếp tục mang đến cho khách hàng thêm một địa điểm đáp ứng nhu cầu giải trí và mong muốn thưởng thức những phim mới nhất, phim hay nhất của Việt Nam và thế giới, **Galaxy Cinema Co.opXtra Linh Trung** chính thức ra mắt tại Thủ Đức vào ngày 10.01.2020.\n\nĐược xem như là trái tim của khu vực Đông Bắc quận Thủ Đức, **Galaxy Cinema Co.opXtra Linh Trung** sở hữu vị trí vàng khi tọa lạc tại Tầng Trệt, TTTM Co.opXtra Linh Trung - 934 Quốc Lộ 1A, Phường Linh Xuân, TP.HCM.\n\n**Galaxy Cinema Co.opXtra Linh Trung** trang bị 5 phòng chiếu với gần 700 ghế được xây dựng theo tiêu chuẩn quốc tế, mỗi rạp đều được tích hợp hệ thống âm thanh vòm Dolby 7.1. Hứa hẹn sẽ đem đến cho các tín đồ điện ảnh trải nghiệm hình ảnh sống động và âm thanh chân thực tuyệt đối.",
+   "landscape": "https://cdn.galaxycine.vn/media/2019/12/27/hanh-lang-soat-ve---glx-linh-trung_1577419450118.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2019/12/27/hanh-lang-soat-ve---glx-linh-trung_1577419450118.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/11/22/1_1700637478799.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/2_1700637484818.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/3_1700637490340.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/4_1700637494798.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-linh-trung_1765787431581.jpg"
+   ]
+  },
+  {
+   "slug": "huynh-tan-phat",
+   "name": "Galaxy Cinema Coop Huỳnh Tấn Phát",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-huynh-tan-phat/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Tọa lạc tại lầu 2 siêu thị Coopmart - Tầng 2, TTTM Co.opmart Huỳnh Tấn Phát - 1362 Huỳnh Tấn Phát, Phường Tân Mỹ, TP. HCM, rạp chiếu phim **Galaxy Cinema Coop Huỳnh Tấn Phát** được xây dựng theo tiêu chuẩn quốc tế với hệ thống phòng chiếu định dạng 2D & 3D đáp ứng tốt nhất nhu cầu xem phim của khán giả. Màn hình sắc nét và hệ thống âm thanh vòm Dolby 7.1 hiện đại mang đến những trải nghiệm sống động như thật.\n\nMục tiêu của **Galaxy Cinema Coop Huỳnh Tấn Phát** là giúp dân cư ở khu vực quận 7, thị trấn Nhà Bè và khu vực lân cận có nhiều lựa chọn vui chơi giải trí hơn. Với giá vé hợp túi tiền, phim hay phim mới được cập nhật liên tục, không gian trẻ trung và nhân viên thân thiện, chắc chắn đây sẽ là một trải nghiệm mới lạ và tuyệt vời.",
+   "landscape": "https://cdn.galaxycine.vn/media/d/s/dsc03732.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/d/s/dsc03732.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-hunh-tan-phat-1_1698739170568.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-hunh-tan-phat-2_1698739175395.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-hunh-tan-phat-3_1698739179653.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-hunh-tan-phat-4_1698739183585.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-hunh-tan-phat_1765787382029.jpg"
+   ]
+  },
+  {
+   "slug": "gold-coast-nha-trang",
+   "name": "Galaxy Cine+ Gold Coast Nha Trang",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cine-gold-coast-nha-trang/",
+   "premiumSourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/galaxy-gold-coast-nha-trang/",
+   "premiumSlug": "galaxy-gold-coast-nha-trang",
+   "special": true,
+   "specialOrder": 5,
+   "description": "Cạnh bờ biển Nha Trang tuyệt đẹp, **Galaxy Cine+ Gold Coast Nha Trang** - Tầng 8, TTTM Gold Coast - Số 1 Trần Hưng Đạo, Phường Nha Trang, Tỉnh Khánh Hòa là địa điểm tuyệt vời để giới trẻ thành phố biển đến vui chơi, giải trí, “phút trước check in, phút sau đắm chìm vào những thước phim điện ảnh sống động”!\n\nBước vào **Galaxy Cine+ Gold Coast Nha Trang**, quý khách chắc chắn sẽ trầm trồ bởi thiết kế “độc – lạ” tựa vương quốc dưới đáy đại dương. Rạp được lấy cảm hứng từ hai dòng hải lưu nóng, kết hợp cùng những sinh vật độc đáo như sao biển và san hô đỏ và đặc biệt là cá mao tiên – nữ hoàng của biển cả.\n\n**Galaxy Cine+ Gold Coast Nha Trang** có 5 phòng chiếu, trang bị màn hình tối tân, sử dụng công nghệ máy chiếu Laser hàng đầu thế giới với ưu điểm hình ảnh sắc nét, màu sắc chính xác, độ tương phản cao. Máy chiếu Laser còn tiết kiệm năng lượng và ít ảnh hưởng đến môi trường. Phòng chiếu được trang bị hệ thống âm thanh vòm Dolby, mang lại cảm giác chân thật nhất. Ghế ngồi bọc da êm ái, giúp các “Thượng đế” thoải mái và thư giãn, đặc biệt “có ích” khi trải nghiệm các bom tấn dài hơi như Avatar hay Oppenheimer.\n\n**Galaxy Cine+ Gold Coast Nha Trang** được xây dựng theo tiêu chí Cine+, khơi mở ngàn trải nghiệm điện ảnh giá trị. Đây là rạp chiếu phim đầu tiên tại Nha Trang có phòng chiếu trẻ em Cine de Kids. Rạp cũng có khu vui chơi cho trẻ Cine de Play, khu ẩm thực đa dạng CineMunch.\n\nPhủ tông màu xanh “Hàn Quốc” mát mắt, **Galaxy Cine+ Gold Coast Nha Trang** tựa như vương quốc điện ảnh trong lòng đại dương đang chờ công chúng thành phố biển khám phá.\n\nDĩ nhiên, **Galaxy Cine+ Gold Coast Nha Trang** tiếp tục kế thừa các ưu điểm về dịch vụ đã làm nên thương hiệu **Galaxy Cinema** suốt nhiều năm qua. Đội ngũ nhân viên được đào tạo kĩ càng, trẻ trung và thân thiện chắc chắn sẽ làm hài lòng quý khách.\n\n**Galaxy Cine+ Gold Coast Nha Trang** đón khách từ 25.04.2025 tại Tầng 8, TTTM Gold Coast - Số 1 Trần Hưng Đạo, Phường Nha Trang, Tỉnh Khánh Hòa.",
+   "landscape": "https://cdn.galaxycine.vn/media/2025/6/25/750-gold-coast-nha-trang_1750822579778.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3801-1776242443509-7ba811ae.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3603-1776242450702-67c82e70.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3630-1776242450435-f0e9d4b9.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3633-1776242450724-bb879928.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3686-1776242450686-db24be08.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3710-Pano-1776242450819-3a57dd79.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3719-Pano-1776242450889-0096469c.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3785-1776242450499-ee87fb73.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3786-1776242450575-652b139c.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3796-1776242450646-b8d916cf.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3801-1776242450733-a7024394.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-gold-coast_1765787290551.jpg"
+   ]
+  },
+  {
+   "slug": "vincom-vinh",
+   "name": "Galaxy Cine+ Vincom Vinh",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cine-vincom-plaza-vinh/",
+   "premiumSourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/galaxy-vincom-vinh/",
+   "premiumSlug": "galaxy-vincom-vinh",
+   "special": true,
+   "specialOrder": 6,
+   "description": "Mỗi cụm rạp mở ra, thêm một niềm vui nhưng với **Galaxy Cine+ Vincom Vinh** (Tầng 05, TTTM Vincom Plaza Vinh , Đường Quang Trung, Thành phố Vinh, Tỉnh Nghệ An) thì niềm vui lại nhân lên gấp bội khi đây là cụm rạp thứ hai của **Galaxy Cinema** tại thành Vinh. Điều đó phần nào chứng tỏ sự yêu mến của các khán giả thành phố Vinh dành cho **Galaxy Cinema**.\n\nNếu Galaxy Vinh ghi điểm bởi giao diện trẻ trung, thân thiện, tràn đầy sức sống thì **Galaxy Cine+ Vincom Vinh** được **Galaxy Cinema** mang đến một lớp áo hoài cổ, lấy cảm hứng từ lịch sử anh hùng của Thành phố Đỏ. **Galaxy Cine+ Vincom Vinh** trở thành “trạm dừng lịch sử” với không gian đậm màu lửa đỏ và những chiếc đèn hoa sen cách điệu gợi nhớ di tích lịch sử Làng Sen quê Bác.\n\nCụm rạp có 5 phòng chiếu hiện đại. Mỗi phòng đều được trang bị công nghệ tiên tiến nhất hiện nay với màn chiếu chuẩn chỉnh, máy chiếu sắc nét, ghế ngồi êm ái được bọc da… Tất cả nhằm mang lại trải nghiệm điện ảnh tốt nhất cho người hâm mộ điện ảnh. **Galaxy Cine+ Vincom Vinh** cũng lần đầu giới thiệu với công chúng thành Vinh phòng chiếu dành cho trẻ em - Cine De Kids, khu vui chơi Cine De Play và hệ thống DIDIM Playground tân tiến để phụ huynh và các bé thoải mái vui chơi.\n\nDĩ nhiên, các ưu điểm đã làm nên tên tuổi của hệ thống rạp **Galaxy Cinema** như dàn nhân viên được đào tạo kĩ lưỡng, dịch vụ hiện đại 1 Bước Vào Rạp cũng đã sẵn sàng phục vụ quý khán giả thành Vinh.\n\n**Galaxy Cine+ Vincom Vinh** khai trương 19.12.2025 đúng dịp trình chiếu bom tấn toàn cầu Avatar: Fire And Ash. Hãy ghé **Galaxy Cine+ Vincom Vinh** đắm chìm vào hành tinh Pandora, thưởng thức nhiều phim mới phim hay và tham gia nhiều chương trình quà tặng hấp dẫn.\n\n**Galaxy Cine+ Vincom Vinh** mở cửa đón khách từ 19.12.2025. Hẹn gặp quý khách tại Tầng 05, TTTM Vincom Plaza Vinh, Đường Quang Trung, Thành phố Vinh, Tỉnh Nghệ An.",
+   "landscape": "https://cdn.galaxycine.vn/media/2026/2/23/galaxy-vincom-vinh-750_1771828968050.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3344-1-1776241658517-89d43358.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3243-1776241582836-030bf895.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3275-1776241583123-01a85cd5.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3307-1776241582383-a38f6150.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3313-1776241583006-b99f7c7a.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3318-1776241582787-aa13eb29.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3330-1776241583734-6cd72dc7.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3364-1776241583206-3a7017ec.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3422-1776241583247-964a917d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3454-1776241583093-20c4aa48.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3455-1776241583338-7a083589.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3473-1776241583312-c2e55bfd.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3474-1776241583565-620cf84c.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3476-1776241583437-e520771e.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3521-1776241583633-9508e4f7.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/WalkHall1-1776241583475-07831042.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-vincom-vinh_1765787787985.jpg"
+   ]
+  },
+  {
+   "slug": "aeon-hue",
+   "name": "Galaxy Cinema AEON Mall Huế",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-aeon-hue/",
+   "premiumSourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/galaxy-aeon-mall-hue/",
+   "premiumSlug": "galaxy-aeon-mall-hue",
+   "special": true,
+   "specialOrder": 0,
+   "description": "**Galaxy Cinema AEON Mall Huế** - **Tầng 4, TTTM AEON Mall Huế, Số 8 Đường Võ Nguyên Giáp, Phường An Cựu, TP.Huế** là rạp chiếu phim mang phong cách mới lạ đặc sắc, chưa từng có. Tọa lạc ngay tại Aeon Huế - trung tâm thương mại hứa hẹn là địa điểm vui chơi, giải trí hàng đầu cho người dân cố đô.\n\nLần đầu đến với vùng đất Huế cổ kính, **Galaxy Cinema** giới thiệu không gian rạp chiếu phim hơi hướm kiến trúc cung đình xưa, đầy hoài cổ với mái ngói âm dương, đầu đao, cửa sổ hoa thị, vân mây cuồn cuộn… Dẫu vậy, **Galaxy Cinema AEON Mall Huế** vẫn đậm hơi thở hiện đại với 6 phòng chiếu công nghệ tối tân, gồm 755 ghế. Rạp sở hữu công nghệ trình chiếu Laser mới nhất, màn hình sắc nét chuẩn quốc tế cùng hệ thống âm thanh vòm Dolby 7.1 , ghế ngồi bọc da cực kì thoải mái…\n\nĐặc biệt, **Galaxy Cinema AEON Mall Huế** là cụm rạp đầu tiên tại Việt Nam có phòng chiếu thiết kế riêng cho gia đình. **Galaxy Cinema AEON Mall Huế** cũng ưu tiên thêm khu vực vui chơi trẻ em, sẵn sàng phục vụ các khán giả nhỏ tuổi. Rạp còn có khu ẩm thực “cao cấp”, chẳng những phục vụ bắp ngon nước ngọt mà còn có nhiều món ăn vừa đẹp mắt vừa ngon miệng, để quý khách hàng thỏa thích check-in cùng không gian cổ kim kết hợp độc đáo.\n\n**Galaxy Cinema** vốn là cụm rạp nổi tiếng về chất lượng dịch vụ, **Galaxy Cinema AEON Mall Huế** cũng phát huy tinh thần “vui lòng khách đến, vừa lòng khách đi” với đội ngũ nhân viên được đào tạo kĩ lưỡng, đảm bảo mang lại trải nghiệm xem phim tốt nhất cho quý khách hàng.\n\nSở hữu thế mạnh từ cụm rạp nội địa số 1 Việt Nam, **Galaxy Cinema AEON Mall Huế** hứa hẹn mang đến loạt phim mới, phim hay, phim gia đình, bom tấn… trong và ngoài nước trong thời gian sớm nhất, đáp ứng trọn vẹn nhu cầu thưởng thức phim ảnh của quý khách hàng vùng đất cố đô.\n\n**Galaxy Cinema AEON Mall Huế - Tầng 4, TTTM AEON Mall Huế, Số 8 Đường Võ Nguyên Giáp, Phường An Cựu, TP.Huế.** Từ trung tâm thành phố Huế, chỉ mất 10 phút, rất hân hạnh đón tiếp các vị khách cố đô.",
+   "landscape": "https://cdn.galaxycine.vn/media/2024/7/23/galaxy-aeon-hue-3_1721708064409.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Lobby-Avalo-Interior-JSC-A-8-1776241191734-78f1150f.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Avalo-Cine-de-Kids-9-A-1776241200307-c094a602.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Cinema-Avalo-Interior-JSC-4-A-1776241200480-44d06a26.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Corridor-Avalo-Interior-JSC-1-A-1776241200662-fdba3220.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Corridor-Avalo-Interior-JSC-10-A-1776241200703-0309a398.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Lobby-Avalo-Interior-JSC-A-6-1776241200898-d8836fee.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Lobby-Avalo-Interior-JSC-A-7-1776241201150-e414fc81.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Lobby-Avalo-Interior-JSC-A-8-1776241200639-7a2fb80e.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Lobby-Avalo-Interior-JSC-A-10-1776241200811-e482589b.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_2859-1776241200791-7137f116.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_2885-1776241200938-8330c8a6.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_2907-1776241200990-3c9cab2e.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_2964-1776241201023-c4a73802.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3071-1776241201137-fdc9b5bc.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2026/2/16/gia-ve-hue_1771224303347.jpg"
+   ]
+  },
+  {
+   "slug": "nha-trang-center",
+   "name": "Galaxy Cinema Nha Trang Center",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-nha-trang-center/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Tọa lạc tại vị trí vô cùng thuận lợi - Tầng 3, TTTM Nha Trang Center - Số 20 Trần Phú, Phường Nha Trang, Tỉnh Khánh Hòa; rạp chiếu phim **Galaxy Cinema Nha Trang Center** vừa gần biển vừa có đến hai mặt tiền đắc địa – đường Trần Phú và Lý Tự Trọng.\n\nGồm 5 phòng chiếu rộng rãi khang trang, **Galaxy Cinema Nha Trang Center** sở hữu hệ thống màn hình hiện đại công nghệ 2D & 3D đúng chuẩn quốc tế. Chất lượng âm thanh vòm 7.1 cho trải nghiệm điện ảnh tốt nhất. Phim mới phim hay được cập nhật liên tục, từ bom tấn Hollywood đến các siêu phẩm phòng vé Việt. Cụm rạp có khu vực chờ siêu đặc biệt với ghế gỗ cực hợp check-in và thiết kế dạng vòm độc-lạ đúng chất nhà ga.\n\nNgoài ra, **Galaxy Cinema** còn nổi tiếng bởi dàn nhân viên được đào tạo kĩ càng, phục vụ đúng tiêu chuẩn “vui lòng khách đến, vừa lòng khách đi” cùng nhiều chương trình khuyến mãi theo từng tuần từng tháng.",
+   "landscape": "https://cdn.galaxycine.vn/media/2022/11/10/main-lobby-2_1668067947361.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2022/11/10/main-lobby-2_1668067947361.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/11/22/1_1700635900247.JPG",
+    "https://cdn.galaxycine.vn/media/2023/11/22/2_1700635909604.JPG",
+    "https://cdn.galaxycine.vn/media/2023/11/22/3_1700635914194.JPG",
+    "https://cdn.galaxycine.vn/media/2023/11/22/4_1700635918430.JPG"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-nha-trang_1765787572325.jpg"
+   ]
+  },
+  {
+   "slug": "buon-ma-thuot",
+   "name": "Galaxy Cinema Coop Buôn Ma Thuột",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-buon-ma-thuot/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Nằm ở vị trí vàng- tuyến đường Nguyễn Tất Thành sầm uất ngay tại trung tâm Tp. Buôn Ma Thuột, **Galaxy Cinema Coop Buôn Ma Thuột** nằm trong Coop Mart Buôn Ma Thuột. Với hệ thống rạp chiếu phim hiện đại theo tiêu chuẩn quốc tế cùng hai định dạng 2D & 3D kết hợp hệ thống âm thanh vòm Dolby 7.1, **Galaxy Cinema Coop Buôn Ma Thuột** sẽ mang đến cho khán giả thành phố cà phê những bộ phim mới phim hay trong ngoài nước có chất lượng tốt nhất.\n\nThêm vào đó, những lợi thế thương hiệu **Galaxy Cinema** đã ghi dấu ấn trên toàn quốc như không gian trẻ trung, dịch vụ thân thiện và mức giá vô cùng kinh tế đều là điểm mạnh khó thể bỏ qua của **Galaxy Cinema Coop Buôn Ma Thuột**. Chắc chắn, **Galaxy Cinema Coop Buôn Ma Thuột** - Tầng Trệt, TTTM Co.opmart Buôn Ma Thuột - 71 Nguyễn Tất Thành, Phường Tân An, Tỉnh Đắk Lắk sẽ giúp khán giả mê phim có trải nghiệm tuyệt vời nhất.",
+   "landscape": "https://cdn.galaxycine.vn/media/2019/7/25/galaxy45_1564069246883.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2019/7/25/galaxy45_1564069246883.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-buon-ma-thuot-6_1698054835790.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-buon-ma-thuot-8_1698054847475.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-buon-ma-thuot-3_1698054848335.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-buon-ma-thuot-4_1698054854910.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-buon-ma-thuot_1765787171527.jpg"
+   ]
+  },
+  {
+   "slug": "city-hub-vinh",
+   "name": "Galaxy Cinema City HUB Vinh",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-vinh/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Tọa lạc tại vị trí đắc địa là Tầng 5 - 6, Tòa nhà City HUB - Số 01 Lê Hồng Phong, Phường Thành Vinh, Tỉnh Nghệ An, cụm rạp chiếu phim thứ 12 của **Galaxy Cinema Galaxy Cinema City HUB Vinh** có đến 5 phòng chiếu hiện đại với hai định dạng 2D và 3D, được xây dựng theo tiêu chuẩn quốc tế cùng hệ thống âm thanh vòm Dolby 7.1.\n\nNgoài ra, là một thương hiệu đến từ TPHCM, **Galaxy Cinema** còn “ghi điểm” ở không gian trẻ trung, dịch vụ thân thiện. Đặc biệt, mức giá vô cùng “kinh tế” cũng là một ưu điểm bạn không thể bỏ qua **Galaxy Cinema City HUB Vinh**.\n\nSự xuất hiện của **Galaxy Cinema City HUB Vinh** sẽ giúp người dân quê Bác có thêm nhiều lựa chọn vui chơi giải trí, xem phim hay phim mới cùng fan điện ảnh toàn thế giới. Chắc chắn rằng, việc thưởng thức các bom tấn điện ảnh trong nước và quốc tế cùng bạn bè hay người yêu sẽ là một trải nghiệm hết sức tuyệt vời.",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700638324348.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700638324348.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2021/3/3/dsc00687-2_1614762420979.jpg",
+    "https://cdn.galaxycine.vn/media/2021/3/3/hinh-adapt_1614762383198.jpg",
+    "https://cdn.galaxycine.vn/media/2021/3/3/hinh-adapt-05-_1614762427773.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/1_1700638336647.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-vinh_1765787808546.jpg"
+   ]
+  },
+  {
+   "slug": "coop-da-nang",
+   "name": "Galaxy Cinema Coop Đà Nẵng",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-da-nang/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "**Galaxy Cinema Coop Đà Nẵng** tọa lạc tại Tầng 3, TTTM Co.opmart Đà Nẵng - 478 Điện Biên Phủ, Phường Thanh Khê, TP. Đà Nẵng – rạp chiếu phim được xây dựng theo tiêu chuẩn quốc tế gồm 7 phòng chiếu 2D&3D, âm thanh Dobly 7.1. Thiết kế trẻ trung, dịch vụ thân thiện, cập nhật liên tục những bộ phim mới nhất phim hay nhất trong nước cũng như quốc tế và mức giá vô cùng “hạt dẻ”, **Galaxy Cinema** sẽ thổi một luồng gió mới vào cộng đồng yêu điện ảnh của thành phố sông Hàn.\n\nRạp phim đáng xem **Galaxy Cinema Coop Đà Nẵng** đã đến với Đà Nẵng – thành phố đáng sống rồi đây, hãy cùng đồng hành nhé các bạn!",
+   "landscape": "https://cdn.galaxycine.vn/media/1/./1_172.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/1/./1_172.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-da-nang-1_1698052206857.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-da-nang-3_1698052210667.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-da-nang-4_1698052214666.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-da-nang-5_1698052220835.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-da-nang_1765787225579.jpg"
+   ]
+  },
+  {
+   "slug": "cineo-go-ben-tre",
+   "name": "Galaxy CineO GO! Bến Tre",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cineo-go-ben-tre/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Nhờ tình yêu mến nồng nhiệt của bà con Bến Tre, Galaxy Cinema tiếp tục khai trương một cụm rạp chiếu phim mới tại Xứ Dừa – **Galaxy CineO GO! Bến Tre** tại Tầng 2, TTTM GO! Bến Tre, khu phố 1, đường Võ Nguyên Giáp, phường Sơn Đông, tỉnh Vĩnh Long vào 07.02.2026.\n\nTại đây, lần đầu tiên, Galaxy Cinema trình làng phong cách kiến trúc độc đáo, lấy ý tưởng từ trạm xe bus cùng đặc trưng Bến Tre – văn hóa Dừa.\n\n**Galaxy CineO GO! Bến Tre** gồm 4 phòng chiếu được trang bị hệ thống máy chiếu tối tân cùng công nghệ tiên tiến, ghế ngồi bọc da êm ái, giúp mọi khách hàng có được trải nghiệm tốt nhất tại rạp chiếu phim. Bên cạnh phòng chiếu phim hiện đại, không gian **Galaxy CineO GO! Bến Tre** được thiết kế tinh tế với sảnh chờ phong cách trẻ trung, năng động, xứng đáng là địa điểm checkin mới của giới trẻ Bến Tre.\n\nNgoài đội ngũ nhân viên thân thiện, nhiệt tình, được đào tạo kĩ lưỡng, **Galaxy CineO GO! Bến Tre** còn có hàng loạt chương trình khuyến mãi hấp dẫn sẵn sàng chờ quý khách hàng Bến Tre ghé qua.\n\n**Galaxy CineO GO! Bến Tre** sẽ mang tới hàng loạt bom tấn từ điện ảnh Mỹ, Hàn, Nhật cũng như các phim mới phim hay của điện ảnh Việt Nam.\n\nHẹn gặp quý khách vào 07.02.2026 tại **Galaxy CineO GO! Bến Tre** - Tầng 2, TTTM GO! Bến Tre, khu phố 1, đường Võ Nguyên Giáp, phường Sơn Đông, tỉnh Vĩnh Long để cùng thưởng thức những siêu phẩm điện ảnh của năm 2026 với hàng loạt bom tấn từ điện ảnh Mỹ, Hàn, Nhật cùng các phim mới phim hay của điện ảnh Việt Nam.",
+   "landscape": "https://cdn.galaxycine.vn/media/2026/3/17/750-galaxy-cineo-ben-tre_1773716432347.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/3/17/750-galaxy-cineo-ben-tre_1773716432347.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/3/17/galaxy-cineo-ben-tre-1_1773716455167.jpg",
+    "https://cdn.galaxycine.vn/media/2026/3/17/galaxy-cineo-ben-tre-3_1773716462093.jpg",
+    "https://cdn.galaxycine.vn/media/2026/3/17/galaxy-cineo-ben-tre-4_1773716468459.jpg",
+    "https://cdn.galaxycine.vn/media/2026/3/17/galaxy-cineo-ben-tre-2_1773716473721.jpg",
+    "https://cdn.galaxycine.vn/media/2026/3/17/galaxy-cineo-ben-tre-5_1773716479868.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2026/9/28/bgv-go-ben-tre_1790586323255.jpg"
+   ]
+  },
+  {
+   "slug": "long-xuyen",
+   "name": "Galaxy Cinema Long Xuyên",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-long-xuyen/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Sở hữu vị trí vàng trên con đường Trần Hưng Đạo thuộc trung tâm thành phố Long Xuyên. **Galaxy Cinema Long Xuyên** tọa lạc tại Tầng 1, TTTM Nguyễn Kim - Số 01 Trần Hưng Đạo, Phường Long Xuyên, Tỉnh An Giang.\n\nĐể đáp ứng nhu cầu giải trí và mong muốn thưởng thức những bộ phim mới phim hay của thế giới, **Galaxy Cinema Long Xuyên** cung cấp 5 phòng chiếu được xây dựng theo tiêu chuẩn quốc tế. Tất cả đều trang bị hệ thống âm thanh vòm Dolby 7.1.\n\nVới thương hiệu uy tín của Galaxy Cinema được xây dựng từ nhiều năm qua, **Galaxy Cinema Long Xuyên** rất hân hạnh đem đến chế độ dịch vụ chuyên nghiệp, không gian được thiết kế mang phong cách hiện đại, đậm nét đặc trưng khác biệt. Đồng thời vẫn đáp ứng đủ tiêu chí phù hợp cho các bạn trẻ chụp ảnh – check in – sống ảo. Áp dụng mức giá vô cùng “thân thiện” cùng nhiều chương trình khuyến mãi hấp dẫn là những ưu điểm nổi bật của rạp chiếu phim **Galaxy Cinema** mà bất kỳ ai cũng không thể bỏ qua.",
+   "landscape": "https://cdn.galaxycine.vn/media/2019/12/27/79592830-139480534153750-6373489647720333312-o_1577418493102.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2019/12/27/79592830-139480534153750-6373489647720333312-o_1577418493102.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/11/22/1_1700637844296.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/2_1700637848517.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/3_1700637852529.jpg",
+    "https://cdn.galaxycine.vn/media/2023/11/22/4_1700637856499.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-long-xuyen_1765787455141.jpg"
+   ]
+  },
+  {
+   "slug": "ca-mau",
+   "name": "Galaxy Cinema Sense City Cà Mau",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-ca-mau/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Tọa lạc tại vị trí đắc địa là Tầng 2, TTTM Co.opmart Cà Mau - Số 09 Trần Hưng Đạo, Phường Tân Thành, Tỉnh Cà Mau, cụm rạp thứ 8 của **Galaxy Cinema** - **Galaxy Cinema Sense City Cà Mau** có đến 6 phòng chiếu hiện đại với hai định dạng 2D và 3D, được xây dựng theo tiêu chuẩn quốc tế cùng hệ thống âm thanh vòm Dolby 7.1 giúp những bộ phim hay chất lượng tốt nhất.\n\nNgoài ra, là một thương hiệu đến từ TPHCM, **Galaxy Cinema** còn “ghi điểm” ở không gian trẻ trung, dịch vụ thân thiện. Đặc biệt, mức giá vô cùng “kinh tế” cũng là một ưu điểm bạn không thể bỏ qua **Galaxy Cinema Sense City Cà Mau**.\n\nSự xuất hiện của **Galaxy Cinema Sense City Cà Mau** sẽ giúp người dân đất mũi có thêm nhiều lựa chọn vui chơi giải trí. Chắc chắn rằng, việc thưởng thức các phim mới trong nước và quốc tế cùng bạn bè hay người yêu sẽ là một trải nghiệm hết sức tuyệt vời.",
+   "landscape": "https://cdn.galaxycine.vn/media/3/./3_250.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/3/./3_250.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-ca-mau-1_1698051537159.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-ca-mau-2_1698051541015.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-ca-mau-3_1698051544914.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-ca-mau-4_1698051549441.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-ca-mau_1765787194738.jpg"
+   ]
+  },
+  {
+   "slug": "sense-city-ben-tre",
+   "name": "Galaxy Cinema Sense City Bến Tre",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-ben-tre/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Nằm trong khu phức hợp mua sắm và giải trí Co.opmart-Sense City, tọa lạc trên cung đường nhộn nhịp và tấp nập nhất thành phố, **Galaxy Cinema Sense City Bến Tre** - Tầng 1, TTTM Sense City Bến Tre - Số 26A Trần Quốc Tuấn, Phường An Hội, Tỉnh Vĩnh Long là cụm rạp hiện đại đầu tiên xuất hiện trong khu vực. Với 5 phòng chiếu tối tân đều sẽ được trang bị hệ thống hình ảnh Digital đạt chuẩn, âm thanh Dolby 7.1, khả năng trình chiếu phim 3D chất lượng, sẽ đảm bảo những trải nghiệm tuyệt vời nhất, “đã tai đã mắt” nhất trong rạp chiếu bóng.\n\nVới chất lượng “mang Hollywood đến gần bạn”, nhưng giá vé tại **Galaxy Cinema Sense City Bến Tre** vẫn rất “Việt Nam”, vừa túi tiền với đa số người dân thành phố. Cùng với đội ngũ nhân viên chuyên nghiệp, phục vụ tận tình, thế giới điện ảnh tuyệt diệu ngày càng trở nên gần gũi và thân thuộc với mọi đối tượng khán giả ở mọi lứa tuổi.\n\nĐến ngay **Galaxy Cinema Sense City Bến Tre** -Tầng 1, TTTM Sense City Bến Tre - Số 26A Trần Quốc Tuấn, Phường An Hội, Tỉnh Vĩnh Long thưởng thức loạt phim hay phim mới xuất sắc nào!",
+   "landscape": "https://cdn.galaxycine.vn/media/4/./4_12.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/4/./4_12.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-ben-tre-1_1698053844082.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-ben-tre-2_1698053849001.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-ben-tre-4_1698053853519.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-ben-tre-5_1698053857288.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-ben-tre_1765787147996.jpg"
+   ]
+  },
+  {
+   "slug": "cinex-hanoi-centre",
+   "name": "Galaxy CineX Hanoi Centre",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cinex-hanoi-centre/",
+   "premiumSourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/galaxy-ha-noi-center/",
+   "premiumSlug": "galaxy-ha-noi-center",
+   "special": true,
+   "specialOrder": 1,
+   "description": "Tọa lạc tại **khu đất vàng Tiến Bộ**, **Galaxy CineX Hanoi Centre** (tầng 3, tòa Nam, Trung tâm thương mại Hanoi Centre – 175 Nguyễn Thái Học, phường Ô Chợ Dừa, Hà Nội) là món quà đặc biệt mà **Galaxy Cinema** dành tặng khán giả Thủ đô – nơi lưu giữ tinh thần của những di sản công nghiệp trong diện mạo điện ảnh hiện đại.\n\nTháng 12 này, hành trình điện ảnh của khán giả sẽ được nâng tầm với mùa phim cuối năm sôi động, quy tụ loạt phim mới phim hay như Avatar: Fire And Ash, Zootopia 2 hay Anaconda. Tất cả được trình chiếu bằng **công nghệ IMAX With Laser** và **Samsung** **Onyx Cinema LED** kết hợp **âm thanh Dolby Atmos thế hệ mới** – lần đầu tiên có mặt tại Hà Nội, mang đến chất lượng hình ảnh và âm thanh sống động đến từng chi tiết.\n\nKhông chỉ dừng lại ở công nghệ đỉnh cao, **Galaxy CineX Hanoi Centre** còn mang đến không gian điện ảnh đẳng cấp với hệ thống **phòng chiếu VIP** mang dấu ấn riêng. Aqualis gợi cảm giác lênh đênh giữa du thuyền sang trọng, Lagom đem đến nét tối giản ấm áp cho những ai yêu sự riêng tư, còn Romántico là góc lãng mạn dành cho các cặp đôi muốn tận hưởng khoảnh khắc ngọt ngào. Đặc biệt, **Cine de Kids** – phòng chiếu rực rỡ sắc màu kết hợp khu vui chơi **Cine de Play** cùng hệ thống **DIDIM Playground** hiện đại – mở ra thế giới giải trí trọn vẹn, nơi trẻ em thỏa sức vui chơi và gia đình cùng nhau tạo nên những kỷ niệm đáng nhớ.\n\nHệ thống **máy chiếu Laser** tiên tiến mang đến hình ảnh chân thực, độ tương phản cao và màu sắc sống động trong từng khung hình. Không chỉ nâng tầm trải nghiệm thị giác, công nghệ này còn thân thiện với môi trường khi tiêu thụ chỉ 1/3 điện năng so với máy chiếu truyền thống.\n\nĐến **Galaxy CineX Hanoi Centre**, khán giả còn được tận hưởng hành trình trải nghiệm đa giác quan với **CineMunch** – khu ẩm thực all-in-one hiện đại, nơi hương vị được hòa quyện trong không gian tinh tế. Bên cạnh đó, **Boulevard Lounge** – phòng chờ VIP sang trọng – là nơi lý tưởng để thư giãn, thưởng thức cocktail và thực đơn được chế biến tỉ mỉ bởi những đầu bếp tận tâm, khiến mỗi buổi xem phim trở nên trọn vẹn hơn bao giờ hết.\n\n**Mọi cảm nhận đa giác quan đều sẽ có tại** **rạp chiếu phim** **Galaxy CineX Hanoi Centre** vào **ngày 12.12.2025**, tại **tầng 3, tòa Nam, TTTM Hanoi Centre (Tiến Bộ Plaza) – 175 Nguyễn Thái Học, phường Ô Chợ Dừa, Hà Nội**. Bước ngoặt mới trong hành trình chinh phục khán giả Thủ đô, mở ra một điểm đến giải trí đẳng cấp và khác biệt vượt tầm kỳ vọng,",
+   "landscape": "https://cdn.galaxycine.vn/media/2025/12/11/750-galaxy-cinex-hanoi-centre_1765437237368.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema//Lobby-2-1775038144269-492e924b.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-7-1775556177646-a8a5b4f5.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-16-1775556177461-fab1d024.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/IMAX-5-1775556176879-f90aa499.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lobby-1-1775556177320-b23b6750.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lobby-2-1775556177410-bb030eb5.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve---hanoi-centre_1765787046614.jpg",
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-imax---hanoi-centre_1765787053319.jpg",
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-onyx-dolby-atmos---hanoi-centre_1765787058838.jpg"
+   ]
+  },
+  {
+   "slug": "cineo-vincom-dan-phuong",
+   "name": "Galaxy CineO Vincom Đan Phượng",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cineo-vincom-dan-phuong/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "**Galaxy CineO Vincom Đan Phượng** là cụm rạp chiếu phim thứ 3 của Galaxy Cinema ở thủ đô Hà Nội, tọa lạc tại tầng 4, TTTM Vincom Plaza Đan Phượng. Dự kiến ra mắt vào 28.08.2026.\n\nĐược biết đến là vùng đất giàu truyền thống lịch sử và văn hóa, Đan Phượng địa linh nhân kiệt có đến 155 di tích, trong đó có 38 di tích cấp quốc gia, 33 di tích cấp thành phố. Lấy cảm hứng từ bầu trời đầy gió của hội diều Bá Giang - hội thi thả diều lớn nhất ở miền Bắc, kiến trúc **Galaxy CineO Vincom Đan Phượng** kết hợp giữa tính bền vững, bề dày văn hóa lâu đời và sự trẻ trung, tươi mới của thời đại.\n\n**Galaxy CineO Vincom Đan Phượng** gồm 5 phòng được trang bị hệ thống máy chiếu tối tân, màn chiếu hiện đại cùng ghế ngồi êm ái. Với các tông màu ấm - đỏ, nâu, be làm chủ đạo, **Galaxy CineO Vincom Đan Phượng** mở ra một không gian giàu năng lượng tích cực, tràn đầy sức sống và dĩ nhiên rất thích hợp để check-in. Galaxy Cinema nổi tiếng về chất lượng đào tạo nhân viên kĩ lưỡng, với phương châm “vui lòng khách đến, vừa lòng khách đi”, mang lại cho quý khách hàng trải nghiệm xem phim tốt nhất.\n\nMùa cuối năm, hàng loạt phim chiếu rạp xuất sắc đua nhau ra rạp, hẹn Stars cùng gia đình, bạn bè ghé **Galaxy CineO Vincom Đan Phượng** để vui chơi và thưởng thức vô vàn phim mới phim hay.\n\n**Galaxy CineO Vincom Đan Phượng** - tầng 4, TTTM Vincom Plaza Đan Phượng đón khách từ 28.08.2026.",
+   "landscape": "https://cdn.galaxycine.vn/media/2026/9/4/galaxy-vincom-dan-phuong-500_1788495440542.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2026/9/4/galaxy-vincom-dan-phuong-500_1788495440542.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/9/4/galaxy-vincom-dan-phuong-2_1788495456241.jpg",
+    "https://cdn.galaxycine.vn/media/2026/9/4/galaxy-vincom-dan-phuong-1_1788495460352.jpg",
+    "https://cdn.galaxycine.vn/media/2026/9/4/galaxy-vincom-dan-phuong-3_1788495464661.jpg",
+    "https://cdn.galaxycine.vn/media/2026/9/4/galaxy-vincom-dan-phuong-5_1788495475195.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2026/8/24/bgv03-fa_1787539377931.jpg"
+   ]
+  },
+  {
+   "slug": "mipec-long-bien",
+   "name": "Galaxy Cinema Mipec Long Biên",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-mipec-long-bien/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Đến với **Galaxy Cinema Mipec Long Biên -** Tầng 6, Mipec Riverside Long Biên - Số 02 Long Biên, Phường Bồ Đề, Hà Nội, khán giả sẽ được thưởng thức các siêu phẩm của điện ảnh Việt Nam và thế giới tại một hệ thống rạp chiếu phim hiện đại đạt chuẩn Hollywood gồm 07 phòng chiếu công nghệ 2D &3D cùng hệ thống âm thanh Dolby 7.1 tiêu chuẩn quốc tế theo đúng tiêu chí “Mang Hollywood đến gần bạn”.\n\nCó thiết kế trẻ trung, dịch vụ thân thiện, **Galaxy Cinema Mipec Long Biên** mong muốn sẽ là địa điểm tụ họp của những người đam mê màn ảnh rộng, muốn thỏa sức vùng vẫy trong không gian điện ảnh vô cùng sống động và tận hưởng những bộ phim mới phim hay cùng lúc với các mọt phim thế giới.\n\nNgoài ra, với chính sách giá cả vô cùng hợp lý, những trải nghiệm điện ảnh chất lượng cao tại **Galaxy Cinema** không hề đắt đỏ với công chúng. Galaxy Cinema tự tin là người bạn đồng hành cho nhu cầu giải trí tổng hợp của đông đảo khán giả thủ đô.",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700639234996.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/11/22/1800_1700639234996.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-mipec-long-bien-1_1698745465411.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-mipec-long-bien-4_1698745470938.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-mipec-long-bien-2_1698745476496.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/31/galaxy-mipec-long-bien-3_1698745488907.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-mipec-long-bien_1765787475489.jpg"
+   ]
+  },
+  {
+   "slug": "aeon-tan-an",
+   "name": "Galaxy Cinema AEON Mall Tân An",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-aeon-tan-an/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Khai trương 23.09.2025, **Galaxy Cinema AEON Mall Tân An** tại Tầng 02, TTTM AEON Tân An - Số 84 Tuyến tránh Quốc lộ 1, Khu phố Bình Cư 3, Phường Long An, Tỉnh Tây Ninh là rạp chiếu phim đầu tiên của Galaxy Cinema ở tỉnh Tây Ninh.\n\nVới quyết tâm phục vụ tận tình cho bà con vùng Tây Nam Bộ, **Galaxy Cinema** trình làng diện mạo mới lạ, chưa từng có trong suốt hơn hai thập niên ra mắt. **Galaxy Cinema AEON Mall Tân An** có thiết kế độc đáo, bắt mắt - một thế giới điện ảnh sống động theo tiêu chí “More Than Movies. It‘s A Galaxy.”\n\nSắc đỏ nổi bật được chọn làm điểm nhấn chủ đạo cho **Galaxy Cinema AEON Mall Tân An**. Màu đỏ từ dải băng tường, trên những ô gạch tới đường viền gương… thể hiện sự mạnh mẽ, mang lại nguồn năng lượng tích cực cho không gian rạp. Điểm xuyến thêm màu trắng ấn tượng, rạp chiếu phim **Galaxy Cinema AEON Mall Tân An** ngập tràn cảm giác lễ hội trên từng centimet. Dãy hành lang rộng rãi phối màu dịu mắt, đánh đèn rực rỡ, thích hợp để checkin hàng loạt khung hình đậm chất cinema trước khi vào rạp xem phim.\n\nĐội ngũ nhân viên **Galaxy Cinema AEON Mall Tân An** đã qua tuyển chọn và đào tạo kĩ lưỡng với tiêu chí “vui lòng khách đến, vừa lòng khách đi” từ hệ thống **Galaxy Cinema**. Quý khách sẽ thoải mái tận hưởng và có trải nghiệm tuyệt vời nhất từ ngoài rạp, lúc vào phòng chiếu và tới khi ra về.\n\n**Galaxy Cinema AEON Mall Tân An** gồm 5 phòng chiếu, với 698 ghế. Hệ thống máy chiếu tối tân, màn hình sắc nét, mang đến trải nghiệm điện ảnh chân thật nhất. Rạp sẽ phục vụ quý khán giả Tây Nam Bộ loạt phim mới phim hay phim xuất sắc nhất từ phim Việt đến phim Thái Lan, Nhật Bản, Đài Loan, Hàn Quốc… và tất nhiên là cả những siêu phẩm Hollywood. Hàng loạt bom tấn điện ảnh như **Tử Chiến Trên Không**, **Quỷ Ăn Tạng 3**, **Zootopia 2** và dĩ nhiên là siêu bom tấn **Avatar: Fire And Ash**.\n\n**Galaxy Cinema AEON Mall Tân An** hân hạnh phục vụ quý khách từ 23.09.2025 tại Tầng 02, TTTM AEON Tân An - Số 84 Tuyến tránh Quốc lộ 1, Khu phố Bình Cư 3, Phường Long An, Tỉnh Tây Ninh.",
+   "landscape": "https://cdn.galaxycine.vn/media/2025/12/23/750-galaxy-vincom-vinh_1766459359941.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2025/12/23/750-galaxy-vincom-vinh_1766459359941.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2025/12/23/galaxy-vincom-vinh-1_1766459373032.jpg",
+    "https://cdn.galaxycine.vn/media/2025/12/23/galaxy-vincom-vinh-2_1766459377358.jpg",
+    "https://cdn.galaxycine.vn/media/2025/12/23/galaxy-vincom-vinh-4_1766459381956.jpg",
+    "https://cdn.galaxycine.vn/media/2025/12/23/galaxy-vincom-vinh-3_1766459385707.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-tan-an_1765787657344.jpg"
+   ]
+  },
+  {
+   "slug": "go-mall-ba-ria",
+   "name": "Galaxy Cinema GO! Bà Rịa",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-go-mall-ba-ria/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Là cụm rạp chiếu phim thứ 19 của Galaxy Cinema, **Galaxy Cinema GO! Bà Rịa** tọa lạc tại – Tầng 3 TTTM GO! Bà Rịa - trung tâm thương mại trọng yếu tại thành phố Bà Rịa. Đây là vị trí đắc địa bậc nhất, địa điểm tụ tập, vui chơi ưa thích của cả giới trẻ lẫn các gia đình.\n\nQuyết tâm đem đến trải nghiệm xem phim chiếu rạp tuyệt vời nhất cho quý khách hàng, **Galaxy Cinema GO! Bà Rịa** được trang bị các thiết bị tối tân hiện đại như màn hình sắc nét, hệ thống âm thanh vòm sống động, ghế ngồi êm ái… **Galaxy Cinema GO! Bà Rịa** chắc chắn sẽ làm giới trẻ choáng ngợp bởi không gian ấn tượng, tươi trẻ, mọi góc rạp đều có thể “sống ảo”. Ngoài ra, **Galaxy Cinema** còn nổi tiếng với đội ngũ nhân viên thân thiện, trẻ trung và được đào tạo bài bản, đảm bảo “vui lòng khách đến, vừa lòng khách đi”.\n\nVới thế mạnh của cụm rạp nội địa số 1 Việt Nam, **Galaxy Cinema GO! Bà Rịa** sẽ luôn mang đến cho quý khách hàng những phim mới, phim hay cùng các bom tấn trong và ngoài nước trong thời gian sớm nhất, đáp ứng trọn vẹn nhu cầu thưởng thức phim ảnh của quý khách hàng thành phố Bà Rịa.\n\n**Galaxy Cinema GO! Bà Rịa** - Tầng 3, TTTM GO! Mall Bà Rịa - Số 2A Nguyễn Đình Chiểu, Phường Bà Rịa, TP.HCM hân hạnh phục vụ quý khách!",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/10/17/go-mall-5_1697516787722.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/10/17/go-mall-5_1697516787722.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/24/sanh-rap_1698118281139.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/24/hanh-lang_1698118290698.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/24/hanh-lang-rap_1698118297651.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/24/phong-chieu_1698118302985.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-go-mall-ba-ria_1765787253728.jpg"
+   ]
+  },
+  {
+   "slug": "hai-phong",
+   "name": "Galaxy Cinema Hải Phòng",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-hai-phong/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Nằm ở khu vực trung tâm thành phố hoa phượng đỏ, **Galaxy Cinema Hải Phòng** tọa lạc ở khu đất vàng Tầng 7, TTTM Nguyễn Kim - 104 Lương Khánh Thiện, Phường Gia Viên, TP. Hải Phòng. Cụm rạp mới nhất có 06 phòng chiếu – hơn 700 chỗ ngồi và có cả ghế đôi. Tất cả được trang bị tối tân, đúng chuẩn Hollywood, có khả năng trình chiếu cả định dạng 2D và 3D cùng hệ thống âm thanh vòm Dolby 7.1.\n\nLà thương hiệu dành cho giới trẻ, **Galaxy Cinema** ghi điểm ở mức giá “kinh tế” cũng như dịch vụ thân thiện hàng đầu Việt Nam. Ngoài ra, không gian rạp chiếu phim ấn tượng và đậm chất điện ảnh còn giúp **Galaxy Cinema Hải Phòng** trở thành điểm đến khó thể bỏ qua vào dịp cuối tuần.\n\nChắc chắn rằng, sự xuất hiện của **Galaxy Cinema Hải Phòng** sẽ giúp cho giới trẻ của thành phố có thêm lựa chọn khi muốn thưởng thức những phim hay nhất phim mới nhất trong - ngoài nước cùng bạn bè và người yêu. Với **Galaxy Cinema Hải Phòng**, mỗi lần xem phim đều là trải nghiệm hết sức tuyệt vời.",
+   "landscape": "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-hai-phong-4_1698055519119.jpg",
+   "cover": "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-hai-phong-4_1698055519119.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-hai-phong-1_1698055533523.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-hai-phong-2_1698055537815.jpg",
+    "https://cdn.galaxycine.vn/media/2023/10/23/galaxy-hai-phong-3_1698055542021.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2025/12/15/gia-ve-hai-phong_1765787330506.jpg"
+   ]
+  },
+  {
+   "slug": "aeon-mall-ha-long",
+   "name": "Galaxy Cine+ AEON Mall Hạ Long",
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/galaxy-cine-aeon-mall-ha-long/",
+   "premiumSourceUrl": null,
+   "premiumSlug": null,
+   "special": false,
+   "specialOrder": null,
+   "description": "Thành phố Quảng Ninh là điểm dừng mới nhất của Galaxy Cinema – Rạp chiếu phim có màn hình **Dolby Vision+Atmos** lớn nhất Việt Nam - **Galaxy Cine+ AEON Mall Hạ Long** sắp mở cửa đón khách từ 11.11.2026.\n\nVới thiết kế lấy cảm hứng từ cảng tàu buồm, **Galaxy Cine+ AEON Mall Hạ Long** đậm chất cổ điển, đầy sang trọng và nổi bật tại Tầng 3 – TTTM AEON Mall Hạ Long – Số 288 Đường Cái Lân, phường Bãi Cháy, Thành phố Quảng Ninh.\n\n**Galaxy Cine+AEON Mall Hạ Long** có 7 phòng chiếu phim hiện đại, đáp ứng đủ mọi nhu cầu từ quý khách hàng. Không gian rạp chiếu phim tựa bãi cát vàng đầy nắng được bao bọc bởi những cánh buồm đón gió phủ khắp trần phòng. Quầy bắp nước là điểm nhấn đặc biệt khi được thiết kế tối giản, gợi nhớ bãi cọc cầu cảng.\n\nCác phòng chiếu đều sở hữu công nghệ tối tân, màn hình sắc nét, ghế ngồi êm ái, đảm bảo quý khán giả thoải mái thưởng thức điện ảnh suốt hai tiếng, thậm chí là ba tiếng khi đắm chìm vào các phim bom tấn. Rạp X-Harbor đẳng cấp, sang trọng, trang bị ghế công thái học thoải mái ngả lưng, giá vé cũng xứng tầm trải nghiệm. Ngoài ra, **Galaxy Cine+AEON Mall Hạ Long** còn có phòng chiếu gia đình đầu tiên tại Hạ Long – Cine de Kids sặc sỡ, bắt mắt, siêu thoải mái cùng khu vui chơi gia đình Cine de Play.\n\nĐặc biệt, “vedette” của **Galaxy Cine+AEON Mall Hạ Long** chính là phòng chiếu sử dụng công nghệ **Dolby Vision+Atmos**. Màn hình tối ưu công nghệ hình ảnh, độ sáng vượt trội, độ tương phản tiệm cận vô hạn. Âm thanh đa kênh, đa đối tượng, chuẩn Dolby.\n\n**Galaxy Cine+ AEON Mall Hạ Long** đón khách từ 11.11.2026 với hàng chục ngàn phần quà hấp dẫn cùng đội ngũ nhân viên được đào tạo kĩ lưỡng, chất lượng phuc vụ nổi tiếng “vui lòng khách đến vừa lòng khách đi”. Thêm nữa, quy trình mua vé nhanh chóng từ online tới offline - “1 bước vào rạp”, **Galaxy Cine+ AEON Mall Hạ Long** chắc chắn sẽ đem đến cho quý khách thành phố Hạ Long nói riêng và khu vực Quảng Ninh nói chung trải nghiệm mới “vượt tầm điện ảnh”.\n\nTới ngay **Galaxy Cine+ AEON Mall Hạ Long** – Tầng 3 – TTTM AEON Mall Hạ Long – Số 288 Đường Cái Lân, phường Bãi Cháy, Thành phố Quảng Ninh thưởng thức phim mới phim hay, bom tấn trong và ngoài nước và nhận quà thôi nào!",
+   "landscape": "https://cdn.galaxycine.vn/media/2026/11/6/750-galaxy-cine--aeon-mall-ha-long_1793956544604.png",
+   "cover": "https://cdn.galaxycine.vn/media/2026/11/6/750-galaxy-cine--aeon-mall-ha-long_1793956544604.png",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/11/6/galaxy-cine--aeon-mall-ha-long-5_1793956570457.png",
+    "https://cdn.galaxycine.vn/media/2026/11/6/galaxy-cine--aeon-mall-ha-long-1_1793956575553.jpg",
+    "https://cdn.galaxycine.vn/media/2026/11/6/galaxy-cine--aeon-mall-ha-long-2_1793956580935.jpg",
+    "https://cdn.galaxycine.vn/media/2026/11/6/galaxy-cine--aeon-mall-ha-long-4_1793956588056.jpg",
+    "https://cdn.galaxycine.vn/media/2026/11/6/galaxy-cine--aeon-mall-ha-long-3_1793956593234.jpg"
+   ],
+   "priceTables": [
+    "https://cdn.galaxycine.vn/media/2026/11/3/gia-ve---aeon-mall-ha-long-01_1793699181482.jpg",
+    "https://cdn.galaxycine.vn/media/2026/11/3/gia-ve---aeon-mall-ha-long-02_1793699189896.jpg"
+   ]
+  }
+ ],
+ "experiences": [
+  {
+   "slug": "onyx-x-dolby-atmos",
+   "title": "ONYX X DOLBY ATMOS",
+   "category": "experience-technology",
+   "order": 0,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/onyx-x-dolby-atmos/",
+   "body": "Phòng chiếu **ONYX X DOLBY ATMOS** tiên phong thiết lập chuẩn mực rạp chiếu thế hệ mới tại Hà Nội khi đồng bộ trang bị màn hình **Samsung Onyx Cinema LED** - màn hình LED dành cho rạp chiếu phim đầu tiên trên thế giới đạt chứng nhận Digital Cinema Initiatives (DCI) cùng hệ thống loa trần **Dolby Atmos** mang đến trải nghiệm âm thanh vòm bao trùm đa chiều, vượt xa chuẩn âm thanh vòm truyền thống.\n\n**Màn hình Samsung Onyx Cinema LED: Tái định nghĩa chuẩn mực hình ảnh cao cấp cho rạp phim**\n\nMàn hình mang đến trải nghiệm hình ảnh 4K HDR với độ chính xác màu sắc cao, sắc đen sâu và độ tương phản gần như vô hạn. Nhờ công nghệ LED tự phát sáng, Onyx khắc phục những giới hạn của máy chiếu truyền thống như nhạt màu, giảm độ nét, thiếu nhất quán trong các cảnh sáng - tối. Màn hình đạt độ sáng tối đa lên đến 300 nits (87.6fL), cao gấp 6 lần tiêu chuẩn rạp chiếu thông thường, giúp tái hiện trọn vẹn ý đồ hình ảnh của nhà làm phim, đồng thời đảm bảo sự thoải mái cho mắt người xem. Với tần số quét lên đến 4K 120Hz, mọi chuyển động được thể hiện mượt mà, sắc nét đến từng chi tiết, mang lại trải nghiệm điện ảnh sống động và chân thực hơn bao giờ hết. Samsung Onyx Cinema LED được phát triển với mục tiêu tối ưu hiệu suất vận hành lâu dài. Hệ thống tản nhiệt chủ động và thụ động giúp màn hình hoạt động ổn định trong thời gian dài, duy trì chất lượng hình ảnh và độ bền linh kiện. Đây cũng là màn hình LED dành cho rạp chiếu phim đầu tiên và duy nhất hiện nay có chế độ bảo hành lên đến 10 năm, thiết lập chuẩn mực mới về độ tin cậy trong công nghệ màn hình.\n\n**Dolby Atmos mang đến trải nghiệm âm thanh vòm bao trùm đa chiều**\n\nPhòng chiếu được trang bị máy chủ đa phương tiện tích hợp Dolby Integrated Media Server IMS3000, hệ thống khuếch đại Dolby Multichannel Amplifiers và hệ thống loa kênh màn hình Dolby System 131 Screen Channel Speaker, mang đến trải nghiệm điện ảnh nhập vai trọn vẹn cho khán giả. Hệ thống này cho phép hỗ trợ chiếu phim với chất lượng âm thanh vượt trội, được thiết kế nhằm mang đến âm thanh mạnh mẽ, rõ nét và đồng đều cho mọi vị trí ghế ngồi.\n\nVượt xa khái niệm âm thanh vòm truyền thống, Dolby Atmos đưa khán giả đắm mình vào thế giới điện ảnh với hệ thống giúp âm thanh di chuyển mượt mà, bao trùm toàn bộ không gian rạp, thậm chí cả trên cao. Với nhiều lớp âm thanh chi tiết sắc sảo, Dolby Atmos tái hiện chân thật chuyển động của con người, không gian, sự vật,... giúp khán giả có cảm giác như đang sống trong từng phân cảnh.",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Screenshot-2026-03-27-150941-1774599004581-409fdb5b.png",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Onyx-3-1775462661936-7daa5296.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Onyx-4-1775462669877-e71769fb.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Onyx-6-1775462679195-861facf1.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Onyx-5-1775462683001-6e0bfdc5.jpg"
+   ]
+  },
+  {
+   "slug": "imax-with-laser",
+   "title": "IMAX WITH LASER",
+   "category": "experience-technology",
+   "order": 1,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/imax-with-laser/",
+   "body": "**Phòng chiếu IMAX with Laser đầu tiên tại Việt Nam - Tiên phong công nghệ trình chiếu IMAX with Laser**\n\nCông nghệ mang đến trải nghiệm điện ảnh đỉnh cao với màn hình tỷ lệ 1.43:1 hoặc 1.90:1, tốc độ khung hình lên đến 120fps và máy chiếu IMAX Laser 4K, cho hình ảnh sắc nét vượt trội, độ tương phản sâu và màu sắc sống động, mở rộng tối đa tầm nhìn và khiến cảm giác như khán giả đang “bước vào bên trong bộ phim”. Trải nghiệm còn được nâng tầm với âm thanh chính xác IMAX thế hệ mới và công nghệ âm thanh đa kênh, mang đến dải động lớn hơn, được tinh chỉnh đồng đều trong toàn bộ không gian rạp, mang đến cảm giác nhập vai sống động cả về hình ảnh lẫn âm thanh.\n\nNgoài hệ thống công nghệ IMAX with Laser, phòng chiếu còn được trang bị ghế bọc da cao cấp được thiết kế dạng bậc thang với khoảng cách giữa các dãy ghế vô cùng rộng rãi, thoải mái để tận hưởng và trải nghiệm diện ảnh một cách trọn vẹn nhất.",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/26-b-trc-8643-pano_1767776123782.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/26-b-trc-8643-pano_1767776123782.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/26-b-trc-8591-pano_1767776132948.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/-trc8342_1767776199706.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/imax01-1775619161161-52f8cd3a.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/imax02-1775619161183-424334cb.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/imax03-1775619161353-fc08f338.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/imax05-1775619161313-539951df.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/imax06-1775619161192-18299d99.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/imax08-1775619161330-52158938.jpg"
+   ]
+  },
+  {
+   "slug": "romantico",
+   "title": "ROMÁNTICO",
+   "category": "experience-style",
+   "order": 0,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/romantico/",
+   "body": "**Phòng chiếu ROMÁNTICO** là nơi những cung bậc cảm xúc giữa các cặp đôi được nâng niu và là địa điểm hẹn hò vô cùng lí tưởng. Vượt xa định nghĩa xem phim thông thường, **ROMÁNTICO** như một khu vườn tình yêu đích thực - ấm áp, sang trọng và tinh tế trong từng chi tiết nhưng không kém phần riêng tư và thư giãn. Mỗi thước phim được nâng tầm với hệ thống máy chiếu laser màu sắc sống động, độ sáng rực rỡ kết hợp cùng công nghệ âm thanh Dolby 7.1, mang đến những trải nghiệm chân thực và hoàn hảo. Chất lượng dịch vụ cũng được chăm chút kĩ lưỡng với:\n\n- Quyền lợi check in ưu tiên và tận hưởng tiện nghi riêng biệt trong khi chờ đợi\n\n- Ghế da cao cấp đa chế độ từ ngồi đến nằm, thoải mái tận hưởng suốt thời gian xem phim\n\n- Ấm áp với chăn lông mềm mại tại ghế ngồi\n\n- Ẩm thực được phục vụ tận nơi",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Romantico-1-1-1775104236949-86016b61.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Romantico-2-1775465084910-4fb6b43a.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Romantico-3-1775465084994-9ecad971.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Romantico-4-1775465085124-d429b925.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Romantico-7-1775465085140-6cb09d9f.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Romantico-8-1775465085093-59ce0e8e.jpg"
+   ]
+  },
+  {
+   "slug": "lagom",
+   "title": "LAGOM ",
+   "category": "experience-style",
+   "order": 1,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/lagom/",
+   "body": "Bước vào **LAGOM** là bước vào một thế giới nơi công nghệ hòa quyện tinh tế cùng nghệ thuật cảm xúc. Lấy cảm hứng từ triết lý **LAGOM** của Thụy Điển - Vừa đủ, Cân bằng và trọn vẹn, không gian phòng chiếu được bao phủ bởi những gam màu be nhẹ nhàng, ấm áp, tạo nên một không khí thanh lịch, trầm ổn, nơi mọi ồn ào của cuộc sống dường như được bỏ lại phía sau cánh cửa. Công nghệ trình chiếu sử dụng hệ thống máy chiếu tiên tiến cùng âm thanh Dolby 7.1 sống động nhưng hòa quyện tuyệt vời để không phá vỡ sự tĩnh tại của thiết kế phòng chiếu.\n\nGhế da tại **LAGOM** được cung cấp bởi BoConcept, hỗ trợ ôm sát và nâng đỡ cơ thể hoàn hảo, đi kèm với chất lượng dịch vụ chuyên biệt cho các phòng chiếu cao cấp:\n\n- Quyền lợi check in ưu tiên và tận hưởng tiện nghi riêng biệt trong khi chờ đợi\n\n- Ghế da cao cấp đa chế độ từ ngồi đến nằm, thoải mái tận hưởng suốt thời gian xem phim\n\n- Ấm áp với chăn lông mềm mại tại ghế ngồi\n\n- Ẩm thực được phục vụ tận nơi",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom-2-1776237953476-8d01dfa6.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom-2-1776237961134-ac05c571.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom-3-1776237961897-c14634ec.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom01-1776237962049-f9943dfb.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom02-1776237961646-4459bc24.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom04-1776237961996-966ddfdb.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom05-1776237962177-183db9d7.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Lagom06-1776237961385-71a051d4.jpg"
+   ]
+  },
+  {
+   "slug": "aqualis",
+   "title": "AQUALIS",
+   "category": "experience-style",
+   "order": 2,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/aqualis/",
+   "body": "Không gian phòng chiếu **AQUALIS** sang trọng lấy cảm hứng từ những chiếc du thuyền hiện đại mang đậm hơi thở đại dương, nơi bắt đầu một hành trình thoát khỏi guồng quay thường nhật để đám mình vào trải nghiệm điện ảnh. Không chỉ là thiết kế độc đáo, **AQUALIS** còn sở hữu hệ thống trình chiếu và âm thanh hoàn hảo, cùng chất lượng dịch vụ vượt trội và khác biệt:\n\n- Quyền lợi check in ưu tiên và tận hưởng tiện nghi riêng biệt trong khi chờ đợi\n\n- Ghế da cao cấp đa chế độ từ ngồi đến nằm, thoải mái tận hưởng suốt thời gian xem phim\n\n- Ấm áp với chăn lông mềm mại tại ghế ngồi\n\n- Ẩm thực được phục vụ tận nơi",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Aqualis-1-1776240151736-b99177d5.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Aqualis-1-1776240157614-5f0ebaff.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Aqualis-2-1776240157949-5d53bff5.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Aqualis-3-1776240158065-2572e8d8.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Aqualis-5-1776240157982-cad06a3a.jpg"
+   ]
+  },
+  {
+   "slug": "laurus",
+   "title": "LAURUS",
+   "category": "experience-style",
+   "order": 3,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/laurus/",
+   "body": "Trong tiếng Hy Lạp cổ, **LAURUS** biểu trưng cho \"Vòng nguyệt quế\" - một biểu tượng bất diệt của vinh quang và chiến thắng. Mang tinh thần ấy vào không gian phòng chiếu, **LAURUS** được kiến tạo với tông màu đen xám tối giản nhưng thanh lịch và đầy quyền lực, nơi mọi chi tiết đều được tinh chỉnh để tôn vinh sự tinh tế và đẳng cấp. Hệ thống máy chiếu Laser tái hiện hình ảnh sắc nét, kết hợp hài hòa cùng công nghệ âm thanh Dolby 7.1 mang đến trải nghiệm âm thanh sống động và đầy cảm xúc, khiến mỗi khoảnh khắc trên màn ảnh đều trở nên chân thực và mạnh mẽ.\n\n**LAURUS** không chỉ là một phòng chiếu phim, **LAURUS** còn mang đến trải nghiệm tuyệt vời về dịch vụ với:\n\n- Quyền lợi check in ưu tiên và tận hưởng tiện nghi riêng biệt trong khi chờ đợi\n\n- Ghế da cao cấp đa chế độ từ ngồi đến nằm, thoải mái tận hưởng suốt thời gian xem phim\n\n- Ấm áp với chăn lông mềm mại tại ghế ngồi\n\n- Ẩm thực được phục vụ tận nơi",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Laurus04-1776238197310-48c06e72.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Laurus02-1776238203559-28bba5eb.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Laurus04-1776238203546-c67ed56d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Laurus05-1776238203495-bb904ef5.jpg"
+   ]
+  },
+  {
+   "slug": "cine-de-kids",
+   "title": "CINE DE KIDS",
+   "category": "experience-style",
+   "order": 4,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/cine-de-kids/",
+   "body": "Phòng chiếu **CINE DE KIDS** lần đầu tiên có mặt tại Hà Nội, được thiết kế chuyên biệt dành riêng cho các khán giả nhí với không gian vui tươi, tràn đầy màu sắc, nơi các bé và gia đình có thể đắm chìm trong hành trình điện ảnh theo cách tự nhiên và trọn vẹn nhất. Trải nghiệm kết hợp giữa công nghệ hiện đại với hệ thống máy chiếu tiên tiến mang đến hình ảnh sắc nét, rực rỡ, cùng dàn âm thanh sống động. Sự thoải mái của các bé luôn được đặt lên hàng đầu với ghế bọc da siêu mềm mại, êm ái và đầy màu sắc, cho phép các bé tự do nhún nhảy và tận hưởng mà không hề bị gò bó.\n\nTích hợp ngay trong không gian phòng chiếu là khu vực giải trí với **cầu trượt khổng lồ** cùng đồ chơi hấp dẫn, tất cả đều được chế tác từ vật liệu cao cấp đạt tiêu chuẩn an toàn, biến mỗi buổi xem phim thành hành trình vui chơi sôi động, trọn vẹn niềm vui và sự khám phá cho các bạn nhỏ và cả gia đình.",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-2-1776233383322-39977b4d.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-1-1776233389024-66ca571c.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-2-1776233389837-017794fc.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-1776233389945-184cbd5d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/CinedeKids1-1776233389313-11d591d0.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-15-1776233389180-0a7cee06.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-16-1776233389346-91691b66.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-23-1776233389338-40cdd62f.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Rap-chieu-phim-Galaxy-Hue-Avalo-Cine-de-Kids-9-A-1776233389612-2722a268.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3242-1776233389213-480dc8ad.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3243-1776233389735-28b44356.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3603-1776233389774-2323af51.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3606-1776233389416-ef277d89.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3620-Pano-1776233389532-2e84dd1b.jpg"
+   ]
+  },
+  {
+   "slug": "boulevard-lounge",
+   "title": "BOULEVARD LOUNGE",
+   "category": "experience-amenity",
+   "order": 0,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/boulevard-lounge/",
+   "body": "Lấy cảm hứng từ vẻ hào nhoáng và đầy mê hoặc của những sân khấu Broadway danh giá, **Boulevard Lounge** được kiến tạo như một không gian phòng chờ đậm chất thượng lưu, nơi sự tinh tế hòa quyện cùng cảm giác ấm cúng trong từng chi tiết nội thất, và quầy bar cao cấp trở thành điểm nhấn của trải nghiệm.\n\nTại đây, mỗi khoảnh khắc đều được nâng tầm với dịch vụ chuẩn mực, nơi thực đơn được tuyển chọn kỹ lưỡng và những ly cocktail/mocktail được pha chế điêu luyện bởi đội ngũ bartender giàu kinh nghiệm. Đi cùng là những món bánh nhẹ tinh tuyển, góp phần hoànthiện một hành trình thưởng thức trọn vẹn.\n\nKhông chỉ là nơi dừng chân trước giờ chiếu, **Boulevard Lounge** còn là chốn riêng tư lý tưởng để thư giãn, trò chuyện và tận hưởng những phút giây tinh tế. Một điểm hẹn phong cách dành cho những cuộc gặp gỡ đầy cảm hứng—nơi mỗi ly đồ uống, mỗi khoảnh khắc đều góp phần tạo nên một trải nghiệm điện ảnh đậm dấu ấn và khó quên.",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-2-1776229506267-e5669150.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-1-1776229514181-d95c4982.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-2-1776229514565-5883632d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-3-1776229515379-ada8ca84.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-4-1776229514845-f3ae2b9d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-5-1776229515438-6257d99a.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-6-1776229514540-59f24eac.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-7-1776229514585-10b4efe4.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard-8-1776229515284-874afc2b.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard01-1776229514872-b36b9e9c.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard02-1776229515331-4ab967bf.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Boulevard03-1776229515157-efd7a252.jpg"
+   ]
+  },
+  {
+   "slug": "cine-de-play",
+   "title": "CINE DE PLAY",
+   "category": "experience-amenity",
+   "order": 1,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/cine-de-play/",
+   "body": "**CINE DE PLAY** ra đời như một ốc đảo giải trí thu nhỏ ngay trong khuôn viên sảnh rạp dành riêng cho khán giả nhí, đáp ứng nhu cầu giải trí trong khi chờ đợi\n\nKhu vực vui chơi với nhà bóng đầy sắc màu, hấp dẫn cùng thiết kế đệm lót sàn êm ái và an toàn, khuyến khích các bé tự do vận động và thỏa sức sáng tạo trước giờ vào xem phim. **CINE DE PLAY** không chỉ là một khu vui chơi trong rạp mà còn là nơi lưu giữ những khoảnh khắc tràn ngập niềm vui và thư giãn cho cả gia đình.",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/CinedePlay2-1776232101218-e05bb1c1.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-4-1776232108970-46adf52d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-8-1776232109323-34ffccf2.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-10-1776232109133-8cf7f3b3.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/CinedePlay1-1776232109225-4fc46b2d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/CinedePlay2-1776232109240-69f46069.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-24-1776232109106-c32eb876.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_2885-1776232109073-c078ea7f.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_2906-1776232770881-63b23f97.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_2907-1776232771264-87bb2173.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3275-1776232771313-a943e0f4.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3309-1776232771479-6a4e39fa.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3313-1776232771535-245263ef.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3710-Pano-1-1776232771428-455543c6.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3719-Pano-1-1776232771227-fbfe67a2.jpg"
+   ]
+  },
+  {
+   "slug": "cinemunch-eatery",
+   "title": "CINEMUNCH EATERY",
+   "category": "experience-amenity",
+   "order": 2,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/cinemunch-eatery/",
+   "body": "Sẵn sàng đánh thức mọi giác quan tại **CineMunch Eatery** — nơi ẩm thực giao thoa cùng điện ảnh, kiến tạo một hành trình trải nghiệm trọn vẹn và đầy cảm hứng ngay trong lòng rạp chiếu.\n\nThực đơn được tuyển chọn phong phú, cân bằng giữa sự tiện lợi và tinh tế, từ những lựa chọn nhẹ nhàng với các loại bánh ngọt đến các món ăn vặt với công thức riêng mang dấu ấn đặc biệt — tất cả được thiết kế để chiều lòng mọi khẩu vị, trong mọi khoảnh khắc trước giờ chiếu.\n\nVới sự tiện nghi tối ưu và lựa chọn đa dạng phù hợp cho mọi đối tượng, **CineMunch Eatery** không chỉ là điểm dừng chân ẩm thực, mà còn là mảnh ghép hoàn hảo cho trải nghiệm giải trí “all-in-one” tại các hệ thống rạp chiếu phim của Galaxy.",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cinemunch2-1776247047118-c1c8f421.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/CineMunch02-1776247053956-23ca178d.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cinemunch2-1776247054082-85b72f48.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/PHI-Anh-chup-3-1776247054549-06f6c4e0.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3330-1776247054580-dddd6b9a.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3364-1776247054680-abd62d51.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3785-1776247054341-5939aa93.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3801-1776247054037-f1e57ad8.jpg"
+   ]
+  },
+  {
+   "slug": "didim-playground",
+   "title": "DIDIM PLAYROUND",
+   "category": "experience-amenity",
+   "order": 3,
+   "sourceUrl": "https://www.galaxycine.vn/rap-gia-ve/premium-hall/didim-playground/",
+   "body": "**DIDIM PLAYGROUND** là một trong những công nghệ tiên phong lần đầu tiên xuất hiện tại Việt Nam, mang đến một trải nghiệm thể chất hoàn toàn mới cho khán giả nhí tại khu vui chơi **Cine De Play**.\n\nVới hệ thống cảm biến thông minh và nền tảng kỹ thuật số, DIDIM biến sàn nhà thành một “sân chơi ảo”, nơi các bé có thể tham gia các thử thách vận động, trò chơi tương tác và các hoạt động thi đấu vui nhộn mà không cần thiết bị cầm tay hay dụng cụ phức tạp.\n\nHệ thống trò chơi của DIDIM Playground thích hợp cho các bé yêu vận động ở mọi lứa tuổi, các bé có thể chơi cùng nhau hoặc chơi cùng gia đình mà không giới hạn số lượng và thời gian chơi.",
+   "cover": "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-9-1776224274219-3fd5d4de.jpg",
+   "gallery": [
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-4-1776224289797-1cc792eb.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-7-1776224289951-729240a8.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-9-1776224289879-341061fd.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/Cine-de-Kids-10-1776224289990-a8a0f3c6.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3710-Pano-1-1776224290030-4a516624.jpg",
+    "https://cdn.galaxycine.vn/media/2026/4/23/premium_cinema/TRC_3719-Pano-1-1776224290525-d22c4500.jpg"
+   ]
+  }
+ ]
+}

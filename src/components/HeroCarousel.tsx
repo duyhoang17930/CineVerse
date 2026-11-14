@@ -1,11 +1,17 @@
 import { useState } from 'react'
 
-export function HeroCarousel({ images }: { images: readonly { src: string; alt: string }[] }) {
+export function HeroCarousel({
+  images,
+  label = 'Phim và sự kiện nổi bật',
+}: {
+  images: readonly { src: string; alt: string }[]
+  label?: string
+}) {
   const [active, setActive] = useState(0)
   if (!images.length) return null
   const move = (delta: number) => setActive((active + delta + images.length) % images.length)
   return (
-    <section className="hero-carousel" aria-label="Phim và sự kiện nổi bật">
+    <section className="hero-carousel" aria-label={label}>
       <div className="hero-track">
         {[-1, 0, 1].map((offset) => {
           const i = (active + offset + images.length) % images.length
