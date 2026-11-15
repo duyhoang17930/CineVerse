@@ -260,9 +260,11 @@ export async function addSupportCaseNote(
     .digest('hex')
 
   return inTransaction(pool, async (client) => {
+    // Notes are append-only. The unique key and INSERT ... ON CONFLICT below
+    // serialize retries without requiring UPDATE privileges on the note table.
     const prior = await client.query<{ case_id: string; request_fingerprint: string }>(
       'select case_id, request_fingerprint from support.staff_notes ' +
-        'where staff_id = $1 and idempotency_key_hash = $2 for update',
+        'where staff_id = $1 and idempotency_key_hash = $2',
       [staffId, idempotencyHash],
     )
     if (prior.rows[0]) {

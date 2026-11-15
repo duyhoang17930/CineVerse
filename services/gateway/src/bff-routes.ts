@@ -1355,7 +1355,8 @@ async function proxyCatalogStaffRequest(
             : { body: JSON.stringify(options.body) }),
         cache: 'no-store',
         redirect: 'manual',
-        signal: AbortSignal.timeout(5_000),
+        // Artwork storage and signing need the same allowance as source-media uploads.
+        signal: AbortSignal.timeout(options.rawBody ? 45_000 : 5_000),
       })
     } catch (error) {
       const timedOut = error instanceof Error && error.name === 'TimeoutError'

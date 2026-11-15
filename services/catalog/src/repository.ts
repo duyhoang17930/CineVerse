@@ -1530,12 +1530,15 @@ export async function reviewStaffMediaRights(
           replay = true
           return
         }
+        // The security-definer function below atomically checks the version and
+        // transition while updating. Runtime readers must not lock media_assets,
+        // which would require direct UPDATE privileges on this protected table.
         const current = await client.query<{
           updated_at: string
           rights_status: string
           rights_end: string | null
         }>(
-          'select updated_at::text as updated_at, rights_status, rights_end::text as rights_end from catalog.media_assets where id = $1 for update',
+          'select updated_at::text as updated_at, rights_status, rights_end::text as rights_end from catalog.media_assets where id = $1',
           [input.assetId],
         )
         if (!current.rows[0]) {

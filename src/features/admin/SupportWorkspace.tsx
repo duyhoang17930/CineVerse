@@ -41,6 +41,7 @@ export function SupportWorkspace({
 function SupportCaseQueue() {
   const [status, setStatus] = useState<SupportCaseStatus | ''>('')
   const [referenceInput, setReferenceInput] = useState('')
+  const [referenceError, setReferenceError] = useState('')
   const [reference, setReference] = useState('')
   const [cursor, setCursor] = useState<string | undefined>()
   const [previousCursors, setPreviousCursors] = useState<Array<string | undefined>>([])
@@ -86,9 +87,20 @@ function SupportCaseQueue() {
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const value = referenceInput.trim()
+    if (
+      value &&
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+    ) {
+      setReferenceError(
+        'Vui lòng nhập đầy đủ mã UUID của yêu cầu, ví dụ: 123e4567-e89b-42d3-a456-426614174000.',
+      )
+      return
+    }
+    setReferenceError('')
     setCursor(undefined)
     setPreviousCursors([])
-    setReference(referenceInput.trim())
+    setReference(value)
   }
 
   return (
@@ -124,8 +136,13 @@ function SupportCaseQueue() {
           <input
             className="mt-1.5 block h-10 w-72 max-w-full rounded-xl border border-[#d9d9de] bg-white px-3 font-mono text-xs outline-none focus:border-[#034ea2] focus:ring-2 focus:ring-[#034ea2]/15"
             placeholder="Dán đầy đủ UUID của yêu cầu"
+            aria-invalid={Boolean(referenceError)}
+            aria-describedby={referenceError ? 'support-reference-error' : undefined}
             value={referenceInput}
-            onChange={(event) => setReferenceInput(event.target.value)}
+            onChange={(event) => {
+              setReferenceInput(event.target.value)
+              setReferenceError('')
+            }}
           />
         </label>
         <button className="admin-button admin-button-primary" type="submit">Tìm kiếm</button>
@@ -135,6 +152,7 @@ function SupportCaseQueue() {
             type="button"
             onClick={() => {
               setReferenceInput('')
+              setReferenceError('')
               setReference('')
               changeFilter('')
             }}
@@ -143,6 +161,11 @@ function SupportCaseQueue() {
           </button>
         )}
       </form>
+      {referenceError && (
+        <p id="support-reference-error" className="mt-2 text-sm text-red-700" role="alert">
+          {referenceError}
+        </p>
+      )}
 
       {error && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">

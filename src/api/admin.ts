@@ -401,6 +401,17 @@ export async function adminApiRequest<T>(route: string, init?: RequestInit): Pro
     if (error instanceof PublicApiError && error.status === 401 && typeof window !== 'undefined') {
       window.dispatchEvent(new Event('cineverse:admin-session-expired'))
     }
+    if (error instanceof PublicApiError) {
+      const messages: Record<string, string> = {
+        INTERNAL_ERROR: 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
+        CATALOG_TIMEOUT: 'Yêu cầu danh mục mất quá nhiều thời gian. Vui lòng thử lại.',
+        CATALOG_UNAVAILABLE: 'Dịch vụ danh mục tạm thời không khả dụng. Vui lòng thử lại sau.',
+      }
+      const message = messages[error.code ?? '']
+      if (message) {
+        throw new PublicApiError(message, error.status, error.code, error.requestId)
+      }
+    }
     throw error
   }
 }
