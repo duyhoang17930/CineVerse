@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Link } from '../components'
+import { Button, Link, useNavigate } from '../components'
 import { publicApi } from '../api/public-api'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 import { customerErrorMessage } from '../api/customer-errors'
@@ -43,7 +43,8 @@ function ApiMembershipPage({ tab }: { tab: string }) {
     enabled,
   )
   const activeTab = ['rules', 'benefits', 'guide'].includes(tab) ? tab : 'rules'
-  const [section, setSection] = useState<'account' | 'policy'>('policy')
+  const section = tab === 'account' ? 'account' : 'policy'
+  const navigate = useNavigate()
   const copy = useApiResource(
     'membership-policy:' + activeTab,
     () =>
@@ -68,27 +69,41 @@ function ApiMembershipPage({ tab }: { tab: string }) {
           <ApiResourceMessage state={memberCopy} />
           {memberCopy.data?.title && <h1 className="my-5 text-center text-xl font-bold">{memberCopy.data.title}</h1>}
           {memberCopy.data?.summary && <p className="mb-5 text-center text-sm text-muted">{memberCopy.data.summary}</p>}
-          <div className="my-6 flex justify-center gap-3">
-            <Button onClick={() => window.dispatchEvent(new Event('cine-register'))}>
-              Đăng ký
-            </Button>
-            <Button variant="outline" onClick={() => window.dispatchEvent(new Event('cine-login'))}>
-              Đăng nhập
-            </Button>
-          </div>
+          {session.data?.user ? (
+            <div className="my-6 text-center">
+              <p className="text-sm text-muted">Xin chào,</p>
+              <p className="break-words font-bold">
+                {session.data.user.displayName || session.data.user.email || 'Thành viên'}
+              </p>
+            </div>
+          ) : (
+            session.status !== 'loading' && (
+              <div className="my-6 flex justify-center gap-3">
+                <Button onClick={() => window.dispatchEvent(new Event('cine-register'))}>
+                  Đăng ký
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => window.dispatchEvent(new Event('cine-login'))}
+                >
+                  Đăng nhập
+                </Button>
+              </div>
+            )
+          )}
         </aside>
         <section className="min-w-0">
           <div className="mb-4 grid grid-cols-2 border-b border-gray-300">
             {[
               ['account', 'Tài khoản'],
-              ['policy', 'Chính sách'],
+              ['rules', 'Chính sách'],
             ].map(([value, label]) => (
               <button
                 key={value}
-                onClick={() => setSection(value as 'account' | 'policy')}
+                onClick={() => navigate('/membership/' + value)}
                 className={
                   'border-b-2 py-3 text-center font-bold ' +
-                  (section === value
+                  ((section === 'policy' ? 'rules' : section) === value
                     ? 'border-[#034ea2] text-[#034ea2]'
                     : 'border-transparent text-muted')
                 }
@@ -97,7 +112,7 @@ function ApiMembershipPage({ tab }: { tab: string }) {
               </button>
             ))}
           </div>
-          {section === 'account' ? (
+          {section !== 'policy' ? (
             <div className="rounded bg-white p-6">
               {!enabled ? (
                 <>
@@ -127,6 +142,7 @@ function ApiMembershipPage({ tab }: { tab: string }) {
                           )
                           setName(result.profile.displayName || '')
                           setMessage('Đã lưu hồ sơ.')
+                          session.retry()
                         } catch (cause) {
                           setMessage(customerErrorMessage(cause, 'Không thể lưu hồ sơ. Vui lòng thử lại.'))
                         } finally {

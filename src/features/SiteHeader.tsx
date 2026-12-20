@@ -349,7 +349,7 @@ export function Header({ path }: { path: string }) {
               {apiMode ? 'Tài khoản' : 'Thành viên · 0 Stars'}
             </button>
             <div className="invisible absolute right-0 w-44 border border-line bg-white p-3 shadow-lg group-hover:visible group-focus-within:visible">
-              <Link to="/membership/rules" className="block py-2">
+              <Link to="/membership/account" className="block py-2">
                 Tài khoản thành viên
               </Link>
               <button
