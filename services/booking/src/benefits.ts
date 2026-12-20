@@ -279,6 +279,20 @@ export async function queueOrderStarsEarning(
   )
 }
 
+export async function queueTicketEmail(
+  client: PoolClient,
+  orderId: string,
+  starsEarned: number,
+): Promise<void> {
+  await client.query(
+    'insert into booking.hold_events_outbox (aggregate_id, event_type, payload) ' +
+      "select order_row.hold_id, 'order.email', jsonb_build_object(" +
+      "'orderId', order_row.id, 'userId', order_row.owner_id, 'starsEarned', $2::integer) " +
+      'from booking.orders order_row where order_row.id = $1',
+    [orderId, starsEarned],
+  )
+}
+
 async function transitionPromotionClaim(
   client: PoolClient,
   orderId: string,

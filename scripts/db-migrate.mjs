@@ -51,6 +51,7 @@ const migrationSets = {
     '20261113000011_booking_offer_management.sql',
     '20261114000020_booking_payment_confirmation_events.sql',
     '20261220000001_booking_stars_earning.sql',
+    '20261220000002_booking_ticket_email_events.sql',
   ],
   payments: ['20261028000008_payments_attempts.sql'],
   retail: [

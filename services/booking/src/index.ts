@@ -7,6 +7,7 @@ import { readBookingConfig } from './config.js'
 import { registerBookingRoutes } from './routes.js'
 import { startHoldExpiryWorker } from './worker.js'
 import { startStarsOutboxWorker } from './stars-worker.js'
+import { startTicketEmailWorker } from './ticket-email-worker.js'
 
 loadDotEnv({ path: resolve(fileURLToPath(new URL('../../../.env', import.meta.url))) })
 
@@ -18,6 +19,7 @@ try {
   })
   const stopExpiryWorker = startHoldExpiryWorker(pool)
   const stopStarsWorker = startStarsOutboxWorker(pool, config)
+  const stopTicketEmailWorker = startTicketEmailWorker(pool, config)
   const app = createServiceApp({
     config: config.runtime,
     readinessCheck: async () => {
@@ -29,6 +31,7 @@ try {
   listen(app, config.runtime, async () => {
     await stopExpiryWorker()
     await stopStarsWorker()
+    await stopTicketEmailWorker()
     await pool.end()
   })
 } catch (error) {

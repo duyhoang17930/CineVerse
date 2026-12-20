@@ -6,6 +6,8 @@ export interface BookingConfig {
   serviceToken: string
   cinemaServiceUrl: string
   cinemaServiceToken: string
+  catalogServiceUrl: string
+  catalogServiceToken: string
   identityServiceUrl: string
   identityStaffServiceToken: string
   identityStarsServiceToken: string
@@ -21,6 +23,8 @@ export function readBookingConfig(): BookingConfig {
   const serviceToken = required('BOOKING_SERVICE_TOKEN')
   const cinemaServiceUrl = required('CINEMA_SERVICE_URL')
   const cinemaServiceToken = required('CINEMA_SERVICE_TOKEN')
+  const catalogServiceUrl = required('CATALOG_SERVICE_URL')
+  const catalogServiceToken = required('CATALOG_SERVICE_TOKEN')
   const identityServiceUrl = required('IDENTITY_SERVICE_URL')
   const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
   const identityStarsServiceToken = required('IDENTITY_STARS_SERVICE_TOKEN')
@@ -41,6 +45,12 @@ export function readBookingConfig(): BookingConfig {
     {},
   )
   validateUrl(
+    catalogServiceUrl,
+    'CATALOG_SERVICE_URL',
+    runtime.environment === 'production' ? ['https:'] : ['http:', 'https:'],
+    {},
+  )
+  validateUrl(
     identityServiceUrl,
     'IDENTITY_SERVICE_URL',
     runtime.environment === 'production' ? ['https:'] : ['http:', 'https:'],
@@ -49,6 +59,7 @@ export function readBookingConfig(): BookingConfig {
   for (const [name, value] of [
     ['BOOKING_SERVICE_TOKEN', serviceToken],
     ['CINEMA_SERVICE_TOKEN', cinemaServiceToken],
+    ['CATALOG_SERVICE_TOKEN', catalogServiceToken],
     ['IDENTITY_STAFF_SERVICE_TOKEN', identityStaffServiceToken],
     ['IDENTITY_STARS_SERVICE_TOKEN', identityStarsServiceToken],
   ]) {
@@ -90,6 +101,8 @@ export function readBookingConfig(): BookingConfig {
     serviceToken,
     cinemaServiceUrl: cinemaServiceUrl.replace(/\/+$/, ''),
     cinemaServiceToken,
+    catalogServiceUrl: catalogServiceUrl.replace(/\/+$/, ''),
+    catalogServiceToken,
     identityServiceUrl: identityServiceUrl.replace(/\/+$/, ''),
     identityStaffServiceToken,
     identityStarsServiceToken,

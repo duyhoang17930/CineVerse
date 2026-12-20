@@ -1,3 +1,4 @@
+import type { TicketEmail } from '@cineverse/contracts'
 import { HttpError } from '@cineverse/http'
 import type { BookingConfig } from './config.js'
 
@@ -78,10 +79,22 @@ export async function earnIdentityStars(
   })
 }
 
+/** Identity owns the account address and the mail server, so it sends the message. */
+export async function sendIdentityTicketEmail(
+  config: BookingConfig,
+  ticket: TicketEmail,
+): Promise<void> {
+  await requestIdentity(config, '/internal/v1/identity/ticket-emails', {
+    method: 'POST',
+    body: ticket,
+    timeoutMs: 40_000,
+  })
+}
+
 async function requestIdentity(
   config: BookingConfig,
   path: string,
-  options: { method: 'GET' | 'POST'; idempotencyKey?: string; body?: unknown },
+  options: { method: 'GET' | 'POST'; idempotencyKey?: string; body?: unknown; timeoutMs?: number },
 ): Promise<unknown> {
   let response: Response
   try {
@@ -95,7 +108,7 @@ async function requestIdentity(
       },
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
       cache: 'no-store',
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(options.timeoutMs ?? 3000),
     })
   } catch {
     throw new HttpError(503, 'IDENTITY_UNAVAILABLE', 'Member benefits are temporarily unavailable.')

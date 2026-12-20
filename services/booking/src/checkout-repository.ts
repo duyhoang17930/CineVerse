@@ -7,6 +7,7 @@ import {
   promotionDiscountAmount,
   queueOrderBenefitsCapture,
   queueOrderStarsEarning,
+  queueTicketEmail,
   releaseOrderStars,
   releasePromotionClaim,
   reservePromotionClaim,
@@ -1057,16 +1058,14 @@ export async function confirmPaidOrder(
           throw new Error('Confirmed hold does not own every linked seat')
         }
         await queueOrderBenefitsCapture(client, orderId)
-        await queueOrderStarsEarning(
-          client,
-          orderId,
-          earnedStars(earning, BigInt(order.total_amount), order.currency.trim()),
-        )
+        const stars = earnedStars(earning, BigInt(order.total_amount), order.currency.trim())
+        await queueOrderStarsEarning(client, orderId, stars)
         await client.query(
           "update booking.orders set status = 'confirmed', updated_at = now() where id = $1",
           [orderId],
         )
         await insertOrderOutboxEvent(client, orderId, 'order.confirmed')
+        await queueTicketEmail(client, orderId, stars)
         return {
           outcome: 'confirmed' as const,
           order: await orderResponse(client, orderId, ownerId),
