@@ -106,6 +106,38 @@ export async function reserveStars(
   })
 }
 
+/** Credits an order's Stars once. A retry returns the recorded credit. */
+export async function earnStars(
+  pool: Pool,
+  input: { userId: string; orderId: string; points: number },
+): Promise<{ points: number; replay: boolean }> {
+  return inTransaction(pool, async (client) => {
+    await lockActiveMembership(client, input.userId)
+    const existing = await client.query<{ points_delta: number }>(
+      'select points_delta from identity.stars_ledger ' +
+        "where user_id = $1 and operation_id = $2 and entry_type = 'earn'",
+      [input.userId, input.orderId],
+    )
+    const credited = existing.rows[0]?.points_delta
+    if (credited !== undefined) {
+      if (credited !== input.points) {
+        throw new HttpError(
+          409,
+          'STARS_OPERATION_CONFLICT',
+          'This order already earned a different Stars amount.',
+        )
+      }
+      return { points: credited, replay: true }
+    }
+    await client.query(
+      'insert into identity.stars_ledger (user_id, entry_type, points_delta, operation_id, reason_code) ' +
+        "values ($1, 'earn', $2, $3, 'booking_earning')",
+      [input.userId, input.points, input.orderId],
+    )
+    return { points: input.points, replay: false }
+  })
+}
+
 export async function captureStars(
   pool: Pool,
   input: { userId: string; orderId: string; idempotencyKey: string },

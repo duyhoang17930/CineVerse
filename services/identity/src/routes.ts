@@ -35,7 +35,7 @@ import {
   setSessionCookie,
   type SealedSession,
 } from './sessions.js'
-import { captureStars, readAvailableStars, releaseStars, reserveStars } from './stars.js'
+import { captureStars, earnStars, readAvailableStars, releaseStars, reserveStars } from './stars.js'
 
 type CurrentUser = IdentityUser
 
@@ -213,6 +213,21 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
     const idempotencyKey = starsIdempotencyKey(request)
     const reservation = await reserveStars(pool, { ...input, idempotencyKey })
     response.status(reservation.replay ? 200 : 201).json({ data: reservation })
+  })
+
+  router.post('/internal/v1/identity/stars/earnings', async (request, response) => {
+    const input = parseBody(
+      z
+        .object({
+          userId: z.string().uuid(),
+          orderId: z.string().uuid(),
+          points: z.number().int().min(1).max(1_000_000),
+        })
+        .strict(),
+      request.body,
+    )
+    const earning = await earnStars(pool, input)
+    response.status(earning.replay ? 200 : 201).json({ data: earning })
   })
 
   router.post(

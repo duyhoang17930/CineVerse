@@ -64,6 +64,30 @@ paths:
         '401': { description: Missing Identity Stars service authentication. }
         '404': { description: Membership does not exist. }
         '409': { description: Membership is inactive. }
+  /internal/v1/identity/stars/earnings:
+    post:
+      operationId: earnStars
+      description: Credits the Stars a confirmed order earned. Each order is credited once.
+      security:
+        - identityStarsToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId, orderId, points]
+              properties:
+                userId: { type: string, format: uuid }
+                orderId: { type: string, format: uuid }
+                points: { type: integer, minimum: 1, maximum: 1000000 }
+      responses:
+        '201': { description: Stars credited. }
+        '200': { description: The order was already credited with the same amount. }
+        '401': { description: Missing Identity Stars service authentication. }
+        '404': { description: Membership does not exist. }
+        '409': { description: Membership is inactive or the order earned a different amount. }
   /internal/v1/identity/stars/reservations:
     post:
       operationId: reserveStars
