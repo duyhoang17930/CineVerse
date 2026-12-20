@@ -1,6 +1,7 @@
 import type { Pool } from '@cineverse/database'
 import {
   adminBookingOfferQuerySchema,
+  bookingOrderListQuerySchema,
   checkoutQuoteRequestSchema,
   createOrderRequestSchema,
   seatHoldRequestSchema,
@@ -12,6 +13,7 @@ import {
   createCinemaPriceQuote,
   getCinemaPriceQuote,
   getCinemaSessionLayout,
+  getCinemaSessionSummaries,
 } from './cinema-client.js'
 import type { BookingConfig } from './config.js'
 import { publishedPromotionByCode } from './benefits.js'
@@ -27,6 +29,7 @@ import {
   existingCheckoutQuote,
   existingOrder,
   listAvailableConcessions,
+  listOwnedOrders,
   orderRequestFingerprint,
   publishedConcessionPrices,
   readCheckoutQuoteForOrder,
@@ -261,6 +264,27 @@ export function registerBookingRoutes(app: Express, pool: Pool, config: BookingC
       return
     }
     response.status(201).json({ data: result.order })
+  })
+
+  app.get('/internal/v1/booking/orders', async (request, response) => {
+    const ownerId = actorId(request)
+    const url = new URL(request.originalUrl, 'http://booking.local')
+    const parsed = bookingOrderListQuerySchema.safeParse(Object.fromEntries(url.searchParams))
+    if (!parsed.success) {
+      throw new HttpError(400, 'QUERY_INVALID', 'Check the query parameters and try again.')
+    }
+    const { cursor, limit } = parsed.data
+    const rows = await listOwnedOrders(pool, ownerId, { cursor, limit: limit + 1 })
+    const orders = rows.slice(0, limit)
+    const sessions = await getCinemaSessionSummaries(
+      config,
+      orders.map((order) => order.sessionId),
+    )
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({
+      data: orders.map((order) => ({ ...order, session: sessions.get(order.sessionId) ?? null })),
+      page: { limit, nextCursor: rows.length > limit ? (orders.at(-1)?.id ?? null) : null },
+    })
   })
 
   app.get('/internal/v1/booking/orders/:id', async (request, response) => {

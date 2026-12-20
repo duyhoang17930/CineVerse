@@ -581,6 +581,25 @@ export async function getSessionById(pool: Pool, sessionId: string) {
   return result.rows[0] ?? null
 }
 
+/** Sessions named on existing orders: includes started, closed and archived ones. */
+export async function listSessionSummaries(pool: Pool, sessionIds: string[]) {
+  const result = await pool.query<ScheduleRow>(
+    `select session.id, session.version, session.movie_slug, venue.slug as venue_slug,
+       venue.name as venue_name, city.slug as city_slug, city.name as city_name,
+       session.auditorium_id, auditorium.code as auditorium_code, session.format_slug,
+       to_char(session.starts_at at time zone city.timezone, 'YYYY-MM-DD') as local_date,
+       to_char(session.starts_at at time zone city.timezone, 'HH24:MI') as local_time,
+       session.starts_at, session.ends_at, session.layout_version
+     from cinema.sessions session
+     join cinema.venues venue on venue.id = session.venue_id
+     join cinema.cities city on city.id = venue.city_id
+     join cinema.auditoriums auditorium on auditorium.id = session.auditorium_id
+     where session.id = any($1::uuid[]) and session.status in ('published', 'archived')`,
+    [sessionIds],
+  )
+  return result.rows
+}
+
 export async function getSessionLayout(pool: Pool, sessionId: string) {
   const result = await pool.query<{
     session_id: string

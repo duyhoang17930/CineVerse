@@ -118,6 +118,17 @@ paths:
         '404': { description: The quote does not exist or belongs to another actor. }
         '410': { description: The quote expired. }
   /internal/v1/booking/orders:
+    get:
+      operationId: listOrders
+      description: The actor's orders, newest first, without cancelled or expired ones.
+      parameters:
+        - $ref: '#/components/parameters/ActorId'
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200': { description: Orders with seats, lines and nullable session details. }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { description: Missing service authentication or verified actor. }
     post:
       operationId: createOrder
       description: Creates one immutable order from an unused, unexpired checkout quote and its still-active hold.

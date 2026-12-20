@@ -170,6 +170,19 @@ paths:
         '200': { description: Future published open sessions in local start-time order. }
         '400': { $ref: '#/components/responses/InvalidRequest' }
         '401': { $ref: '#/components/responses/ServiceAuthRequired' }
+  /internal/v1/cinema/session-summaries:
+    get:
+      operationId: listSessionSummaries
+      description: Sessions referenced by existing orders, including started and archived ones.
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          description: One to 50 comma-separated session UUIDs.
+          schema: { type: string }
+      responses:
+        '200': { description: The sessions that exist, in no particular order. }
+        '401': { $ref: '#/components/responses/ServiceAuthRequired' }
   /internal/v1/cinema/sessions/{id}:
     get:
       operationId: getSession

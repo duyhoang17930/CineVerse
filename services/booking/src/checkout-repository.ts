@@ -634,6 +634,60 @@ export async function readOwnedOrder(
   }
 }
 
+export interface OwnedOrderSummary {
+  id: string
+  sessionId: string
+  status: OrderRow['status']
+  totalAmount: number
+  currency: string
+  createdAt: string
+  expiresAt: string
+  seatIds: string[]
+  lines: PersistedQuote['lines']
+}
+
+/** A customer's tickets, newest first. Abandoned, cancelled and expired orders hold no seats. */
+export async function listOwnedOrders(
+  pool: Pool,
+  ownerId: string,
+  query: { cursor?: string; limit: number },
+): Promise<OwnedOrderSummary[]> {
+  const result = await pool.query<OrderRow & { created_at: Date; expires_at: Date }>(
+    'select order_row.*, hold.expires_at from booking.orders order_row ' +
+      'join booking.seat_holds hold on hold.id = order_row.hold_id ' +
+      'where order_row.owner_id = $1 ' +
+      "and (order_row.status in ('paid', 'confirmed', 'reconciliation') " +
+      "or (order_row.status = 'awaiting_payment' and hold.expires_at > clock_timestamp())) " +
+      'and ($2::uuid is null or (order_row.created_at, order_row.id) < ' +
+      '(select created_at, id from booking.orders where id = $2 and owner_id = $1)) ' +
+      'order by order_row.created_at desc, order_row.id desc limit $3',
+    [ownerId, query.cursor ?? null, query.limit],
+  )
+  if (!result.rows.length) return []
+  const [seats, lines] = await Promise.all([
+    pool.query<{ hold_id: string; seat_id: string }>(
+      'select hold_id, seat_id from booking.hold_seats where hold_id = any($1::uuid[]) order by seat_id',
+      [result.rows.map((order) => order.hold_id)],
+    ),
+    pool.query<StoredLine & { order_id: string }>(
+      'select order_id, kind, item_code, label, quantity, unit_amount::text, total_amount::text, ' +
+        'currency::text from booking.order_lines where order_id = any($1::uuid[]) order by id',
+      [result.rows.map((order) => order.id)],
+    ),
+  ])
+  return result.rows.map((order) => ({
+    id: order.id,
+    sessionId: order.session_id,
+    status: order.status,
+    totalAmount: safeAmount(order.total_amount),
+    currency: order.currency.trim(),
+    createdAt: order.created_at.toISOString(),
+    expiresAt: order.expires_at.toISOString(),
+    seatIds: seats.rows.filter((row) => row.hold_id === order.hold_id).map((row) => row.seat_id),
+    lines: lines.rows.filter((row) => row.order_id === order.id).map(toPublicLine),
+  }))
+}
+
 export async function createBookingOrder(
   pool: Pool,
   ownerId: string,

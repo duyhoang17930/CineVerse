@@ -1144,6 +1144,34 @@ export const checkoutQuoteRequestSchema = z
   })
 
 export const createOrderRequestSchema = z.object({ quoteId: z.string().uuid() }).strict()
+export const bookingOrderListQuerySchema = z
+  .object({
+    cursor: z.string().uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+  })
+  .strict()
+export const cinemaSessionSummariesQuerySchema = z
+  .object({
+    ids: z
+      .string()
+      .max(2000)
+      .transform((value) => value.split(','))
+      .pipe(z.array(z.string().uuid()).min(1).max(50)),
+  })
+  .strict()
+export const cinemaSessionSummarySchema = z.object({
+  id: z.string().uuid(),
+  movieId: z.string().min(1),
+  cinemaId: z.string().min(1),
+  cinemaName: z.string().min(1),
+  date: z.string().min(1),
+  time: z.string().min(1),
+  startsAt: z.string().min(1),
+  endsAt: z.string().min(1),
+  format: z.string().min(1),
+  auditoriumId: z.string().min(1),
+})
+export type CinemaSessionSummary = z.infer<typeof cinemaSessionSummarySchema>
 
 export * from './admin-cinema.js'
 export * from './admin-booking.js'

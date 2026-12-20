@@ -36,6 +36,7 @@ import {
   adminCatalogMovieSummarySchema,
   adminCatalogMoviesQuerySchema,
   adminPermissionSchema,
+  bookingOrderListQuerySchema,
   catalogContentListQuerySchema,
   catalogListQuerySchema,
   catalogSearchQuerySchema,
@@ -920,6 +921,17 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
       actorRequired: true,
       idempotency: true,
     })
+  })
+  app.get('/api/v1/booking/orders', async (request, response) => {
+    const query = parseQuery(bookingOrderListQuerySchema, request)
+    await proxyDomainRequest(
+      request,
+      response,
+      config,
+      'booking',
+      '/internal/v1/booking/orders' + encodeQuery(query),
+      { actorRequired: true },
+    )
   })
   app.get('/api/v1/booking/orders/:id', async (request, response) => {
     const id = parseUuid(request.params.id, 'order')

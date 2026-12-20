@@ -7,6 +7,7 @@ import {
   cinemaQuoteRequestSchema,
   cinemaScheduleQuerySchema,
   cinemaScheduleAvailabilityQuerySchema,
+  cinemaSessionSummariesQuerySchema,
   cinemaVenueListQuerySchema,
   catalogSlugParamsSchema,
   seatLayoutSchema,
@@ -29,6 +30,7 @@ import {
   listCities,
   listSchedules,
   listScheduleAvailability,
+  listSessionSummaries,
   listStaffVenues,
   listStaffSchedules,
   listStaffPricingRules,
@@ -219,6 +221,14 @@ export function registerCinemaRoutes(app: Express, pool: Pool, config: CinemaCon
       data: pageRows.map(toSchedule),
       page: { limit: query.limit, nextCursor },
     })
+  })
+
+  // Called only by Booking to describe a customer's existing orders. Not exposed by the gateway.
+  app.get('/internal/v1/cinema/session-summaries', async (request, response) => {
+    const { ids } = parseQuery(cinemaSessionSummariesQuerySchema, request)
+    const rows = await listSessionSummaries(pool, ids)
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: rows.map(toSchedule) })
   })
 
   app.get('/internal/v1/cinema/sessions/:id', async (request, response) => {

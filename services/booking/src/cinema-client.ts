@@ -1,6 +1,11 @@
-import { cinemaQuoteResponseSchema, cinemaSessionLayoutSchema } from '@cineverse/contracts'
+import {
+  cinemaQuoteResponseSchema,
+  cinemaSessionLayoutSchema,
+  cinemaSessionSummarySchema,
+  type CinemaSessionSummary,
+} from '@cineverse/contracts'
 import { createHash } from 'node:crypto'
-import { HttpError } from '@cineverse/http'
+import { HttpError, writeLog } from '@cineverse/http'
 import type { BookingConfig } from './config.js'
 
 export type CinemaSessionLayout = ReturnType<typeof cinemaSessionLayoutSchema.parse>
@@ -78,6 +83,37 @@ export async function getCinemaSessionLayout(
     )
   }
   return parsed.data
+}
+
+/** Film, venue and time for listed orders. Orders stay readable when Cinema is unavailable. */
+export async function getCinemaSessionSummaries(
+  config: BookingConfig,
+  sessionIds: string[],
+): Promise<Map<string, CinemaSessionSummary>> {
+  const ids = [...new Set(sessionIds)]
+  if (!ids.length) return new Map()
+  try {
+    const response = await fetch(
+      config.cinemaServiceUrl +
+        '/internal/v1/cinema/session-summaries?ids=' +
+        encodeURIComponent(ids.join(',')),
+      {
+        headers: {
+          Accept: 'application/json',
+          'X-CineVerse-Service-Token': config.cinemaServiceToken,
+        },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(3000),
+      },
+    )
+    if (!response.ok) throw new Error('Cinema returned ' + response.status)
+    const payload = (await response.json()) as { data?: unknown }
+    const sessions = cinemaSessionSummarySchema.array().parse(payload.data)
+    return new Map(sessions.map((session) => [session.id, session]))
+  } catch {
+    writeLog({ level: 'warn', event: 'booking.session_summaries_unavailable' })
+    return new Map()
+  }
 }
 
 export async function createCinemaPriceQuote(
