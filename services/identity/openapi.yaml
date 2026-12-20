@@ -88,6 +88,20 @@ paths:
         '401': { description: Missing Identity Stars service authentication. }
         '404': { description: Membership does not exist. }
         '409': { description: Membership is inactive or the order earned a different amount. }
+  /internal/v1/identity/ticket-emails:
+    post:
+      operationId: sendTicketEmail
+      description: >-
+        Emails a confirmed order to its owner's account address. The body is ticketEmailSchema in
+        @cineverse/contracts. Without SMTP_URL nothing is sent and sent is false.
+      security:
+        - identityStarsToken: []
+      responses:
+        '200': { description: The mail server accepted the message or email is not configured. }
+        '400': { description: Invalid payload. }
+        '401': { description: Missing Identity Stars service authentication. }
+        '404': { description: The account does not exist. }
+        '503': { description: The mail server did not accept the message. }
   /internal/v1/identity/stars/reservations:
     post:
       operationId: reserveStars

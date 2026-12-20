@@ -8,6 +8,7 @@ import {
   profileUpdateSchema,
   recoverySchema,
   registerSchema,
+  ticketEmailSchema,
   verifySchema,
 } from '@cineverse/contracts'
 import type { Pool } from '@cineverse/database'
@@ -36,6 +37,7 @@ import {
   type SealedSession,
 } from './sessions.js'
 import { captureStars, earnStars, readAvailableStars, releaseStars, reserveStars } from './stars.js'
+import { sendTicketEmail } from './ticket-email.js'
 
 type CurrentUser = IdentityUser
 
@@ -129,15 +131,18 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
     next()
   })
 
-  router.use('/internal/v1/identity/stars', (request, response, next) => {
-    response.setHeader('Cache-Control', 'no-store')
-    const supplied = request.header('x-cineverse-service-token')
-    if (!supplied || !constantTimeEqual(supplied, config.starsServiceToken)) {
-      next(new HttpError(401, 'SERVICE_AUTH_REQUIRED', 'The request could not be authenticated.'))
-      return
-    }
-    next()
-  })
+  router.use(
+    ['/internal/v1/identity/stars', '/internal/v1/identity/ticket-emails'],
+    (request, response, next) => {
+      response.setHeader('Cache-Control', 'no-store')
+      const supplied = request.header('x-cineverse-service-token')
+      if (!supplied || !constantTimeEqual(supplied, config.starsServiceToken)) {
+        next(new HttpError(401, 'SERVICE_AUTH_REQUIRED', 'The request could not be authenticated.'))
+        return
+      }
+      next()
+    },
+  )
 
   router.use('/internal/v1/identity/staff', (request, response, next) => {
     response.setHeader('Cache-Control', 'no-store')
@@ -228,6 +233,11 @@ export function registerIdentityRoutes(router: Router, config: IdentityConfig, p
     )
     const earning = await earnStars(pool, input)
     response.status(earning.replay ? 200 : 201).json({ data: earning })
+  })
+
+  router.post('/internal/v1/identity/ticket-emails', async (request, response) => {
+    const sent = await sendTicketEmail(pool, config, parseBody(ticketEmailSchema, request.body))
+    response.json({ data: { sent } })
   })
 
   router.post(

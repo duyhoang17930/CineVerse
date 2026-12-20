@@ -1150,6 +1150,28 @@ export const bookingOrderListQuerySchema = z
     limit: z.coerce.number().int().min(1).max(50).default(10),
   })
   .strict()
+export const ticketEmailSchema = z
+  .object({
+    userId: z.string().uuid(),
+    orderId: z.string().uuid(),
+    movieTitle: z.string().min(1).max(300),
+    cinemaName: z.string().min(1).max(180),
+    auditorium: z.string().min(1).max(80),
+    format: z.string().min(1).max(80),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    time: z.string().regex(/^\d{2}:\d{2}$/),
+    seats: z.array(z.string().min(1).max(32)).min(1).max(8),
+    items: z
+      .array(
+        z.object({ label: z.string().min(1).max(160), quantity: z.number().int().min(1) }).strict(),
+      )
+      .max(50),
+    totalAmount: z.number().int().min(0),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    starsEarned: z.number().int().min(0),
+  })
+  .strict()
+export type TicketEmail = z.infer<typeof ticketEmailSchema>
 export const cinemaSessionSummariesQuerySchema = z
   .object({
     ids: z
