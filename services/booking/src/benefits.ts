@@ -251,6 +251,34 @@ export async function queueOrderBenefitsCapture(
   )
 }
 
+export interface StarsEarningTerms {
+  starsEarnPercent: number
+  starsMinorPerPoint?: number
+  starsCurrency?: string
+}
+
+/** Stars earned on the amount actually paid, rounded down. */
+export function earnedStars(terms: StarsEarningTerms, amount: bigint, currency: string): number {
+  if (!terms.starsMinorPerPoint || terms.starsCurrency !== currency) return 0
+  const points = (amount * BigInt(terms.starsEarnPercent)) / 100n / BigInt(terms.starsMinorPerPoint)
+  return Number(points > 1_000_000n ? 1_000_000n : points)
+}
+
+export async function queueOrderStarsEarning(
+  client: PoolClient,
+  orderId: string,
+  points: number,
+): Promise<void> {
+  if (points < 1) return
+  await client.query(
+    'insert into booking.hold_events_outbox (aggregate_id, event_type, payload) ' +
+      "select order_row.hold_id, 'stars.earn', jsonb_build_object(" +
+      "'orderId', order_row.id, 'userId', order_row.owner_id, 'points', $2::integer) " +
+      'from booking.orders order_row where order_row.id = $1',
+    [orderId, points],
+  )
+}
+
 async function transitionPromotionClaim(
   client: PoolClient,
   orderId: string,

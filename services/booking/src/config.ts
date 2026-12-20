@@ -11,6 +11,7 @@ export interface BookingConfig {
   identityStarsServiceToken: string
   starsMinorPerPoint?: number
   starsCurrency?: string
+  starsEarnPercent: number
   holdTtlSeconds: number
 }
 
@@ -25,6 +26,7 @@ export function readBookingConfig(): BookingConfig {
   const identityStarsServiceToken = required('IDENTITY_STARS_SERVICE_TOKEN')
   const configuredStarsRate = process.env.BOOKING_STARS_MINOR_PER_POINT?.trim()
   const configuredStarsCurrency = process.env.BOOKING_STARS_CURRENCY?.trim() || undefined
+  const configuredEarnPercent = process.env.BOOKING_STARS_EARN_PERCENT?.trim()
   const configuredTtl = process.env.HOLD_TTL_SECONDS?.trim()
 
   validateUrl(databaseUrl, 'BOOKING_DATABASE_URL', ['postgres:', 'postgresql:'], {
@@ -69,6 +71,11 @@ export function readBookingConfig(): BookingConfig {
     )
   }
 
+  const starsEarnPercent = configuredEarnPercent ? Number(configuredEarnPercent) : 0
+  if (!Number.isInteger(starsEarnPercent) || starsEarnPercent < 0 || starsEarnPercent > 100) {
+    throw new Error('BOOKING_STARS_EARN_PERCENT must be an integer between 0 and 100')
+  }
+
   const holdTtlSeconds = configuredTtl ? Number(configuredTtl) : 300
   if (!Number.isInteger(holdTtlSeconds) || holdTtlSeconds < 30 || holdTtlSeconds > 900) {
     throw new Error('HOLD_TTL_SECONDS must be an integer between 30 and 900')
@@ -88,6 +95,7 @@ export function readBookingConfig(): BookingConfig {
     identityStarsServiceToken,
     ...(starsMinorPerPoint === undefined ? {} : { starsMinorPerPoint }),
     ...(configuredStarsCurrency === undefined ? {} : { starsCurrency: configuredStarsCurrency }),
+    starsEarnPercent,
     holdTtlSeconds,
   }
 }

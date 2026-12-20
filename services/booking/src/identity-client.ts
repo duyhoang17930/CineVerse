@@ -67,6 +67,17 @@ export async function captureIdentityStars(
   )
 }
 
+/** Identity credits each order once, so retries are safe. */
+export async function earnIdentityStars(
+  config: BookingConfig,
+  input: { userId: string; orderId: string; points: number },
+): Promise<void> {
+  await requestIdentity(config, '/internal/v1/identity/stars/earnings', {
+    method: 'POST',
+    body: input,
+  })
+}
+
 async function requestIdentity(
   config: BookingConfig,
   path: string,

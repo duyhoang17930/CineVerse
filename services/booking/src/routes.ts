@@ -329,10 +329,13 @@ export function registerBookingRoutes(app: Express, pool: Pool, config: BookingC
     ) {
       throw new HttpError(400, 'PAYMENT_CONFIRMATION_INVALID', 'A payment amount is required.')
     }
-    const result = await confirmPaidOrder(pool, orderId, actorId(request), {
-      amount: body.amount as number,
-      currency: body.currency,
-    })
+    const result = await confirmPaidOrder(
+      pool,
+      orderId,
+      actorId(request),
+      { amount: body.amount as number, currency: body.currency },
+      config,
+    )
     if (!result) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The requested order was not found.')
     response.setHeader('Cache-Control', 'no-store')
     response.json({ data: result.order, outcome: result.outcome })

@@ -3,12 +3,15 @@ import type { Pool, PoolClient } from '@cineverse/database'
 import { HttpError } from '@cineverse/http'
 import type { CinemaPriceQuote } from './cinema-client.js'
 import {
+  earnedStars,
   promotionDiscountAmount,
   queueOrderBenefitsCapture,
+  queueOrderStarsEarning,
   releaseOrderStars,
   releasePromotionClaim,
   reservePromotionClaim,
   type PromotionPrice,
+  type StarsEarningTerms,
 } from './benefits.js'
 import { readOwnedHold } from './repository.js'
 
@@ -990,6 +993,7 @@ export async function confirmPaidOrder(
   orderId: string,
   ownerId: string,
   payment: PaymentConfirmation,
+  earning: StarsEarningTerms,
 ): Promise<{ outcome: 'confirmed' | 'reconciliation'; order: PersistedOrder } | null> {
   const visible = await pool.query<{ hold_id: string }>(
     'select hold_id from booking.orders where id = $1 and owner_id = $2',
@@ -1053,6 +1057,11 @@ export async function confirmPaidOrder(
           throw new Error('Confirmed hold does not own every linked seat')
         }
         await queueOrderBenefitsCapture(client, orderId)
+        await queueOrderStarsEarning(
+          client,
+          orderId,
+          earnedStars(earning, BigInt(order.total_amount), order.currency.trim()),
+        )
         await client.query(
           "update booking.orders set status = 'confirmed', updated_at = now() where id = $1",
           [orderId],

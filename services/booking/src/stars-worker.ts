@@ -4,13 +4,14 @@ import { z } from 'zod'
 import type { BookingConfig } from './config.js'
 import {
   captureIdentityStars,
+  earnIdentityStars,
   releaseIdentityStars,
   reserveIdentityStars,
 } from './identity-client.js'
 
 interface OutboxEvent {
   id: string
-  event_type: 'stars.reserve' | 'stars.release' | 'stars.capture'
+  event_type: 'stars.reserve' | 'stars.release' | 'stars.capture' | 'stars.earn'
   payload: unknown
   attempts: number
 }
@@ -68,7 +69,7 @@ async function claimNextEvent(pool: Pool): Promise<OutboxEvent | null> {
   return inTransaction(pool, async (client) => {
     const selected = await client.query<OutboxEvent>(
       'select id, event_type, payload, attempts from booking.hold_events_outbox event_row ' +
-        "where delivered_at is null and event_type in ('stars.reserve', 'stars.release', 'stars.capture') " +
+        "where delivered_at is null and event_type in ('stars.reserve', 'stars.release', 'stars.capture', 'stars.earn') " +
         'and dead_lettered_at is null and next_attempt_at <= clock_timestamp() ' +
         "and (event_row.event_type <> 'stars.release' or not exists (" +
         'select 1 from booking.hold_events_outbox reserve_row ' +
@@ -88,6 +89,9 @@ async function claimNextEvent(pool: Pool): Promise<OutboxEvent | null> {
       writeLog({ level: 'error', event: 'booking.stars_event_invalid', outboxId: event.id })
       return null
     }
+
+    // Earning has no redemption operation to track; the Identity ledger records it once per order.
+    if (event.event_type === 'stars.earn') return leaseEvent(client, event.id)
 
     const operation = await client.query<{ status: string }>(
       'select status from booking.order_star_operations where order_id = $1 for update',
@@ -117,14 +121,18 @@ async function claimNextEvent(pool: Pool): Promise<OutboxEvent | null> {
         [payload.data.orderId, inflightState],
       )
     }
-    const leased = await client.query<OutboxEvent>(
-      'update booking.hold_events_outbox set attempts = attempts + 1, ' +
-        "next_attempt_at = clock_timestamp() + interval '30 seconds' where id = $1 " +
-        'returning id, event_type, payload, attempts',
-      [event.id],
-    )
-    return leased.rows[0] ?? null
+    return leaseEvent(client, event.id)
   })
+}
+
+async function leaseEvent(client: PoolClient, eventId: string): Promise<OutboxEvent | null> {
+  const leased = await client.query<OutboxEvent>(
+    'update booking.hold_events_outbox set attempts = attempts + 1, ' +
+      "next_attempt_at = clock_timestamp() + interval '30 seconds' where id = $1 " +
+      'returning id, event_type, payload, attempts',
+    [eventId],
+  )
+  return leased.rows[0] ?? null
 }
 
 function markInflightState(
@@ -155,6 +163,8 @@ async function processEvent(pool: Pool, config: BookingConfig, event: OutboxEven
       await reserveIdentityStars(config, payload)
     } else if (event.event_type === 'stars.release') {
       await releaseIdentityStars(config, payload)
+    } else if (event.event_type === 'stars.earn') {
+      await earnIdentityStars(config, payload)
     } else {
       await captureIdentityStars(config, payload)
     }
@@ -180,7 +190,7 @@ async function completeEvent(pool: Pool, event: OutboxEvent, payload: StarsPaylo
           ? status === 'release_inflight'
             ? 'released'
             : undefined
-          : status === 'capture_inflight'
+          : event.event_type === 'stars.capture' && status === 'capture_inflight'
             ? 'captured'
             : undefined
     if (nextStatus) {

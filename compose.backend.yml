@@ -309,6 +309,7 @@ services:
       IDENTITY_STARS_SERVICE_TOKEN: ${IDENTITY_STARS_SERVICE_TOKEN:-}
       BOOKING_STARS_MINOR_PER_POINT: ${BOOKING_STARS_MINOR_PER_POINT:-}
       BOOKING_STARS_CURRENCY: ${BOOKING_STARS_CURRENCY:-}
+      BOOKING_STARS_EARN_PERCENT: ${BOOKING_STARS_EARN_PERCENT:-5}
     depends_on:
       booking-db: { condition: service_healthy }
       db-migrate: { condition: service_completed_successfully }
