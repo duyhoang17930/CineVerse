@@ -352,6 +352,11 @@ export function Header({ path }: { path: string }) {
               <Link to="/membership/account" className="block py-2">
                 Tài khoản thành viên
               </Link>
+              {apiMode && (
+                <Link to="/membership/tickets" className="block py-2">
+                  Vé đã đặt
+                </Link>
+              )}
               <button
                 onClick={() => {
                   if (apiMode) {

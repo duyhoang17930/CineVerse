@@ -110,10 +110,10 @@ export function VnpayReturnPage({ search }: { search: string }) {
               </Link>
             )}
             <Link
-              to={succeeded ? '/' : '/booking'}
+              to={succeeded ? '/membership/tickets' : '/booking'}
               className="rounded border border-[#005baa] px-6 py-2.5 text-sm font-semibold text-[#005baa]"
             >
-              {succeeded ? 'Về trang chủ' : 'Quay lại đặt vé'}
+              {succeeded ? 'Xem vé đã đặt' : 'Quay lại đặt vé'}
             </Link>
           </div>
         </div>

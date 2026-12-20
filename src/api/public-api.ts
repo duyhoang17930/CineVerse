@@ -117,6 +117,26 @@ export interface BookingOrderDto {
   lines: Array<Record<string, unknown>>
 }
 
+export interface BookingTicketDto {
+  id: string
+  sessionId: string
+  status: string
+  totalAmount: number
+  currency: string
+  createdAt: string
+  expiresAt: string
+  seatIds: string[]
+  lines: Array<{ kind: string; label: string; quantity: number; totalAmount: number }>
+  session: {
+    movieId: string
+    cinemaName: string
+    date: string
+    time: string
+    format: string
+    auditoriumId: string
+  } | null
+}
+
 export interface ProductDto {
   id: string
   slug: string
@@ -342,6 +362,8 @@ export const publicApi = {
         headers: mutationHeaders(idempotencyKey),
         body: JSON.stringify({ quoteId }),
       }),
+    listOrders: (query: { cursor?: string; limit?: number } = {}) =>
+      publicApiRequest<Page<BookingTicketDto>>('/api/v1/booking/orders' + queryString(query)),
     getOrder: (id: string) =>
       publicApiRequest<{ data: BookingOrderDto }>(`/api/v1/booking/orders/${segment(id)}`),
     cancelOrder: (id: string) =>

@@ -3,6 +3,7 @@ import { Button, Link, useNavigate } from '../components'
 import { publicApi } from '../api/public-api'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 import { customerErrorMessage } from '../api/customer-errors'
+import { MyTickets } from './membership/MyTickets'
 
 const consentPurposeLabels: Record<string, string> = {
   terms: 'Điều khoản sử dụng',
@@ -43,7 +44,7 @@ function ApiMembershipPage({ tab }: { tab: string }) {
     enabled,
   )
   const activeTab = ['rules', 'benefits', 'guide'].includes(tab) ? tab : 'rules'
-  const section = tab === 'account' ? 'account' : 'policy'
+  const section = tab === 'account' || tab === 'tickets' ? tab : 'policy'
   const navigate = useNavigate()
   const copy = useApiResource(
     'membership-policy:' + activeTab,
@@ -75,6 +76,9 @@ function ApiMembershipPage({ tab }: { tab: string }) {
               <p className="break-words font-bold">
                 {session.data.user.displayName || session.data.user.email || 'Thành viên'}
               </p>
+              <Button className="mt-4" onClick={() => navigate('/membership/tickets')}>
+                Vé đã đặt
+              </Button>
             </div>
           ) : (
             session.status !== 'loading' && (
@@ -93,9 +97,10 @@ function ApiMembershipPage({ tab }: { tab: string }) {
           )}
         </aside>
         <section className="min-w-0">
-          <div className="mb-4 grid grid-cols-2 border-b border-gray-300">
+          <div className="mb-4 grid grid-cols-3 border-b border-gray-300">
             {[
               ['account', 'Tài khoản'],
+              ['tickets', 'Vé đã đặt'],
               ['rules', 'Chính sách'],
             ].map(([value, label]) => (
               <button
@@ -117,7 +122,7 @@ function ApiMembershipPage({ tab }: { tab: string }) {
               {!enabled ? (
                 <>
                   <ApiResourceMessage state={session} />
-                  <p>Đăng nhập để xem hồ sơ, điểm Stars và lịch sử đồng ý điều khoản của bạn.</p>
+                  <p>Đăng nhập để xem vé đã đặt, hồ sơ, điểm Stars và lịch sử đồng ý điều khoản của bạn.</p>
                   <button
                     className="mt-4 font-semibold text-brand"
                     onClick={() => window.dispatchEvent(new Event('cine-login'))}
@@ -125,6 +130,8 @@ function ApiMembershipPage({ tab }: { tab: string }) {
                     Đăng nhập
                   </button>
                 </>
+              ) : section === 'tickets' ? (
+                <MyTickets key={userId} />
               ) : (
                 <>
                   <ApiResourceMessage state={profile} />
