@@ -53,7 +53,10 @@ const migrationSets = {
     '20261220000001_booking_stars_earning.sql',
     '20261220000002_booking_ticket_email_events.sql',
   ],
-  payments: ['20261028000008_payments_attempts.sql'],
+  payments: [
+    '20261028000008_payments_attempts.sql',
+    '20261221000001_payments_order_type.sql',
+  ],
   retail: [
     '20261028000009_retail_commerce.sql',
     '20261028000011_retail_event_delivery.sql',
@@ -61,6 +64,7 @@ const migrationSets = {
     '20261114000006_retail_cloudinary_image_urls.sql',
     '20261114000013_retail_cineverse_brand.sql',
     '20261114000015_retail_demo_stock.sql',
+    '20261221000002_retail_payment_confirmation.sql',
   ],
   support: [
     '20261028000010_support_cases.sql',

@@ -412,6 +412,48 @@ export async function cancelRetailOrder(
   })
 }
 
+/**
+ * Applies a provider-verified successful payment to an order (called only by the Payments
+ * service). An order still awaiting payment owns its stock reservation, so the reserved units
+ * become sold and the order is paid. If the order was already cancelled or expired its stock has
+ * been released, so it moves to reconciliation for a staff refund. Idempotent for repeated calls.
+ */
+export async function confirmPaidRetailOrder(
+  pool: Pool,
+  orderId: string,
+  ownerId: string,
+  payment: { amount: number; currency: string },
+): Promise<{ outcome: 'confirmed' | 'reconciliation'; order: RetailOrder } | null> {
+  return inTransaction(pool, async (client) => {
+    const selected = await client.query<OrderRow>(
+      'select * from retail.orders where id = $1 and owner_id = $2 for update',
+      [orderId, ownerId],
+    )
+    const order = selected.rows[0]
+    if (!order) return null
+    if (
+      BigInt(order.total_amount) !== BigInt(payment.amount) ||
+      order.currency.trim() !== payment.currency
+    ) {
+      throw new HttpError(409, 'PAYMENT_AMOUNT_MISMATCH', 'The payment does not match the order.')
+    }
+
+    let outcome: 'confirmed' | 'reconciliation' = 'reconciliation'
+    if (order.status === 'awaiting_payment') {
+      await setOrderStatus(client, orderId, 'paid')
+      await sellOrderInventory(client, orderId)
+      await insertRetailEvent(client, orderId, 'retail.order.paid')
+      outcome = 'confirmed'
+    } else if (order.status === 'paid' || order.status === 'fulfilled') {
+      outcome = 'confirmed'
+    } else if (order.status === 'cancelled' || order.status === 'expired') {
+      await setOrderStatus(client, orderId, 'reconciliation')
+      await insertRetailEvent(client, orderId, 'retail.order.reconciliation')
+    }
+    return { outcome, order: await readOrderWithClient(client, orderId, ownerId) }
+  })
+}
+
 export async function expireRetailOrders(pool: Pool, limit = 50): Promise<number> {
   return inTransaction(pool, async (client) => {
     const due = await client.query<{ id: string }>(
@@ -647,10 +689,43 @@ async function releaseOrderInventory(client: PoolClient, orderId: string): Promi
   }
 }
 
+/** Turns an order's reserved units into sold units. */
+async function sellOrderInventory(client: PoolClient, orderId: string): Promise<void> {
+  const lines = await client.query<{ variant_id: string; quantity: number }>(
+    'select variant_id, quantity from retail.order_lines where order_id = $1 order by variant_id',
+    [orderId],
+  )
+  for (const line of lines.rows) {
+    const sold = await client.query(
+      'update retail.inventory set reserved_quantity = reserved_quantity - $2, ' +
+        'sold_quantity = sold_quantity + $2, updated_at = now() ' +
+        'where variant_id = $1 and reserved_quantity >= $2',
+      [line.variant_id, line.quantity],
+    )
+    if (sold.rowCount !== 1) throw new Error('Retail reserved inventory is inconsistent')
+  }
+}
+
+async function setOrderStatus(
+  client: PoolClient,
+  orderId: string,
+  status: OrderRow['status'],
+): Promise<void> {
+  await client.query('update retail.orders set status = $2, updated_at = now() where id = $1', [
+    orderId,
+    status,
+  ])
+}
+
 async function insertRetailEvent(
   client: PoolClient,
   orderId: string,
-  eventType: 'retail.order.created' | 'retail.order.cancelled' | 'retail.order.expired',
+  eventType:
+    | 'retail.order.created'
+    | 'retail.order.cancelled'
+    | 'retail.order.expired'
+    | 'retail.order.paid'
+    | 'retail.order.reconciliation',
 ): Promise<void> {
   await client.query(
     'insert into retail.outbox (aggregate_id, event_type, payload) ' +

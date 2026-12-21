@@ -7,6 +7,7 @@ import type { RetailConfig } from './config.js'
 import { requireRetailServiceToken, requireRetailStaff } from './auth.js'
 import {
   cancelRetailOrder,
+  confirmPaidRetailOrder,
   createRetailOrder,
   listRetailProducts,
   readRetailCart,
@@ -172,6 +173,26 @@ export function registerRetailRoutes(app: Express, pool: Pool, config: RetailCon
     if (!order) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The order was not found.')
     response.setHeader('Cache-Control', 'no-store')
     response.json({ data: order })
+  })
+
+  // Called only by the Payments service after it has verified a provider's signed success
+  // result. The actor is the order owner recorded on the payment attempt.
+  app.post('/internal/v1/retail/orders/:id/payment-confirmation', async (request, response) => {
+    const orderId = parseUuid(request.params.id)
+    const payment = z
+      .object({
+        amount: z.number().int().positive().safe(),
+        currency: z.string().regex(/^[A-Z]{3}$/),
+      })
+      .strict()
+      .safeParse(request.body)
+    if (!payment.success) {
+      throw new HttpError(400, 'PAYMENT_CONFIRMATION_INVALID', 'A payment amount is required.')
+    }
+    const result = await confirmPaidRetailOrder(pool, orderId, actorId(request), payment.data)
+    if (!result) throw new HttpError(404, 'ORDER_NOT_FOUND', 'The order was not found.')
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({ data: result.order, outcome: result.outcome })
   })
 }
 

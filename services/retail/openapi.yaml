@@ -145,6 +145,28 @@ paths:
       responses:
         '200': { description: Cancelled order with its inventory reservation released. }
         '409': { description: Order can no longer be cancelled. }
+  /internal/v1/retail/orders/{id}/payment-confirmation:
+    post:
+      operationId: confirmRetailOrderPayment
+      description: Called only by Payments after it has verified a signed provider success result.
+      parameters:
+        - { $ref: '#/components/parameters/ActorId' }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [amount, currency]
+              properties:
+                amount: { type: integer, minimum: 1 }
+                currency: { type: string, pattern: '^[A-Z]{3}$' }
+      responses:
+        '200': { description: Order plus outcome, either confirmed or reconciliation; safe to repeat. }
+        '404': { description: Order does not exist or belongs to another actor. }
+        '409': { description: Payment amount or currency does not match the order. }
 components:
   securitySchemes:
     serviceToken:

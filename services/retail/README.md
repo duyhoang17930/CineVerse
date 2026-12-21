@@ -17,9 +17,11 @@ the cart. A failure rolls back the order and all stock changes. Awaiting-payment
 `RETAIL_ORDER_TTL_SECONDS` (900 seconds in development); cancellation and the expiry worker release reserved stock
 exactly once. The production TTL must be explicitly configured.
 
-Retail orders remain separate from ticket orders. The current payment scaffold accepts Booking orders only, so no
-retail payment or fulfilment flow is enabled. No shipping address or return policy is collected or promised. The
+Retail orders remain separate from ticket orders. The Payments service charges them through VNPay and then calls
+`POST /internal/v1/retail/orders/:id/payment-confirmation`, which checks the amount, marks the order `paid` and turns
+its reserved stock into sold stock. A payment for an order that was already cancelled or expired moves it to
+`reconciliation` for a staff refund. No fulfilment flow is enabled. No shipping address or return policy is collected or promised. The
 gateway must pass a verified actor ID; clients never supply price, currency or stock values. Set
 `IDENTITY_SERVICE_URL` and `IDENTITY_STAFF_SERVICE_TOKEN` for the Retail staff API. Use a dedicated
-`cineverse_retail_runtime` database login and a distinct `RETAIL_SERVICE_TOKEN` shared with the Gateway.
+`cineverse_retail_runtime` database login and a distinct `RETAIL_SERVICE_TOKEN` shared with the Gateway and Payments.
 Retail signs private media URLs locally; the Gateway streams the signed file to the browser.

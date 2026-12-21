@@ -69,7 +69,7 @@ paths:
   /internal/v1/payments/attempts:
     post:
       operationId: createPaymentAttempt
-      description: Reads the authoritative owner-scoped order from Booking; the current response records provider_unconfigured and cannot charge.
+      description: Reads the authoritative owner-scoped order from Booking or Retail (orderType) and returns a VNPay payment link when the provider is configured.
       parameters:
         - $ref: '#/components/parameters/ActorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -83,6 +83,7 @@ paths:
               required: [orderId]
               properties:
                 orderId: { type: string, format: uuid }
+                orderType: { type: string, enum: [booking, retail], default: booking }
       responses:
         '202':
           {

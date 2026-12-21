@@ -1,7 +1,8 @@
 # Payments service
 
 Payments stores immutable order amount/currency snapshots and idempotent attempt records. Attempt creation first
-reads the owner-scoped Booking order through the private Booking API; callers cannot provide an amount, currency,
+reads the owner-scoped order through the private API of the service that owns it: Booking for tickets
+(`orderType: booking`, the default) or Retail for the CineTag shop (`orderType: retail`). Callers cannot provide an amount, currency,
 provider status or redirect URL. Orders must still be awaiting payment, unexpired, and have no pending/failed Stars
 reservation.
 
@@ -23,6 +24,9 @@ VNPay (API 2.1.0) is the payment provider. It is enabled when `VNPAY_TMN_CODE` a
      the hold, sell the seats, capture promotion/Stars benefits and confirm the order. The
      attempt becomes `succeeded`. If the seat hold had already expired, Booking moves the
      order to `reconciliation` and the attempt becomes `late_success` (refund or rebook by staff);
+   - success for a shop order: asks Retail (`/internal/v1/retail/orders/:id/payment-confirmation`)
+     to mark the order paid and its reserved stock sold. If the order was already cancelled or
+     expired, it moves to `reconciliation` and the attempt becomes `late_success`;
    - customer cancelled (code 24): `cancelled`; any other failure: `failed`. The order stays
      payable while its hold lasts.
    Responses follow VNPay's contract: `00` success, `01` unknown transaction, `02` already
@@ -42,6 +46,6 @@ provider, and cross-service audit actions are not exposed by this view.
 
 Set `IDENTITY_SERVICE_URL` and `IDENTITY_STAFF_SERVICE_TOKEN` for the staff API. The Payments database login
 uses `cineverse_payments_runtime`. It needs its own URL and a `PAYMENTS_SERVICE_TOKEN` shared only with the
-Gateway. Payments calls Booking with `BOOKING_SERVICE_TOKEN`; it does not query
-Booking tables directly. VNPay credentials come only from the
+Gateway. Payments calls Booking with `BOOKING_SERVICE_TOKEN` and Retail with
+`RETAIL_SERVICE_TOKEN` (at `RETAIL_SERVICE_URL`); it does not query their tables directly. VNPay credentials come only from the
 environment and are never logged.

@@ -528,7 +528,9 @@ paths:
             schema:
               type: object
               required: [orderId]
-              properties: { orderId: { type: string, format: uuid } }
+              properties:
+                orderId: { type: string, format: uuid }
+                orderType: { type: string, enum: [booking, retail], default: booking }
       responses:
         '202': { description: Provider unavailable; attempt persists as provider_unconfigured }
         '409': { $ref: '#/components/responses/ApiError' }

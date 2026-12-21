@@ -1058,7 +1058,15 @@ export function registerBffRoutes(app: Express, config: GatewayConfig): void {
   })
 
   app.post('/api/v1/payments/attempts', async (request, response) => {
-    const body = parseBody(z.object({ orderId: z.string().uuid() }).strict(), request)
+    const body = parseBody(
+      z
+        .object({
+          orderId: z.string().uuid(),
+          orderType: z.enum(['booking', 'retail']).optional(),
+        })
+        .strict(),
+      request,
+    )
     await proxyDomainRequest(
       request,
       response,

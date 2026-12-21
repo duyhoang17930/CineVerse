@@ -17,7 +17,11 @@ import {
   type VnpayResult,
 } from './vnpay.js'
 
-interface BookingOrder {
+/** The service that owns the paid order: Booking (tickets) or Retail (CineTag shop). */
+type OrderType = 'booking' | 'retail'
+
+interface PayableOrder {
+  type: OrderType
   id: string
   status: string
   totalAmount: number
@@ -29,6 +33,7 @@ interface BookingOrder {
 interface PaymentAttemptRow {
   id: string
   order_id: string
+  order_type: OrderType
   amount: string
   currency: string
   status:
@@ -88,15 +93,22 @@ export function registerPaymentsRoutes(app: Express, pool: Pool, config: Payment
   })
 
   app.post('/internal/v1/payments/attempts', async (request, response) => {
-    const body = z.object({ orderId: z.string().uuid() }).strict().safeParse(request.body)
+    const body = z
+      .object({
+        orderId: z.string().uuid(),
+        orderType: z.enum(['booking', 'retail']).default('booking'),
+      })
+      .strict()
+      .safeParse(request.body)
     if (!body.success) {
       throw new HttpError(400, 'PAYMENT_REQUEST_INVALID', 'A valid order ID is required.')
     }
+    const { orderId, orderType } = body.data
     const ownerId = actorId(request)
     const idempotencyKey = readIdempotencyKey(request)
     const keyHash = createHash('sha256').update(idempotencyKey).digest('hex')
     const fingerprint = createHash('sha256')
-      .update(JSON.stringify({ orderId: body.data.orderId }))
+      .update(JSON.stringify(orderType === 'booking' ? { orderId } : { orderId, orderType }))
       .digest('hex')
 
     const existing = await pool.query<PaymentAttemptRow & { request_fingerprint: string }>(
@@ -117,7 +129,7 @@ export function registerPaymentsRoutes(app: Express, pool: Pool, config: Payment
       return
     }
 
-    const order = await readBookingOrder(config, body.data.orderId, ownerId)
+    const order = await readPayableOrder(config, orderType, orderId, ownerId)
     assertOrderPayable(order)
     const input = { order, ownerId, keyHash, fingerprint }
     const attempt = config.vnpay
@@ -287,7 +299,7 @@ async function applyVnpayResult(
 
     let status: PaymentAttemptRow['status']
     if (result.succeeded) {
-      const outcome = await confirmBookingPayment(config, attempt)
+      const outcome = await confirmOrderPayment(config, attempt)
       status = outcome === 'confirmed' ? 'succeeded' : 'late_success'
     } else {
       status = result.cancelledByCustomer ? 'cancelled' : 'failed'
@@ -308,21 +320,33 @@ async function applyVnpayResult(
   })
 }
 
-async function confirmBookingPayment(
+function orderService(config: PaymentsConfig, type: OrderType) {
+  return type === 'retail'
+    ? {
+        ordersUrl: config.retailServiceUrl + '/internal/v1/retail/orders/',
+        token: config.retailServiceToken,
+        errorPrefix: 'RETAIL',
+      }
+    : {
+        ordersUrl: config.bookingServiceUrl + '/internal/v1/booking/orders/',
+        token: config.bookingServiceToken,
+        errorPrefix: 'BOOKING',
+      }
+}
+
+async function confirmOrderPayment(
   config: PaymentsConfig,
   attempt: PaymentAttemptRow,
 ): Promise<'confirmed' | 'reconciliation'> {
+  const service = orderService(config, attempt.order_type)
   const response = await fetch(
-    config.bookingServiceUrl +
-      '/internal/v1/booking/orders/' +
-      encodeURIComponent(attempt.order_id) +
-      '/payment-confirmation',
+    service.ordersUrl + encodeURIComponent(attempt.order_id) + '/payment-confirmation',
     {
       method: 'POST',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'X-CineVerse-Service-Token': config.bookingServiceToken,
+        'X-CineVerse-Service-Token': service.token,
         'X-CineVerse-Actor-Id': attempt.owner_id,
       },
       body: JSON.stringify({ amount: Number(attempt.amount), currency: attempt.currency.trim() }),
@@ -333,7 +357,9 @@ async function confirmBookingPayment(
   const payload = (await response.json().catch(() => null)) as { outcome?: unknown } | null
   const outcome = payload?.outcome
   if (!response.ok || (outcome !== 'confirmed' && outcome !== 'reconciliation')) {
-    throw new Error('Booking payment confirmation failed with HTTP ' + response.status)
+    throw new Error(
+      service.errorPrefix + ' payment confirmation failed with HTTP ' + response.status,
+    )
   }
   return outcome
 }
@@ -348,39 +374,48 @@ function readProviderQuery(request: Request): Record<string, string> {
   return query
 }
 
-async function readBookingOrder(
+async function readPayableOrder(
   config: PaymentsConfig,
+  type: OrderType,
   orderId: string,
   ownerId: string,
-): Promise<BookingOrder> {
+): Promise<PayableOrder> {
+  const service = orderService(config, type)
   let response: Response
   try {
-    response = await fetch(
-      config.bookingServiceUrl + '/internal/v1/booking/orders/' + encodeURIComponent(orderId),
-      {
-        headers: {
-          Accept: 'application/json',
-          'X-CineVerse-Service-Token': config.bookingServiceToken,
-          'X-CineVerse-Actor-Id': ownerId,
-        },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(3000),
+    response = await fetch(service.ordersUrl + encodeURIComponent(orderId), {
+      headers: {
+        Accept: 'application/json',
+        'X-CineVerse-Service-Token': service.token,
+        'X-CineVerse-Actor-Id': ownerId,
       },
-    )
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3000),
+    })
   } catch {
-    throw new HttpError(503, 'BOOKING_UNAVAILABLE', 'The order could not be verified.')
+    throw new HttpError(
+      503,
+      service.errorPrefix + '_UNAVAILABLE',
+      'The order could not be verified.',
+    )
   }
+  const invalidResponse = () =>
+    new HttpError(
+      503,
+      service.errorPrefix + '_RESPONSE_INVALID',
+      'The order could not be verified.',
+    )
   let payload: unknown
   try {
     payload = await response.json()
   } catch {
-    throw new HttpError(503, 'BOOKING_RESPONSE_INVALID', 'The order could not be verified.')
+    throw invalidResponse()
   }
   if (!response.ok) {
     const upstreamCode = readErrorCode(payload)
     throw new HttpError(
       response.status >= 500 ? 503 : response.status,
-      upstreamCode ?? 'BOOKING_REQUEST_FAILED',
+      upstreamCode ?? service.errorPrefix + '_REQUEST_FAILED',
       'The order could not be verified.',
     )
   }
@@ -392,16 +427,15 @@ async function readBookingOrder(
       totalAmount: z.number().int().positive().safe(),
       currency: z.string().regex(/^[A-Z]{3}$/),
       expiresAt: z.string().datetime(),
-      benefitsStatus: z.string(),
+      // Only ticket orders can use promotions or Stars.
+      benefitsStatus: type === 'retail' ? z.string().default('none') : z.string(),
     })
     .safeParse(data)
-  if (!parsed.success || parsed.data.id !== orderId) {
-    throw new HttpError(503, 'BOOKING_RESPONSE_INVALID', 'The order could not be verified.')
-  }
-  return parsed.data
+  if (!parsed.success || parsed.data.id !== orderId) throw invalidResponse()
+  return { type, ...parsed.data }
 }
 
-function assertOrderPayable(order: BookingOrder): void {
+function assertOrderPayable(order: PayableOrder): void {
   if (order.status !== 'awaiting_payment') {
     throw new HttpError(409, 'ORDER_NOT_PAYABLE', 'This order is not awaiting payment.')
   }
@@ -415,7 +449,7 @@ function assertOrderPayable(order: BookingOrder): void {
 
 async function createUnavailableAttempt(
   pool: Pool,
-  input: { order: BookingOrder; ownerId: string; keyHash: string; fingerprint: string },
+  input: { order: PayableOrder; ownerId: string; keyHash: string; fingerprint: string },
 ): Promise<PaymentAttemptRow> {
   return inTransaction(pool, async (client) => {
     await client.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [
@@ -443,8 +477,9 @@ async function createUnavailableAttempt(
     )
     const inserted = await client.query<PaymentAttemptRow>(
       'insert into payments.payment_attempts ' +
-        '(order_id, owner_id, attempt_number, amount, currency, status, idempotency_key_hash, request_fingerprint) ' +
-        "values ($1, $2, $3, $4, $5, 'provider_unconfigured', $6, $7) returning *",
+        '(order_id, owner_id, attempt_number, amount, currency, status, idempotency_key_hash, ' +
+        'request_fingerprint, order_type) ' +
+        "values ($1, $2, $3, $4, $5, 'provider_unconfigured', $6, $7, $8) returning *",
       [
         input.order.id,
         input.ownerId,
@@ -453,6 +488,7 @@ async function createUnavailableAttempt(
         input.order.currency,
         input.keyHash,
         input.fingerprint,
+        input.order.type,
       ],
     )
     return inserted.rows[0]!
@@ -465,7 +501,7 @@ async function createUnavailableAttempt(
  */
 async function createVnpayAttempt(
   pool: Pool,
-  input: { order: BookingOrder; ownerId: string; keyHash: string; fingerprint: string },
+  input: { order: PayableOrder; ownerId: string; keyHash: string; fingerprint: string },
 ): Promise<PaymentAttemptRow> {
   return inTransaction(pool, async (client) => {
     await client.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [
@@ -505,8 +541,8 @@ async function createVnpayAttempt(
     const inserted = await client.query<PaymentAttemptRow>(
       'insert into payments.payment_attempts ' +
         '(id, order_id, owner_id, attempt_number, amount, currency, status, provider_name, ' +
-        'provider_reference, expires_at, idempotency_key_hash, request_fingerprint) ' +
-        "values ($1, $2, $3, $4, $5, $6, 'pending', $7, $8, $9, $10, $11) returning *",
+        'provider_reference, expires_at, idempotency_key_hash, request_fingerprint, order_type) ' +
+        "values ($1, $2, $3, $4, $5, $6, 'pending', $7, $8, $9, $10, $11, $12) returning *",
       [
         id,
         input.order.id,
@@ -519,6 +555,7 @@ async function createVnpayAttempt(
         input.order.expiresAt,
         input.keyHash,
         input.fingerprint,
+        input.order.type,
       ],
     )
     return inserted.rows[0]!
@@ -529,6 +566,7 @@ function toPublicAttempt(attempt: PaymentAttemptRow) {
   return {
     id: attempt.id,
     orderId: attempt.order_id,
+    orderType: attempt.order_type,
     amount: Number(attempt.amount),
     currency: attempt.currency.trim(),
     status: attempt.status,

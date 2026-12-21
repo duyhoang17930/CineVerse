@@ -6,6 +6,8 @@ export interface PaymentsConfig {
   serviceToken: string
   bookingServiceUrl: string
   bookingServiceToken: string
+  retailServiceUrl: string
+  retailServiceToken: string
   identityServiceUrl: string
   identityStaffServiceToken: string
   /** VNPay sandbox/production settings; null when the merchant credentials are not configured. */
@@ -27,6 +29,8 @@ export function readPaymentsConfig(): PaymentsConfig {
   const serviceToken = required('PAYMENTS_SERVICE_TOKEN')
   const bookingServiceUrl = required('BOOKING_SERVICE_URL')
   const bookingServiceToken = required('BOOKING_SERVICE_TOKEN')
+  const retailServiceUrl = required('RETAIL_SERVICE_URL')
+  const retailServiceToken = required('RETAIL_SERVICE_TOKEN')
   const identityServiceUrl = required('IDENTITY_SERVICE_URL')
   const identityStaffServiceToken = required('IDENTITY_STAFF_SERVICE_TOKEN')
 
@@ -34,6 +38,12 @@ export function readPaymentsConfig(): PaymentsConfig {
   validateUrl(
     bookingServiceUrl,
     'BOOKING_SERVICE_URL',
+    runtime.environment === 'production' ? ['https:'] : ['http:', 'https:'],
+    false,
+  )
+  validateUrl(
+    retailServiceUrl,
+    'RETAIL_SERVICE_URL',
     runtime.environment === 'production' ? ['https:'] : ['http:', 'https:'],
     false,
   )
@@ -49,6 +59,7 @@ export function readPaymentsConfig(): PaymentsConfig {
   for (const [name, value] of [
     ['PAYMENTS_SERVICE_TOKEN', serviceToken],
     ['BOOKING_SERVICE_TOKEN', bookingServiceToken],
+    ['RETAIL_SERVICE_TOKEN', retailServiceToken],
     ['IDENTITY_STAFF_SERVICE_TOKEN', identityStaffServiceToken],
   ]) {
     if (value.length < 32) throw new Error(name + ' must be at least 32 characters')
@@ -63,6 +74,8 @@ export function readPaymentsConfig(): PaymentsConfig {
     serviceToken,
     bookingServiceUrl: bookingServiceUrl.replace(/\/+$/, ''),
     bookingServiceToken,
+    retailServiceUrl: retailServiceUrl.replace(/\/+$/, ''),
+    retailServiceToken,
     identityServiceUrl: new URL(identityServiceUrl).origin,
     identityStaffServiceToken,
     vnpay: readVnpayConfig(runtime),
