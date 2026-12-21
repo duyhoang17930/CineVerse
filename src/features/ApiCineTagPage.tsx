@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, Link } from '../components'
+import { Button, Link, useNavigate } from '../components'
 import { Dialog } from '../components/Dialog'
 import {
   publicApi,
   createIdempotencyKey,
   type ProductDto,
   type RetailCartDto,
+  type RetailOrderDto,
 } from '../api/public-api'
 import { useApiResource, ApiResourceMessage } from '../api/use-resource'
 import { listAllProducts } from '../api/catalog-data'
 import { customerErrorMessage } from '../api/customer-errors'
+import { label, orderStatusLabels, paymentPath } from './booking/ApiPaymentPage'
 
 const money = (n: number, currency = 'VND') =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
@@ -26,18 +28,14 @@ const categoryLabels: Record<string, string> = {
 }
 
 export function ApiCineTagPage({ category }: { category: string }) {
+  const navigate = useNavigate()
   const [cartOpen, setCartOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [busyVariant, setBusyVariant] = useState('')
   const [error, setError] = useState('')
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({})
   const [cart, setCart] = useState<RetailCartDto | null>(null)
-  const [order, setOrder] = useState<{
-    id: string
-    status: string
-    totalAmount: number
-    currency: string
-  } | null>(null)
+  const [order, setOrder] = useState<RetailOrderDto | null>(null)
   const orderKey = useRef<string | null>(null)
   const account = useApiResource('retail-account-session', () => publicApi.auth.session())
   const productsResource = useApiResource('retail-products', listAllProducts)
@@ -88,13 +86,7 @@ export function ApiCineTagPage({ category }: { category: string }) {
       const result = await publicApi.retail.createOrder(
         (orderKey.current ??= createIdempotencyKey()),
       )
-      const data = result.data as {
-        id: string
-        status: string
-        totalAmount: number
-        currency: string
-      }
-      setOrder(data)
+      setOrder(result.data)
       void publicApi.retail
         .getCart()
         .then(({ data: refreshedCart }) => setCart(refreshedCart))
@@ -113,7 +105,7 @@ export function ApiCineTagPage({ category }: { category: string }) {
     setError('')
     try {
       const result = await publicApi.retail.cancelOrder(order.id)
-      setOrder(result.data as { id: string; status: string; totalAmount: number; currency: string })
+      setOrder(result.data)
     } catch (cause) {
       setError(customerErrorMessage(cause, 'Không thể hủy đơn hàng. Vui lòng thử lại.'))
     } finally {
@@ -259,19 +251,33 @@ export function ApiCineTagPage({ category }: { category: string }) {
                 Mã đơn <strong>{order.id}</strong>
               </p>
               <p>
-                Trạng thái: <strong>{order.status}</strong>
+                Trạng thái: <strong>{label(orderStatusLabels, order.status)}</strong>
               </p>
               <p>
                 Tổng tiền: <strong>{money(order.totalAmount, order.currency)}</strong>
               </p>
-              <p className="rounded bg-amber-50 p-3 text-sm">
-                Đơn hàng được giữ trong thời gian giới hạn. Cổng thanh toán cho CineTag chưa được
-                cấu hình.
-              </p>
               {order.status === 'awaiting_payment' && (
-                <Button variant="outline" disabled={busy} onClick={cancelOrder}>
-                  {busy ? 'Đang xử lý…' : 'Hủy đơn hàng'}
-                </Button>
+                <>
+                  <p className="rounded bg-amber-50 p-3 text-sm">
+                    Sản phẩm được giữ đến{' '}
+                    {new Date(order.expiresAt).toLocaleTimeString('vi-VN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                    . Vui lòng thanh toán trước thời điểm này.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      disabled={busy}
+                      onClick={() => navigate(paymentPath('retail', order.id))}
+                    >
+                      Thanh toán với VNPAY
+                    </Button>
+                    <Button variant="outline" disabled={busy} onClick={cancelOrder}>
+                      {busy ? 'Đang xử lý…' : 'Hủy đơn hàng'}
+                    </Button>
+                  </div>
+                </>
               )}
             </div>
           ) : !account.data?.user ? (

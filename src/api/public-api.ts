@@ -172,9 +172,32 @@ export interface RetailCartDto {
   }>
 }
 
+export interface RetailOrderDto {
+  id: string
+  status: string
+  totalAmount: number
+  currency: string
+  createdAt: string
+  expiresAt: string
+  lines: Array<{
+    sku: string
+    productSlug: string
+    productTitle: string
+    variantLabel: string
+    quantity: number
+    unitAmount: number
+    totalAmount: number
+    currency: string
+  }>
+}
+
+/** Ticket orders belong to Booking, CineTag shop orders to Retail. */
+export type PaymentOrderType = 'booking' | 'retail'
+
 export interface PaymentAttemptDto {
   id: string
   orderId: string
+  orderType: PaymentOrderType
   amount: number
   currency: string
   status: string
@@ -388,25 +411,29 @@ export const publicApi = {
         method: 'DELETE',
       }),
     createOrder: (idempotencyKey = createIdempotencyKey()) =>
-      publicApiRequest<{ data: Record<string, unknown> }>('/api/v1/retail/orders', {
+      publicApiRequest<{ data: RetailOrderDto }>('/api/v1/retail/orders', {
         method: 'POST',
         headers: mutationHeaders(idempotencyKey),
         body: '{}',
       }),
     getOrder: (id: string) =>
-      publicApiRequest<{ data: Record<string, unknown> }>(`/api/v1/retail/orders/${segment(id)}`),
+      publicApiRequest<{ data: RetailOrderDto }>(`/api/v1/retail/orders/${segment(id)}`),
     cancelOrder: (id: string) =>
-      publicApiRequest<{ data: Record<string, unknown> }>(
-        `/api/v1/retail/orders/${segment(id)}/cancel`,
-        { method: 'POST', body: '{}' },
-      ),
+      publicApiRequest<{ data: RetailOrderDto }>(`/api/v1/retail/orders/${segment(id)}/cancel`, {
+        method: 'POST',
+        body: '{}',
+      }),
   },
   payments: {
-    createAttempt: (orderId: string, idempotencyKey = createIdempotencyKey()) =>
+    createAttempt: (
+      orderId: string,
+      idempotencyKey = createIdempotencyKey(),
+      orderType: PaymentOrderType = 'booking',
+    ) =>
       publicApiRequest<PaymentAttemptResponse>('/api/v1/payments/attempts', {
         method: 'POST',
         headers: mutationHeaders(idempotencyKey),
-        body: JSON.stringify({ orderId }),
+        body: JSON.stringify({ orderId, orderType }),
       }),
     getAttempt: (id: string) =>
       publicApiRequest<PaymentAttemptResponse>(`/api/v1/payments/attempts/${segment(id)}`),

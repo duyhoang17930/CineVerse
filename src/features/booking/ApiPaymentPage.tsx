@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, Link, useNavigate } from '../../components'
-import { createIdempotencyKey, publicApi } from '../../api/public-api'
+import { createIdempotencyKey, publicApi, type PaymentOrderType } from '../../api/public-api'
 import { useApiResource, ApiResourceMessage } from '../../api/use-resource'
 import { customerErrorMessage } from '../../api/customer-errors'
 import { AuthDialog } from '../SiteHeader'
@@ -9,6 +9,9 @@ export const orderStatusLabels: Record<string, string> = {
   awaiting_payment: 'Chờ thanh toán',
   paid: 'Đã thanh toán',
   confirmed: 'Đã xác nhận',
+  fulfilled: 'Đã giao hàng',
+  refund_pending: 'Đang hoàn tiền',
+  refunded: 'Đã hoàn tiền',
   expired: 'Đã hết hạn',
   cancelled: 'Đã hủy',
   reconciliation: 'Đang đối soát',
@@ -32,9 +35,36 @@ export const money = (amount: number, currency: string) =>
     amount,
   )
 
+/** The CineTag shop landing page. */
+export const shopPath = '/cinetag/movie-verse'
+
+/** Reads a ticket or shop order in the shape the payment pages show. */
+export async function readPaymentOrder(orderType: PaymentOrderType, orderId: string) {
+  if (orderType === 'booking') {
+    const { data } = await publicApi.booking.getOrder(orderId)
+    return { ...data, items: [] as string[] }
+  }
+  const { data } = await publicApi.retail.getOrder(orderId)
+  return {
+    ...data,
+    seatIds: [] as string[],
+    items: data.lines.map((line) => line.productTitle + ' × ' + line.quantity),
+  }
+}
+
+export function paymentPath(orderType: PaymentOrderType, orderId: string) {
+  return (
+    '/payment/preview?orderId=' +
+    encodeURIComponent(orderId) +
+    (orderType === 'retail' ? '&type=retail' : '')
+  )
+}
+
 /** An order that can no longer be paid: explain why and point to the next step. */
-function ClosedOrder({ status }: { status: string }) {
-  const done = status === 'paid' || status === 'confirmed'
+function ClosedOrder({ status, orderType }: { status: string; orderType: PaymentOrderType }) {
+  const done = status === 'paid' || status === 'confirmed' || status === 'fulfilled'
+  const refund = status === 'refund_pending' || status === 'refunded'
+  const shop = orderType === 'retail'
   const title =
     status === 'expired'
       ? 'Đơn hàng đã hết hạn thanh toán'
@@ -42,25 +72,35 @@ function ClosedOrder({ status }: { status: string }) {
         ? 'Đơn hàng đã bị hủy'
         : done
           ? 'Đơn hàng đã được thanh toán'
-          : 'Đơn hàng đang được đối soát'
+          : refund
+            ? label(orderStatusLabels, status)
+            : 'Đơn hàng đang được đối soát'
   const detail =
     status === 'expired'
-      ? 'Thời gian giữ ghế đã kết thúc và ghế đã được mở lại cho khách khác. Vui lòng chọn lại suất chiếu và ghế để đặt vé mới.'
+      ? shop
+        ? 'Thời gian giữ hàng đã kết thúc và sản phẩm đã được mở bán lại. Vui lòng tạo đơn hàng mới.'
+        : 'Thời gian giữ ghế đã kết thúc và ghế đã được mở lại cho khách khác. Vui lòng chọn lại suất chiếu và ghế để đặt vé mới.'
       : status === 'cancelled'
-        ? 'Ghế của đơn hàng này đã được mở lại. Bạn có thể đặt vé mới bất cứ lúc nào.'
+        ? shop
+          ? 'Sản phẩm của đơn hàng này đã được mở bán lại. Bạn có thể tạo đơn hàng mới bất cứ lúc nào.'
+          : 'Ghế của đơn hàng này đã được mở lại. Bạn có thể đặt vé mới bất cứ lúc nào.'
         : done
-          ? 'Vé của bạn đã được ghi nhận. Không cần thanh toán thêm cho đơn hàng này.'
-          : 'Chúng tôi đang kiểm tra giao dịch với cổng thanh toán. Vui lòng không thanh toán lại.'
+          ? shop
+            ? 'Đơn hàng của bạn đã được ghi nhận. Không cần thanh toán thêm.'
+            : 'Vé của bạn đã được ghi nhận. Không cần thanh toán thêm cho đơn hàng này.'
+          : refund
+            ? 'Đơn hàng này đang hoặc đã được hoàn tiền. Vui lòng không thanh toán lại.'
+            : 'Chúng tôi đang kiểm tra giao dịch với cổng thanh toán. Vui lòng không thanh toán lại.'
   return (
     <div role="status">
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="mt-4 text-sm">{detail}</p>
       {(status === 'expired' || status === 'cancelled') && (
         <Link
-          to="/booking"
+          to={shop ? shopPath : '/booking'}
           className="mt-6 inline-block rounded bg-[#005baa] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#004a8c]"
         >
-          Đặt vé mới
+          {shop ? 'Tiếp tục mua hàng' : 'Đặt vé mới'}
         </Link>
       )}
     </div>
@@ -97,6 +137,8 @@ export function ApiPaymentPage({ search }: { search: string }) {
   const params = new URLSearchParams(search)
   const orderId = params.get('orderId') || ''
   const attemptId = params.get('attemptId') || ''
+  const orderType: PaymentOrderType = params.get('type') === 'retail' ? 'retail' : 'booking'
+  const shop = orderType === 'retail'
   const navigate = useNavigate()
   const [attemptBusy, setAttemptBusy] = useState(false)
   const [error, setError] = useState('')
@@ -104,8 +146,8 @@ export function ApiPaymentPage({ search }: { search: string }) {
   const attemptKey = useRef<string | null>(null)
   const account = useApiResource('payment-account-session', () => publicApi.auth.session())
   const order = useApiResource(
-    'payment-order:' + orderId,
-    () => publicApi.booking.getOrder(orderId).then(({ data }) => data),
+    'payment-order:' + orderType + ':' + orderId,
+    () => readPaymentOrder(orderType, orderId),
     Boolean(orderId) && Boolean(account.data?.user),
   )
   const attempt = useApiResource(
@@ -132,17 +174,13 @@ export function ApiPaymentPage({ search }: { search: string }) {
       const result = await publicApi.payments.createAttempt(
         orderId,
         (attemptKey.current ??= createIdempotencyKey()),
+        orderType,
       )
       if (result.paymentUrl) {
         window.location.assign(result.paymentUrl)
         return
       }
-      navigate(
-        '/payment/preview?orderId=' +
-          encodeURIComponent(orderId) +
-          '&attemptId=' +
-          encodeURIComponent(result.data.id),
-      )
+      navigate(paymentPath(orderType, orderId) + '&attemptId=' + encodeURIComponent(result.data.id))
     } catch (cause) {
       setError(customerErrorMessage(cause, 'Chưa thể bắt đầu thanh toán. Vui lòng thử lại sau.'))
     }
@@ -169,6 +207,16 @@ export function ApiPaymentPage({ search }: { search: string }) {
               <dd className="mt-1 font-semibold">{order.data.seatIds.join(', ')}</dd>
             </div>
           )}
+          {order.data.items.length > 0 && (
+            <div>
+              <dt className="text-gray-500">Sản phẩm</dt>
+              {order.data.items.map((item) => (
+                <dd key={item} className="mt-1 font-semibold">
+                  {item}
+                </dd>
+              ))}
+            </div>
+          )}
           <div>
             <dt className="text-gray-500">Số tiền</dt>
             <dd className="mt-1 text-2xl font-bold text-[#005baa]">
@@ -177,7 +225,7 @@ export function ApiPaymentPage({ search }: { search: string }) {
           </div>
           {order.data.status === 'awaiting_payment' && (
             <div>
-              <dt className="text-gray-500">Giữ ghế đến</dt>
+              <dt className="text-gray-500">{shop ? 'Giữ hàng đến' : 'Giữ ghế đến'}</dt>
               <dd className="mt-1 font-semibold">
                 {new Date(order.data.expiresAt).toLocaleTimeString('vi-VN', {
                   hour: '2-digit',
@@ -188,8 +236,8 @@ export function ApiPaymentPage({ search }: { search: string }) {
           )}
         </dl>
       )}
-      <Link to="/booking" className="mt-6 inline-block text-sm text-[#005baa]">
-        Quay lại đặt vé
+      <Link to={shop ? shopPath : '/booking'} className="mt-6 inline-block text-sm text-[#005baa]">
+        {shop ? 'Quay lại CineTag' : 'Quay lại đặt vé'}
       </Link>
     </>
   )
@@ -247,7 +295,7 @@ export function ApiPaymentPage({ search }: { search: string }) {
       </>
     )
   } else if (order.status === 'ready' && order.data.status !== 'awaiting_payment') {
-    content = <ClosedOrder status={order.data.status} />
+    content = <ClosedOrder status={order.data.status} orderType={orderType} />
   } else {
     content = (
       <>

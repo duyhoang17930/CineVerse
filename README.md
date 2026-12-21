@@ -96,6 +96,9 @@ The [payments README](services/payments/README.md) describes the flow in detail.
 3. VNPay sends the customer back to `/payment/vnpay`, which checks the same signed result and
    shows it.
 
+CineTag shop orders use the same flow (`orderType: retail`): Retail marks the order `paid` and turns
+its reserved stock into sold stock.
+
 If a payment arrives after the seat hold expired, the seats are not sold. The order moves to
 `reconciliation` and the payment is marked `late_success`, so staff can refund it.
 
@@ -175,5 +178,6 @@ set `CHROME_PATH` to use another Chromium.
   0 for them.
 - **No refunds.** Refunds and late-payment handling are manual; staff see `late_success`
   attempts in the admin payments view.
-- **Shop checkout** isn't connected to VNPay yet. Only ticket bookings are.
+- **Shop fulfilment.** CineTag orders can be paid through VNPay, but there is no delivery address,
+  pickup or fulfilment step yet, and customers have no list of their shop orders.
 - **Contact details.** The footer and support pages use placeholder phone and tax numbers.
