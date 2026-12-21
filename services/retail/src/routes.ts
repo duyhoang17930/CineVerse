@@ -9,6 +9,7 @@ import {
   cancelRetailOrder,
   confirmPaidRetailOrder,
   createRetailOrder,
+  listOwnedRetailOrders,
   listRetailProducts,
   readRetailCart,
   readRetailOrder,
@@ -16,7 +17,7 @@ import {
   removeRetailCartItem,
   setRetailCartItem,
 } from './repository.js'
-import { adminRetailProductsQuerySchema } from '@cineverse/contracts'
+import { adminRetailProductsQuerySchema, retailOrderListQuerySchema } from '@cineverse/contracts'
 import { listStaffProducts, readStaffProduct } from './staff-repository.js'
 import { registerRetailStaffManagementRoutes } from './staff-routes.js'
 
@@ -153,6 +154,21 @@ export function registerRetailRoutes(app: Express, pool: Pool, config: RetailCon
       return
     }
     response.status(201).json({ data: result.order })
+  })
+
+  app.get('/internal/v1/retail/orders', async (request, response) => {
+    const ownerId = actorId(request)
+    const url = new URL(request.originalUrl, 'http://retail.local')
+    const query = retailOrderListQuerySchema.safeParse(Object.fromEntries(url.searchParams))
+    if (!query.success) throw new HttpError(400, 'QUERY_INVALID', 'Check the order filters.')
+    const { cursor, limit } = query.data
+    const rows = await listOwnedRetailOrders(pool, ownerId, { cursor, limit: limit + 1 })
+    const orders = rows.slice(0, limit)
+    response.setHeader('Cache-Control', 'no-store')
+    response.json({
+      data: orders,
+      page: { limit, nextCursor: rows.length > limit ? (orders.at(-1)?.id ?? null) : null },
+    })
   })
 
   app.get('/internal/v1/retail/orders/:id', async (request, response) => {

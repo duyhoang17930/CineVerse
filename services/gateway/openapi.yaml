@@ -596,6 +596,18 @@ paths:
       responses:
         '200': { description: Updated owner-scoped cart }
   /api/v1/retail/orders:
+    get:
+      tags: [Retail]
+      security: [{ session: [] }]
+      parameters:
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 10 },
+          }
+      responses:
+        '200': { description: The signed-in customer's CineTag orders in every status, newest first }
     post:
       tags: [Retail]
       security: [{ session: [], csrf: [] }]

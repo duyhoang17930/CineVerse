@@ -380,6 +380,34 @@ export async function readRetailOrder(
   return inTransaction(pool, async (client) => readOrderWithClient(client, orderId, ownerId, true))
 }
 
+/** A customer's shop orders in every status, newest first. */
+export async function listOwnedRetailOrders(
+  pool: Pool,
+  ownerId: string,
+  query: { cursor?: string; limit: number },
+): Promise<RetailOrder[]> {
+  const orders = await pool.query<OrderRow>(
+    'select * from retail.orders where owner_id = $1 ' +
+      'and ($2::uuid is null or (created_at, id) < ' +
+      '(select created_at, id from retail.orders where id = $2 and owner_id = $1)) ' +
+      'order by created_at desc, id desc limit $3',
+    [ownerId, query.cursor ?? null, query.limit],
+  )
+  if (!orders.rows.length) return []
+  const lines = await pool.query<OrderLineRow & { order_id: string }>(
+    'select order_id, sku, product_slug, product_title, variant_label, quantity, unit_amount::text, ' +
+      'total_amount::text, currency::text from retail.order_lines ' +
+      'where order_id = any($1::uuid[]) order by id',
+    [orders.rows.map((order) => order.id)],
+  )
+  return orders.rows.map((order) =>
+    toRetailOrder(
+      order,
+      lines.rows.filter((line) => line.order_id === order.id),
+    ),
+  )
+}
+
 export async function cancelRetailOrder(
   pool: Pool,
   orderId: string,
@@ -645,6 +673,10 @@ async function readOrderWithClient(
       'total_amount::text, currency::text from retail.order_lines where order_id = $1 order by id',
     [orderId],
   )
+  return toRetailOrder(order, lines.rows)
+}
+
+function toRetailOrder(order: OrderRow, lines: OrderLineRow[]): RetailOrder {
   return {
     id: order.id,
     status: order.status,
@@ -652,7 +684,7 @@ async function readOrderWithClient(
     currency: order.currency.trim(),
     expiresAt: order.expires_at.toISOString(),
     createdAt: order.created_at.toISOString(),
-    lines: lines.rows.map((line) => ({
+    lines: lines.map((line) => ({
       sku: line.sku,
       productSlug: line.product_slug,
       productTitle: line.product_title,

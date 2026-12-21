@@ -1150,6 +1150,7 @@ export const bookingOrderListQuerySchema = z
     limit: z.coerce.number().int().min(1).max(50).default(10),
   })
   .strict()
+export const retailOrderListQuerySchema = bookingOrderListQuerySchema
 export const ticketEmailSchema = z
   .object({
     userId: z.string().uuid(),

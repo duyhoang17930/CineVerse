@@ -114,6 +114,18 @@ paths:
       responses:
         '200': { description: Updated owner-scoped cart. }
   /internal/v1/retail/orders:
+    get:
+      operationId: listRetailOrders
+      parameters:
+        - { $ref: '#/components/parameters/ActorId' }
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 10 },
+          }
+      responses:
+        '200': { description: Owner-scoped orders with lines, newest first, and an order ID cursor. }
     post:
       operationId: createRetailOrder
       parameters:
