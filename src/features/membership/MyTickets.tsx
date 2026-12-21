@@ -5,9 +5,10 @@ import { customerErrorMessage } from '../../api/customer-errors'
 import { publicApi, type BookingTicketDto } from '../../api/public-api'
 import { label, money, orderStatusLabels } from '../booking/ApiPaymentPage'
 
-const statusStyles: Record<string, string> = {
+export const statusStyles: Record<string, string> = {
   confirmed: 'bg-green-100 text-green-800',
   paid: 'bg-green-100 text-green-800',
+  fulfilled: 'bg-green-100 text-green-800',
   awaiting_payment: 'bg-amber-100 text-amber-800',
   reconciliation: 'bg-amber-100 text-amber-800',
 }

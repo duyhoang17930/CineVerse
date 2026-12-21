@@ -418,6 +418,8 @@ export const publicApi = {
       }),
     getOrder: (id: string) =>
       publicApiRequest<{ data: RetailOrderDto }>(`/api/v1/retail/orders/${segment(id)}`),
+    listOrders: (query: { cursor?: string; limit?: number } = {}) =>
+      publicApiRequest<Page<RetailOrderDto>>('/api/v1/retail/orders' + queryString(query)),
     cancelOrder: (id: string) =>
       publicApiRequest<{ data: RetailOrderDto }>(`/api/v1/retail/orders/${segment(id)}/cancel`, {
         method: 'POST',

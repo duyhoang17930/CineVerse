@@ -179,5 +179,5 @@ set `CHROME_PATH` to use another Chromium.
 - **No refunds.** Refunds and late-payment handling are manual; staff see `late_success`
   attempts in the admin payments view.
 - **Shop fulfilment.** CineTag orders can be paid through VNPay, but there is no delivery address,
-  pickup or fulfilment step yet, and customers have no list of their shop orders.
+  pickup or fulfilment step yet.
 - **Contact details.** The footer and support pages use placeholder phone and tax numbers.

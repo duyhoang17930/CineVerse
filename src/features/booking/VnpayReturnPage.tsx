@@ -148,10 +148,24 @@ export function VnpayReturnPage({ search }: { search: string }) {
               </Link>
             )}
             <Link
-              to={shop ? shopPath : succeeded ? '/membership/tickets' : '/booking'}
+              to={
+                shop
+                  ? succeeded
+                    ? '/membership/orders'
+                    : shopPath
+                  : succeeded
+                    ? '/membership/tickets'
+                    : '/booking'
+              }
               className="rounded border border-[#005baa] px-6 py-2.5 text-sm font-semibold text-[#005baa]"
             >
-              {shop ? 'Quay lại CineTag' : succeeded ? 'Xem vé đã đặt' : 'Quay lại đặt vé'}
+              {shop
+                ? succeeded
+                  ? 'Xem đơn hàng'
+                  : 'Quay lại CineTag'
+                : succeeded
+                  ? 'Xem vé đã đặt'
+                  : 'Quay lại đặt vé'}
             </Link>
           </div>
         </div>

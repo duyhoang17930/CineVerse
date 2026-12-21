@@ -3,6 +3,7 @@ import { Button, Link, useNavigate } from '../components'
 import { publicApi } from '../api/public-api'
 import { ApiResourceMessage, useApiResource } from '../api/use-resource'
 import { customerErrorMessage } from '../api/customer-errors'
+import { MyShopOrders } from './membership/MyShopOrders'
 import { MyTickets } from './membership/MyTickets'
 
 const consentPurposeLabels: Record<string, string> = {
@@ -44,7 +45,7 @@ function ApiMembershipPage({ tab }: { tab: string }) {
     enabled,
   )
   const activeTab = ['rules', 'benefits', 'guide'].includes(tab) ? tab : 'rules'
-  const section = tab === 'account' || tab === 'tickets' ? tab : 'policy'
+  const section = ['account', 'tickets', 'orders'].includes(tab) ? tab : 'policy'
   const navigate = useNavigate()
   const copy = useApiResource(
     'membership-policy:' + activeTab,
@@ -97,10 +98,11 @@ function ApiMembershipPage({ tab }: { tab: string }) {
           )}
         </aside>
         <section className="min-w-0">
-          <div className="mb-4 grid grid-cols-3 border-b border-gray-300">
+          <div className="mb-4 grid grid-cols-4 border-b border-gray-300">
             {[
               ['account', 'Tài khoản'],
               ['tickets', 'Vé đã đặt'],
+              ['orders', 'Đơn CineTag'],
               ['rules', 'Chính sách'],
             ].map(([value, label]) => (
               <button
@@ -122,7 +124,7 @@ function ApiMembershipPage({ tab }: { tab: string }) {
               {!enabled ? (
                 <>
                   <ApiResourceMessage state={session} />
-                  <p>Đăng nhập để xem vé đã đặt, hồ sơ, điểm Stars và lịch sử đồng ý điều khoản của bạn.</p>
+                  <p>Đăng nhập để xem vé đã đặt, đơn hàng CineTag, hồ sơ, điểm Stars và lịch sử đồng ý điều khoản của bạn.</p>
                   <button
                     className="mt-4 font-semibold text-brand"
                     onClick={() => window.dispatchEvent(new Event('cine-login'))}
@@ -132,6 +134,8 @@ function ApiMembershipPage({ tab }: { tab: string }) {
                 </>
               ) : section === 'tickets' ? (
                 <MyTickets key={userId} />
+              ) : section === 'orders' ? (
+                <MyShopOrders key={userId} />
               ) : (
                 <>
                   <ApiResourceMessage state={profile} />

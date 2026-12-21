@@ -353,9 +353,14 @@ export function Header({ path }: { path: string }) {
                 Tài khoản thành viên
               </Link>
               {apiMode && (
-                <Link to="/membership/tickets" className="block py-2">
-                  Vé đã đặt
-                </Link>
+                <>
+                  <Link to="/membership/tickets" className="block py-2">
+                    Vé đã đặt
+                  </Link>
+                  <Link to="/membership/orders" className="block py-2">
+                    Đơn hàng CineTag
+                  </Link>
+                </>
               )}
               <button
                 onClick={() => {
