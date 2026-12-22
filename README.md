@@ -1,13 +1,44 @@
-# CineVerse Cinema
+<p align="center">
+  <img src=".github/assets/banner.svg" alt="CineVerse: book seats, snacks and merch, with a full admin console behind it" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/Node.js-22-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/PostgreSQL-7_databases-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 7 databases">
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#payments-vnpay">Payments</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=react,ts,tailwind,vite,nodejs,express,postgres,docker" alt="Built with react, ts, tailwind, vite, nodejs, express, postgres, docker">
+</p>
 
 CineVerse is a cinema website with an admin console. Customers browse films, showtimes and
 cinemas, book seats with snacks, and pay through VNPay. They can also read articles and promotions
 and buy merchandise from the CineTag shop. Staff manage the catalogue, schedules, prices, offers,
 stock and support cases in the admin console at `/admin`.
 
-- **Frontend:** React 19, TypeScript, Tailwind and Vite, in `src/`.
-- **Backend:** Express microservices behind one public gateway, in `services/`. Each service has
-  its own PostgreSQL database, and everything runs with Docker Compose.
+## Features
+
+| | |
+| --- | --- |
+| 🎬 **Browse** | Films, showtimes, cinemas, people, articles and promotions |
+| 💺 **Book** | Seat map with timed seat holds, plus snacks |
+| 💳 **Pay** | Signed VNPay links, with the payment confirmed server to server |
+| 🛍️ **Shop** | CineTag merchandise with carts and stock |
+| ⭐ **Earn** | Stars collected on confirmed ticket orders and spent at checkout |
+| 🛠️ **Manage** | Admin console for the catalogue, schedules, prices, offers, stock and support cases |
+
+The frontend is React 19, TypeScript, Tailwind and Vite, in `src/`. The backend is a set of Express
+microservices behind one public gateway, in `services/`. Each service has its own PostgreSQL
+database, and everything runs with Docker Compose.
 
 ## Quick start
 
@@ -37,16 +68,17 @@ dev server accepts request headers up to 64 KiB.
 
 ## Architecture
 
-```
-browser ──> gateway (:3001, public BFF: sessions, CSRF, rate limit)
-              ├─> identity   accounts, sessions, profiles, Stars, consents
-              ├─> catalog    films, people, articles, promotions, site content
-              ├─> cinema     cinemas, auditoriums, schedules, ticket prices
-              ├─> booking    seat holds, checkout quotes, orders, promotions/Stars use
-              ├─> payments   payment attempts, VNPay
-              ├─> retail     CineTag products, carts, stock, shop orders
-              └─> support    customer feedback and support cases
-VNPay ──> ngrok (static domain) ──> gateway ──> payments   (payment notification, IPN)
+```mermaid
+flowchart LR
+  B([Browser]) --> G["Gateway :3001<br/>sessions, CSRF, rate limit"]
+  G --> I["identity<br/>accounts, Stars"]
+  G --> C["catalog<br/>films, articles"]
+  G --> N["cinema<br/>schedules, prices"]
+  G --> K["booking<br/>seat holds, orders"]
+  G --> P["payments<br/>VNPay"]
+  G --> R["retail<br/>CineTag shop"]
+  G --> S["support<br/>cases"]
+  V([VNPay]) -- "payment notification<br/>through ngrok" --> G
 ```
 
 - Only the gateway is exposed. Domain services run on the private Docker network, and each one
